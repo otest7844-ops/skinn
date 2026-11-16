@@ -9,6 +9,34 @@ type Account = {
   country: string
 }
 
+function isAccount(value: unknown): value is Account {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    && 'id' in value && typeof value.id === 'string'
+    && 'name' in value && typeof value.name === 'string'
+    && 'country' in value && typeof value.country === 'string'
+}
+
+function parseLoginResponse(body: string, status: number): { account?: Account; error?: string } {
+  if (!body.trim()) {
+    throw new Error(`Le serveur de connexion n’a renvoyé aucune réponse (HTTP ${status}).`)
+  }
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(body)
+  } catch {
+    throw new Error(`Le serveur de connexion a renvoyé une réponse invalide (HTTP ${status}).`)
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error(`Le serveur de connexion a renvoyé une réponse invalide (HTTP ${status}).`)
+  }
+
+  return {
+    account: 'account' in parsed && isAccount(parsed.account) ? parsed.account : undefined,
+    error: 'error' in parsed && typeof parsed.error === 'string' ? parsed.error : undefined,
+  }
+}
+
 const socialProviders = ['Facebook', 'Google', 'Apple'] as const
 
 export default function WelcomeLoginPage({
@@ -39,7 +67,7 @@ export default function WelcomeLoginPage({
         body: JSON.stringify({ id: id.trim(), password }),
         signal: controller.signal,
       })
-      const result = await response.json() as { account?: Account; error?: string }
+      const result = parseLoginResponse(await response.text(), response.status)
       if (!response.ok) throw new Error(result.error ?? 'La connexion a échoué.')
       if (!result.account) throw new Error('Le serveur n’a pas confirmé le compte.')
       onAuthenticated(result.account)
