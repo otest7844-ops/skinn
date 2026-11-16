@@ -57,6 +57,10 @@ const controls: Record<string, { keyboard: string[]; touch: string }> = {
     keyboard: ['ZQSD/WASD ou flèches : bouger', 'Espace : sauter; Maj : sprinter; C : descendre; T : vision thermique'],
     touch: 'Utilisez les commandes tactiles pour ramasser les pièces et progresser.',
   },
+  'cube-2x2-chrono': {
+    keyboard: ['Glissez sur une face pour la tourner, ou à côté pour orienter la vue.', 'Les mouvements et l’orientation sont partagés en direct.'],
+    touch: 'Glissez sur une face pour la tourner, ou à côté du cube pour orienter la vue; l’adversaire voit vos changements en direct.',
+  },
   'chess-3d': {
     keyboard: ['Touchez ou cliquez une pièce puis sa case de destination.', 'Rouges jouent les premiers; les tours alternent.'],
     touch: 'Touchez une pièce puis sa case de destination pour la déplacer.',
@@ -93,9 +97,17 @@ const controls: Record<string, { keyboard: string[]; touch: string }> = {
     keyboard: ['Cliquez sur une réponse avant la fin du compte à rebours.', 'Utilisez un joker 50/50 pour éliminer deux choix.'],
     touch: 'Touchez une réponse avant la fin du compte à rebours; le joker 50/50 élimine deux choix.',
   },
+  'logo-quiz': {
+    keyboard: ['Saisissez le nom du logo et validez avant la fin des 15 secondes.'],
+    touch: 'Touchez le champ pour saisir le nom du logo, puis validez avant la fin des 15 secondes.',
+  },
   'head-football': {
     keyboard: ['J1 : A/D pour courir, W pour sauter, F pour tirer, G pour tirer fort', 'J2 : ←/→ pour courir, ↑ pour sauter, Entrée pour tirer, Maj pour tirer fort'],
     touch: 'Utilisez les boutons directionnels, SAUT et TIR du joueur.',
+  },
+  'striker-3d': {
+    keyboard: ['W/A/S/D : se déplacer; souris : viser', 'Clic gauche ou L : tirer; clic droit ou J : passer; K : ballon lobé; Espace : passe en profondeur', 'Maj : sprinter; Q : changer de joueur; Échap : pause'],
+    touch: 'Joystick gauche pour se déplacer; ACCÉLÉRER, TIR et PASSE à droite.',
   },
   'football-19': {
     keyboard: ['Glissez / cliquez pour viser; maintenez puis relâchez pour tirer.'],

@@ -5,8 +5,11 @@ import { DatabaseSync } from 'node:sqlite'
 import express from 'express'
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
+const DEMO_SESSION_TTL_MS = 12 * 60 * 60 * 1000
 const CHALLENGE_TTL_MS = 5 * 60 * 1000
 const TERMS_VERSION = 'chicago-demo-2026-11-12'
+const SHARED_DEMO_ID = '17'
+const SHARED_DEMO_PASSWORD = '2008'
 const PASSWORD_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 const COUNTRIES = new Set(`AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW`.split(' '))
 
@@ -59,6 +62,47 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
   const accountColumns = new Set(database.prepare('PRAGMA table_info(accounts)').all().map((column) => column.name))
   if (!accountColumns.has('device_type')) {
     database.exec("ALTER TABLE accounts ADD COLUMN device_type TEXT NOT NULL DEFAULT 'computer'")
+  }
+  if (!accountColumns.has('is_shared_demo')) {
+    database.exec('ALTER TABLE accounts ADD COLUMN is_shared_demo INTEGER NOT NULL DEFAULT 0')
+  }
+  const sharedDemoDeviceHash = hash('chicago-shared-demo-device')
+  const sharedDemoAccount = database.prepare(`
+    SELECT id, display_name, country, device_hash, password_salt, password_hash, terms_version
+    FROM accounts
+    WHERE id = ?
+  `).get(SHARED_DEMO_ID)
+  if (!sharedDemoAccount) {
+    const salt = randomBytes(16).toString('base64url')
+    const passwordHash = scryptSync(SHARED_DEMO_PASSWORD, salt, 64)
+    const now = new Date().toISOString()
+    database.prepare(`
+      INSERT INTO accounts(id, display_name, country, device_type, device_hash, password_salt, password_hash, terms_version, accepted_at, created_at, is_shared_demo)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    `).run(
+      SHARED_DEMO_ID,
+      'Joueur démo',
+      'CI',
+      'computer',
+      sharedDemoDeviceHash,
+      salt,
+      passwordHash,
+      TERMS_VERSION,
+      now,
+      now,
+    )
+  } else {
+    const storedHash = Buffer.from(sharedDemoAccount.password_hash)
+    const expectedHash = scryptSync(SHARED_DEMO_PASSWORD, sharedDemoAccount.password_salt, 64)
+    const isLegacySharedDemo = sharedDemoAccount.display_name === 'Joueur démo'
+      && sharedDemoAccount.country === 'CI'
+      && sharedDemoAccount.device_hash === sharedDemoDeviceHash
+      && sharedDemoAccount.terms_version === TERMS_VERSION
+      && storedHash.length === expectedHash.length
+      && timingSafeEqual(storedHash, expectedHash)
+    if (isLegacySharedDemo && !database.prepare('SELECT is_shared_demo FROM accounts WHERE id = ?').get(SHARED_DEMO_ID).is_shared_demo) {
+      database.prepare('UPDATE accounts SET is_shared_demo = 1 WHERE id = ?').run(SHARED_DEMO_ID)
+    }
   }
 
   const challenges = new Map()
@@ -149,15 +193,15 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
     return session ?? null
   }
 
-  function issueSession(request, response, accountId) {
+  function issueSession(request, response, accountId, { preserveExisting = false, ttlMs = SESSION_TTL_MS } = {}) {
     const token = randomBytes(32).toString('hex')
-    const expiresAt = Date.now() + SESSION_TTL_MS
-    database.prepare('DELETE FROM account_sessions WHERE account_id = ?').run(accountId)
+    const expiresAt = Date.now() + ttlMs
+    if (!preserveExisting) database.prepare('DELETE FROM account_sessions WHERE account_id = ?').run(accountId)
     database.prepare('INSERT INTO account_sessions(token_hash, account_id, expires_at) VALUES (?, ?, ?)')
       .run(hash(token), accountId, expiresAt)
     database.prepare('DELETE FROM account_sessions WHERE expires_at <= ?').run(Date.now())
     const forwardedProtocol = request.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase()
-    return authCookie(token, Math.floor(SESSION_TTL_MS / 1000), request.secure || forwardedProtocol === 'https')
+    return authCookie(token, Math.floor(ttlMs / 1000), request.secure || forwardedProtocol === 'https')
   }
 
   app.get('/api/auth/captcha', (request, response) => {
@@ -234,11 +278,22 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
   })
 
   app.post('/api/auth/login', (request, response) => {
-    if (!allowRequest(request, response, 'login', 10, 10 * 60 * 1000)) return
     const body = request.body
-    if (!consumeChallenge(request, body)) return response.status(400).json({ error: 'Vérification démo incorrecte ou expirée. Rechargez le calcul.' })
     const id = typeof body?.id === 'string' ? body.id : ''
     const password = typeof body?.password === 'string' ? body.password : ''
+    if (id === SHARED_DEMO_ID && password === SHARED_DEMO_PASSWORD) {
+      if (!allowRequest(request, response, 'demo-login', 60, 10 * 60 * 1000)) return
+      const account = database.prepare('SELECT id, display_name AS name, country FROM accounts WHERE id = ? AND is_shared_demo = 1').get(SHARED_DEMO_ID)
+      if (!account) return response.status(503).json({ error: 'Le compte démo est temporairement indisponible.' })
+      const sessionCookie = issueSession(request, response, account.id, {
+        preserveExisting: true,
+        ttlMs: DEMO_SESSION_TTL_MS,
+      })
+      response.setHeader('Set-Cookie', sessionCookie)
+      return response.json({ account })
+    }
+    if (!allowRequest(request, response, 'login', 10, 10 * 60 * 1000)) return
+    if (!consumeChallenge(request, body)) return response.status(400).json({ error: 'Vérification démo incorrecte ou expirée. Rechargez le calcul.' })
     const deviceToken = body?.deviceToken
     const deviceType = body?.deviceType
     const validNewPassword = /^[A-Za-z]{8}$/.test(password)

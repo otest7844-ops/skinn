@@ -47,3 +47,38 @@ test('ends a supplied game run on its shared deadline and resolves the score', (
   assert.equal(state.winner, 0)
   assert.deepEqual(state.completed, [true, true])
 })
+
+test('scores the cube room by first solution and validates its synchronized move history', () => {
+  const state = createSuppliedRunMatch('cube-2x2-chrono', 1000)
+  const makeInput = (moves, solved, finished) => ({
+    progress: solved ? 100 : Math.min(99, moves.length),
+    score: moves.length,
+    finished,
+    position: {
+      x: moves.length, y: moves.length, z: 0, moves, solved,
+      view: { theta: 1.5, phi: 1.1, zoom: 1.2 },
+    },
+  })
+
+  assert.equal(updateSuppliedRunMatch(state, 0, makeInput(['R', "U'"], true, true), 1500).ok, true)
+  assert.deepEqual(state.positions[0].view, { theta: 1.5, phi: 1.1, zoom: 1.2 })
+  assert.equal(updateSuppliedRunMatch(state, 1, makeInput(['F'], false, false), 1600).ok, true)
+  assert.equal(updateSuppliedRunMatch(state, 1, makeInput(['R'], false, false), 1700).ok, false)
+  assert.equal(updateSuppliedRunMatch(state, 1, makeInput(['F', 'B'], true, true), 1800).ok, true)
+  assert.equal(state.winner, 0)
+})
+
+test('rejects invalid cube camera views', () => {
+  const state = createSuppliedRunMatch('cube-2x2-chrono', 1000)
+  const input = {
+    progress: 0,
+    score: 0,
+    finished: false,
+    position: {
+      x: 0, y: 0, z: 0, moves: [], solved: false,
+      view: { theta: Math.PI * 2, phi: 1, zoom: 1 },
+    },
+  }
+
+  assert.equal(updateSuppliedRunMatch(state, 0, input, 1500).ok, false)
+})

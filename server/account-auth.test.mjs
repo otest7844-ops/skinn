@@ -155,6 +155,41 @@ test('logs in with generated credentials and transfers the single active browser
   assert.equal(closedSession.status, 401)
 })
 
+test('shared demo credentials open concurrent temporary sessions', async (context) => {
+  const server = createMosswingServer({ port: 0, authDatabasePath: ':memory:' })
+  const address = await server.start()
+  context.after(() => server.stop())
+  const baseUrl = `http://127.0.0.1:${address.port}`
+
+  async function login(password) {
+    return fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: '17', password }),
+    })
+  }
+
+  const firstLogin = await login('2008')
+  assert.equal(firstLogin.status, 200)
+  const firstAccount = await firstLogin.json()
+  assert.equal(firstAccount.account.id, '17')
+  assert.match(firstLogin.headers.get('set-cookie'), /Max-Age=43200/)
+  const firstCookie = firstLogin.headers.get('set-cookie').split(';')[0]
+
+  const secondLogin = await login('2008')
+  assert.equal(secondLogin.status, 200)
+  const secondCookie = secondLogin.headers.get('set-cookie').split(';')[0]
+  for (const cookie of [firstCookie, secondCookie]) {
+    const session = await fetch(`${baseUrl}/api/auth/me`, { headers: { cookie } })
+    assert.equal(session.status, 200)
+    assert.equal((await session.json()).account.id, '17')
+  }
+
+  const incorrectPassword = await login('2009')
+  assert.equal(incorrectPassword.status, 400)
+  assert.equal(incorrectPassword.headers.get('set-cookie'), null)
+})
+
 test('allows an authenticated player to transfer a browser to another account', async (context) => {
   const server = createMosswingServer({ port: 0, authDatabasePath: ':memory:' })
   const address = await server.start()

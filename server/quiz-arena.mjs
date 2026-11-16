@@ -1,3 +1,5 @@
+import { QUIZ_TOPIC_CATEGORIES, QUIZ_TOPIC_QUESTIONS } from '../shared/quiz-questions.mjs'
+
 const QUESTION_TIME_MS = 15_000
 const REVEAL_TIME_MS = 5000
 const QUESTION_COUNT = 15
@@ -38,6 +40,7 @@ const KNOWLEDGE_QUESTIONS = [
   { prompt: 'Qui a écrit « Germinal » ?', correct: 'Émile Zola', wrong: ['Stendhal', 'Victor Hugo', 'Balzac'], category: 'Littérature' },
   { prompt: 'Qui a écrit « Le Rouge et le Noir » ?', correct: 'Stendhal', wrong: ['Émile Zola', 'Camus', 'Flaubert'], category: 'Littérature' },
   { prompt: 'Qui a chanté « Waka Waka » pour la Coupe du monde 2010 ?', correct: 'Shakira', wrong: ['Beyoncé', 'Jennifer Lopez', 'Rihanna'], category: 'Artistes' },
+  ...QUIZ_TOPIC_QUESTIONS,
 ]
 
 function randomSource(seed) {
@@ -110,8 +113,20 @@ function createNumericQuestion(random, level) {
   return { prompt, category, options, correctIndex: options.indexOf(formatNumber(correct)) }
 }
 
-function createQuestion(random, level) {
-  if (random() < 0.45) {
+function createQuestion(random, level, requiredCategory = null) {
+  if (requiredCategory) {
+    const categoryQuestions = QUIZ_TOPIC_QUESTIONS.filter((question) => question.category === requiredCategory)
+    const source = categoryQuestions[Math.floor(random() * categoryQuestions.length)]
+    const options = shuffle([source.correct, ...source.wrong], random)
+    return {
+      prompt: source.prompt,
+      category: source.category,
+      options,
+      correctIndex: options.indexOf(source.correct),
+    }
+  }
+
+  if (random() < 0.25) {
     return createNumericQuestion(random, level)
   }
 
@@ -141,7 +156,9 @@ function finishMatch(state) {
 
 export function createQuizArenaMatch(seed, now = Date.now()) {
   const random = randomSource(seed)
-  const questions = Array.from({ length: QUESTION_COUNT }, (_, index) => createQuestion(random, index))
+  const topicOrder = shuffle(QUIZ_TOPIC_CATEGORIES, random)
+  const questions = Array.from({ length: QUESTION_COUNT }, (_, index) =>
+    createQuestion(random, index, topicOrder[index] ?? null))
   return {
     status: 'playing',
     phase: 'question',
@@ -176,8 +193,6 @@ export function quizArenaPlayerSnapshot(state, slot, now = Date.now()) {
     scores: [...state.scores],
     jokers: [...state.jokers],
     submitted: [...state.submitted],
-    answers: state.phase === 'reveal' || state.phase === 'finished' ? [...state.answers] : [null, null],
-    results: state.phase === 'reveal' || state.phase === 'finished' ? [...state.results] : null,
     eliminated: [...state.eliminated[slot]],
     roundRemainingMs: state.phase === 'question' ? Math.max(0, state.roundDeadline - now) : 0,
     revealRemainingMs: state.phase === 'reveal' ? Math.max(0, state.revealEndsAt - now) : 0,

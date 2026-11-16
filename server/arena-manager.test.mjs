@@ -65,10 +65,10 @@ test('creates and joins rooms for every supported arena game, including public C
 
   const games = [
     'tic-tac-toe', 'ping-pong', 'basketball-stars', 'cannon-duel', 'ball-rush',
-    'football-19', 'head-football', 'tap-tape-arena', 'memo-5x5', 'word-search', 'dictation-duel', 'quiz-arena', 'forest-bridge', 'damned-maze', 'princess-race',
+    'football-19', 'head-football', 'striker-3d', 'tap-tape-arena', 'memo-5x5', 'word-search', 'dictation-duel', 'quiz-arena', 'logo-quiz', 'forest-bridge', 'damned-maze', 'princess-race',
     'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade',
     'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'ghasaq', 'counter-siege', 'dashbot',
-    'piaf-plume', 'lave-montante', 'mirror-run',
+    'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono',
   ]
   for (const game of games) {
     const host = await connect()
@@ -168,6 +168,136 @@ test('creates and joins rooms for every supported arena game, including public C
   }
 })
 
+test('relays Striker 3D inputs and confirms the result with both players', async (context) => {
+  const { first, second } = await setup(context, 'striker-3d')
+  const firstStarted = waitFor(first, 'arena:state', (room) => room.phase === 'running')
+  const secondStarted = waitFor(second, 'arena:state', (room) => room.phase === 'running')
+  await emitAck(first, 'arena:room:ready', { ready: true })
+  await emitAck(second, 'arena:room:ready', { ready: true })
+  await Promise.all([firstStarted, secondStarted])
+
+  const firstTeamState = waitFor(first, 'arena:state',
+    (room) => room.gameState.teamSelections?.[0] === 'ARGENTINA')
+  const firstTeamChoice = await emitAck(first, 'arena:game:action', {
+    type: 'striker-3d:team-select',
+    team: 'ARGENTINA',
+  })
+  assert.equal(firstTeamChoice.ok, true)
+  await firstTeamState
+  const invalidTeamChoice = await emitAck(second, 'arena:game:action', {
+    type: 'striker-3d:team-select',
+    team: 'UNKNOWN',
+  })
+  assert.equal(invalidTeamChoice.ok, false)
+  const bothTeamState = waitFor(second, 'arena:state',
+    (room) => room.gameState.teamSelections?.[0] === 'ARGENTINA' &&
+      room.gameState.teamSelections?.[1] === 'SPAIN')
+  const secondTeamChoice = await emitAck(second, 'arena:game:action', {
+    type: 'striker-3d:team-select',
+    team: 'SPAIN',
+  })
+  assert.equal(secondTeamChoice.ok, true)
+  await bothTeamState
+
+  const relayed = waitFor(second, 'arena:striker-3d:input')
+  const command = await emitAck(first, 'arena:game:action', {
+    type: 'striker-3d:input',
+    input: {
+      move: { x: 2, y: -0.5 },
+      sprint: true,
+      shoot: { pressed: true, heldSecs: 0.3 },
+      pause: { pressed: true },
+    },
+  })
+  assert.equal(command.ok, true)
+  const received = await relayed
+  assert.equal(received.slot, 0)
+  assert.deepEqual(received.input.move, { x: 1, y: -0.5 })
+  assert.equal(received.input.sprint, true)
+  assert.equal(received.input.pause.pressed, true)
+
+  const finishedState = waitFor(first, 'arena:state', (room) => room.phase === 'finished')
+  const finished = await emitAck(first, 'arena:game:action', {
+    type: 'striker-3d:finished',
+    scores: [2, 1],
+  })
+  assert.equal(finished.ok, true)
+  const guestFinished = await emitAck(second, 'arena:game:action', {
+    type: 'striker-3d:finished',
+    scores: [2, 1],
+  })
+  assert.equal(guestFinished.ok, true)
+  const result = await finishedState
+  assert.deepEqual(result.gameState.scores, [2, 1])
+  assert.equal(result.gameState.resultStatus, 'verified')
+  assert.equal(result.winnerSlot, 0)
+})
+
+test('keeps Striker 3D rooms free and treats mismatched client results as unconfirmed', async (context) => {
+  const server = createMosswingServer({ port: 0, countdownMs: 20 })
+  const address = await server.start()
+  const sockets = []
+  context.after(async () => {
+    sockets.forEach((socket) => socket.disconnect())
+    await server.stop()
+  })
+  async function connect() {
+    const socket = createSocket(`http://127.0.0.1:${address.port}`, { transports: ['websocket'], reconnection: false })
+    sockets.push(socket)
+    await once(socket, 'connect')
+    return socket
+  }
+
+  const host = await connect()
+  const rejectedStake = await emitAck(host, 'arena:room:create', {
+    game: 'striker-3d',
+    name: 'Hôte',
+    stake: 25,
+  })
+  assert.equal(rejectedStake.ok, false)
+
+  const guest = await connect()
+  const created = await emitAck(host, 'arena:room:create', {
+    game: 'striker-3d',
+    name: 'Hôte',
+    stake: 0,
+    isPublic: true,
+  })
+  assert.equal(created.ok, true)
+  const joined = await emitAck(guest, 'arena:room:join', {
+    game: 'striker-3d',
+    code: created.code,
+    name: 'Invité',
+    stake: 0,
+  })
+  assert.equal(joined.ok, true)
+
+  const hostStarted = waitFor(host, 'arena:state', (room) => room.phase === 'running')
+  const guestStarted = waitFor(guest, 'arena:state', (room) => room.phase === 'running')
+  await Promise.all([
+    emitAck(host, 'arena:room:ready', { ready: true }),
+    emitAck(guest, 'arena:room:ready', { ready: true }),
+  ])
+  await Promise.all([hostStarted, guestStarted])
+
+  const hostReport = await emitAck(host, 'arena:game:action', {
+    type: 'striker-3d:finished',
+    scores: [4, 1],
+  })
+  assert.equal(hostReport.ok, true)
+  const finishedState = waitFor(host, 'arena:state', (room) => room.phase === 'finished')
+  const guestReport = await emitAck(guest, 'arena:game:action', {
+    type: 'striker-3d:finished',
+    scores: [1, 4],
+  })
+  assert.equal(guestReport.ok, true)
+  const result = await finishedState
+  assert.equal(result.winnerSlot, null)
+  assert.equal(result.stake, 0)
+  assert.equal(result.gameState.scores, null)
+  assert.equal(result.gameState.resultStatus, 'disputed')
+})
+
 test('runs Quiz Arena as an online duel with private jokers and server-checked answers', async (context) => {
   const { server, first, second, created } = await setup(context, 'quiz-arena')
   const firstStarted = waitFor(first, 'arena:state', (state) => state.game === 'quiz-arena' && state.phase === 'running')
@@ -196,23 +326,88 @@ test('runs Quiz Arena as an online duel with private jokers and server-checked a
     && next.gameState?.phase === 'question')
   assert.equal((await emitAck(first, 'arena:game:action', { type: 'quiz:answer', answer: correctIndex })).ok, true)
   const waitingState = await hostWaiting
-  assert.deepEqual(waitingState.gameState.answers, [null, null])
-  assert.deepEqual(waitingState.gameState.results, null)
+  assert.equal('answers' in waitingState.gameState, false)
+  assert.equal('results' in waitingState.gameState, false)
 
   const firstReveal = waitFor(first, 'arena:state', (next) => next.gameState?.phase === 'reveal')
   const secondReveal = waitFor(second, 'arena:state', (next) => next.gameState?.phase === 'reveal')
   assert.equal((await emitAck(second, 'arena:game:action', { type: 'quiz:answer', answer: wrongIndex })).ok, true)
   const secondWaiting = await waitFor(second, 'arena:state', (next) => next.gameState?.submitted?.[1] === true
     && next.gameState?.phase === 'question')
-  assert.deepEqual(secondWaiting.gameState.answers, [null, null])
-  assert.deepEqual(secondWaiting.gameState.results, null)
+  assert.equal('answers' in secondWaiting.gameState, false)
+  assert.equal('results' in secondWaiting.gameState, false)
   assert.deepEqual(state.scores, [0, 0])
   state.roundDeadline = Date.now()
   const [firstResult, secondResult] = await Promise.all([firstReveal, secondReveal])
   assert.ok(firstResult.gameState.revealRemainingMs <= 5000 && firstResult.gameState.revealRemainingMs > 4800)
   assert.equal(firstResult.gameState.question.correctIndex, correctIndex)
   assert.deepEqual(firstResult.gameState.scores, [100, 0])
-  assert.deepEqual(secondResult.gameState.results, [true, false])
+  assert.equal('answers' in firstResult.gameState, false)
+  assert.equal('answers' in secondResult.gameState, false)
+  assert.equal('results' in firstResult.gameState, false)
+  assert.equal('results' in secondResult.gameState, false)
+})
+
+test('runs Logo Quiz in a timed online duel with private answer feedback', async (context) => {
+  const { server, first, second, created } = await setup(context, 'logo-quiz')
+  const firstStarted = waitFor(first, 'arena:state', (state) => state.game === 'logo-quiz' && state.phase === 'running')
+  const secondStarted = waitFor(second, 'arena:state', (state) => state.game === 'logo-quiz' && state.phase === 'running')
+  await Promise.all([
+    emitAck(first, 'arena:room:ready', { ready: true }),
+    emitAck(second, 'arena:room:ready', { ready: true }),
+  ])
+  const [firstRoom, secondRoom] = await Promise.all([firstStarted, secondStarted])
+  assert.ok(firstRoom.gameState.logoQuiz.roundRemainingMs <= 15_000 && firstRoom.gameState.logoQuiz.roundRemainingMs > 14_000)
+  assert.equal(firstRoom.gameState.logoQuiz.question.logoId, secondRoom.gameState.logoQuiz.question.logoId)
+  assert.equal('answer' in firstRoom.gameState.logoQuiz.question, false)
+
+  const match = server.arenaRooms.get(created.code).gameState
+  const correctAnswer = match.questions[0].answer
+  const hostFeedback = waitFor(first, 'arena:state', (state) => state.gameState?.logoQuiz?.answerResult === 'correct'
+    && state.gameState?.logoQuiz?.phase === 'question')
+  const guestViewUpdate = waitFor(second, 'arena:state', (state) => state.gameState?.logoQuiz?.submitted?.[0] === true
+    && state.gameState?.logoQuiz?.phase === 'question')
+  assert.equal((await emitAck(first, 'arena:game:action', {
+    type: 'logo-quiz:answer',
+    answer: correctAnswer,
+  })).ok, true)
+  const [hostAnswerView, guestView] = await Promise.all([hostFeedback, guestViewUpdate])
+  assert.equal(hostAnswerView.gameState.logoQuiz.answerResult, 'correct')
+  assert.equal(guestView.gameState.logoQuiz.answerResult, null)
+  assert.equal('answer' in guestView.gameState.logoQuiz.question, false)
+
+  const firstReveal = waitFor(first, 'arena:state', (state) => state.gameState?.logoQuiz?.phase === 'reveal')
+  const secondReveal = waitFor(second, 'arena:state', (state) => state.gameState?.logoQuiz?.phase === 'reveal')
+  assert.equal((await emitAck(second, 'arena:game:action', {
+    type: 'logo-quiz:answer',
+    answer: 'incorrect',
+  })).ok, true)
+  const [hostResult, guestResult] = await Promise.all([firstReveal, secondReveal])
+  assert.equal(hostResult.gameState.logoQuiz.question.answer, correctAnswer)
+  assert.equal(hostResult.gameState.logoQuiz.answerResult, 'correct')
+  assert.equal(guestResult.gameState.logoQuiz.answerResult, 'wrong')
+  assert.equal(hostResult.gameState.logoQuiz.scores[0] > 0, true)
+  assert.equal(hostResult.gameState.logoQuiz.scores[1], 0)
+})
+
+test('finishes Logo Quiz from its authoritative match state', async (context) => {
+  const { server, first, second, created } = await setup(context, 'logo-quiz')
+  const firstStarted = waitFor(first, 'arena:state', (state) => state.game === 'logo-quiz' && state.phase === 'running')
+  await Promise.all([
+    emitAck(first, 'arena:room:ready', { ready: true }),
+    emitAck(second, 'arena:room:ready', { ready: true }),
+  ])
+  await firstStarted
+
+  const firstFinished = waitFor(first, 'arena:state', (state) => state.phase === 'finished')
+  const secondFinished = waitFor(second, 'arena:state', (state) => state.phase === 'finished')
+  const match = server.arenaRooms.get(created.code).gameState
+  match.status = 'finished'
+  match.winner = 1
+
+  const [firstResult, secondResult] = await Promise.all([firstFinished, secondFinished])
+  assert.equal(firstResult.winnerSlot, 1)
+  assert.equal(secondResult.winnerSlot, 1)
 })
 
 test('runs the three supplied games in free online score races', async (context) => {
@@ -256,7 +451,69 @@ test('runs the three supplied games in free online score races', async (context)
   }
 })
 
-test('lists free Lave Montante and Mirror Run rooms for public matchmaking', async (context) => {
+test('runs Cube 2×2 Chrono in a free online room and synchronizes both move histories', async (context) => {
+  const { server, first, second, created } = await setup(context, 'cube-2x2-chrono', 15)
+  const firstStarted = waitFor(first, 'arena:state', (state) => state.game === 'cube-2x2-chrono' && state.phase === 'running')
+  const secondStarted = waitFor(second, 'arena:state', (state) => state.game === 'cube-2x2-chrono' && state.phase === 'running')
+  await Promise.all([
+    emitAck(first, 'arena:room:ready', { ready: true }),
+    emitAck(second, 'arena:room:ready', { ready: true }),
+  ])
+  const [firstRoom, secondRoom] = await Promise.all([firstStarted, secondStarted])
+  assert.equal(firstRoom.stake, 0)
+  assert.equal(firstRoom.gameState.status, 'playing')
+  assert.ok(Number.isSafeInteger(firstRoom.seed))
+
+  const firstMove = ['R']
+  const firstUpdate = waitFor(second, 'arena:state', (state) => state.gameState?.positions?.[0]?.moves?.length === 1)
+  assert.equal((await emitAck(first, 'arena:input', {
+    input: {
+      progress: 1,
+      score: 1,
+      finished: false,
+      position: {
+        x: 1, y: 1, z: 0, moves: firstMove, solved: false,
+        view: { theta: 1.5, phi: 1.1, zoom: 1.2 },
+      },
+    },
+  })).ok, true)
+  const synchronized = await firstUpdate
+  assert.deepEqual(synchronized.gameState.positions[0].moves, firstMove)
+  assert.deepEqual(synchronized.gameState.positions[0].view, { theta: 1.5, phi: 1.1, zoom: 1.2 })
+
+  const firstFinished = waitFor(first, 'arena:state', (state) => state.phase === 'finished')
+  assert.equal((await emitAck(first, 'arena:input', {
+    input: {
+      progress: 100,
+      score: 2,
+      finished: true,
+      position: { x: 2, y: 2, z: 0, moves: ['R', "U'"], solved: true },
+    },
+  })).ok, true)
+  assert.equal((await emitAck(second, 'arena:input', {
+    input: {
+      progress: 1,
+      score: 1,
+      finished: false,
+      position: { x: 1, y: 1, z: 0, moves: ['F'], solved: false },
+    },
+  })).ok, true)
+  assert.equal((await emitAck(second, 'arena:input', {
+    input: {
+      progress: 100,
+      score: 2,
+      finished: true,
+      position: { x: 2, y: 2, z: 0, moves: ['F', 'B'], solved: true },
+    },
+  })).ok, true)
+  const finished = await firstFinished
+  assert.equal(finished.gameState.winner, 0)
+  assert.deepEqual(finished.gameState.scores, [2, 2])
+  assert.equal(server.arenaRooms.get(created.code).winnerSlot, 0)
+  assert.equal(secondRoom.game, 'cube-2x2-chrono')
+})
+
+test('lists free Lave Montante, Mirror Run, and Cube 2×2 Chrono rooms for public matchmaking', async (context) => {
   const server = createMosswingServer({ port: 0 })
   const address = await server.start()
   const sockets = []
@@ -271,7 +528,7 @@ test('lists free Lave Montante and Mirror Run rooms for public matchmaking', asy
     return socket
   }
 
-  for (const game of ['lave-montante', 'mirror-run']) {
+  for (const game of ['lave-montante', 'mirror-run', 'cube-2x2-chrono']) {
     const host = await connect()
     const guest = await connect()
     if (game === 'lave-montante') {

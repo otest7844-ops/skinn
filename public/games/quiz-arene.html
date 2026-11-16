@@ -15,7 +15,7 @@ html,body{height:100%;margin:0;background:#050b2e;color:#fff;font-family:"Trebuc
 #hp b{position:absolute;right:-8px;top:-10px;background:#e8213a;color:#fff;border-radius:9px;width:22px;height:22px;font-size:14px;display:grid;place-items:center}
 #card{margin-top:30px;position:relative;z-index:1;flex:1 0 auto;min-height:200px;background:#fdf6ec;border:9px solid #1b5cf0;border-radius:38px;box-shadow:0 8px 0 #1237b8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px 40px;color:#1c1a6b;text-align:center}
 #tab{position:absolute;top:-26px;left:9%;right:9%;background:linear-gradient(#ffb21a,#f28a00);border-radius:18px;height:38px;border:3px solid #f5b400;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;text-shadow:0 2px 0 #b36a00}#big{font-size:clamp(46px,13vw,66px);font-weight:900;line-height:1;color:#2fbf4a;margin-bottom:6px;text-shadow:0 5px 0 #d8d0bf}
-#qt{font-size:clamp(19px,5.4vw,27px);line-height:1.2;font-weight:900}
+#qt{width:100%;min-height:84px;display:grid;place-items:center;border:3px solid #285de7;border-radius:20px;background:linear-gradient(145deg,#fffefa,#fff6e8);box-shadow:inset 0 0 0 3px rgba(40,93,231,.1),0 4px 0 #d9e3ff;padding:14px 10px;font-size:clamp(19px,5.4vw,27px);line-height:1.2;font-weight:900}
 #tm{position:absolute;left:24px;right:24px;top:16px;height:12px;background:#e6dcc8;border-radius:4px;overflow:hidden}
 #tm i{display:block;height:100%;width:100%;background:#2fbf4a}
 #dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:5px}
@@ -26,10 +26,10 @@ html,body{height:100%;margin:0;background:#050b2e;color:#fff;font-family:"Trebuc
 .a{height:clamp(46px,7dvh,56px);border-radius:34px;border:4px solid #1b46d6;background:linear-gradient(#5b97ff,#2656e8 60%,#1d46c8);box-shadow:0 5px 0 #14308f;color:#fff;font:inherit;font-size:clamp(16px,4.6vw,23px);display:flex;align-items:center;gap:12px;padding:0 20px;text-align:left}
 .a span{color:#ffd400;font-size:1.25em;font-weight:900}
 .a.sel{background:linear-gradient(#ffd24a,#f28a00);border-color:#b36a00;box-shadow:0 5px 0 #7a4600}
-.tgs{margin-left:auto;display:flex;align-items:center;height:auto;gap:6px;text-decoration:none}.tg{font-style:normal;font-size:12px;line-height:1.1;padding:4px 9px;border-radius:10px;color:#fff;align-self:center;display:inline-block}.tg.y{background:#ffd400;color:#1c1a6b}.tg.ad{background:#8b3dff}
-#vs{z-index:1;display:flex;gap:10px;margin-top:8px;flex:0 0 auto}#vs div{flex:1;border-radius:16px;padding:5px 6px;font-size:clamp(16px,4.6vw,21px);text-align:center;border:3px solid rgba(255,255,255,.35)}#vs .m{background:#ffd400;color:#1c1a6b}#vs .o{background:#8b3dff;color:#fff}
+.a:disabled{opacity:1}
+#vs{z-index:1;display:flex;gap:10px;margin-top:8px;flex:0 0 auto}#vs div{display:flex;flex:1;align-items:center;justify-content:space-between;gap:6px;border-radius:16px;padding:6px 9px;font-size:clamp(14px,4vw,18px);text-align:center;border:3px solid}#vs .m{border-color:#f0ad00;background:#ffd400;color:#1c1a6b}#vs .o{border-color:#7431dc;background:#8b3dff;color:#fff}#vs b{min-width:40px;border-radius:9px;background:rgba(255,255,255,.85);padding:3px 6px;color:#17133f}
 .a.ok{background:linear-gradient(#5be07a,#1f9d3c);border-color:#17843a}
-.a.ko{background:linear-gradient(#ff7a7a,#d3202f);border-color:#a5121f}
+.a.ko{background:linear-gradient(#ff7a7a,#d3202f);border-color:#a5121f;box-shadow:0 5px 0 #76101a}
 .a.off{opacity:.12;pointer-events:none}
 #jk{z-index:1;display:flex;justify-content:center;align-items:center;gap:26px;margin-top:8px;padding:0 6px}
 .j{width:clamp(54px,16vw,72px);aspect-ratio:1;border-radius:50%;border:5px solid #f5a300;background:radial-gradient(circle at 35% 30%,#6aa4ff,#1f4fe0);color:#fff;font-size:28px;font-weight:900;box-shadow:0 4px 0 #b36a00}
@@ -47,7 +47,31 @@ html,body{height:100%;margin:0;background:#050b2e;color:#fff;font-family:"Trebuc
 <div id="jk"><button class="j" id="j1">⚡<b id="jn">3</b></button><button class="j" id="j4">↻</button></div>
 <div id="ov"><h1>QUIZ ARÈNE</h1><p id="ovt"></p><button class="go" id="go">Jouer</button></div>
 </div>
-<script>
+<script type="module">
+const QUIZ_TOPIC_CATEGORIES=["Culture générale","Langues","Musique","Histoire","Icônes","Cinéma","Animaux"];
+const QUIZ_TOPIC_QUESTIONS=[
+{prompt:"Quel est le plus grand continent ?",correct:"L’Asie",wrong:["L’Afrique","L’Europe","L’Amérique du Sud"],category:"Culture générale"},
+{prompt:"Dans quel pays se trouve le Machu Picchu ?",correct:"Le Pérou",wrong:["Le Chili","La Bolivie","L’Équateur"],category:"Culture générale"},
+{prompt:"Quelle ville est la capitale du Portugal ?",correct:"Lisbonne",wrong:["Porto","Madrid","Séville"],category:"Culture générale"},
+{prompt:"Quelle langue est principalement parlée au Mexique ?",correct:"L’espagnol",wrong:["Le portugais","Le français","L’italien"],category:"Langues"},
+{prompt:"Quel est le féminin du mot « acteur » ?",correct:"Actrice",wrong:["Acteuse","Acteure","Acteurse"],category:"Langues"},
+{prompt:"Quel est le pluriel correct de « journal » ?",correct:"Journaux",wrong:["Journals","Journalx","Journales"],category:"Langues"},
+{prompt:"Quel groupe suédois a chanté « Dancing Queen » ?",correct:"ABBA",wrong:["Roxette","Ace of Base","Europe"],category:"Musique"},
+{prompt:"Combien de cordes possède généralement une guitare classique ?",correct:"6",wrong:["4","5","8"],category:"Musique"},
+{prompt:"Quel instrument joue principalement Yo-Yo Ma ?",correct:"Le violoncelle",wrong:["La trompette","La harpe","Le hautbois"],category:"Musique"},
+{prompt:"Quelle reine d’Égypte antique était liée à Jules César et Marc Antoine ?",correct:"Cléopâtre",wrong:["Néfertiti","Hatchepsout","Bérénice"],category:"Histoire"},
+{prompt:"Qui fut le premier président des États-Unis ?",correct:"George Washington",wrong:["Abraham Lincoln","Thomas Jefferson","John Adams"],category:"Histoire"},
+{prompt:"Quelle scientifique fut la première femme à recevoir un prix Nobel ?",correct:"Marie Curie",wrong:["Ada Lovelace","Rosalind Franklin","Lise Meitner"],category:"Histoire"},
+{prompt:"Que représente l’icône ☎ ?",correct:"Un téléphone",wrong:["Une télévision","Un ordinateur","Une radio"],category:"Icônes"},
+{prompt:"Que signifie le panneau octogonal 🛑 ?",correct:"Arrêt obligatoire",wrong:["Sens unique","Stationnement autorisé","Passage piéton"],category:"Icônes"},
+{prompt:"Quel objet représente généralement l’icône 🌡 ?",correct:"Un thermomètre",wrong:["Une boussole","Une horloge","Un télescope"],category:"Icônes"},
+{prompt:"Qui a réalisé le film d’animation « Le Voyage de Chihiro » ?",correct:"Hayao Miyazaki",wrong:["Isao Takahata","Makoto Shinkai","Mamoru Hosoda"],category:"Cinéma"},
+{prompt:"Quel personnage porte un sabre laser rouge dans « Star Wars » ?",correct:"Dark Vador",wrong:["Han Solo","Luke Skywalker","Obi-Wan Kenobi"],category:"Cinéma"},
+{prompt:"Quel est le prénom du jeune sorcier de la saga créée par J. K. Rowling ?",correct:"Harry",wrong:["Ron","Neville","Drago"],category:"Cinéma"},
+{prompt:"Quel animal porte son petit dans une poche ventrale ?",correct:"Le kangourou",wrong:["Le panda","Le loup","Le zèbre"],category:"Animaux"},
+{prompt:"Quel oiseau doit sa couleur rose à son alimentation ?",correct:"Le flamant rose",wrong:["Le pélican","La cigogne","Le héron"],category:"Animaux"},
+{prompt:"Quel grand mammifère vit dans les régions arctiques ?",correct:"L’ours polaire",wrong:["Le panda géant","Le koala","Le gorille"],category:"Animaux"},
+];
 const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>n.toLocaleString("fr-FR"),$=id=>document.getElementById(id);
 function nw(c){const s=new Set(),sw=+String(c).split("").reverse().join("");if(sw!==c&&c>=10)s.add(sw);
@@ -103,30 +127,31 @@ const ACT=[["Quel pays a remporté la Coupe du monde 2026 ?","L’Espagne","L’
 KN.push(()=>{const h=pick(ART);return{q:h[0],c:h[1],w:h.slice(2),cat:"Artistes"}},()=>{const h=pick(ART);return{q:h[0],c:h[1],w:h.slice(2),cat:"Artistes"}},()=>{const h=pick(ACT);return{q:h[0],c:h[1],w:h.slice(2),cat:"Actualité"}},()=>{const h=pick(ACT);return{q:h[0],c:h[1],w:h.slice(2),cat:"Actualité"}});
 // ---- État
 let st={},used=new Set(),voice=true,speaking=false,busy=true;
-function nextQ(){for(let k=0;k<60;k++){const o=Math.random()<.55?pick(KN)():pick(GN)(st.i||0);if(!used.has(o.q)){used.add(o.q);return o}}return pick(GN)(0)}
+function topicQuestion(category){const list=QUIZ_TOPIC_QUESTIONS.filter(x=>x.category===category),q=pick(list);return{q:q.prompt,c:q.correct,w:q.wrong,cat:q.category}}
+function nextQ(){if(st.i<st.topics.length){const o=topicQuestion(st.topics[st.i]);used.add(o.q);return o}for(let k=0;k<60;k++){const o=Math.random()<.55?pick(KN)():pick(GN)(st.i||0);if(!used.has(o.q)){used.add(o.q);return o}}return pick(GN)(0)}
 function say(){}
 let AC;function sw(a,b,d,ty="sine",v=.15){if(!voice)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
 const SFX={ok(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,"triangle",.18),i*70))},ko(){sw(300,80,.6,"sawtooth",.2)},jk(){sw(300,1500,.35,"square",.1);setTimeout(()=>sw(1500,600,.2,"sine",.12),200)},tick(){tone(1000,.05,"square",.06)},clk(){tone(700,.04,"square",.08)},nq(){sw(200,600,.12,"sine",.06)},go(){[392,523,659].forEach((f,i)=>setTimeout(()=>tone(f,.15,"triangle",.15),i*110))},win(){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle",.18),i*120))},lose(){[400,330,260,200].forEach((f,i)=>setTimeout(()=>tone(f,.3,"sawtooth",.15),i*180))}};
 function tone(f,d,ty="sine",v=.15){if(!voice)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function dots(){$("dots").innerHTML=Array.from({length:15},(_,k)=>`<i class="${st.res[k]||(k===st.i?"n":"")}"></i>`).join("")}
 function score(){$("lv").textContent=`Vous ${st.me} · Adv. ${st.ad}`}
-function newGame(){SFX.go();st={i:0,me:0,ad:0,j:3,res:[],tm:null};used.clear();$("ov").style.display="none";$("j1").classList.remove("u");$("jn").textContent=3;score();show()}
-function mark(){const L="ABCD";[...document.querySelectorAll(".a")].forEach((b,k)=>{b.classList.toggle("sel",k===st.pc&&!st.rv);b.querySelector(".tgs").innerHTML=(k===st.pc?'<em class="tg y">VOUS</em>':"")+(k===st.oc?'<em class="tg ad">ADV.</em>':"")});const r=c=>st.rv?(st.o[c]===st.q.c?" ✔":" ✘"):"";$("vs").innerHTML=`<div class="m">Vous : ${st.pc>=0?L[st.pc]+r(st.pc):"?"}</div><div class="o">Adverse : ${st.oc>=0?L[st.oc]+r(st.oc):"réfléchit…"}</div>`}
-function pk(k){if(busy)return;st.pc=k;SFX.clk();mark()}
+function newGame(){SFX.go();st={i:0,me:0,ad:0,j:3,res:[],tm:null,topics:sh([...QUIZ_TOPIC_CATEGORIES])};used.clear();$("ov").style.display="none";$("j1").classList.remove("u");$("jn").textContent=3;score();show()}
+function mark(){[...document.querySelectorAll(".a")].forEach((b,k)=>b.classList.toggle("sel",k===st.pc&&!st.rv));$("j1").classList.toggle("u",st.pc>=0||st.j<1);$("vs").innerHTML=`<div class="m"><span>Vous</span><b>${st.me}</b></div><div class="o"><span>Adversaire</span><b>${st.ad}</b></div>`}
+function pk(k){if(busy||st.pc>=0)return;st.pc=k;document.querySelectorAll(".a").forEach(b=>b.disabled=true);SFX.clk();mark()}
 function show(){SFX.nq();st.q=nextQ();const o=sh([st.q.c,...st.q.w]);st.o=o;busy=false;st.rv=0;st.pc=-1;st.oc=-1;$("qt").textContent=st.q.q;$("tab").textContent=st.q.cat+" · "+(st.i+1)+"/15";
- $("ans").innerHTML=o.map((t,k)=>`<button class="a" data-k="${k}"><span>${"ABCD"[k]}:</span>${t}<u class="tgs"></u></button>`).join("");
+ $("ans").innerHTML=o.map((t,k)=>`<button class="a" data-k="${k}"><span>${"ABCD"[k]}:</span>${t}</button>`).join("");
  [...document.querySelectorAll(".a")].forEach(b=>b.onclick=()=>pk(+b.dataset.k));dots();mark();
  const ci=o.indexOf(st.q.c),oT=1.5+Math.random()*10,oc=Math.random()<.55+st.i*.01?ci:pick([0,1,2,3].filter(x=>x!==ci));
  clearInterval(st.tm);const t0=performance.now();st.lb=0;$("big").textContent=15;
  st.tm=setInterval(()=>{const e=(performance.now()-t0)/1000;st.t=Math.max(0,15-e);if(st.oc<0&&e>=oT){st.oc=oc;SFX.clk();mark()}const lo=st.t<=5,c=Math.ceil(st.t);$("tm").firstChild.style.width=st.t/15*100+"%";$("tm").firstChild.style.background=lo?"#e8213a":"#2fbf4a";$("big").style.color=lo?"#e8213a":"#2fbf4a";$("big").textContent=c;if(c!==st.lb&&c>0){st.lb=c;lo?tone(900,.1,"square",.1):SFX.tick()}if(st.t<=0){clearInterval(st.tm);reveal()}},50)}
-function reveal(){busy=true;st.rv=1;clearInterval(st.tm);const bs=[...document.querySelectorAll(".a")],ci=st.o.indexOf(st.q.c);bs.forEach(b=>b.classList.remove("off"));bs[ci].classList.add("ok");[st.pc,st.oc].forEach(x=>{if(x>=0&&x!==ci)bs[x].classList.add("ko")});
+function reveal(){busy=true;st.rv=1;clearInterval(st.tm);const bs=[...document.querySelectorAll(".a")],ci=st.o.indexOf(st.q.c);bs.forEach(b=>b.classList.remove("off","sel","ko"));bs[ci].classList.add("ok");if(st.pc>=0&&st.pc!==ci)bs[st.pc].classList.add("ko");
  const a=st.pc===ci,b=st.oc===ci;if(a)st.me+=100;if(b)st.ad+=100;st.res[st.i]=a?"g":"r";score();mark();$("tm").firstChild.style.width="0%";$("big").textContent=a?"✔":"✘";$("big").style.color=a?"#2fbf4a":"#e8213a";a?SFX.ok():SFX.ko();dots();
  setTimeout(()=>{st.i++;if(st.i>=15)end();else show()},2400)}
 function end(){const w=st.me>st.ad,e=st.me===st.ad;w?SFX.win():SFX.lose();$("ov").style.display="flex";$("ov").querySelector("h1").textContent=w?"VICTOIRE !":e?"ÉGALITÉ":"DÉFAITE";$("ovt").textContent=`Vous : ${st.me} points · Adversaire : ${st.ad} points`;$("go").textContent="Rejouer"}
-function joker(){if(busy||st.j<1)return;const bs=[...document.querySelectorAll(".a")],ci=st.o.indexOf(st.q.c),w=sh([0,1,2,3].filter(x=>x!==ci&&!bs[x].classList.contains("off")));if(w.length<2)return;st.j--;$("jn").textContent=st.j;if(!st.j)$("j1").classList.add("u");SFX.jk();w.slice(0,2).forEach(x=>bs[x].classList.add("off"));if(st.pc>=0&&bs[st.pc].classList.contains("off"))st.pc=-1;mark()}
+function joker(){if(busy||st.pc>=0||st.j<1)return;const bs=[...document.querySelectorAll(".a")],ci=st.o.indexOf(st.q.c),w=sh([0,1,2,3].filter(x=>x!==ci&&!bs[x].classList.contains("off")));if(w.length<2)return;st.j--;$("jn").textContent=st.j;if(!st.j)$("j1").classList.add("u");SFX.jk();w.slice(0,2).forEach(x=>bs[x].classList.add("off"));mark()}
 $("j1").onclick=joker;$("j4").onclick=()=>{clearInterval(st.tm);newGame()};
 $("go").onclick=newGame;$("bk").onclick=()=>{clearInterval(st.tm);parent.postMessage({type:"quiz-arena:close"},location.origin)};
 $("vc").onclick=()=>{voice=!voice;$("vc").textContent=voice?"🔊":"🔇"};
-$("ovt").textContent=`Plus de 50 000 questions uniques (≈ ${fmt(NUMSPACE)} combinaisons de calcul, logique, géographie, sciences, artistes, actualité, culture piège). Duel contre un adversaire : 15 s par question, révélation à la fin du chrono, 3 jokers (−2 choix).`;
+$("ovt").textContent=`Chaque partie mélange culture générale, langues, musique, histoire, icônes, cinéma, animaux et questions de calcul. 15 s par question, révélation à la fin du chrono, 3 jokers (−2 choix).`;
 st.res=[];dots();
 </script></body></html>

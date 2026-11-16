@@ -551,6 +551,39 @@ body:has(.arcade-online-screen)::-webkit-scrollbar {
   line-height: 1.45;
 }
 
+.arcade-matchmaking-status {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  border-radius: 1rem;
+  background: rgba(99, 64, 130, 0.18);
+  padding: 0.7rem;
+  color: #fff;
+}
+
+.arcade-matchmaking-status > span {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.2rem;
+}
+
+.arcade-matchmaking-status small {
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.35;
+}
+
+.arcade-matchmaking-spinner {
+  flex: 0 0 auto;
+  color: #c4a4ff;
+  animation: arcade-matchmaking-spin 1s linear infinite;
+}
+
+@keyframes arcade-matchmaking-spin {
+  to { transform: rotate(360deg); }
+}
+
 .arcade-game-frame {
   position: absolute;
   inset: 0;
@@ -1433,6 +1466,85 @@ body[data-theme="melbet"] .arcade-primary-button.is-ready {
   color: #ffffff;
 }
 
+.striker-3d-shell {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0e12;
+}
+
+.striker-3d-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0b0e12;
+}
+
+.striker-3d-landscape-prompt {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgb(5 8 14 / 94%);
+  color: #fff;
+  text-align: center;
+}
+
+.striker-3d-landscape-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  max-width: 22rem;
+}
+
+.striker-3d-landscape-icon {
+  color: #fbbf24;
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.striker-3d-landscape-card h2 {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.striker-3d-landscape-card p {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.striker-3d-landscape-card button {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  padding: 0.7rem 1rem;
+  background: #fbbf24;
+  color: #111827;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+@media (max-width: 440px), (max-height: 620px) and (pointer: coarse) {
+  .arcade-lobby-card:has(.head-football-selection) {
+    max-height: calc(100dvh - max(4.5rem, env(safe-area-inset-top) + 3.5rem) - max(0.75rem, env(safe-area-inset-bottom)));
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .head-football-selection .arcade-secondary-button {
+    position: sticky;
+    bottom: 0.25rem;
+    z-index: 1;
+    min-height: 44px;
+    box-shadow: 0 -8px 18px rgb(12 16 14 / 0.92);
+    touch-action: manipulation;
+  }
+}
+
 body[data-theme="melbet"] .arcade-secondary-button {
   border-color: #d8dfea;
   background: #ffffff;
@@ -1504,6 +1616,218 @@ body[data-theme="melbet"] .arcade-result-score.is-draw {
 
 body[data-theme="melbet"] .arcade-feedback {
   color: #c2410c;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen {
+  background: #07070b !important;
+  color: #f4f4f5 !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby {
+  justify-content: flex-start;
+  padding: max(4.25rem, calc(env(safe-area-inset-top) + 3.5rem)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: #07070b !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby::before {
+  display: none !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-header {
+  color: #a1a1aa !important;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-back-button {
+  border-color: #34343e !important;
+  background: #17171f !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-connection,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-hint {
+  color: #a1a1aa !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-connection.is-connected {
+  color: #a78bfa !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card {
+  box-sizing: border-box;
+  width: min(100%, 28rem);
+  margin: 0 auto;
+  border: 1px solid #30303a !important;
+  border-radius: 1.25rem !important;
+  background: #111116 !important;
+  padding: clamp(1rem, 5vw, 1.5rem);
+  color: #f4f4f5 !important;
+  text-align: left;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.42) !important;
+  backdrop-filter: none;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-eyebrow {
+  color: #c4b5fd !important;
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card h1 {
+  margin: 0.55rem 0 1rem;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: clamp(1.7rem, 8vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-align: left;
+  text-shadow: none !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .game-controls-guide {
+  margin: 0 0 0.9rem;
+  border: 1px solid #30303a !important;
+  border-radius: 0.9rem;
+  background: #09090e !important;
+  padding: 0.8rem;
+  color: #d4d4d8 !important;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  box-shadow: none !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .game-controls-guide > strong,
+body:not([data-theme="melbet"]) .arcade-online-screen .game-controls-guide :is(li, p) {
+  color: #d4d4d8 !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .game-controls-guide p b {
+  color: #c4b5fd;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-public-toggle {
+  color: #d4d4d8 !important;
+  font-size: 0.78rem;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field input,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field select {
+  min-height: 2.85rem;
+  border: 1px solid #34343e !important;
+  border-radius: 0.8rem;
+  background: #09090e !important;
+  color: #f4f4f5 !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field :is(input, select):focus {
+  border-color: #8b5cf6 !important;
+  box-shadow: 0 0 0 3px rgb(139 92 246 / 0.18);
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-public-toggle input {
+  accent-color: #8b5cf6;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-actions {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.4rem;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-actions .arcade-primary-button,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-actions .arcade-secondary-button {
+  min-height: 3rem;
+  margin: 0;
+  border-radius: 0.85rem !important;
+  box-shadow: none !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-primary-button {
+  border: 1px solid #7654b3 !important;
+  background: #6d4cc3 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-primary-button:not(:disabled):hover {
+  background: #7c5ce0 !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-secondary-button {
+  border: 1px solid #34343e !important;
+  background: #1b1b23 !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button {
+  min-height: 2.65rem;
+  border: 0;
+  background: transparent;
+  color: #c4b5fd;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button:hover {
+  color: #fff;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-matchmaking-status {
+  margin-top: 0.4rem;
+  border-color: #34343e;
+  border-radius: 0.9rem;
+  background: #09090e;
+  padding: 0.85rem;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-matchmaking-status small {
+  color: #a1a1aa;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-matchmaking-spinner {
+  color: #a78bfa;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-search-cancel {
+  border: 1px solid #34343e;
+  border-radius: 0.65rem;
+  background: #17171f;
+  padding: 0.5rem 0.65rem;
+  color: #f4f4f5;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-join-form {
+  border-color: #30303a;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-feedback {
+  color: #c4b5fd;
+}
+
+@media (max-width: 440px) {
+  body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card {
+    padding: 1rem;
+  }
+
+  body:not([data-theme="melbet"]) .arcade-online-screen .game-controls-guide {
+    font-size: 0.72rem;
+  }
 }
 
 body[data-theme="melbet"] .arcade-score-strip span {

@@ -22,11 +22,13 @@ const TITLES: Record<string, string> = {
   'ball-rush': 'Ball Rush 3D',
   'football-19': 'Football 19',
   'head-football': 'Head Football',
+  'striker-3d': 'Striker 3D',
   'tap-tape-arena': 'Tape-Tape Arena',
   'memo-5x5': 'Mémo 5×5',
   'word-search': 'Chasse aux mots',
   'dictation-duel': 'Dictée Éclair',
   'quiz-arena': 'Quiz Arène',
+  'logo-quiz': 'Quiz des logos',
   'forest-bridge': 'Pont de la forêt 3D',
   'damned-maze': 'Le Labyrinthe des Damnés',
   'princess-race': 'La Course vers la Princesse',
@@ -41,6 +43,7 @@ const TITLES: Record<string, string> = {
   'duel-de-cartes': 'Duel de cartes 3D',
   'lave-montante': 'Lave Montante',
   'mirror-run': 'Mirror Run',
+  'cube-2x2-chrono': 'Cube 2×2 Chrono',
 }
 
 const IMAGES: Record<string, string> = {
@@ -50,11 +53,13 @@ const IMAGES: Record<string, string> = {
   'ball-rush': '/images/game-ball-rush.jpg',
   'football-19': '/images/football-19.jpg',
   'head-football': '/images/football-19.jpg',
+  'striker-3d': '/images/football-19.jpg',
   'tap-tape-arena': '/images/tape-tape-arena.jpg',
   'memo-5x5': '/images/memo-5x5.jpg',
   'word-search': '/images/game-word-search.jpg',
   'dictation-duel': '/images/dictee-eclair.jpg',
   'quiz-arena': '/images/quiz-arena.jpg',
+  'logo-quiz': '/images/logo-quiz-cover.svg',
   'forest-bridge': '/images/forest-bridge.jpg',
   'damned-maze': '/images/damned-maze.jpg',
   'princess-race': '/images/princess-race.jpg',
@@ -69,6 +74,7 @@ const IMAGES: Record<string, string> = {
   'duel-de-cartes': '/images/duel-de-cartes.jpg',
   'lave-montante': '/images/lave-montante.svg',
   'mirror-run': '/images/mirror-run.svg',
+  'cube-2x2-chrono': '/images/cube-2x2-chrono.svg',
 }
 
 export default function PublicRooms({

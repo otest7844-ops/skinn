@@ -27,15 +27,45 @@ const imageWidths: Record<string, number> = {
   '/images/top-performer-10.jpg': 736,
 }
 
+const responsiveImageWidths: Record<string, readonly number[]> = {
+  '/images/memo-5x5.jpg': [64, 128, 192, 320, 400, 640],
+  '/images/football-19.jpg': [64, 128, 192, 320, 400],
+  '/images/tape-tape-arena.jpg': [64, 128, 192, 320, 400],
+  '/images/basketball-stars.jpg': [64, 128, 192, 320, 400, 640],
+  '/images/game-tic-tac-toe.jpg': [64, 128, 192, 320, 400],
+  '/images/game-ping-pong.jpg': [64, 128, 192, 320, 400, 640],
+  '/images/game-ball-rush.jpg': [64, 128, 192, 320, 400],
+  '/images/forest-bridge.jpg': [64, 128, 192, 320, 400, 640],
+  '/images/princess-race.jpg': [64, 128, 192, 320, 400, 640],
+  '/images/damned-maze.jpg': [64, 128, 192, 320, 400, 640],
+  '/images/casino-slots.jpg': [320, 400, 640],
+  '/images/roulette.jpg': [320, 400, 640],
+  '/images/jackpot-arcade.jpg': [320, 400],
+  '/images/royal-slots.jpg': [320, 400, 640],
+  '/images/top-performer-01.jpg': [128, 256, 384, 576],
+  '/images/top-performer-02.jpg': [128, 256, 384, 576],
+  '/images/top-performer-03.jpg': [128, 256, 384, 576],
+  '/images/top-performer-04.jpg': [128, 256, 384, 576],
+  '/images/top-performer-05.jpg': [128, 256, 384, 576],
+  '/images/top-performer-06.jpg': [128, 256, 384, 576],
+  '/images/top-performer-07.jpg': [128, 256, 384, 576],
+  '/images/top-performer-08.jpg': [128, 256, 384, 576],
+  '/images/top-performer-09.jpg': [128, 256, 384, 576],
+  '/images/top-performer-10.jpg': [128, 256, 384, 576],
+}
+
 export function getResponsiveImageProps(
   src: string,
   sizes: string,
   candidateWidths: readonly number[] = [320, 400, 640],
 ) {
   const originalWidth = imageWidths[src]
-  if (!originalWidth) return { src, sizes }
+  const availableWidths = responsiveImageWidths[src]
+  if (!originalWidth || !availableWidths) return { src, sizes }
 
-  const variants = candidateWidths.filter((width) => width <= originalWidth)
+  const variants = candidateWidths.filter(
+    (width) => width <= originalWidth && availableWidths.includes(width),
+  )
   const sources = variants.map((width) => {
     const variantSrc = src
       .replace('/images/', '/images/responsive/')

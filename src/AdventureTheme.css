@@ -1,0 +1,2780 @@
+:root {
+  --adventure-ink: #33251b;
+  --adventure-muted: #705c44;
+  --adventure-outline: #382719;
+  --adventure-wood-light: #f3d28a;
+  --adventure-wood: #b97934;
+  --adventure-wood-dark: #65401f;
+  --adventure-stone-light: #eee2c2;
+  --adventure-stone: #b5a27e;
+  --adventure-leaf: #4e743b;
+  --adventure-leaf-light: #87a653;
+  --adventure-water: #52b7c8;
+  --adventure-display-font: Impact, 'Arial Black', 'Trebuchet MS', sans-serif;
+  --adventure-body-font: 'Trebuchet MS', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+}
+
+body {
+  font-family: var(--adventure-body-font);
+}
+
+.desktop-app-shell.is-caveboy-app {
+  font-family: var(--adventure-body-font);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app {
+  background:
+    linear-gradient(180deg, rgb(160 213 222 / 0.76), rgb(199 225 201 / 0.7) 42%, rgb(226 192 137 / 0.78)),
+    url('/images/forest-bridge.jpg') center 43% / cover fixed !important;
+  color: var(--adventure-ink) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app.is-caveboy-home {
+  background: #07070b !important;
+}
+
+.desktop-app-shell.is-caveboy-app::before,
+.desktop-app-shell.is-caveboy-app::after {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  content: '';
+}
+
+.desktop-app-shell.is-caveboy-app::before {
+  background:
+    radial-gradient(ellipse at 9% 12%, rgb(255 246 196 / 0.5), transparent 16rem),
+    radial-gradient(circle at 13% 48%, rgb(244 221 132 / 0.7) 0 2px, transparent 3px),
+    radial-gradient(circle at 79% 26%, rgb(255 255 220 / 0.8) 0 2px, transparent 3px),
+    radial-gradient(circle at 92% 61%, rgb(244 221 132 / 0.65) 0 2px, transparent 3px);
+  animation: adventure-fireflies 8s ease-in-out infinite alternate;
+}
+
+.desktop-app-shell.is-caveboy-app::after {
+  background:
+    radial-gradient(ellipse at 0% 40%, rgb(76 112 52 / 0.13), transparent 23rem),
+    radial-gradient(ellipse at 100% 72%, rgb(76 112 52 / 0.14), transparent 24rem);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-content-shell,
+.desktop-app-shell.is-caveboy-app .desktop-page-content,
+.desktop-app-shell.is-caveboy-app .desktop-sidebar,
+.desktop-app-shell.is-caveboy-app .desktop-main-header,
+.desktop-app-shell.is-caveboy-app .desktop-bottom-nav {
+  position: relative;
+  z-index: 2;
+}
+
+.desktop-app-shell.is-caveboy-app :is(h1, h2, h3, .desktop-sidebar-label) {
+  font-family: var(--adventure-display-font);
+  font-weight: 900;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page h1,
+.desktop-app-shell.is-caveboy-app .desktop-page h2 {
+  color: #47321e !important;
+  text-shadow: 0 1px 0 #fff0c4, 0 2px 0 rgb(110 76 34 / 0.18);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page button:not(.game-category-tile),
+.desktop-app-shell.is-caveboy-app .desktop-page a {
+  min-height: 2.45rem;
+  border: 2px solid var(--adventure-outline) !important;
+  border-radius: 13px 10px 15px 11px !important;
+  background: linear-gradient(180deg, var(--adventure-wood-light), #cf9850) !important;
+  color: #392818 !important;
+  font-family: var(--adventure-body-font);
+  font-weight: 850;
+  box-shadow:
+    inset 0 2px 0 rgb(255 243 202 / 0.78),
+    inset 0 -4px 0 rgb(92 54 21 / 0.26),
+    0 4px 0 #67401e,
+    0 7px 12px rgb(52 34 17 / 0.2) !important;
+  transition: filter 140ms ease, transform 140ms cubic-bezier(.2,.8,.2,1), box-shadow 140ms ease;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page button:not(:disabled):hover,
+.desktop-app-shell.is-caveboy-app .desktop-page a:hover {
+  filter: brightness(1.06) saturate(1.08);
+  transform: translateY(-2px);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page button:not(:disabled):active,
+.desktop-app-shell.is-caveboy-app .desktop-page a:active {
+  filter: brightness(0.98);
+  transform: translateY(3px) scale(0.99);
+  box-shadow: inset 0 2px 0 rgb(255 243 202 / 0.55), 0 1px 0 #67401e !important;
+}
+
+.desktop-app-shell.is-caveboy-app button:focus-visible,
+.desktop-app-shell.is-caveboy-app a:focus-visible,
+:is(.arcade-online-screen, .memo-game, .quiz-arena-online, .word-search-menu, .word-search-game, .dictation-solo, .dictation-online, .mosswing-online, .ghasaq-screen, .standalone-game) button:focus-visible {
+  outline: 3px solid #fff0b0;
+  outline-offset: 3px;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page :is(form, .account-profile, .account-settings, .account-wallet-card, .account-balance-card, .account-wallet-pocket) {
+  border-color: #76552f !important;
+  border-radius: 17px 13px 18px 14px !important;
+  background: linear-gradient(155deg, #f8e9c2, #dfc28a) !important;
+  color: var(--adventure-ink) !important;
+  box-shadow: inset 0 2px 0 rgb(255 249 223 / 0.8), 0 5px 0 #9c7442, 0 11px 22px rgb(55 36 18 / 0.17) !important;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page input,
+.desktop-app-shell.is-caveboy-app .desktop-page select,
+.desktop-app-shell.is-caveboy-app .desktop-page textarea {
+  border: 2px solid #82623b !important;
+  border-radius: 10px 8px 11px 9px !important;
+  background: #fff5dd !important;
+  color: #392c1f !important;
+  font-family: var(--adventure-body-font);
+  box-shadow: inset 0 2px 4px rgb(78 54 25 / 0.12);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page input::placeholder,
+.desktop-app-shell.is-caveboy-app .desktop-page textarea::placeholder {
+  color: #897456 !important;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-main-header,
+.desktop-app-shell.is-caveboy-app .desktop-sidebar {
+  border-color: #382719;
+  background:
+    linear-gradient(180deg, rgb(129 85 43 / 0.97), rgb(77 53 31 / 0.98)),
+    repeating-linear-gradient(4deg, transparent 0 13px, rgb(44 27 15 / 0.12) 14px 16px);
+  color: #fff0c8;
+  box-shadow: inset 0 2px 0 rgb(255 222 157 / 0.35), 0 5px 0 rgb(48 30 16 / 0.36);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-link,
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-toggle {
+  border-radius: 12px 9px 13px 10px;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-link.is-active,
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-link:hover {
+  border-color: #3e2a18;
+  background: linear-gradient(180deg, #f5d992, #c48a43);
+  color: #382719;
+  box-shadow: inset 0 2px 0 rgb(255 245 207 / 0.6), 0 3px 0 #563718;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-search-box {
+  border: 2px solid #4f371e;
+  border-radius: 12px 9px 14px 10px;
+  background: #fff1ca;
+  color: #49351f;
+  box-shadow: inset 0 2px 0 #fff8df, 0 3px 0 #553819;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-search-results {
+  border: 2px solid #67451f;
+  border-radius: 15px 12px 17px 13px;
+  background: #f3e2b9;
+  color: #392c1f;
+  box-shadow: 0 7px 0 #8e6839, 0 17px 34px rgb(42 28 14 / 0.3);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-bottom-nav {
+  border: 2px solid #382719;
+  border-bottom: 0;
+  border-radius: 17px 17px 0 0;
+  background: linear-gradient(180deg, #81572f, #50351f);
+  color: #ffe8ad;
+  box-shadow: 0 -5px 0 rgb(55 35 17 / 0.22), 0 -12px 24px rgb(48 31 16 / 0.2);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-bottom-nav > button[aria-current="page"] {
+  border: 1px solid #392819;
+  border-radius: 11px 8px 12px 9px;
+  background: linear-gradient(#f5db94, #c68e47);
+  color: #392819;
+  box-shadow: inset 0 -3px 0 rgb(83 52 21 / 0.32);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-bottom-nav svg,
+.desktop-app-shell.is-caveboy-app .desktop-bottom-nav span {
+  color: inherit !important;
+}
+
+.desktop-app-shell.is-caveboy-app .game-category-tile,
+.desktop-app-shell.is-caveboy-app .caveboy-game-card,
+.desktop-app-shell.is-caveboy-app .caveboy-promotion-card {
+  border: 3px solid #392719;
+  border-radius: 14px 11px 16px 12px;
+  box-shadow: inset 0 2px 0 rgb(255 242 201 / 0.64), 0 5px 0 #68421f, 0 10px 18px rgb(46 30 16 / 0.25);
+}
+
+.desktop-app-shell.is-caveboy-app .caveboy-scene {
+  background:
+    linear-gradient(180deg, rgb(160 215 223 / 0.26), rgb(210 228 198 / 0.25) 42%, rgb(224 190 135 / 0.36)),
+    url('/images/forest-bridge.jpg') center 44% / cover;
+}
+
+.desktop-app-shell.is-caveboy-app .caveboy-title {
+  font-family: var(--adventure-display-font);
+  letter-spacing: -0.035em;
+  -webkit-text-stroke-color: #382719;
+  filter: drop-shadow(0 6px 0 rgb(41 25 12 / 0.5)) drop-shadow(0 13px 12px rgb(32 23 14 / 0.28));
+}
+
+.desktop-app-shell.is-caveboy-app .caveboy-button,
+.desktop-app-shell.is-caveboy-app .caveboy-tool {
+  border: 3px solid #382719;
+  border-radius: 15px 11px 16px 12px;
+  outline: 1px solid rgb(255 243 205 / 0.45);
+  outline-offset: -5px;
+  font-family: var(--adventure-display-font);
+  text-shadow: 0 1px 0 rgb(255 247 215 / 0.35);
+}
+
+.desktop-app-shell.is-caveboy-app .caveboy-button:hover,
+.desktop-app-shell.is-caveboy-app .caveboy-tool:hover {
+  filter: brightness(1.08) saturate(1.1);
+  transform: translateY(-3px) rotate(-0.4deg);
+}
+
+.desktop-app-shell.is-caveboy-app .caveboy-button:active,
+.desktop-app-shell.is-caveboy-app .caveboy-tool:active {
+  transform: translateY(4px) scale(0.99);
+  box-shadow: 0 2px 0 rgb(61 46 35 / 0.7), 0 5px 12px rgb(24 18 11 / 0.18);
+}
+
+.desktop-app-shell.is-caveboy-app .caveboy-home-content {
+  font-family: var(--adventure-body-font);
+}
+
+.desktop-app-shell.is-caveboy-app .caveboy-content-section,
+.desktop-app-shell.is-caveboy-app .caveboy-home-content > section:not(.caveboy-content-section) {
+  border: 3px solid #49321d;
+  border-radius: 18px 14px 20px 15px;
+  background:
+    linear-gradient(145deg, rgb(255 245 211 / 0.94), rgb(220 187 125 / 0.96)),
+    repeating-linear-gradient(2deg, transparent 0 17px, rgb(90 56 24 / 0.1) 18px 20px);
+  box-shadow: inset 0 2px 0 rgb(255 250 225 / 0.8), 0 6px 0 #77542e, 0 13px 24px rgb(42 29 15 / 0.18);
+}
+
+.desktop-app-shell.is-caveboy-app > .fixed.top-14,
+.desktop-app-shell.is-caveboy-app [role="alert"],
+.desktop-app-shell.is-caveboy-app [role="status"]:not(.grid) {
+  border: 2px solid #3c2918;
+  border-radius: 13px 10px 14px 11px;
+  background: linear-gradient(#f4dc9d, #c8934d);
+  color: #352619;
+  box-shadow: inset 0 2px 0 rgb(255 249 220 / 0.65), 0 5px 0 #71481f, 0 9px 22px rgb(40 25 12 / 0.27);
+}
+
+.desktop-app-shell.is-caveboy-app .fixed.inset-0 > div button {
+  min-height: 2.45rem;
+  border: 2px solid #3d2a19;
+  border-radius: 12px 9px 14px 10px;
+  background: linear-gradient(180deg, #f4d891, #c48942);
+  color: #392818;
+  font-family: var(--adventure-body-font);
+  font-weight: 850;
+  box-shadow: inset 0 2px 0 rgb(255 246 207 / 0.72), inset 0 -3px 0 rgb(91 53 20 / 0.28), 0 4px 0 #65401e;
+}
+
+.desktop-app-shell.is-caveboy-app .fixed.inset-0 > div input,
+.desktop-app-shell.is-caveboy-app .fixed.inset-0 > div select,
+.desktop-app-shell.is-caveboy-app .fixed.inset-0 > div textarea {
+  border: 2px solid #82623b;
+  border-radius: 10px 8px 11px 9px;
+  background: #fff5dd;
+  color: #392c1f;
+  font-family: var(--adventure-body-font);
+}
+
+.desktop-app-shell.is-caveboy-app .notification-modal [class~="text-purple-500"],
+.desktop-app-shell.is-caveboy-app .notification-modal [class~="text-amber-500"],
+.desktop-app-shell.is-caveboy-app .notification-modal [class~="text-slate-400"],
+.desktop-app-shell.is-caveboy-app .notification-modal [class~="text-slate-300"] {
+  color: #5d4b31 !important;
+}
+
+.grid.min-h-screen[role="status"] {
+  background:
+    linear-gradient(180deg, rgb(178 221 222 / 0.74), rgb(229 201 152 / 0.78)),
+    url('/images/forest-bridge.jpg') center / cover fixed;
+  color: #49351f;
+  font-family: var(--adventure-display-font);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+
+.arcade-online-screen,
+.memo-game,
+.quiz-arena-online,
+.word-search-menu,
+.word-search-game,
+.dictation-online,
+.mosswing-online {
+  background:
+    linear-gradient(180deg, rgb(160 213 222 / 0.76), rgb(199 225 201 / 0.72) 45%, rgb(226 192 137 / 0.82)),
+    url('/images/forest-bridge.jpg') center / cover fixed !important;
+  color: var(--adventure-ink) !important;
+  font-family: var(--adventure-body-font) !important;
+}
+
+.arcade-lobby,
+.mosswing-lobby {
+  background: linear-gradient(180deg, rgb(139 197 204 / 0.3), rgb(59 77 41 / 0.28)) !important;
+}
+
+.arcade-lobby-card,
+.game-controls-guide,
+.mosswing-panel,
+.memo-stats,
+.memo-win,
+.word-search-menu-card,
+.word-search-scoreboard,
+.dictation-write,
+.dictation-round-result,
+.quiz-arena-online-card {
+  border: 3px solid #49321d !important;
+  border-radius: 17px 13px 19px 14px !important;
+  background: linear-gradient(150deg, #f8e9c2, #ddc18d) !important;
+  color: var(--adventure-ink) !important;
+  box-shadow: inset 0 2px 0 rgb(255 249 222 / 0.72), 0 6px 0 #80562d, 0 13px 24px rgb(42 29 15 / 0.24) !important;
+}
+
+.arcade-lobby-card h1,
+.mosswing-panel h1,
+.memo-header h1,
+.quiz-arena-online-card h1,
+.word-search-header h1,
+.dictation-online-header h1 {
+  color: #49321d !important;
+  font-family: var(--adventure-display-font) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.025em !important;
+  text-shadow: 0 2px 0 #fff0c2, 0 4px 0 rgb(100 67 31 / 0.24);
+  text-transform: uppercase;
+  -webkit-text-stroke: 0;
+}
+
+.arcade-lobby-hint,
+.game-controls-guide,
+.mosswing-panel > p,
+.word-search-menu-card label,
+.word-search-menu-card p,
+.dictation-submit-row {
+  color: #705c44 !important;
+}
+
+.arcade-back-button,
+.arcade-primary-button,
+.arcade-secondary-button,
+.arcade-room-code button,
+.arcade-cannon-fire,
+.arcade-action-pad button,
+.standalone-game-toolbar button,
+.ghasaq-toolbar button,
+.memo-restart,
+.memo-win button,
+.quiz-arena-back,
+.quiz-arena-options button,
+.word-search-menu-card > button,
+.word-search-close,
+.word-search-sound,
+.dictation-submit-row button,
+.dictation-round-result button,
+.mosswing-back,
+.mosswing-primary,
+.mosswing-secondary,
+.word-search-game button {
+  border: 3px solid #3d2a19 !important;
+  border-radius: 13px 10px 15px 11px !important;
+  background: linear-gradient(180deg, #f4d891, #c48942) !important;
+  color: #392818 !important;
+  font-family: var(--adventure-display-font) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.025em;
+  text-shadow: 0 1px 0 rgb(255 247 212 / 0.5);
+  box-shadow: inset 0 2px 0 rgb(255 246 207 / 0.72), inset 0 -4px 0 rgb(91 53 20 / 0.3), 0 5px 0 #65401e !important;
+  transition: transform 140ms cubic-bezier(.2,.8,.2,1), filter 140ms ease, box-shadow 140ms ease;
+}
+
+.arcade-back-button:hover,
+.arcade-primary-button:not(:disabled):hover,
+.arcade-secondary-button:not(:disabled):hover,
+.memo-restart:hover,
+.memo-win button:hover,
+.quiz-arena-options button:not(:disabled):hover,
+.word-search-menu-card > button:hover,
+.dictation-submit-row button:not(:disabled):hover,
+.mosswing-primary:not(:disabled):hover,
+.mosswing-secondary:not(:disabled):hover {
+  filter: brightness(1.08) saturate(1.12);
+  transform: translateY(-2px) rotate(-0.3deg);
+}
+
+.arcade-primary-button:active,
+.arcade-secondary-button:active,
+.arcade-action-pad button:active,
+.standalone-game-toolbar button:active,
+.ghasaq-toolbar button:active,
+.memo-restart:active,
+.memo-win button:active,
+.quiz-arena-options button:active,
+.word-search-menu-card > button:active,
+.dictation-submit-row button:active,
+.mosswing-primary:active,
+.mosswing-secondary:active {
+  transform: translateY(3px) scale(0.99);
+  box-shadow: inset 0 2px 0 rgb(255 246 207 / 0.55), 0 1px 0 #65401e !important;
+}
+
+.memo-card:not(:disabled) .memo-card-back {
+  border-color: #3d2a19;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 11px, rgb(65 39 17 / 0.16) 12px 14px),
+    linear-gradient(145deg, #d19a50, #8b592d);
+  color: #fff0c2;
+  box-shadow: inset 0 2px 0 rgb(255 235 182 / 0.55), 0 4px 0 #56381e, 0 8px 8px rgb(50 33 17 / 0.26);
+}
+
+.memo-card-face {
+  border-color: #70512e !important;
+  background: linear-gradient(145deg, #fff5dc, #d9c293);
+  box-shadow: inset 0 0 0 3px rgb(130 94 44 / 0.16), 0 4px 0 #76542d, 0 8px 8px rgb(50 33 17 / 0.24);
+}
+
+.word-search-menu-card select,
+.mosswing-name-field input,
+.dictation-write textarea {
+  border: 2px solid #82623b !important;
+  border-radius: 10px 8px 11px 9px !important;
+  background: #fff5dd !important;
+  color: #392c1f !important;
+  font-family: var(--adventure-body-font) !important;
+}
+
+.word-search-player,
+.dictation-player,
+.quiz-arena-question-box,
+.quiz-arena-question-count,
+.mosswing-result-panel,
+.word-search-menu-card {
+  border-color: #76552f !important;
+  border-radius: 13px 10px 15px 11px !important;
+  background: linear-gradient(150deg, #fff0c9, #ddc28f) !important;
+  color: #392c1f !important;
+  box-shadow: inset 0 2px 0 rgb(255 249 220 / 0.62), 0 4px 0 #825c31 !important;
+}
+
+.quiz-arena-options button.is-correct,
+.word-search-letter.is-found,
+.memo-players span.is-active,
+.arcade-primary-button.is-ready,
+.mosswing-primary:disabled {
+  border-color: #35562d !important;
+  background: linear-gradient(180deg, #afc775, #6e9247) !important;
+  color: #20351d !important;
+  box-shadow: inset 0 2px 0 rgb(242 255 208 / 0.56), 0 4px 0 #3f5b2b !important;
+}
+
+.word-search-letter.is-selected,
+.quiz-arena-options button.is-selected {
+  border-color: #315564 !important;
+  background: linear-gradient(180deg, #a5dce1, #5ca9b9) !important;
+  color: #163943 !important;
+}
+
+.ghasaq-toolbar,
+.standalone-game-toolbar {
+  border-color: #3d2a19 !important;
+  background: linear-gradient(180deg, rgb(125 83 42 / 0.96), rgb(68 46 28 / 0.96)) !important;
+  color: #fff0c8 !important;
+  font-family: var(--adventure-body-font) !important;
+}
+
+.arcade-disconnect-notice,
+.arcade-princess-result,
+.mosswing-result-panel {
+  border: 2px solid #583b20 !important;
+  border-radius: 14px 11px 16px 12px !important;
+  background: linear-gradient(150deg, #f3dfaf, #c79a5b) !important;
+  color: #392818 !important;
+  box-shadow: inset 0 2px 0 rgb(255 246 207 / 0.6), 0 5px 0 #76502a, 0 12px 22px rgb(34 24 13 / 0.27) !important;
+}
+
+.arcade-online-screen--princess {
+  background:
+    linear-gradient(180deg, rgb(159 212 219 / 0.74), rgb(212 226 185 / 0.6) 40%, rgb(44 73 43 / 0.5)),
+    url('/images/forest-bridge.jpg') center / cover fixed !important;
+}
+
+.arcade-online-screen--princess .arcade-lobby {
+  background: linear-gradient(180deg, rgb(173 218 212 / 0.35), rgb(52 70 40 / 0.44)) !important;
+}
+
+.chrome-intro {
+  background:
+    linear-gradient(180deg, rgb(158 212 222 / 0.62), rgb(204 228 193 / 0.65) 52%, rgb(219 186 130 / 0.76)),
+    url('/images/forest-bridge.jpg') center / cover !important;
+  color: var(--adventure-ink);
+}
+
+.chrome-intro .chrome-intro-caption {
+  color: #49351f;
+  font-family: var(--adventure-display-font);
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 0 #fff1c8;
+}
+
+.chrome-intro .chrome-intro-rule {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #73502d);
+}
+
+.chrome-intro .chrome-loading-dot {
+  background: linear-gradient(180deg, #a7bf68, #4f743b);
+  box-shadow: 0 0 10px rgb(94 136 62 / 0.5);
+}
+
+@keyframes adventure-fireflies {
+  from { opacity: 0.45; transform: translateY(0); }
+  to { opacity: 0.85; transform: translateY(-7px); }
+}
+
+@media (max-width: 700px) {
+  body[data-theme] .desktop-app-shell.is-caveboy-app {
+    background-attachment: scroll !important;
+  }
+
+  .arcade-online-screen,
+  .memo-game,
+  .quiz-arena-online,
+  .word-search-menu,
+  .word-search-game,
+  .dictation-online,
+  .mosswing-online,
+  .grid.min-h-screen[role="status"] {
+    background-attachment: scroll !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-page-content {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-page button:not(.game-category-tile) {
+    min-height: 2.7rem;
+  }
+
+  .caveboy-game-grid {
+    grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+    gap: 0.65rem;
+  }
+
+  .caveboy-game-card {
+    min-height: 130px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-app-shell.is-caveboy-app::before,
+  .desktop-app-shell.is-caveboy-app .caveboy-avatar,
+  .desktop-app-shell.is-caveboy-app .desktop-page,
+  .desktop-app-shell.is-caveboy-app button,
+  .arcade-online-screen button,
+  .memo-game button,
+  .quiz-arena-online button,
+  .word-search-menu button,
+  .word-search-game button,
+  .dictation-online button,
+  .mosswing-online button {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body[data-theme="gamified"] {
+  --gamified-ink: #111111;
+  --gamified-ink-soft: #555555;
+  --gamified-surface: #ffffff;
+  --gamified-canvas: #faf9f6;
+  --gamified-line: #eae8e5;
+  --gamified-yellow: #ffd447;
+  --gamified-green: #43c59e;
+  --gamified-blue: #7195f5;
+  --gamified-pink: #f3a5d1;
+  background: var(--gamified-canvas) !important;
+  color: var(--gamified-ink) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app {
+  background: var(--gamified-canvas) !important;
+  color: var(--gamified-ink) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app::before,
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app::after {
+  display: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header, .desktop-sidebar) {
+  border-color: var(--gamified-ink);
+  background: var(--gamified-ink);
+  color: var(--gamified-surface);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app :is(h1, h2, h3, .desktop-sidebar-label) {
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-scene::before,
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-scene::after {
+  display: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-main-header :is(button, [title^="Cr"]),
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-main-header .desktop-header-actions > div:first-child {
+  border-color: var(--gamified-line) !important;
+  background: var(--gamified-ink) !important;
+  color: var(--gamified-surface) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-main-header .desktop-wordmark,
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-sidebar-brand {
+  color: var(--gamified-surface);
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-sidebar-label {
+  color: #c9c7c3;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-sidebar-link {
+  color: #eae8e5;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-sidebar-link.is-active,
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-sidebar-link:hover {
+  border-color: var(--gamified-surface);
+  background: var(--gamified-surface);
+  color: var(--gamified-ink);
+  box-shadow: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-page,
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-page :is(h1, h2, h3, p, label, small, strong, span) {
+  color: inherit;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  text-shadow: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-page :is(h1, h2, h3) {
+  color: var(--gamified-ink) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-page :is([class~="text-slate-400"], [class~="text-slate-500"], [class~="text-slate-600"], [class~="text-purple-400"], [class~="text-[#FACC15]"], [class~="text-[#4F46E5]"], [class~="text-emerald-500"]) {
+  color: var(--gamified-ink-soft) !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-page :is(form, .account-profile, .account-settings, .account-wallet-card, .account-balance-card, .account-wallet-pocket, .performance-page > div:not(:first-child)) {
+  border: 1px solid var(--gamified-line) !important;
+  border-radius: 22px !important;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+  box-shadow: 0 2px 8px rgb(17 17 17 / 0.04) !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-page :is(input, select, textarea) {
+  border: 1px solid #999999 !important;
+  border-radius: 12px !important;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-page :is(input, textarea)::placeholder {
+  color: var(--gamified-ink-soft) !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app :is(.desktop-page button:not(.game-category-tile), .desktop-page a, .caveboy-button, .caveboy-tool) {
+  min-height: 2.75rem;
+  border: 1px solid var(--gamified-ink) !important;
+  border-radius: 999px !important;
+  background: var(--gamified-ink) !important;
+  color: var(--gamified-surface) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: none;
+  box-shadow: none !important;
+  outline: 0;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app :is(.desktop-page button:not(:disabled), .desktop-page a, .caveboy-button, .caveboy-tool):hover {
+  filter: none;
+  transform: translateY(-1px);
+  background: #333333 !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app :is(.desktop-page button:not(:disabled), .desktop-page a, .caveboy-button, .caveboy-tool):active {
+  transform: scale(0.97);
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-tool svg {
+  color: var(--gamified-surface) !important;
+  stroke: var(--gamified-surface);
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-page :is(button[class~="bg-emerald-600"], button[class~="bg-red-600/80"]) {
+  border-color: var(--gamified-ink) !important;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-scene {
+  min-height: 24rem;
+  background: var(--gamified-canvas);
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app :is(.caveboy-cloud, .caveboy-rock, .caveboy-liana, .caveboy-avatar) {
+  display: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-title {
+  color: var(--gamified-ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  letter-spacing: -0.06em;
+  -webkit-text-stroke: 0;
+  filter: none;
+  text-shadow: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app :is(.caveboy-content-section, .caveboy-home-content > section:not(.caveboy-content-section)) {
+  border: 1px solid var(--gamified-line);
+  border-radius: 22px;
+  background: var(--gamified-surface);
+  box-shadow: 0 2px 8px rgb(17 17 17 / 0.04);
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-home-content > section {
+  border: 1px solid var(--gamified-line);
+  border-radius: 22px;
+  background: var(--gamified-surface);
+  color: var(--gamified-ink);
+  box-shadow: 0 2px 8px rgb(17 17 17 / 0.04);
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-home-content section :is(h2, h3, p, span, small, strong) {
+  color: var(--gamified-ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  text-shadow: none;
+  text-transform: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-home-content section [class~="text-slate-400"],
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-home-content section [class~="text-slate-500"] {
+  color: var(--gamified-ink-soft) !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-home-content section article {
+  border: 1px solid var(--gamified-line) !important;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+  box-shadow: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-home-content .caveboy-section-heading > button,
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-home-content section article button {
+  min-height: 2.75rem;
+  border: 1px solid var(--gamified-ink) !important;
+  border-radius: 999px;
+  background: var(--gamified-ink) !important;
+  color: var(--gamified-surface) !important;
+  box-shadow: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app :is(.caveboy-game-card, .caveboy-promotion-card) {
+  border: 2px solid var(--gamified-ink);
+  border-radius: 18px;
+  box-shadow: none;
+  filter: none;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-game-card span,
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-promotion-card > span {
+  color: var(--gamified-surface) !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-brand {
+  border: 1px solid var(--gamified-line);
+  background: var(--gamified-surface);
+  color: var(--gamified-ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .caveboy-brand-mark {
+  border: 1px solid var(--gamified-ink);
+  background: var(--gamified-ink);
+  color: var(--gamified-surface);
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-bottom-nav {
+  border: 1px solid var(--gamified-line);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--gamified-surface);
+  color: var(--gamified-ink);
+  box-shadow: 0 -3px 12px rgb(17 17 17 / 0.06);
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-bottom-nav > button {
+  background: transparent !important;
+  color: var(--gamified-ink-soft) !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-bottom-nav > button[aria-current="page"] {
+  border-radius: 999px;
+  background: var(--gamified-ink) !important;
+  color: var(--gamified-surface) !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .desktop-bottom-nav > button[aria-current="page"] :is(svg, span) {
+  color: inherit !important;
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .notification-modal,
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .fixed.inset-0 > div {
+  border: 1px solid var(--gamified-ink);
+  border-radius: 22px;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+  box-shadow: 0 12px 40px rgb(17 17 17 / 0.16);
+}
+
+body[data-theme="gamified"] .desktop-app-shell.is-caveboy-app .notification-modal :is(p, [class~="text-slate-300"], [class~="text-slate-400"], [class~="text-purple-500"], [class~="text-amber-500"]) {
+  color: var(--gamified-ink-soft) !important;
+}
+
+body[data-theme="gamified"] :is(.arcade-online-screen, .memo-game, .quiz-arena-online, .word-search-menu, .word-search-game, .dictation-online, .mosswing-online) {
+  background: var(--gamified-canvas) !important;
+  color: var(--gamified-ink) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+body[data-theme="gamified"] :is(.arcade-lobby, .mosswing-lobby) {
+  background: var(--gamified-canvas) !important;
+}
+
+body[data-theme="gamified"] :is(.arcade-lobby-card, .game-controls-guide, .mosswing-panel, .memo-stats, .memo-win, .word-search-menu-card, .word-search-scoreboard, .dictation-write, .dictation-round-result, .quiz-arena-online-card) {
+  border: 1px solid var(--gamified-line) !important;
+  border-radius: 22px !important;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+  box-shadow: 0 2px 8px rgb(17 17 17 / 0.04) !important;
+}
+
+body[data-theme="gamified"] :is(.arcade-lobby-card h1, .mosswing-panel h1, .memo-header h1, .quiz-arena-online-card h1, .word-search-header h1, .dictation-online-header h1) {
+  color: var(--gamified-ink) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  text-shadow: none !important;
+  text-transform: none;
+}
+
+body[data-theme="gamified"] :is(.arcade-back-button, .arcade-primary-button, .arcade-secondary-button, .arcade-room-code button, .arcade-cannon-fire, .arcade-action-pad button, .standalone-game-toolbar button, .ghasaq-toolbar button, .memo-restart, .memo-win button, .quiz-arena-back, .quiz-arena-options button, .word-search-menu-card > button, .word-search-close, .word-search-sound, .dictation-submit-row button, .dictation-round-result button, .mosswing-back, .mosswing-primary, .mosswing-secondary, .word-search-game button) {
+  border: 1px solid var(--gamified-ink) !important;
+  border-radius: 999px !important;
+  background: var(--gamified-ink) !important;
+  color: var(--gamified-surface) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="gamified"] :is(.arcade-secondary-button, .mosswing-secondary, .arcade-room-code button, .word-search-close, .word-search-sound) {
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+}
+
+body[data-theme="gamified"] :is(.arcade-field, .game-controls-guide, .game-controls-guide p, .game-controls-guide li, .arcade-lobby-hint, .arcade-public-toggle, .arcade-player-list small, .dictation-submit-row, .dictation-round-result p, .word-search-menu-card label, .word-search-menu-card p) {
+  color: var(--gamified-ink-soft) !important;
+}
+
+body[data-theme="gamified"] :is(.arcade-field input, .arcade-field select, .word-search-menu-card select, .mosswing-name-field input, .dictation-write textarea) {
+  border: 1px solid #999999 !important;
+  border-radius: 12px !important;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="gamified"] .memo-card:not(:disabled) .memo-card-back {
+  border-color: var(--gamified-ink);
+  background: var(--gamified-ink);
+  color: var(--gamified-surface);
+  box-shadow: none;
+}
+
+body[data-theme="gamified"] .memo-card-face {
+  border-color: #999999 !important;
+  background: var(--gamified-surface);
+  box-shadow: none;
+}
+
+body[data-theme="gamified"] :is(.word-search-player, .dictation-player, .quiz-arena-question-box, .quiz-arena-question-count, .mosswing-result-panel) {
+  border-color: var(--gamified-line) !important;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="gamified"] :is(.quiz-arena-options button.is-correct, .word-search-letter.is-found, .memo-players span.is-active, .arcade-primary-button.is-ready) {
+  border-color: var(--gamified-ink) !important;
+  background: var(--gamified-green) !important;
+  color: var(--gamified-ink) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="gamified"] :is(.word-search-letter.is-selected, .quiz-arena-options button.is-selected) {
+  border-color: var(--gamified-ink) !important;
+  background: var(--gamified-blue) !important;
+  color: var(--gamified-ink) !important;
+}
+
+body[data-theme="gamified"] :is(.ghasaq-toolbar, .standalone-game-toolbar) {
+  border-color: var(--gamified-ink) !important;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+}
+
+body[data-theme="gamified"] :is(.arcade-disconnect-notice, .arcade-princess-result) {
+  border: 1px solid var(--gamified-ink) !important;
+  border-radius: 18px !important;
+  background: var(--gamified-surface) !important;
+  color: var(--gamified-ink) !important;
+  box-shadow: 0 3px 12px rgb(17 17 17 / 0.08) !important;
+}
+
+body[data-theme="gamified"] :is(.desktop-app-shell, .desktop-app-shell button, .arcade-online-screen button, .memo-game button, .quiz-arena-online button, .word-search-menu button, .word-search-game button, .dictation-online button, .mosswing-online button):focus-visible {
+  outline: 3px solid var(--gamified-blue);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  body[data-theme="gamified"] :is(.desktop-app-shell, .arcade-online-screen, .memo-game, .quiz-arena-online, .word-search-menu, .word-search-game, .dictation-online, .mosswing-online) {
+    background-attachment: scroll !important;
+  }
+}
+
+.desktop-app-shell.is-caveboy-app .account-page {
+  --account-bg: transparent !important;
+  --account-text: #403522 !important;
+  --account-muted: #5d4b31 !important;
+  --account-subtle: #705c44 !important;
+  --account-surface: #f7e9c9 !important;
+  --account-border: #947449 !important;
+  background: transparent !important;
+  color: #403522 !important;
+}
+
+.desktop-app-shell.is-caveboy-app .account-page .account-profile,
+.desktop-app-shell.is-caveboy-app .account-page .account-profile h3,
+.desktop-app-shell.is-caveboy-app .account-page .account-wallet-assets-heading,
+.desktop-app-shell.is-caveboy-app .account-page .account-wallet-assets-heading h2,
+.desktop-app-shell.is-caveboy-app .account-page .account-wallet-assets-heading span,
+.desktop-app-shell.is-caveboy-app .account-page .account-wallet-card-copy strong,
+.desktop-app-shell.is-caveboy-app .account-page .account-wallet-card-copy small,
+.desktop-app-shell.is-caveboy-app .account-page .account-wallet-card-amount,
+.desktop-app-shell.is-caveboy-app .account-page .account-settings,
+.desktop-app-shell.is-caveboy-app .account-page .account-settings label,
+.desktop-app-shell.is-caveboy-app .account-page .account-balances > div:first-child {
+  color: #403522 !important;
+}
+
+.desktop-app-shell.is-caveboy-app .account-page .account-profile > div:nth-child(2) span,
+.desktop-app-shell.is-caveboy-app .account-page .account-wallet-footnote,
+.desktop-app-shell.is-caveboy-app .account-page [class~="text-slate-400"],
+.desktop-app-shell.is-caveboy-app .account-page [class~="text-slate-500"],
+.desktop-app-shell.is-caveboy-app .account-page .account-settings small {
+  color: #5d4b31 !important;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page [class~="text-slate-400"],
+.desktop-app-shell.is-caveboy-app .desktop-page [class~="text-slate-500"],
+.desktop-app-shell.is-caveboy-app .desktop-page [class~="text-slate-600"] {
+  color: #5d4b31 !important;
+}
+
+.desktop-app-shell.is-caveboy-app .performance-page [class~="text-[#FACC15]"],
+.desktop-app-shell.is-caveboy-app .performance-page [class~="text-[#4F46E5]"] {
+  color: #62451f !important;
+}
+
+.desktop-app-shell.is-caveboy-app .performance-page [class~="text-emerald-500"] {
+  color: #45652f !important;
+}
+
+.desktop-app-shell.is-caveboy-app .performance-page [class~="text-purple-400"] {
+  color: #5d472d !important;
+}
+
+.game-controls-guide > strong {
+  color: #49321d !important;
+}
+
+.game-controls-guide li,
+.game-controls-guide p,
+.game-controls-guide p b,
+.arcade-field,
+.arcade-field label,
+.arcade-player-list small,
+.arcade-lobby-hint,
+.arcade-public-toggle {
+  color: #5d472d !important;
+}
+
+.arcade-lobby-header,
+.arcade-game-topbar {
+  color: #49321d !important;
+  text-shadow: 0 1px 0 rgb(255 246 213 / 0.75);
+}
+
+.dictation-online-header > span,
+.dictation-write label,
+.dictation-round-result > span,
+.dictation-player strong,
+.dictation-round-result p {
+  color: #5d472d !important;
+}
+
+.desktop-app-shell.is-caveboy-app .arcade-home-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: clip;
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  background: #07070b !important;
+  color: #fff !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+.arcade-home-page .arcade-home-hero {
+  position: relative;
+  display: flex;
+  height: auto;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: visible;
+  padding: max(0.65rem, env(safe-area-inset-top, 0px)) 0.85rem 0;
+  isolation: isolate;
+  background: #07070b;
+}
+
+.arcade-home-page .arcade-home-hero-art,
+.arcade-home-page .arcade-home-hero-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arcade-home-page .arcade-home-hero-art {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 38%;
+  animation: arcadeHomeHeroReveal 700ms ease-out both;
+}
+
+.arcade-home-page .arcade-home-hero-shade {
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 68% 28%, rgb(244 63 173 / 0.1), transparent 42%),
+    linear-gradient(180deg, rgb(10 5 20 / 0.35), rgb(10 5 20 / 0.02) 28%, rgb(9 5 17 / 0.2) 48%, #07070b 100%);
+}
+
+.arcade-home-page .arcade-home-topbar {
+  position: relative;
+  z-index: 2;
+  top: auto;
+  right: auto;
+  left: auto;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+}
+
+.desktop-app-shell.is-caveboy-app .arcade-home-page :is(h1, h2, h3) {
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  text-transform: none !important;
+}
+
+.arcade-home-page .arcade-home-topbar h1 {
+  margin: 0;
+  color: #fff !important;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+.arcade-home-page .arcade-home-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  padding: 0.5rem 0.75rem;
+  background: rgb(12 8 25 / 0.45);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  backdrop-filter: blur(12px);
+}
+
+@media (max-width: 400px) {
+  .arcade-home-page .arcade-home-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .arcade-home-page .arcade-home-brand {
+    display: none;
+  }
+}
+
+.arcade-home-page .arcade-home-top-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.arcade-home-page .arcade-home-top-actions > button {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 50%;
+  background: rgb(15 10 25 / 0.42);
+  color: #fff;
+  backdrop-filter: blur(12px);
+}
+
+.arcade-home-page .arcade-home-top-actions > button img {
+  width: 100%;
+  height: 100%;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.arcade-home-page .arcade-home-notification-dot {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #ff4ba2;
+}
+
+.arcade-home-page .arcade-home-hero-copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 43rem);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.arcade-home-page .arcade-home-eyebrow {
+  color: #f7c3ff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.arcade-home-page .arcade-home-hero-copy h2 {
+  margin: 0.4rem 0 0;
+  color: #fff !important;
+  font-size: clamp(2.1rem, 8vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+  text-shadow: 0 3px 25px rgb(0 0 0 / 0.3);
+}
+
+.arcade-home-page .arcade-home-hero-copy p {
+  margin: 0.55rem 0 1.25rem;
+  color: rgb(255 255 255 / 0.82) !important;
+  font-size: clamp(0.95rem, 3vw, 1.15rem);
+}
+
+.arcade-home-page .arcade-home-play {
+  display: inline-flex;
+  width: min(78%, 22rem);
+  min-width: 13rem;
+  min-height: 3.7rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: linear-gradient(120deg, rgb(255 255 255 / 0.28), rgb(214 174 255 / 0.32));
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(18px);
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.arcade-home-page .arcade-home-play:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(120deg, rgb(255 255 255 / 0.4), rgb(214 174 255 / 0.45));
+}
+
+.arcade-home-page .arcade-home-dots {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 1.7rem;
+}
+
+.arcade-home-page .arcade-home-dots button {
+  width: 0.62rem;
+  height: 0.62rem;
+  min-width: 0;
+  min-height: 0 !important;
+  flex: 0 0 0.62rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.46);
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.arcade-home-page .arcade-home-dots button.is-active {
+  width: 1.65rem;
+  flex-basis: 1.65rem;
+  background: #fff;
+}
+
+.arcade-home-page .arcade-home-content {
+  display: grid;
+  width: min(100%, 76rem);
+  gap: 2.1rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+}
+
+.arcade-home-page .arcade-home-section {
+  min-width: 0;
+}
+
+.arcade-home-page .arcade-home-section h2 {
+  margin: 0;
+  color: #fff !important;
+  font-size: clamp(1.3rem, 4vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.arcade-home-page .arcade-home-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+  color: rgb(255 255 255 / 0.74);
+}
+
+.arcade-home-page .arcade-home-ad-row {
+  display: flex;
+  width: 100%;
+  gap: 0.7rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.arcade-home-page .arcade-home-ad-row::-webkit-scrollbar {
+  display: none;
+}
+
+.desktop-app-shell.is-caveboy-app.is-caveboy-home .arcade-home-ad-row .caveboy-promotion-card {
+  min-width: min(58vw, 15rem);
+  height: auto;
+  min-height: 0;
+  flex: 0 0 min(58vw, 15rem);
+  aspect-ratio: 9 / 16;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 1.1rem;
+  background: #15151d;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.38);
+  color: #fff;
+  cursor: default;
+  scroll-snap-align: start;
+}
+
+.desktop-app-shell.is-caveboy-app.is-caveboy-home .arcade-home-ad-row .caveboy-promotion-card video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #07070b;
+  object-fit: contain;
+  object-position: center;
+}
+
+.arcade-global-nav {
+  position: fixed;
+  z-index: 60;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  left: max(1rem, env(safe-area-inset-left, 0px));
+  display: grid;
+  width: min(calc(100% - 2rem), 36rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 3.8rem;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0 auto;
+  padding: 0.45rem;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  border-radius: 2.2rem;
+  background: #09090e;
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.68), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  backdrop-filter: blur(22px);
+}
+
+.arcade-global-nav > button {
+  display: flex;
+  min-width: 0;
+  min-height: 3.45rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  border: 0;
+  border-radius: 1.7rem;
+  background: transparent;
+  color: rgb(255 255 255 / 0.7);
+  font-size: clamp(0.56rem, 2.4vw, 0.68rem);
+  font-weight: 650;
+  transition: background-color 240ms ease, color 240ms ease, transform 240ms ease;
+}
+
+.arcade-global-nav > button[aria-current="page"] {
+  background: linear-gradient(135deg, #4a355d, #332440);
+  color: #fff;
+}
+
+.arcade-global-nav > .arcade-global-search-button {
+  width: 3.45rem;
+  height: 3.45rem;
+  min-height: 3.45rem;
+  justify-self: end;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 50%;
+  background: #1a1a22;
+  color: #fff;
+}
+
+.desktop-app-shell.is-caveboy-app.is-caveboy-home,
+.desktop-app-shell.is-caveboy-app.is-caveboy-home .arcade-home-page {
+  background-color: #07070b !important;
+  color: #fff !important;
+}
+
+.desktop-app-shell.is-caveboy-app.is-caveboy-home::before {
+  background:
+    linear-gradient(45deg, rgb(255 255 255 / 0.025) 25%, transparent 25% 75%, rgb(255 255 255 / 0.025) 75%),
+    linear-gradient(45deg, rgb(255 255 255 / 0.025) 25%, transparent 25% 75%, rgb(255 255 255 / 0.025) 75%);
+  background-position: 0 0, 12px 12px;
+  background-size: 24px 24px;
+  animation: none;
+}
+
+.desktop-app-shell.is-caveboy-app.is-caveboy-home::after {
+  background: none;
+}
+
+.account-theme-mode-toggle {
+  color: inherit;
+}
+
+.account-theme-mode-toggle > span:first-child > span > strong {
+  font-size: inherit;
+}
+
+.account-theme-mode-toggle small {
+  color: #71717a;
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.account-theme-switch {
+  display: inline-flex;
+  width: 2.45rem;
+  height: 1.4rem;
+  flex: 0 0 auto;
+  align-items: center;
+  border: 1px solid #a1a1aa;
+  border-radius: 999px;
+  background: #d4d4d8;
+  padding: 2px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.account-theme-switch > span {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.24);
+  transition: transform 160ms ease;
+}
+
+.account-theme-switch.is-active {
+  border-color: #9c75f5;
+  background: #6b38fb;
+}
+
+.account-theme-switch.is-active > span {
+  transform: translateX(1rem);
+}
+
+body[data-theme="arcade-black"] {
+  background: #07070b !important;
+  color: #f4f4f5;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app {
+  --adventure-ink: #f4f4f5;
+  --adventure-muted: #a1a1aa;
+  --adventure-outline: #34343e;
+  --adventure-wood-light: #24242d;
+  --adventure-wood: #17171f;
+  --adventure-wood-dark: #09090e;
+  --adventure-stone-light: #1c1c24;
+  --adventure-stone: #292932;
+  background: #07070b !important;
+  color: #f4f4f5 !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app::before {
+  background:
+    linear-gradient(45deg, rgb(255 255 255 / 0.025) 25%, transparent 25% 75%, rgb(255 255 255 / 0.025) 75%),
+    linear-gradient(45deg, rgb(255 255 255 / 0.025) 25%, transparent 25% 75%, rgb(255 255 255 / 0.025) 75%);
+  background-position: 0 0, 12px 12px;
+  background-size: 24px 24px;
+  animation: none;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app::after {
+  background: none;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header, .desktop-sidebar, .desktop-bottom-nav) {
+  border-color: #292932 !important;
+  background: #09090e !important;
+  color: #f4f4f5 !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-main-header .desktop-header-actions :is(.account-entry-button, .desktop-profile-button),
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-main-header .desktop-header-actions > button:not(.account-entry-button):not(.desktop-profile-button) {
+  border: 1px solid #34343e !important;
+  background: #17171f !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-main-header .desktop-header-actions > div[title] {
+  border: 1px solid #34343e !important;
+  background: #17171f !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-main-header .desktop-header-actions > div[title] > div:first-child,
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-main-header .desktop-header-actions > div[title] > span:last-child {
+  background: #30303a !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-main-header .desktop-header-actions > div[title] > div:first-child > span {
+  color: #f4f4f5 !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app :is(.desktop-sidebar-link, .desktop-sidebar-toggle) {
+  color: #b4b4be !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app :is(.desktop-sidebar-link.is-active, .desktop-sidebar-link:hover, .desktop-bottom-nav > button[aria-current="page"]) {
+  border-color: #7251a7 !important;
+  background: #332440 !important;
+  color: #fff !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page {
+  background: transparent !important;
+  color: #f4f4f5 !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app :is(h1, h2, h3, .desktop-sidebar-label) {
+  color: #fff !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  letter-spacing: -0.035em;
+  text-shadow: none !important;
+  text-transform: none !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page button:not(.game-category-tile),
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page a {
+  border: 1px solid #34343e !important;
+  border-radius: 14px !important;
+  background: #17171f !important;
+  color: #f4f4f5 !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  box-shadow: 0 5px 16px rgb(0 0 0 / 0.24) !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page button[class*="bg-purple-"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page button[class*="bg-[#6B38FB]"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page button[aria-current="page"] {
+  border-color: #7654b3 !important;
+  background: #563a78 !important;
+  color: #fff !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app :is(.game-category-tile, .caveboy-game-card, .caveboy-promotion-card) {
+  border-color: #34343e !important;
+  border-radius: 14px !important;
+  background-color: #17171f !important;
+  color: #fff !important;
+  box-shadow: 0 5px 16px rgb(0 0 0 / 0.24) !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page :is(form, .account-profile, .account-settings, .account-wallet-card, .account-balance-card, .account-wallet-pocket, .desktop-search-results) {
+  border-color: #30303a !important;
+  background: #111116 !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page :is(input, select, textarea) {
+  border-color: #383842 !important;
+  border-radius: 12px !important;
+  background: #09090e !important;
+  color: #f4f4f5 !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page :is(input, textarea)::placeholder {
+  color: #888893 !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .invite-page :is(.invite-panel, .invite-row) {
+  border-color: #30303a !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .invite-page .invite-panel {
+  background: #111116 !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .invite-page .invite-row {
+  background: #17171f !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page [class~="text-slate-400"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page [class~="text-slate-500"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .desktop-page [class~="text-slate-600"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .account-page .account-settings small {
+  color: #a1a1aa !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .account-page {
+  --account-bg: transparent !important;
+  --account-text: #f4f4f5 !important;
+  --account-muted: #a1a1aa !important;
+  --account-subtle: #a1a1aa !important;
+  --account-surface: #111116 !important;
+  --account-border: #30303a !important;
+  background: transparent !important;
+  color: #f4f4f5 !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .account-page :is(.account-profile, .account-settings, .account-wallet-card, .account-wallet-pocket) {
+  border-color: #30303a !important;
+  background: #111116 !important;
+  color: #f4f4f5 !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .account-page :is(.account-profile, .account-profile h3, .account-wallet-assets-heading, .account-wallet-assets-heading h2, .account-wallet-assets-heading span, .account-wallet-card-copy strong, .account-wallet-card-copy small, .account-wallet-card-amount, .account-settings, .account-settings label, .account-balances > div:first-child) {
+  color: #f4f4f5 !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app .account-theme-mode-toggle small {
+  color: #a1a1aa !important;
+}
+
+body[data-theme="arcade-black"] :is(.arcade-online-screen, .arcade-online-screen--princess, .arcade-online-screen:not(.arcade-online-screen--princess) .arcade-lobby, .arcade-lobby) {
+  background: #07070b !important;
+  color: #f4f4f5 !important;
+}
+
+body[data-theme="arcade-black"] :is(.arcade-lobby-card, .game-controls-guide, .arcade-player-list > div) {
+  border-color: #30303a !important;
+  background: #111116 !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="arcade-black"] :is(.arcade-lobby-header, .arcade-game-topbar, .arcade-lobby-card h1, .arcade-lobby-eyebrow, .arcade-field, .arcade-lobby-hint, .arcade-player-list small, .game-controls-guide p, .game-controls-guide li) {
+  color: #e4e4e7 !important;
+  text-shadow: none !important;
+}
+
+body[data-theme="arcade-black"] :is(.arcade-field input, .arcade-field select) {
+  border-color: #383842 !important;
+  background: #09090e !important;
+  color: #f4f4f5 !important;
+}
+
+body[data-theme="arcade-black"] .arcade-secondary-button {
+  border-color: #34343e !important;
+  background: #1b1b23 !important;
+  color: #f4f4f5 !important;
+}
+
+body[data-theme="arcade-black"] .arcade-primary-button,
+body[data-theme="arcade-black"] .arcade-room-code button {
+  border-color: #7654b3 !important;
+  background: linear-gradient(135deg, #67458c, #493060) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 16px rgb(0 0 0 / 0.28) !important;
+}
+
+body[data-theme="arcade-black"] .arcade-primary-button:disabled {
+  border-color: #34343e !important;
+  background: #292932 !important;
+  color: #898993 !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app [class~="bg-white"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app [class~="bg-slate-50"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app [class~="bg-[#F3F4F9]"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app [class~="bg-[#E9EDF3]"] {
+  background-color: #111116 !important;
+}
+
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app [class~="text-slate-800"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app [class~="text-slate-900"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app [class~="text-[#0F172A]"],
+body[data-theme="arcade-black"] .desktop-app-shell.is-caveboy-app [class~="text-[#1B2433]"] {
+  color: #f4f4f5 !important;
+}
+
+.arcade-home-search-layer {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  overflow-y: auto;
+  padding: max(1rem, env(safe-area-inset-top, 0px)) 1rem;
+  background: rgb(5 5 9 / 0.92);
+  backdrop-filter: blur(18px);
+}
+
+.arcade-home-search-panel,
+.arcade-home-search-results {
+  width: min(100%, 42rem);
+  margin: 0 auto;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 1rem;
+  background: #17151e;
+  color: #fff;
+}
+
+.arcade-home-search-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 1rem;
+}
+
+.arcade-home-search-panel input {
+  width: 100%;
+  border: 0 !important;
+  outline: 0;
+  background: transparent !important;
+  color: #fff !important;
+}
+
+.arcade-home-search-panel input::placeholder {
+  color: rgb(255 255 255 / 0.5);
+}
+
+.arcade-home-search-panel button {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 2.5rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+.arcade-home-search-results {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding: 0.45rem;
+}
+
+.arcade-home-search-results > button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+}
+
+.arcade-home-search-results > button:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.arcade-home-search-results p {
+  margin: 0;
+  padding: 0.8rem;
+  color: rgb(255 255 255 / 0.72);
+}
+
+@keyframes arcadeHomeHeroReveal {
+  from { opacity: 0.75; transform: scale(1.035); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (min-width: 760px) {
+  .arcade-home-page .arcade-home-hero {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-home-page *,
+  .arcade-home-page *::before,
+  .arcade-home-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app {
+  --adventure-ink: #fff;
+  --adventure-muted: #fff;
+  --adventure-outline: #fff;
+  background: #07070b !important;
+  color: #fff !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app::before,
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app::after {
+  background: none !important;
+  animation: none !important;
+}
+
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app *,
+body[data-theme="dark"] :is(.arcade-online-screen, .memo-game, .quiz-arena-online, .word-search-menu, .word-search-game, .dictation-solo, .dictation-online, .mosswing-online, .ghasaq-screen, .standalone-game) * {
+  color: #fff !important;
+  text-shadow: none !important;
+}
+
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header, .desktop-sidebar, .desktop-bottom-nav, .account-profile, .account-settings, .account-wallet-card, .account-wallet-pocket, .desktop-search-results) {
+  border-color: #fff !important;
+  background: #080808 !important;
+}
+
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app .desktop-page button:not(.game-category-tile),
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app .desktop-page a {
+  border: 1px solid #fff !important;
+  background: #080808 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app [class~="bg-white"],
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app [class~="bg-slate-50"],
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app [class~="bg-[#F3F4F9]"],
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app [class~="bg-[#E9EDF3]"],
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app [class~="bg-[#161928]"],
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app [class~="bg-[#0B0D19]"] {
+  background-color: #080808 !important;
+}
+
+body[data-theme="dark"] .desktop-app-shell.is-caveboy-app .account-page {
+  --account-bg: #000 !important;
+  --account-text: #fff !important;
+  --account-muted: #fff !important;
+  --account-subtle: #fff !important;
+  --account-surface: #080808 !important;
+  --account-border: #fff !important;
+  background: #000 !important;
+  color: #fff !important;
+}
+
+body[data-theme="dark"] :is(.arcade-online-screen, .arcade-lobby, .arcade-lobby-card, .game-controls-guide, .memo-game, .quiz-arena-online, .word-search-menu, .word-search-game, .dictation-solo, .dictation-online, .mosswing-online, .ghasaq-screen, .standalone-game) {
+  background-color: #07070b !important;
+  color: #fff !important;
+}
+
+body[data-theme="dark"] :is(.arcade-online-screen, .memo-game, .quiz-arena-online, .word-search-menu, .word-search-game, .dictation-solo, .dictation-online, .mosswing-online, .ghasaq-screen, .standalone-game) :is(button, input, select, textarea) {
+  border-color: #fff !important;
+  background: #080808 !important;
+  color: #fff !important;
+}
+
+body .chrome-intro {
+  background: #07070b !important;
+  color: #fff !important;
+}
+
+body .chrome-intro .chicago-ink-scene {
+  filter: drop-shadow(0 6px 18px rgb(255 255 255 / 0.12));
+}
+
+body .chrome-intro .intro-ink-word {
+  fill: #fff;
+  stroke: #fff;
+  filter: none;
+}
+
+body .chrome-intro .intro-arabic-name,
+body .chrome-intro .chrome-intro-caption {
+  color: #fff !important;
+  fill: #fff !important;
+  text-shadow: none !important;
+}
+
+body .chrome-intro .chrome-intro-rule,
+body .chrome-intro .chrome-loading-dot {
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.arcade-home-page .arcade-home-content {
+  width: min(100%, 60rem);
+  gap: 0.55rem;
+  padding: 1rem 0.75rem calc(6.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.arcade-home-page .arcade-home-game-rows {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.55rem;
+}
+
+.arcade-home-page .arcade-home-game-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.3rem, 1vw, 0.65rem);
+}
+
+.arcade-home-page .arcade-home-game-tile {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: auto minmax(2.2em, auto);
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0.85rem;
+  background: linear-gradient(155deg, #1a1a22, #101014);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: #fff;
+  text-align: left;
+  transition: transform 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.arcade-home-page .arcade-home-game-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgb(167 139 250 / 0.6);
+}
+
+.arcade-home-page .arcade-home-game-tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.82rem 0.82rem 0 0;
+  background: #24212e;
+  object-fit: cover;
+}
+
+.arcade-home-page .arcade-home-game-tile span {
+  display: -webkit-box;
+  overflow: hidden;
+  padding: 0.32rem 0.38rem 0.38rem;
+  color: rgb(255 255 255 / 0.88);
+  font-size: clamp(0.52rem, 1.8vw, 0.72rem);
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.arcade-global-nav {
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  width: min(calc(100% - 1.5rem), 36rem);
+}
+
+.arcade-global-nav > button:focus-visible,
+.arcade-home-search-panel button:focus-visible,
+.arcade-home-search-results > button:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+.desktop-app-shell.is-caveboy-app :is(.desktop-page, .arcade-home-page) {
+  animation: arcadePageEnter 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes arcadePageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 760px) {
+  .arcade-home-page .arcade-home-content {
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .arcade-home-page .arcade-home-game-tile {
+    border-radius: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-app-shell.is-caveboy-app :is(.desktop-page, .arcade-home-page),
+  .arcade-global-nav > button,
+  .arcade-home-page .arcade-home-game-tile {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-main-header.account-header-hidden {
+  display: none !important;
+}
+
+.wallet-account-page {
+  box-sizing: border-box;
+  display: flex;
+  width: min(100%, 31rem);
+  min-height: 100dvh;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 0 1.25rem env(safe-area-inset-bottom, 0px);
+  overflow-x: clip;
+  background: #050505 !important;
+  color: #f7f7f8 !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.wallet-account-page :is(h1, h2, h3) {
+  margin: 0;
+  color: #f7f7f8 !important;
+  font-family: inherit !important;
+  font-size: inherit;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-shadow: none !important;
+  text-transform: none;
+}
+
+.wallet-account-page button {
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  transform: none !important;
+}
+
+.wallet-account-page img {
+  opacity: 1 !important;
+}
+
+.wallet-account-toolbar {
+  display: flex;
+  min-height: 3.2rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wallet-account-toolbar button {
+  display: grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  place-items: center;
+  border: 1px solid #252529 !important;
+  border-radius: 50% !important;
+  background: #111113 !important;
+  color: #f5f5f5 !important;
+}
+
+.wallet-account-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.2rem 0 0.35rem;
+  text-align: center;
+}
+
+.wallet-account-avatar {
+  display: grid;
+  width: 3.9rem;
+  height: 3.9rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgb(183 117 255 / 0.5) !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, #4b1b62, #24112f 68%) !important;
+  box-shadow: 0 0 0 0.35rem rgb(157 83 199 / 0.12), 0 0 2rem rgb(152 44 227 / 0.24) !important;
+}
+
+.wallet-account-avatar img {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.wallet-account-name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+  color: #77777e;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.wallet-account-name svg {
+  color: #66666d;
+}
+
+.wallet-account-balance {
+  margin-top: 0.35rem;
+  color: #f8f8fa;
+  font-size: clamp(2.1rem, 9vw, 2.8rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.wallet-account-demo-label {
+  margin-top: 0.15rem;
+  color: #797980;
+  font-size: 0.65rem;
+  font-weight: 650;
+}
+
+.wallet-account-id {
+  display: inline-flex;
+  min-height: 2.1rem !important;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.7rem !important;
+  border: 1px solid #29292d !important;
+  border-radius: 99px !important;
+  background: #171719 !important;
+  color: #b7b7bd !important;
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+}
+
+.wallet-account-id-demo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wallet-account-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.2rem 0 0.6rem;
+}
+
+.wallet-account-actions button {
+  display: flex;
+  min-width: 0;
+  min-height: 2.9rem !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.1rem !important;
+}
+
+.wallet-account-actions button > span {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 2.35rem;
+  place-items: center;
+  border: 1px solid #26262b;
+  border-radius: 50%;
+  background: #171719;
+  color: #f5f5f5;
+}
+
+.wallet-account-actions button > strong {
+  overflow: hidden;
+  color: #f6f6f7;
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallet-account-section {
+  border-top: 1px solid #242427;
+  padding: 0.55rem 0 0.55rem;
+}
+
+.wallet-account-section-heading {
+  display: flex;
+  min-height: 2.2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.wallet-account-section-heading h2 {
+  font-size: 1.05rem !important;
+}
+
+.wallet-account-section-heading > span {
+  color: #77777e;
+  font-size: 0.85rem;
+}
+
+.wallet-account-section-heading button {
+  display: inline-flex;
+  min-height: 2rem !important;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0 !important;
+  color: #797980 !important;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.wallet-account-asset-row {
+  display: grid;
+  min-height: 3.3rem;
+  grid-template-columns: 2.9rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  scroll-margin-block: 7rem;
+}
+
+.wallet-account-asset-icon {
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.wallet-account-asset-icon-main {
+  background: linear-gradient(145deg, #9b42ff, #5624dd);
+}
+
+.wallet-account-asset-icon-bonus {
+  background: linear-gradient(145deg, #5c9dff, #3768d9);
+}
+
+.wallet-account-asset-icon-withdrawal {
+  background: linear-gradient(145deg, #41bd8a, #16835d);
+}
+
+.wallet-account-asset-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.wallet-account-asset-copy strong {
+  overflow: hidden;
+  color: #f4f4f5;
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallet-account-asset-copy small {
+  overflow: hidden;
+  color: #77777e;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallet-account-asset-amount {
+  color: #f4f4f5;
+  font-size: 0.93rem;
+  font-weight: 650;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wallet-account-games {
+  padding-bottom: 0.75rem;
+}
+
+.wallet-account-game-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 5.3rem);
+  justify-content: start;
+  gap: 0.55rem;
+  padding-top: 0.55rem;
+}
+
+.wallet-account-game-tile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1rem !important;
+  background: #171719 !important;
+}
+
+.wallet-account-game-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.arcade-utility-tools {
+  position: fixed;
+  z-index: 75;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: calc(5.9rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: flex-end;
+}
+
+.arcade-utility-trigger {
+  display: grid;
+  width: 3.45rem;
+  height: 3.45rem;
+  flex: 0 0 3.45rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #7a4fd0, #44266e);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 0.48), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  color: #fff;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.arcade-utility-trigger:hover {
+  transform: scale(1.04);
+  filter: brightness(1.12);
+}
+
+.arcade-utility-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.65rem);
+  display: grid;
+  width: min(17rem, calc(100vw - 2rem));
+  max-height: min(65vh, 30rem);
+  gap: 0.25rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 1.15rem;
+  background: rgb(12 12 17 / 0.97);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.58);
+  backdrop-filter: blur(20px);
+  animation: arcadeToolsPop 180ms ease-out both;
+}
+
+.arcade-utility-menu > button {
+  display: flex;
+  min-height: 2.8rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: transparent;
+  color: #f4f4f5;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.arcade-utility-menu > button:hover,
+.arcade-utility-menu > button:focus-visible {
+  background: rgb(255 255 255 / 0.09);
+}
+
+.arcade-utility-menu > button svg {
+  flex: 0 0 1.15rem;
+  color: #c4b5fd;
+}
+
+.arcade-utility-menu > button > span:nth-child(2) {
+  flex: 1 1 auto;
+}
+
+.arcade-utility-check {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: 0 0 0.85rem;
+  border: 1px solid #777;
+  border-radius: 50%;
+}
+
+.arcade-utility-check.is-active {
+  border-color: #a78bfa;
+  background: #a78bfa;
+  box-shadow: inset 0 0 0 2px #17121e;
+}
+
+@keyframes arcadeToolsPop {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 767px) {
+  .wallet-account-page {
+    width: 100%;
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .wallet-account-actions {
+    gap: 0;
+  }
+
+  .wallet-account-actions button {
+    gap: 0.35rem;
+  }
+
+  .wallet-account-actions button > strong {
+    font-size: 0.72rem;
+  }
+
+  .wallet-account-asset-row {
+    gap: 0.6rem;
+  }
+
+  .wallet-account-asset-amount {
+    font-size: 0.82rem;
+  }
+
+  .wallet-account-game-strip {
+    gap: 0.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-utility-trigger,
+  .arcade-utility-menu {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page {
+  background: #050505 !important;
+  color: #f7f7f8 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page :is(h1, h2, h3) {
+  color: #f7f7f8 !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  letter-spacing: normal !important;
+  text-shadow: none !important;
+  text-transform: none !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page button:not(.game-category-tile) {
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  transform: none !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-toolbar button {
+  border: 1px solid #252529 !important;
+  border-radius: 50% !important;
+  background: #111113 !important;
+  color: #f5f5f5 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-avatar {
+  border: 1px solid rgb(183 117 255 / 0.5) !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, #4b1b62, #24112f 68%) !important;
+  box-shadow: 0 0 0 0.35rem rgb(157 83 199 / 0.12), 0 0 2rem rgb(152 44 227 / 0.24) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-id {
+  border: 1px solid #29292d !important;
+  border-radius: 99px !important;
+  background: #171719 !important;
+  color: #b7b7bd !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-game-tile {
+  border: 0 !important;
+  border-radius: 1rem !important;
+  background: #171719 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .arcade-utility-tools {
+  top: 4.15rem;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: auto;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .arcade-utility-trigger {
+  display: none;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .arcade-utility-menu {
+  top: 0;
+  bottom: auto;
+}
+
+@media (max-width: 767px) {
+  body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page {
+    padding: 0 max(1rem, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+      max(1rem, env(safe-area-inset-left, 0px)) !important;
+  }
+
+  body[data-theme] .desktop-app-shell.is-wallet-account .desktop-page-content {
+    padding-bottom: 0 !important;
+  }
+}
+
+body[data-theme] {
+  --arcade-page-bg: #07070b;
+  --arcade-page-text: #f4f4f5;
+  --arcade-page-muted: #a1a1aa;
+  --arcade-page-subtle: #77777e;
+  --arcade-page-surface: #15151d;
+  --arcade-page-surface-raised: #09090e;
+  --arcade-page-border: #34343e;
+  --arcade-page-accent: #a78bfa;
+  --arcade-page-accent-soft: #332440;
+  --arcade-page-accent-text: #fff;
+  --arcade-page-accent-glow: rgb(167 139 250 / 0.2);
+  --arcade-page-hero-shade: linear-gradient(180deg, rgb(7 7 11 / 0.16), rgb(7 7 11 / 0.25) 35%, #07070b 100%);
+  --arcade-page-avatar: radial-gradient(circle, #4b1b62, #24112f 68%);
+}
+
+body[data-theme="light"],
+body[data-theme="gamified"] {
+  --arcade-page-bg: #dceeff;
+  --arcade-page-text: #0f172a;
+  --arcade-page-muted: #475569;
+  --arcade-page-subtle: #64748b;
+  --arcade-page-surface: #eff8ff;
+  --arcade-page-surface-raised: #e5f3ff;
+  --arcade-page-border: #b9ddf7;
+  --arcade-page-accent: #087fc1;
+  --arcade-page-accent-soft: #d8eeff;
+  --arcade-page-accent-text: #fff;
+  --arcade-page-accent-glow: rgb(8 127 193 / 0.18);
+  --arcade-page-hero-shade: linear-gradient(180deg, rgb(220 238 255 / 0.08), rgb(220 238 255 / 0.2) 32%, #dceeff 100%);
+  --arcade-page-avatar: radial-gradient(circle, #b9ddf7, #eff8ff 68%);
+}
+
+body[data-theme="gamified"] {
+  --arcade-page-bg: #faf9f6;
+  --arcade-page-text: #111;
+  --arcade-page-muted: #555;
+  --arcade-page-subtle: #71717a;
+  --arcade-page-surface: #fff;
+  --arcade-page-surface-raised: #f2f1ed;
+  --arcade-page-border: #eae8e5;
+  --arcade-page-accent: #d5aa24;
+  --arcade-page-accent-soft: #fff4c2;
+  --arcade-page-accent-text: #111;
+  --arcade-page-accent-glow: rgb(213 170 36 / 0.18);
+  --arcade-page-hero-shade: linear-gradient(180deg, rgb(250 249 246 / 0.08), rgb(250 249 246 / 0.2) 32%, #faf9f6 100%);
+  --arcade-page-avatar: radial-gradient(circle, #ffd447, #fff4c2 68%);
+}
+
+body[data-theme="lime"] {
+  --arcade-page-bg: #10170b;
+  --arcade-page-text: #f7fee7;
+  --arcade-page-muted: #d9f99d;
+  --arcade-page-subtle: #a3b18a;
+  --arcade-page-surface: #1a2412;
+  --arcade-page-surface-raised: #11190d;
+  --arcade-page-border: #3b4b2a;
+  --arcade-page-accent: #84cc16;
+  --arcade-page-accent-soft: #263d12;
+  --arcade-page-accent-text: #10170b;
+  --arcade-page-accent-glow: rgb(132 204 22 / 0.2);
+  --arcade-page-hero-shade: linear-gradient(180deg, rgb(16 23 11 / 0.16), rgb(16 23 11 / 0.25) 35%, #10170b 100%);
+  --arcade-page-avatar: radial-gradient(circle, #36591b, #1a2412 68%);
+}
+
+body[data-theme="neon"] {
+  --arcade-page-bg: #080a08;
+  --arcade-page-text: #f7f1e2;
+  --arcade-page-muted: #c1beaf;
+  --arcade-page-subtle: #9c9788;
+  --arcade-page-surface: #171b14;
+  --arcade-page-surface-raised: #10140f;
+  --arcade-page-border: #594927;
+  --arcade-page-accent: #d6a542;
+  --arcade-page-accent-soft: #352a14;
+  --arcade-page-accent-text: #1b160c;
+  --arcade-page-accent-glow: rgb(214 165 66 / 0.2);
+  --arcade-page-hero-shade: linear-gradient(180deg, rgb(8 10 8 / 0.16), rgb(8 10 8 / 0.25) 35%, #080a08 100%);
+  --arcade-page-avatar: radial-gradient(circle, #594018, #171b14 68%);
+}
+
+body[data-theme="melbet"] {
+  --arcade-page-bg: #e9edf3;
+  --arcade-page-text: #1b2433;
+  --arcade-page-muted: #536176;
+  --arcade-page-subtle: #6f7f96;
+  --arcade-page-surface: #fff;
+  --arcade-page-surface-raised: #eef1f6;
+  --arcade-page-border: #e2e7ef;
+  --arcade-page-accent: #f2b52c;
+  --arcade-page-accent-soft: #fff6dd;
+  --arcade-page-accent-text: #1b2433;
+  --arcade-page-accent-glow: rgb(242 181 44 / 0.2);
+  --arcade-page-hero-shade: linear-gradient(180deg, rgb(233 237 243 / 0.08), rgb(233 237 243 / 0.2) 32%, #e9edf3 100%);
+  --arcade-page-avatar: radial-gradient(circle, #ffe08a, #fff6dd 68%);
+}
+
+body[data-theme="arcade-black"] {
+  --arcade-page-bg: #07070b;
+  --arcade-page-text: #f4f4f5;
+  --arcade-page-muted: #b4b4be;
+  --arcade-page-subtle: #a1a1aa;
+  --arcade-page-surface: #17171f;
+  --arcade-page-surface-raised: #09090e;
+  --arcade-page-border: #34343e;
+  --arcade-page-accent: #7654b3;
+  --arcade-page-accent-soft: #332440;
+  --arcade-page-accent-text: #fff;
+  --arcade-page-accent-glow: rgb(118 84 179 / 0.2);
+  --arcade-page-hero-shade: linear-gradient(180deg, rgb(7 7 11 / 0.16), rgb(7 7 11 / 0.25) 35%, #07070b 100%);
+  --arcade-page-avatar: radial-gradient(circle, #332440, #17171f 68%);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app.is-caveboy-home,
+body[data-theme] .desktop-app-shell.is-caveboy-app.is-caveboy-home .arcade-home-page {
+  background: var(--arcade-page-bg) !important;
+  color: var(--arcade-page-text) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page .arcade-home-hero {
+  background: var(--arcade-page-bg);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page .arcade-home-hero-shade {
+  background: var(--arcade-page-hero-shade);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page :is(.arcade-home-topbar h1, .arcade-home-hero-copy h2, .arcade-home-section h2) {
+  color: var(--arcade-page-text) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page :is(.arcade-home-hero-copy p, .arcade-home-game-tile span) {
+  color: var(--arcade-page-muted) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page .arcade-home-eyebrow {
+  color: var(--arcade-page-accent) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page :is(.arcade-home-brand, .arcade-home-top-actions > button) {
+  border-color: var(--arcade-page-border);
+  background: var(--arcade-page-surface);
+  color: var(--arcade-page-text);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page .arcade-home-play {
+  border-color: var(--arcade-page-border);
+  background: var(--arcade-page-accent);
+  color: var(--arcade-page-accent-text);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page .arcade-home-dots button {
+  background: var(--arcade-page-muted);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page .arcade-home-dots button.is-active {
+  background: var(--arcade-page-accent);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page .arcade-home-section-heading {
+  color: var(--arcade-page-muted);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-home-page .arcade-home-game-tile,
+body[data-theme] .desktop-app-shell.is-caveboy-app.is-caveboy-home .arcade-home-ad-row .caveboy-promotion-card {
+  border-color: var(--arcade-page-border);
+  background: var(--arcade-page-surface);
+  color: var(--arcade-page-text);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav,
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-utility-menu {
+  border-color: var(--arcade-page-border);
+  background: var(--arcade-page-surface-raised);
+  color: var(--arcade-page-text);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+  color: var(--arcade-page-muted);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"] {
+  background: var(--arcade-page-accent-soft);
+  color: var(--arcade-page-text);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > .arcade-global-search-button,
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-utility-menu > button {
+  border-color: var(--arcade-page-border);
+  background: var(--arcade-page-surface);
+  color: var(--arcade-page-text);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-utility-menu > button:hover,
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-utility-menu > button:focus-visible {
+  background: var(--arcade-page-accent-soft);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .arcade-utility-menu > button svg {
+  color: var(--arcade-page-accent);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page {
+  background: var(--arcade-page-bg) !important;
+  color: var(--arcade-page-text) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page :is(h1, h2, h3, .wallet-account-balance, .wallet-account-asset-copy strong, .wallet-account-asset-amount, .wallet-account-actions button > strong) {
+  color: var(--arcade-page-text) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page :is(.wallet-account-name, .wallet-account-demo-label, .wallet-account-section-heading > span, .wallet-account-asset-copy small) {
+  color: var(--arcade-page-subtle) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-toolbar button,
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-actions button > span {
+  border-color: var(--arcade-page-border) !important;
+  background: var(--arcade-page-surface) !important;
+  color: var(--arcade-page-text) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-avatar {
+  border-color: var(--arcade-page-accent) !important;
+  background: var(--arcade-page-avatar) !important;
+  box-shadow: 0 0 0 0.35rem var(--arcade-page-accent-glow), 0 0 2rem var(--arcade-page-accent-glow) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-id {
+  border-color: var(--arcade-page-border) !important;
+  background: var(--arcade-page-surface) !important;
+  color: var(--arcade-page-muted) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-section {
+  border-color: var(--arcade-page-border);
+}
+
+body[data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-game-tile {
+  background: var(--arcade-page-surface) !important;
+}
+
+.interface-click-feedback {
+  animation: interface-click-feedback 220ms ease-out;
+}
+
+@keyframes interface-click-feedback {
+  0% { filter: brightness(1.3); }
+  100% { filter: brightness(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interface-click-feedback {
+    animation-duration: 1ms;
+  }
+}
+

@@ -1,35 +1,42 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
   BarChart3,
   Bell,
+  ChevronDown,
   ChevronRight,
+  Copy,
   CreditCard,
-  Eye,
-  EyeOff,
   Gamepad2,
   Grid2X2,
   HelpCircle,
   Home,
-  Leaf,
-  Moon,
+  LifeBuoy,
+  Link,
+  LogOut,
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  ScanLine,
   Search,
+  Settings,
   Sparkles,
-  Sun,
   Swords,
   User,
   UserPlus,
   Wallet,
+  Wrench,
   X,
 } from 'lucide-react'
 import type { ArcadeGameId } from './ArcadeOnline'
 import type { PublicRoom } from './PublicRooms'
+import AudioSettingsControls from './AudioSettingsControls'
+import { useAudioSettings } from './AudioSettingsContext'
 import ChicagoWordmark from './ChicagoWordmark'
-import AccountAuthPage from './AccountAuthPage'
 import PublicRooms from './PublicRooms'
+import WelcomeLoginPage from './WelcomeLoginPage'
 import { getAuthApiBaseUrl } from './multiplayer-url'
 import { getResponsiveImageProps, hideBrokenImage } from './responsive-image'
 import { useLocalization } from './useLocalization'
@@ -44,12 +51,14 @@ const DictationGame = lazy(() => import('./DictationGame'))
 const TapTapeArena = lazy(() => import('./TapTapeArena'))
 const ArenaRoom = lazy(() => import('./ArenaRoom'))
 const HeadFootballGame = lazy(() => import('./HeadFootballGame'))
+const StrikerArena = lazy(() => import('./StrikerArena'))
 const SoccerArena = lazy(() => import('./SoccerArena'))
 const QuizArena = lazy(() => import('./QuizArena'))
+const LogoQuiz = lazy(() => import('./LogoQuiz'))
 
 type ArenaGameId = 'tic-tac-toe' | ArcadeGameId
 type Page = 'popular' | 'games' | 'performance' | 'invite' | 'account'
-type ThemeMode = 'dark' | 'light' | 'lime' | 'neon' | 'melbet'
+type ThemeMode = 'dark' | 'light' | 'lime' | 'neon' | 'melbet' | 'gamified' | 'arcade-black'
 
 type DuelInvite = {
   id: string
@@ -173,10 +182,17 @@ const allGames = [
     type: 'quizarena' as const,
   },
   {
-    id: 'head-football',
-    title: 'Head Football',
+    id: 'logo-quiz',
+    title: 'Quiz des logos',
+    image: '/images/logo-quiz-cover.svg',
+    type: 'logoquiz' as const,
+  },
+  {
+    id: 'striker-3d',
+    title: 'Striker 3D',
     image: '/images/football-19.jpg',
-    type: 'headfootball' as const,
+    type: 'arcade' as const,
+    arcadeGameId: undefined as ArcadeGameId | undefined,
   },
   {
     id: 'tap-tape-arena',
@@ -311,6 +327,13 @@ const allGames = [
     arcadeGameId: 'chess-3d' as ArcadeGameId,
   },
   {
+    id: 'cube-2x2-chrono',
+    title: 'Cube 2×2 Chrono',
+    image: '/images/cube-2x2-chrono.svg',
+    type: 'arcade' as const,
+    arcadeGameId: undefined as ArcadeGameId | undefined,
+  },
+  {
     id: 'embuscade',
     title: 'Embuscade',
     image: '/images/game-western.svg',
@@ -340,12 +363,13 @@ const allGames = [
   },
 ]
 
-// Promotional banners use the supplied campaign artwork.
-const promotions = [
-  { title: 'bonus.slots', image: '/images/casino-slots.jpg', desc: 'bonus.slotsDesc' },
-  { title: 'bonus.roulette', image: '/images/roulette.jpg', desc: 'bonus.rouletteDesc' },
-  { title: 'bonus.pinkJackpot', image: '/images/jackpot-arcade.jpg', desc: 'bonus.oneGame' },
-  { title: 'bonus.royalJackpot', image: '/images/royal-slots.jpg', desc: 'bonus.spin' },
+const homePromoVideos = [
+  '/videos/home-video-03.mp4',
+  '/videos/home-video-new-02.mp4',
+  '/videos/home-video-04.mp4',
+  '/videos/home-video-new-03.mp4',
+  '/videos/home-video-replacement.mp4',
+  '/videos/home-video-02.mp4',
 ] as const
 
 /* SVG Ribbon Medal Component matching the screenshot badges */
@@ -384,26 +408,36 @@ function MedalRibbon({ rank }: { rank: 1 | 2 | 3 }) {
 }
 
 export default function App() {
-  const { language, setLanguage, currency, setCurrency, languageNames, t, gameTitle, formatAmount } = useLocalization()
-  const bonusRowRef = useRef<HTMLDivElement>(null)
-  const [bonusCarouselPaused, setBonusCarouselPaused] = useState(false)
+  const { t, gameTitle, formatAmount } = useLocalization()
+  const { setIntroComplete } = useAudioSettings()
+  const adCarouselRef = useRef<HTMLDivElement>(null)
+  const homePromoVideoRefs = useRef<Array<HTMLVideoElement | null>>([])
+  const activePromoVideoIndexRef = useRef(0)
+  const autoCarouselScrollRef = useRef(false)
+  const autoCarouselTimeoutRef = useRef<number | null>(null)
+  const [activePromoVideoIndex, setActivePromoVideoIndex] = useState(0)
+  const [adCarouselPaused, setAdCarouselPaused] = useState(false)
 
-  // Simple splash intro state
   const [showIntro, setShowIntro] = useState(true)
+  useEffect(() => {
+    setIntroComplete(!showIntro)
+  }, [setIntroComplete, showIntro])
 
   // Theme state
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = window.localStorage.getItem('game_arena_theme')
-    if (saved === 'light' || saved === 'lime' || saved === 'neon' || saved === 'melbet') return saved
+    if (saved === 'dark' || saved === 'light' || saved === 'lime' || saved === 'neon'
+      || saved === 'melbet' || saved === 'gamified' || saved === 'arcade-black') return saved
     return 'light'
   })
+  const previousThemeRef = useRef<ThemeMode>(theme === 'arcade-black' ? 'light' : theme)
 
   const [page, setPage] = useState<Page>('popular')
-  const [authMode, setAuthMode] = useState<'register' | 'login' | null>('register')
-  const [authReady, setAuthReady] = useState(false)
   const [account, setAccount] = useState<ChicagoAccount | null>(null)
+  const [authReady, setAuthReady] = useState(false)
   const [sidebarCompact, setSidebarCompact] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [homeSearchOpen, setHomeSearchOpen] = useState(false)
   const [profilePhoto, setProfilePhoto] = useState(() => window.localStorage.getItem(PROFILE_PHOTO_STORAGE_KEY))
   const profilePhotoInputRef = useRef<HTMLInputElement>(null)
 
@@ -413,14 +447,14 @@ export default function App() {
     return Number.isFinite(saved) && saved > 0 ? saved : 10_000
   })
   const [balancePulse, setBalancePulse] = useState(false)
-  const withdrawalBalance = 0
-  const bonusBalance = 0
   const [walletModalOpen, setWalletModalOpen] = useState(false)
+  const [toolMenuOpen, setToolMenuOpen] = useState(false)
+  const bonusBalance = 0
+  const withdrawalBalance = 0
 
   // Notifications state
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notificationsCount, setNotificationsCount] = useState(2)
-  const [walletBalancesVisible, setWalletBalancesVisible] = useState(true)
 
   // Playable Games
   const [activeArcadeGame, setActiveArcadeGame] = useState<ArenaGameId | null>(null)
@@ -429,7 +463,9 @@ export default function App() {
   const [activeDictation, setActiveDictation] = useState(false)
   const [activeTapTape, setActiveTapTape] = useState(false)
   const [activeHeadFootball, setActiveHeadFootball] = useState(false)
+  const [activeStriker3D, setActiveStriker3D] = useState(false)
   const [activeQuizArena, setActiveQuizArena] = useState(false)
+  const [activeLogoQuiz, setActiveLogoQuiz] = useState(false)
   const [activeFootball19, setActiveFootball19] = useState(false)
   const [publicRoomJoin, setPublicRoomJoin] = useState<PublicRoom | null>(null)
 
@@ -486,6 +522,49 @@ export default function App() {
     }
   }
 
+  async function handleLogout() {
+    setToolMenuOpen(false)
+    try {
+      const response = await fetch(`${getAuthApiBaseUrl()}/api/auth/session`, {
+        method: 'DELETE',
+        credentials: 'include',
+      })
+      if (!response.ok) throw new Error(`Logout failed (${response.status}).`)
+      setAccount(null)
+      setShowIntro(false)
+      showToast(t('tool.loggedOut'))
+    } catch (error) {
+      console.error('Unable to sign out of the Chicago account:', error)
+      showToast(t('tool.logoutFailed'))
+    }
+  }
+
+  async function copyAffiliateLink() {
+    setToolMenuOpen(false)
+    const affiliateUrl = new URL(window.location.origin)
+    affiliateUrl.searchParams.set('ref', account?.id ?? 'demo')
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable.')
+      await navigator.clipboard.writeText(affiliateUrl.toString())
+      showToast(t('tool.affiliateCopied'))
+    } catch (error) {
+      console.error('Unable to copy the Chicago referral link:', error)
+      showToast(t('tool.affiliateCopyFailed'))
+    }
+  }
+
+  async function copyAccountId() {
+    if (!account) return
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable.')
+      await navigator.clipboard.writeText(account.id)
+      showToast(t('account.idCopied'))
+    } catch (error) {
+      console.error('Unable to copy the Chicago account ID:', error)
+      showToast(t('account.idCopyFailed'))
+    }
+  }
+
   const updateDemoBalance = useCallback((value: number) => {
     setBalance(value)
     setBalancePulse(true)
@@ -497,6 +576,15 @@ export default function App() {
     document.body.setAttribute('data-theme', theme)
     window.localStorage.setItem('game_arena_theme', theme)
   }, [theme])
+
+  useEffect(() => {
+    if (!toolMenuOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setToolMenuOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [toolMenuOpen])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -515,18 +603,15 @@ export default function App() {
       if (active && !controller.signal.aborted) {
         console.warn('Unable to restore the Chicago account session:', error)
       }
-      if (active) {
-        setAuthMode('login')
-      }
       return null
     }).then((restoredAccount) => {
       if (!active) return
-      window.clearTimeout(timeout)
       if (restoredAccount) {
         setAccount(restoredAccount)
-        setAuthMode(null)
-        setShowIntro(true)
       }
+    }).finally(() => {
+      if (!active) return
+      window.clearTimeout(timeout)
       setAuthReady(true)
     })
     return () => {
@@ -541,21 +626,64 @@ export default function App() {
   }, [balance])
 
   useEffect(() => {
-    if (page !== 'popular' || bonusCarouselPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!authReady || page !== 'popular' || adCarouselPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const timer = window.setInterval(() => {
-      const row = bonusRowRef.current
-      const firstCard = row?.querySelector<HTMLElement>('.home-bonus-card')
-      if (!row || !firstCard) return
+      const row = adCarouselRef.current
+      const cards = row ? Array.from(row.querySelectorAll<HTMLElement>('.caveboy-promotion-card')) : []
+      if (!row || !cards.length) return
 
-      const gap = Number.parseFloat(window.getComputedStyle(row).columnGap) || 0
-      const nextPosition = row.scrollLeft + firstCard.offsetWidth + gap
-      const atEnd = nextPosition >= row.scrollWidth - row.clientWidth - 4
-      row.scrollTo({ left: atEnd ? 0 : nextPosition, behavior: 'smooth' })
-    }, 3500)
+      const nextIndex = (activePromoVideoIndexRef.current + 1) % homePromoVideos.length
+      const nextCard = cards[nextIndex]
+      if (!nextCard) return
 
-    return () => window.clearInterval(timer)
-  }, [bonusCarouselPaused, page])
+      const nextPosition = nextCard.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft
+      autoCarouselScrollRef.current = true
+      if (autoCarouselTimeoutRef.current !== null) window.clearTimeout(autoCarouselTimeoutRef.current)
+      autoCarouselTimeoutRef.current = window.setTimeout(() => {
+        autoCarouselScrollRef.current = false
+        autoCarouselTimeoutRef.current = null
+      }, 800)
+      row.scrollTo({ left: nextPosition, behavior: 'smooth' })
+      activePromoVideoIndexRef.current = nextIndex
+      setActivePromoVideoIndex(nextIndex)
+    }, 5000)
+
+    return () => {
+      window.clearInterval(timer)
+      if (autoCarouselTimeoutRef.current !== null) {
+        window.clearTimeout(autoCarouselTimeoutRef.current)
+        autoCarouselTimeoutRef.current = null
+      }
+      autoCarouselScrollRef.current = false
+    }
+  }, [adCarouselPaused, authReady, page])
+
+  useEffect(() => {
+    const activeVideo = homePromoVideoRefs.current[activePromoVideoIndex]
+    if (!activeVideo || !authReady || page !== 'popular' || adCarouselPaused
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      activeVideo?.pause()
+      return
+    }
+
+    const startPlayback = () => {
+      void activeVideo.play().catch((error: unknown) => {
+        console.error('Unable to play the homepage video.', error)
+      })
+    }
+
+    if (activeVideo.readyState >= HTMLMediaElement.HAVE_METADATA) {
+      startPlayback()
+    } else {
+      activeVideo.addEventListener('loadedmetadata', startPlayback, { once: true })
+    }
+
+    return () => {
+      activeVideo.pause()
+      activeVideo.removeEventListener('loadedmetadata', startPlayback)
+    }
+  }, [activePromoVideoIndex, adCarouselPaused, authReady, page])
 
   useEffect(() => {
     const revealLoadedImage = (event: Event) => {
@@ -573,7 +701,16 @@ export default function App() {
   }, [])
 
   function toggleTheme() {
-    setTheme((prev) => prev === 'dark' ? 'neon' : prev === 'neon' ? 'light' : prev === 'light' ? 'lime' : prev === 'lime' ? 'melbet' : 'dark')
+    setTheme((prev) => prev === 'dark' ? 'neon' : prev === 'neon' ? 'light' : prev === 'light' ? 'lime' : prev === 'lime' ? 'melbet' : prev === 'melbet' ? 'gamified' : 'dark')
+  }
+
+  function toggleArcadeBlackTheme() {
+    if (theme === 'arcade-black') {
+      setTheme(previousThemeRef.current)
+      return
+    }
+    previousThemeRef.current = theme
+    setTheme('arcade-black')
   }
 
   function handleSendDuel(e: FormEvent) {
@@ -594,7 +731,7 @@ export default function App() {
       ...prev,
     ])
     setInvitePlayer('')
-    showToast(`DÃ©fi envoyÃ© Ã  ${invitePlayer.trim()} pour ${amount} XOF !`)
+    showToast(`Défi envoyé à ${invitePlayer.trim()} pour ${amount} XOF !`)
   }
 
   // Launch a game
@@ -616,8 +753,20 @@ export default function App() {
       setActiveQuizArena(true)
       return
     }
+    if (game.id === 'logo-quiz') {
+      setActiveLogoQuiz(true)
+      return
+    }
+    if (game.id === 'cube-2x2-chrono') {
+      setActiveArcadeGame('cube-2x2-chrono')
+      return
+    }
     if (game.id === 'head-football') {
       setActiveHeadFootball(true)
+      return
+    }
+    if (game.id === 'striker-3d') {
+      setActiveStriker3D(true)
       return
     }
     if (game.id === 'tap-tape-arena') {
@@ -647,7 +796,9 @@ export default function App() {
       setActiveArcadeGame('tic-tac-toe')
     } else if (room.game === 'quiz-arena') {
       setActiveQuizArena(true)
-    } else if (['ping-pong', 'basketball-stars', 'ball-rush', 'forest-bridge', 'damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade', 'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'counter-siege', 'dashbot', 'piaf-plume', 'lave-montante', 'mirror-run'].includes(room.game)) {
+    } else if (room.game === 'logo-quiz') {
+      setActiveLogoQuiz(true)
+    } else if (['ping-pong', 'basketball-stars', 'ball-rush', 'forest-bridge', 'damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade', 'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'counter-siege', 'dashbot', 'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono'].includes(room.game)) {
       setActiveArcadeGame(room.game as ArcadeGameId)
     } else if (room.game === 'football-19') {
       setActiveFootball19(true)
@@ -659,12 +810,13 @@ export default function App() {
       setActiveDictation(true)
     } else if (room.game === 'head-football') {
       setActiveHeadFootball(true)
+    } else if (room.game === 'striker-3d') {
+      setActiveStriker3D(true)
     } else if (room.game === 'tap-tape-arena') {
       setActiveTapTape(true)
     }
   }
 
-  // If Simple Intro is active
   if (showIntro) {
     return (
       <Suspense fallback={<GameLoadingFallback />}>
@@ -673,27 +825,8 @@ export default function App() {
     )
   }
 
-  if (!authReady) {
-    return (
-      <main className="grid min-h-dvh place-items-center bg-[#fffdf5] px-4 text-slate-800">
-        <p role="status" className="rounded-2xl border border-amber-200 bg-white px-5 py-4 text-sm font-bold shadow-lg shadow-amber-100">
-          Vérification de votre compte…
-        </p>
-      </main>
-    )
-  }
-
-  if (!account || authMode) {
-    return (
-      <AccountAuthPage
-        mode={authMode ?? 'register'}
-        onAuthenticated={(authenticatedAccount) => {
-          setAccount(authenticatedAccount)
-          setAuthMode(null)
-          setShowIntro(true)
-        }}
-      />
-    )
+  if (!authReady || !account) {
+    return <WelcomeLoginPage onAuthenticated={setAccount} />
   }
 
   if (activeMemo) {
@@ -701,7 +834,7 @@ export default function App() {
       <Suspense fallback={<GameLoadingFallback />}>
         <ArenaRoom
           game="memo-5x5"
-          title="MÃ©mo 5Ã—5"
+          title="Mémo 5×5"
           publicJoin={publicRoomJoin}
           onWalletBalance={updateDemoBalance}
           onClose={() => { setActiveMemo(false); setPublicRoomJoin(null) }}
@@ -725,6 +858,23 @@ export default function App() {
           <QuizArena room={room} onClose={onClose} onAction={onAction} />
         )}
       />
+    )
+  }
+
+  if (activeLogoQuiz) {
+    return (
+      <Suspense fallback={<GameLoadingFallback />}>
+        <ArenaRoom
+          game="logo-quiz"
+          title="Quiz des logos"
+          publicJoin={publicRoomJoin}
+          onWalletBalance={updateDemoBalance}
+          onClose={() => { setActiveLogoQuiz(false); setPublicRoomJoin(null) }}
+          renderGame={({ room, onClose, onAction }) => (
+            <LogoQuiz room={room} onClose={onClose} onAction={onAction} />
+          )}
+        />
+      </Suspense>
     )
   }
 
@@ -796,6 +946,31 @@ export default function App() {
     )
   }
 
+  if (activeStriker3D) {
+    return (
+      <Suspense fallback={<GameLoadingFallback />}>
+        <ArenaRoom
+          game="striker-3d"
+          title="Striker 3D"
+          publicJoin={publicRoomJoin}
+          onWalletBalance={updateDemoBalance}
+          onClose={() => { setActiveStriker3D(false); setPublicRoomJoin(null) }}
+          renderGame={({ room, onAction }) => (
+            <StrikerArena
+              room={room ? {
+                code: room.code,
+                phase: room.phase,
+                yourSlot: room.yourSlot,
+                teamSelections: room.gameState?.teamSelections,
+              } : null}
+              onAction={onAction}
+            />
+          )}
+        />
+      </Suspense>
+    )
+  }
+
   // If TapTape Arena is open
   if (activeTapTape) {
     return (
@@ -840,6 +1015,9 @@ export default function App() {
   const matchingGames = searchTerm
     ? allGames.filter((game) => game.title.toLocaleLowerCase().includes(searchTerm)).slice(0, 5)
     : []
+  const homeGameRows = Array.from({ length: 4 }, (_, rowIndex) => allGames.slice(rowIndex * 5, rowIndex * 5 + 5))
+    .filter((games) => games.length > 0)
+  const reorderedHomeGameRows = [...homeGameRows.slice(1), ...homeGameRows.slice(0, 1)]
   const desktopNavigation: Array<{ page: Page; label: string; icon: typeof Home }> = [
     { page: 'popular', label: t('nav.home'), icon: Home },
     { page: 'games', label: t('nav.games'), icon: Grid2X2 },
@@ -851,13 +1029,13 @@ export default function App() {
     <div className="desktop-header-actions relative z-10 flex items-center gap-1.5 flex-shrink-0">
       <button
         type="button"
-        onClick={() => account ? setPage('account') : setAuthMode('register')}
+        onClick={() => setPage('account')}
         className={`account-entry-button rounded-xl px-2 py-2 text-[10px] font-black transition sm:px-3 sm:text-xs ${
           isDark ? 'bg-amber-300 text-slate-950 hover:bg-amber-200' : 'bg-purple-600 text-white hover:bg-purple-500'
         }`}
-        title={account ? `Compte ${account.id}` : 'Créer un compte'}
+        title={account ? `Compte ${account.id}` : 'Compte démo'}
       >
-        {account ? 'Compte' : 'Inscription'}
+        Compte
       </button>
       <div
         onClick={() => setWalletModalOpen(true)}
@@ -907,19 +1085,6 @@ export default function App() {
 
       <button
         type="button"
-        onClick={toggleTheme}
-        className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
-          isDark ? 'bg-[#161928] border border-purple-500/40 text-[#FBBF24] hover:bg-purple-950/40'
-            : 'bg-white border border-purple-200 text-[#6B38FB] shadow-sm hover:bg-purple-50'
-        }`}
-        title={`${t('account.theme')} : ${t(theme === 'neon' ? 'theme.neon' : theme === 'lime' ? 'theme.lime' : theme === 'melbet' ? 'theme.melbet' : theme === 'dark' ? 'theme.dark' : 'theme.light')}`}
-        aria-label={t('account.theme')}
-      >
-        {theme === 'neon' ? <Sparkles size={15} /> : theme === 'lime' ? <Leaf size={15} /> : theme === 'melbet' ? <Palette size={15} /> : isDark ? <Sun size={15} /> : <Moon size={15} />}
-      </button>
-
-      <button
-        type="button"
         onClick={() => setPage('account')}
         className="desktop-profile-button"
         title={t('nav.account')}
@@ -938,7 +1103,7 @@ export default function App() {
 
   return (
     <div
-      className={`chicago-world desktop-app-shell ${sidebarCompact ? 'is-sidebar-compact' : ''} relative isolate min-h-screen w-full transition-colors duration-200 overflow-x-clip ${
+      className={`chicago-world desktop-app-shell is-caveboy-app ${sidebarCompact ? 'is-sidebar-compact' : ''} ${page === 'popular' ? 'is-caveboy-home' : ''} ${page === 'account' ? 'is-wallet-account' : ''} relative isolate min-h-screen w-full transition-colors duration-200 overflow-x-clip ${
         theme === 'neon' ? 'bg-[#0c0611] text-white'
           : theme === 'lime' ? 'bg-[#10170b] text-white'
           : theme === 'melbet' ? 'bg-[#E9EDF3] text-[#1B2433]'
@@ -1002,12 +1167,12 @@ export default function App() {
         </button>
       </aside>
 
-      {/* Main Mobile App Container: 440px max width for authentic mobile frame matching the images */}
+      {/* Fluid main app container; the desktop sidebar is handled by its layout styles. */}
       <div className="desktop-content-shell relative z-10 w-full min-h-screen flex flex-col pb-28 shadow-2xl">
         {/* ========================================================
             HEADER BANNER (Minecraft Avatar, Chicago Brand, Balance, Bell, Theme Switcher)
            ======================================================== */}
-        <header className="desktop-main-header relative px-4 pt-3 pb-3 flex items-center justify-between overflow-hidden">
+        <header className={`desktop-main-header relative px-4 pt-3 pb-3 flex items-center justify-between overflow-hidden ${page === 'account' ? 'account-header-hidden' : ''}`}>
           {/* Light Theme Background Floating Grass Block */}
           {!isDark && theme !== 'melbet' && (
             <img
@@ -1081,125 +1246,135 @@ export default function App() {
         {/* ========================================================
             MAIN PAGE CONTENT SWITCHER
            ======================================================== */}
-        {page === 'popular' && (
-          <div className="desktop-page desktop-popular-page flex flex-col gap-4 px-4 pt-2">
-            <div className="home-header-actions-row">{renderHeaderActions()}</div>
+                {page === 'popular' && (
+          <main className="caveboy-home-page arcade-home-page">
+            <section className="arcade-home-hero arcade-home-promo-hero" aria-label={t('home.promotions')}>
+              <header className="arcade-home-topbar">
+                <h1>{t('nav.home')}</h1>
+                <div className="arcade-home-brand"><Gamepad2 size={16} aria-hidden="true" /> CHICAGO ARCADE</div>
+                <div className="arcade-home-top-actions">
+                  <button type="button" onClick={() => setNotificationsOpen(true)} aria-label={t('account.notifications')}>
+                    <Bell size={20} aria-hidden="true" />
+                    {notificationsCount > 0 && <span className="arcade-home-notification-dot" aria-hidden="true" />}
+                  </button>
+                  <button type="button" onClick={() => setPage('account')} aria-label={t('nav.account')}>
+                    <img
+                      src={profilePhoto || '/images/extracted/avatar-light.png'}
+                      alt=""
+                      width={40}
+                      height={40}
+                      onError={hideBrokenImage}
+                    />
+                  </button>
+                </div>
+              </header>
+              <div
+                className="caveboy-promotion-row arcade-home-ad-row"
+                ref={adCarouselRef}
+                onScroll={(event) => {
+                  if (autoCarouselScrollRef.current) return
 
-            <button
-              type="button"
-              onClick={() => showToast(`${t('bonus.activated')} : ${t(promotions[0].title)} !`)}
-              className="home-featured-promo"
-            >
-              <img
-                {...getResponsiveImageProps(promotions[0].image, '900px', [320, 640, 960, 1280])}
-                alt=""
-                width={900}
-                height={360}
-                loading="eager"
-                decoding="async"
-                onError={hideBrokenImage}
-              />
-              <span className="home-featured-promo-copy">
-                <small>{t('bonus.offers')}</small>
-                <strong>{t('home.featuredTitle')}</strong>
-                <span>{t('home.featuredDescription')}</span>
-                <b>{t('home.featuredAction')} <ChevronRight aria-hidden="true" /></b>
-              </span>
-              <span className="home-featured-promo-pagination" aria-hidden="true">
-                <i className="is-active" /><i /><i /><i />
-              </span>
-            </button>
+                  const row = event.currentTarget
+                  const cards = Array.from(row.querySelectorAll<HTMLElement>('.caveboy-promotion-card'))
+                  if (!cards.length) return
 
-            {Array.from({ length: Math.ceil(allGames.length / 5) }, (_, groupIndex) => allGames.slice(groupIndex * 5, (groupIndex + 1) * 5)).map((games, groupIndex) => (
-              <div key={groupIndex} className="home-content-group">
-                <section className="home-games-group">
-                  <div className="home-games-heading">
-                    <h2>{t('game.group')}</h2>
-                    <span>{groupIndex === 0 ? t('home.popular') : `${t('game.group')} ${groupIndex * 5 + 1}–${groupIndex * 5 + games.length}`}</span>
-                    {groupIndex === 0 && (
-                      <button type="button" onClick={() => setPage('games')}>
-                        {t('home.all')} <ChevronRight aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                  <div className="home-games-row">
-                    {games.map((game) => (
-                      <button
-                        type="button"
-                        key={game.id}
-                        onClick={() => handleLaunchGame(game)}
-                        aria-label={`${t('game.launch')} ${gameTitle(game.id, game.title)}`}
-                        className="game-category-tile"
-                      >
-                        <img
-                          {...getResponsiveImageProps(game.image, '320px', [128, 320, 400, 640])}
-                          alt=""
-                          className="sports-category-image"
-                          width={320}
-                          height={198}
-                          loading="lazy"
-                          decoding="async"
-                          onError={hideBrokenImage}
-                        />
-                        <span className="sports-category-label">{gameTitle(game.id, game.title)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-                {groupIndex === 0 && (
-                  <section className="home-games-group home-bonuses">
-                    <div className="home-games-heading">
-                      <h2>{t('bonus.title')}</h2>
-                      <span>{t('bonus.offers')}</span>
-                    </div>
-                    <div
-                      className="home-bonus-row"
-                      ref={bonusRowRef}
-                      aria-label={t('bonus.title')}
-                      onMouseEnter={() => setBonusCarouselPaused(true)}
-                      onMouseLeave={() => setBonusCarouselPaused(false)}
-                      onFocusCapture={() => setBonusCarouselPaused(true)}
-                      onBlurCapture={(event) => {
-                        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                          setBonusCarouselPaused(false)
-                        }
+                  let nextIndex = 0
+                  let nearestDistance = Number.POSITIVE_INFINITY
+                  const rowLeft = row.getBoundingClientRect().left
+                  cards.forEach((card, index) => {
+                    const cardLeft = card.getBoundingClientRect().left - rowLeft + row.scrollLeft
+                    const distance = Math.abs(cardLeft - row.scrollLeft)
+                    if (distance < nearestDistance) {
+                      nearestDistance = distance
+                      nextIndex = index
+                    }
+                  })
+                  if (row.scrollLeft >= row.scrollWidth - row.clientWidth - 4) {
+                    nextIndex = cards.length - 1
+                  }
+                  if (nextIndex !== activePromoVideoIndexRef.current) {
+                    activePromoVideoIndexRef.current = nextIndex
+                    setActivePromoVideoIndex(nextIndex)
+                  }
+                }}
+                onMouseEnter={() => setAdCarouselPaused(true)}
+                onMouseLeave={() => setAdCarouselPaused(false)}
+                onFocusCapture={() => setAdCarouselPaused(true)}
+                onBlurCapture={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                    setAdCarouselPaused(false)
+                  }
+                }}
+              >
+                {homePromoVideos.map((source, index) => (
+                  <div
+                    key={source}
+                    className="caveboy-promotion-card"
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${index + 1} / ${homePromoVideos.length}`}
+                  >
+                    <video
+                      ref={(video) => {
+                        homePromoVideoRefs.current[index] = video
                       }}
-                      onTouchStart={() => setBonusCarouselPaused(true)}
-                      onTouchEnd={() => window.setTimeout(() => setBonusCarouselPaused(false), 3500)}
-                    >
-                      {promotions.map((promo, index) => (
+                      src={source}
+                      muted
+                      playsInline
+                      loop
+                      preload={
+                        page === 'popular' && index === activePromoVideoIndex
+                          ? 'auto'
+                          : page === 'popular' && index === (activePromoVideoIndex + 1) % homePromoVideos.length
+                            ? 'metadata'
+                            : 'none'
+                      }
+                      aria-hidden="true"
+                      onError={(event) => {
+                        console.error(`Unable to load homepage video: ${source}`, event.currentTarget.error)
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <div className="arcade-home-content">
+              <section className="arcade-home-section" aria-labelledby="continue-playing-heading">
+                <h2 id="continue-playing-heading">{t('home.continuePlaying')}</h2>
+                <div className="arcade-home-game-rows">
+                  {reorderedHomeGameRows.map((games, rowIndex) => (
+                    <div className="arcade-home-game-grid" key={rowIndex} role="group" aria-label={`${t('home.continuePlaying')} ${rowIndex + 1}`}>
+                      {games.map((game, gameIndex) => (
                         <button
                           type="button"
-                          key={promo.title}
-                          onClick={() => showToast(`${t('bonus.activated')} : ${t(promo.title)} !`)}
-                          className="home-bonus-card"
+                          key={game.id}
+                          className="arcade-home-game-tile"
+                          onClick={() => handleLaunchGame(game)}
+                          aria-label={`${t('game.launch')} ${gameTitle(game.id, game.title)}`}
                         >
                           <img
-                            {...getResponsiveImageProps(promo.image, '420px', [128, 320, 400, 640])}
+                            {...getResponsiveImageProps(game.image, '18vw', [64, 96, 128, 240])}
                             alt=""
-                            width={420}
-                            height={220}
-                            loading={index === 0 ? 'eager' : 'lazy'}
+                            width={128}
+                            height={128}
+                            loading={rowIndex === 0 ? 'eager' : 'lazy'}
+                            fetchPriority={rowIndex === 0 && gameIndex === 0 ? 'high' : 'auto'}
                             decoding="async"
                             onError={hideBrokenImage}
                           />
-                          <span className="home-bonus-copy">
-                            <strong>{t(promo.title)}</strong>
-                            <small>{t(promo.desc)}</small>
-                          </span>
+                          <span>{gameTitle(game.id, game.title)}</span>
                         </button>
                       ))}
                     </div>
-                  </section>
-                )}
-              </div>
-            ))}
-
-            <PublicRooms onJoin={joinPublicRoom} onWalletBalance={updateDemoBalance} />
-          </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </main>
         )}
 
-        {page === 'games' && (
+{page === 'games' && (
           <div className="desktop-page desktop-games-page flex flex-col gap-4 px-4 pt-3">
             <div className="flex items-center justify-between">
               <button
@@ -1209,7 +1384,16 @@ export default function App() {
               >
                 ← {t('game.back')}
               </button>
-              <span className="text-xs font-bold text-slate-400">{allGames.length} {t('game.gamesCount')}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-slate-400">{allGames.length} {t('game.gamesCount')}</span>
+                <button
+                  type="button"
+                  onClick={() => setPage('performance')}
+                  className="flex items-center gap-1 rounded-xl border border-white/10 px-2 py-2 text-xs font-bold"
+                >
+                  <BarChart3 size={14} aria-hidden="true" /> {t('nav.performance')}
+                </button>
+              </div>
             </div>
             <h1 className={`text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('game.all')}</h1>
             <div
@@ -1245,6 +1429,7 @@ export default function App() {
                 </div>
               ))}
             </div>
+            <PublicRooms onJoin={joinPublicRoom} onWalletBalance={updateDemoBalance} />
           </div>
         )}
 
@@ -1252,7 +1437,7 @@ export default function App() {
             PAGE 2: PERFORMANCES
            ======================================================== */}
         {page === 'performance' && (
-          <div className="desktop-page flex flex-col gap-4 px-4 pt-2">
+          <div className="desktop-page performance-page flex flex-col gap-4 px-4 pt-2">
             <div className="flex items-center gap-2 mb-1">
               <span className="w-1.5 h-5 bg-[#8B5CF6] rounded-full" />
               <h1 className={`text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -1323,10 +1508,10 @@ export default function App() {
         )}
 
         {/* ========================================================
-            PAGE 4: INVITER (DÃ‰FIS 1 CONTRE 1)
+            PAGE 4: INVITER (DÉFIS 1 CONTRE 1)
            ======================================================== */}
         {page === 'invite' && (
-          <div className="desktop-page flex flex-col gap-4 px-4 pt-2">
+          <div className="desktop-page invite-page flex flex-col gap-4 px-4 pt-2">
             <div className="flex items-center gap-2 mb-1">
               <span className="w-1.5 h-5 bg-[#8B5CF6] rounded-full" />
               <h1 className={`text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -1337,7 +1522,7 @@ export default function App() {
             {/* Launch Challenge Form */}
             <form
               onSubmit={handleSendDuel}
-              className={`p-4 rounded-2xl flex flex-col gap-3 ${
+              className={`invite-panel p-4 rounded-2xl flex flex-col gap-3 ${
                 isDark ? 'bg-[#161928] border border-white/5' : 'bg-white shadow-sm border border-slate-100'
               }`}
             >
@@ -1405,7 +1590,7 @@ export default function App() {
 
             {/* Incoming Challenges */}
             <div
-              className={`p-4 rounded-2xl flex flex-col gap-2 ${
+              className={`invite-panel p-4 rounded-2xl flex flex-col gap-2 ${
                 isDark ? 'bg-[#161928] border border-white/5' : 'bg-white shadow-sm border border-slate-100'
               }`}
             >
@@ -1417,14 +1602,14 @@ export default function App() {
                 .map((inv) => (
                   <div
                     key={inv.id}
-                    className={`p-3 rounded-xl flex items-center justify-between ${
+                    className={`invite-row p-3 rounded-xl flex items-center justify-between ${
                       isDark ? 'bg-[#0B0D19]/60' : 'bg-slate-50'
                     }`}
                   >
                     <div>
                       <div className="font-bold text-xs">{inv.player}</div>
                       <div className="text-[10px] text-slate-400">
-                        {inv.game} â€¢ {inv.stake} XOF
+                        {inv.game} · {inv.stake} XOF
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -1434,7 +1619,7 @@ export default function App() {
                           setIncomingInvites((prev) =>
                             prev.map((i) => (i.id === inv.id ? { ...i, status: 'accepted' } : i)),
                           )
-                          showToast(`DÃ©fi acceptÃ© ! Lancement de ${inv.game}...`)
+                          showToast(`Défi accepté ! Lancement de ${inv.game}...`)
                           const game = allGames.find((candidate) => candidate.title === inv.game)
                           if (game) handleLaunchGame(game)
                         }}
@@ -1448,7 +1633,7 @@ export default function App() {
                           setIncomingInvites((prev) =>
                             prev.map((i) => (i.id === inv.id ? { ...i, status: 'refused' } : i)),
                           )
-                          showToast('DÃ©fi refusÃ©.')
+                          showToast('Défi refusé.')
                         }}
                         className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-red-600/80 text-white hover:bg-red-700"
                       >
@@ -1462,7 +1647,7 @@ export default function App() {
             {/* Sent Challenges */}
             {sentInvites.length > 0 && (
               <div
-                className={`p-4 rounded-2xl flex flex-col gap-2 ${
+                className={`invite-panel p-4 rounded-2xl flex flex-col gap-2 ${
                   isDark ? 'bg-[#161928] border border-white/5' : 'bg-white shadow-sm border border-slate-100'
                 }`}
               >
@@ -1472,14 +1657,14 @@ export default function App() {
                 {sentInvites.map((inv) => (
                   <div
                     key={inv.id}
-                    className={`p-3 rounded-xl flex items-center justify-between ${
+                    className={`invite-row p-3 rounded-xl flex items-center justify-between ${
                       isDark ? 'bg-[#0B0D19]/60' : 'bg-slate-50'
                     }`}
                   >
                     <div>
                       <div className="font-bold text-xs">{t('invite.to')} {inv.player}</div>
                       <div className="text-[10px] text-slate-400">
-                        {inv.game} â€¢ {inv.stake} XOF
+                        {inv.game} · {inv.stake} XOF
                       </div>
                     </div>
                     <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-amber-500/20 text-amber-400">
@@ -1493,46 +1678,42 @@ export default function App() {
         )}
 
         {/* ========================================================
-            PAGE 5: COMPTE & CARTES DE SOLDE (CARROUSEL DE CARTES)
+            PAGE 5: COMPTE
            ======================================================== */}
         {page === 'account' && (
-          <div className="desktop-page account-page flex flex-col gap-4 px-4 pt-2">
-            <div className="account-page-heading flex items-center gap-2 mb-1">
-              <span className="w-1.5 h-5 bg-[#8B5CF6] rounded-full" />
-              <h1 className={`text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                {t('account.title')}
-              </h1>
-            </div>
+          <div className="desktop-page account-page wallet-account-page">
+            <header className="wallet-account-toolbar">
+              <button type="button" aria-label={t('nav.invite')} onClick={() => setPage('invite')}>
+                <ScanLine size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label={toolMenuOpen ? t('tool.closeMenu') : t('tool.openMenu')}
+                aria-expanded={toolMenuOpen}
+                aria-controls="arcade-utility-menu"
+                onClick={() => setToolMenuOpen((open) => !open)}
+              >
+                <Settings size={20} aria-hidden="true" />
+              </button>
+            </header>
 
-            {/* User Profile Overview */}
-            <div className={`account-profile flex items-center gap-3 rounded-2xl p-4 ${
-              isDark ? 'bg-[#161928] border border-white/5' : 'bg-white shadow-sm border border-slate-100'
-            }`}>
-              <div className="account-profile-avatar w-12 h-12 rounded-full overflow-hidden bg-purple-600/20 flex items-center justify-center border border-purple-500/30">
+            <section className="wallet-account-hero" aria-label={t('account.title')}>
+              <button
+                type="button"
+                className="wallet-account-avatar"
+                onClick={() => profilePhotoInputRef.current?.click()}
+                aria-label={t('account.choosePhoto')}
+              >
                 <img
-                  src={profilePhoto || (isDark ? '/images/extracted/avatar-dark.png' : '/images/extracted/avatar-light.png')}
+                  src={profilePhoto || '/images/extracted/avatar-dark.png'}
                   alt={profilePhoto ? t('profile.photo') : t('profile.player')}
-                  className="w-full h-full object-cover"
                   width={145}
                   height={145}
-                  loading="lazy"
+                  loading="eager"
+                  fetchPriority="high"
                   decoding="async"
                   onError={hideBrokenImage}
                 />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-black text-sm">{account?.name ?? 'Compte démo'}</h3>
-                <span className="block truncate text-[10px] text-purple-500 font-bold">
-                  {account ? `ID : ${account.id} · ${account.country}` : 'Connectez-vous pour retrouver votre compte'}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => profilePhotoInputRef.current?.click()}
-                className="account-photo-button flex shrink-0 items-center gap-1.5 rounded-xl border border-purple-500/30 px-2 py-2 text-[10px] font-bold text-purple-400 hover:bg-purple-500/10"
-              >
-                <User size={14} />
-                <span>{t('account.photo')}</span>
               </button>
               <input
                 ref={profilePhotoInputRef}
@@ -1542,336 +1723,250 @@ export default function App() {
                 className="sr-only"
                 onChange={(event) => void handleProfilePhotoChange(event)}
               />
-              {account && (
+              <div className="wallet-account-name">
+                <span>{account?.name ?? t('account.wallet')}</span>
+                <ChevronDown size={18} aria-hidden="true" />
+              </div>
+              <strong className="wallet-account-balance">{formatAmount(balance)}</strong>
+              <span className="wallet-account-demo-label">{t('wallet.demo')}</span>
+              {account ? (
                 <button
                   type="button"
-                  onClick={async () => {
-                    try {
-                      const response = await fetch(`${getAuthApiBaseUrl()}/api/auth/session`, {
-                        method: 'DELETE',
-                        credentials: 'include',
-                      })
-                      if (!response.ok) throw new Error(`Logout failed (${response.status}).`)
-                      setAccount(null)
-                      setAuthMode('register')
-                      setShowIntro(false)
-                      showToast('Vous êtes déconnecté.')
-                    } catch (error) {
-                      console.error('Unable to sign out of the Chicago account:', error)
-                      showToast('Impossible de fermer la session. Réessayez.')
-                    }
-                  }}
-                  className="account-logout-button flex shrink-0 items-center justify-center rounded-xl border border-red-500/30 px-3 py-2 text-xs font-bold text-red-500 hover:bg-red-500/10"
+                  className="wallet-account-id"
+                  onClick={() => void copyAccountId()}
+                  aria-label={t('account.copyId')}
+                  title={t('account.copyId')}
                 >
-                  Déconnexion
+                  <span>•••• {account.id.slice(-6)}</span>
+                  <Copy size={16} aria-hidden="true" />
                 </button>
+              ) : (
+                <span className="wallet-account-id wallet-account-id-demo">{t('account.demoAccount')}</span>
               )}
-            </div>
+            </section>
 
-            {/* Soldes du compte */}
-            <div className="account-balances">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('account.wallet')}</span>
-                <span className="text-[10px] font-semibold text-slate-500">{t('account.demoBalances')}</span>
-              </div>
-              <div className="account-wallet-scene">
-                <section className="account-wallet-pocket" aria-label={t('wallet.main')}>
-                  <div className="account-wallet-pocket-label">
-                    <Wallet size={16} />
-                    <span>{t('account.wallet')}</span>
-                  </div>
-                  <div className="account-wallet-balance-row">
-                    <strong>
-                      {walletBalancesVisible
-                          ? formatAmount(balance)
-                        : '••••••••'}
-                    </strong>
-                    <button
-                      type="button"
-                      className="account-wallet-visibility"
-                      onClick={() => setWalletBalancesVisible((visible) => !visible)}
-                      aria-label={walletBalancesVisible ? t('account.hideBalance') : t('account.showBalance')}
-                      aria-pressed={walletBalancesVisible}
-                      title={walletBalancesVisible ? t('account.hideBalance') : t('account.showBalance')}
-                    >
-                      {walletBalancesVisible ? <Eye size={18} /> : <EyeOff size={18} />}
-                    </button>
-                  </div>
-                  <span className="account-wallet-footnote">
-                    {walletBalancesVisible ? t('account.tapToHide') : t('account.tapToShow')}
-                  </span>
-                </section>
-              </div>
-            </div>
-
-            {/* Quick Actions (Recharger / Retirer) */}
-            <div className="account-actions grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setWalletModalOpen(true)}
-                className="py-3 px-4 rounded-2xl bg-[#6B38FB] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-purple-600/30 hover:bg-[#5B2AE8] active:scale-95 transition-all"
-              >
-                <Plus size={16} />
-                <span>{t('account.deposit')}</span>
+            <nav className="wallet-account-actions" aria-label={t('account.title')}>
+              <button type="button" onClick={() => setWalletModalOpen(true)}>
+                <span><Plus size={20} aria-hidden="true" /></span>
+                <strong>{t('account.actionBuy')}</strong>
+              </button>
+              <button type="button" onClick={() => showToast(t('wallet.withdrawalDemo'))}>
+                <span><ArrowUpFromLine size={20} aria-hidden="true" /></span>
+                <strong>{t('account.actionWithdraw')}</strong>
               </button>
               <button
                 type="button"
-                onClick={() => showToast('Demande de retrait dÃ©mo initiÃ©e.')}
-                className={`py-3 px-4 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 border transition-all ${
-                  isDark ? 'bg-[#161928] border-white/10 text-white hover:bg-[#1f2338]'
-                    : 'bg-white border-slate-200 text-slate-800 shadow-sm hover:bg-slate-50'
-                }`}
+                onClick={() => document.getElementById('account-bonus-row')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
               >
-                <CreditCard size={16} />
-                <span>{t('account.withdraw')}</span>
+                <span><ArrowDownToLine size={20} aria-hidden="true" /></span>
+                <strong>{t('account.actionBonus')}</strong>
               </button>
-            </div>
+            </nav>
 
-            <section className="account-wallet-assets" aria-label={t('account.wallet')}>
-              <div className="account-wallet-assets-heading">
-                <h2>{t('wallet.balance')}</h2>
+            <section className="wallet-account-section wallet-account-assets" aria-labelledby="wallet-assets-title">
+              <div className="wallet-account-section-heading">
+                <h2 id="wallet-assets-title">{t('account.assetsTitle')}</h2>
                 <span>{t('wallet.demo')}</span>
               </div>
-              <div className="account-wallet-cards">
-                <article className="account-wallet-card account-wallet-card-withdrawal">
-                  <span className="account-wallet-card-icon"><CreditCard size={17} /></span>
-                  <span className="account-wallet-card-copy">
-                    <strong>{t('account.withdrawal')}</strong>
-                    <small>{t('account.availableWithdrawal')}</small>
-                  </span>
-                  <span className="account-wallet-card-amount">
-                    {walletBalancesVisible
-                      ? formatAmount(withdrawalBalance)
-                      : '••••••••'}
-                  </span>
-                </article>
-                <article className="account-wallet-card account-wallet-card-bonus">
-                  <span className="account-wallet-card-icon"><Sparkles size={17} /></span>
-                  <span className="account-wallet-card-copy">
-                    <strong>{t('account.bonusBalance')}</strong>
-                    <small>{t('account.bonusAvailable')}</small>
-                  </span>
-                  <span className="account-wallet-card-amount">
-                    {walletBalancesVisible
-                      ? formatAmount(bonusBalance)
-                      : '••••••••'}
-                  </span>
-                </article>
+              <div className="wallet-account-asset-row">
+                <span className="wallet-account-asset-icon wallet-account-asset-icon-main"><Wallet size={22} aria-hidden="true" /></span>
+                <span className="wallet-account-asset-copy">
+                  <strong>{t('wallet.main')}</strong>
+                  <small>{t('wallet.credits')}</small>
+                </span>
+                <strong className="wallet-account-asset-amount">{formatAmount(balance)}</strong>
+              </div>
+              <div className="wallet-account-asset-row" id="account-bonus-row">
+                <span className="wallet-account-asset-icon wallet-account-asset-icon-bonus"><Sparkles size={22} aria-hidden="true" /></span>
+                <span className="wallet-account-asset-copy">
+                  <strong>{t('account.bonusBalance')}</strong>
+                  <small>{t('account.bonusAvailable')}</small>
+                </span>
+                <strong className="wallet-account-asset-amount">{formatAmount(bonusBalance)}</strong>
+              </div>
+              <div className="wallet-account-asset-row">
+                <span className="wallet-account-asset-icon wallet-account-asset-icon-withdrawal"><CreditCard size={22} aria-hidden="true" /></span>
+                <span className="wallet-account-asset-copy">
+                  <strong>{t('account.withdrawal')}</strong>
+                  <small>{t('account.availableWithdrawal')}</small>
+                </span>
+                <strong className="wallet-account-asset-amount">{formatAmount(withdrawalBalance)}</strong>
               </div>
             </section>
 
-            {/* Settings & Extra Options */}
-            <div
-              className={`account-settings rounded-2xl divide-y ${
-                isDark ? 'bg-[#161928] border border-white/5 divide-slate-800'
-                  : 'bg-white shadow-sm border border-slate-100 divide-slate-100'
-              }`}
-            >
-              <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2">
-                <label className="flex flex-col gap-1 text-[11px] font-bold">
-                  <span>{t('language.label')}</span>
-                  <select
-                    value={language}
-                    onChange={(event) => {
-                      const value = event.target.value
-                      if (value === 'en' || value === 'fr' || value === 'ar' || value === 'es' || value === 'de' || value === 'zh') {
-                        setLanguage(value)
-                      }
-                    }}
-                    className={`w-full rounded-xl border px-3 py-2 text-xs ${
-                      isDark ? 'border-slate-700 bg-[#0B0D19] text-white' : 'border-slate-200 bg-slate-50 text-slate-900'
-                    }`}
-                  >
-                    {Object.entries(languageNames).map(([code, name]) => (
-                      <option key={code} value={code}>{name}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex flex-col gap-1 text-[11px] font-bold">
-                  <span>{t('wallet.currency')}</span>
-                  <select
-                    value={currency}
-                    onChange={(event) => {
-                      const value = event.target.value
-                      if (value === 'XOF' || value === 'USD' || value === 'NGN' || value === 'EUR' || value === 'GBP') {
-                        setCurrency(value)
-                      }
-                    }}
-                    className={`w-full rounded-xl border px-3 py-2 text-xs ${
-                      isDark ? 'border-slate-700 bg-[#0B0D19] text-white' : 'border-slate-200 bg-slate-50 text-slate-900'
-                    }`}
-                  >
-                    <option value="XOF">XOF — {t('currency.fcfa')}</option>
-                    <option value="USD">USD — {t('currency.dollar')}</option>
-                    <option value="NGN">NGN — {t('currency.naira')}</option>
-                    <option value="EUR">EUR — {t('currency.euro')}</option>
-                    <option value="GBP">GBP — {t('currency.pound')}</option>
-                  </select>
-                  <span className="text-[10px] font-normal text-slate-500">{t('wallet.currencyNote')}</span>
-                </label>
-                <span className="text-[10px] font-normal text-slate-500 sm:col-span-2">{t('language.savedLocally')}</span>
+            <section className="wallet-account-section wallet-account-games" aria-labelledby="wallet-games-title">
+              <div className="wallet-account-section-heading">
+                <h2 id="wallet-games-title">{t('account.gamesTitle')}</h2>
+                <button type="button" onClick={() => setPage('games')}>
+                  {t('game.all')} <ChevronRight size={17} aria-hidden="true" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="w-full p-3 flex items-center justify-between text-xs font-bold hover:opacity-80 text-left"
-              >
-                <div className="flex items-center gap-2">
-                  {theme === 'neon' ? (
-                    <Sparkles size={16} className="text-amber-300" />
-                  ) : theme === 'lime' ? (
-                    <Leaf size={16} className="text-lime-400" />
-                  ) : theme === 'melbet' ? (
-                    <Palette size={16} className="text-amber-500" />
-                  ) : isDark ? (
-                    <Sun size={16} className="text-[#FBBF24]" />
-                  ) : (
-                    <Moon size={16} className="text-[#6B38FB]" />
-                  )}
-                  <span>
-                    {t('account.theme')} : {t(theme === 'neon' ? 'theme.neon' : theme === 'lime' ? 'theme.lime' : theme === 'melbet' ? 'theme.melbet' : theme === 'dark' ? 'theme.dark' : 'theme.light')}
-                  </span>
-                </div>
-                <span className="text-[10px] text-purple-500">{t('account.toggle')}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowIntro(true)}
-                className="w-full p-3 flex items-center justify-between text-xs font-bold hover:opacity-80 text-left"
-              >
-                <div className="flex items-center gap-2">
-                  <Sparkles size={16} className="text-amber-400" />
-                  <span>{t('account.replayIntro')}</span>
-                </div>
-                <ChevronRight size={14} className="text-slate-400" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setNotificationsOpen(true)}
-                className="w-full p-3 flex items-center justify-between text-xs font-bold hover:opacity-80 text-left"
-              >
-                <div className="flex items-center gap-2">
-                  <Bell size={16} className="text-purple-500" />
-                  <span>{t('account.notifications')}</span>
-                </div>
-                <span className="text-[10px] bg-red-500 text-white font-bold px-1.5 py-0.5 rounded-full">
-                  {notificationsCount}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => showToast('Support client 24/7 ouvert via chat.')}
-                className="w-full p-3 flex items-center justify-between text-xs font-bold hover:opacity-80 text-left"
-              >
-                <div className="flex items-center gap-2">
-                  <HelpCircle size={16} className="text-blue-500" />
-                  <span>{t('account.support')}</span>
-                </div>
-                <ChevronRight size={14} className="text-slate-400" />
-              </button>
-            </div>
+              <div className="wallet-account-game-strip">
+                {allGames.slice(0, 3).map((game, index) => (
+                  <button
+                    type="button"
+                    key={game.id}
+                    className="wallet-account-game-tile"
+                    onClick={() => setPage('games')}
+                    aria-label={gameTitle(game.id, game.title)}
+                  >
+                    <img
+                      {...getResponsiveImageProps(game.image, '90px', [64, 96, 128, 240])}
+                      alt=""
+                      width={128}
+                      height={128}
+                      loading="eager"
+                      fetchPriority={index === 0 ? 'high' : 'auto'}
+                      decoding="async"
+                      onError={hideBrokenImage}
+                    />
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
         )}
 
-        {/* ========================================================
-            BOTTOM NAVIGATION BAR
-           ======================================================== */}
-        <nav
-          className={`desktop-bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] md:max-w-[900px] xl:max-w-[1200px] 2xl:max-w-[1440px] z-50 px-3 py-1 flex items-center justify-around select-none transition-colors duration-200 ${
-            isDark ? 'bg-[#0E101A] border-t border-[#1C2035]'
-              : 'bg-white border-t border-slate-100 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]'
-          }`}
-        >
-          {/* 1. Accueil */}
-          <button
-            type="button"
-            onClick={() => setPage('popular')}
-            className="flex flex-col items-center justify-center py-1 flex-1 relative group"
-          >
-            <Home
-              size={19}
-              className={`transition-colors ${
-                page === 'popular' ? 'text-[#8B5CF6]' : isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            />
-            <span
-              className={`text-[10px] font-bold mt-0.5 transition-colors ${
-                page === 'popular' ? 'text-[#8B5CF6]' : isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}
+        </div>
+
+        {homeSearchOpen && (
+          <div className="arcade-home-search-layer" role="dialog" aria-modal="true" aria-label={t('search.placeholder')}>
+            <form
+              className="arcade-home-search-panel"
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (!matchingGames[0]) return
+                handleLaunchGame(matchingGames[0])
+                setSearchQuery('')
+                setHomeSearchOpen(false)
+              }}
             >
-              {t('nav.home')}
-            </span>
-            {page === 'popular' && (
-              <span className="w-6 h-0.5 bg-[#8B5CF6] rounded-full absolute -bottom-0.5" />
+              <Search size={20} aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder={t('search.placeholder')}
+                aria-label={t('search.placeholder')}
+                autoFocus
+              />
+              <button type="button" onClick={() => setHomeSearchOpen(false)} aria-label={t('button.close')}>
+                <X size={20} aria-hidden="true" />
+              </button>
+            </form>
+            {searchTerm && (
+              <div className="arcade-home-search-results" role="list">
+                {matchingGames.map((game) => (
+                  <button
+                    type="button"
+                    key={game.id}
+                    role="listitem"
+                    onClick={() => {
+                      handleLaunchGame(game)
+                      setSearchQuery('')
+                      setHomeSearchOpen(false)
+                    }}
+                  >
+                    <Gamepad2 size={17} aria-hidden="true" />
+                    {gameTitle(game.id, game.title)}
+                  </button>
+                ))}
+                {!matchingGames.length && <p>{t('search.none')}</p>}
+              </div>
             )}
-          </button>
+          </div>
+        )}
 
-          {/* 2. Performances */}
-          <button
-            type="button"
-            onClick={() => setPage('performance')}
-            className="flex flex-col items-center justify-center py-1 flex-1 group"
-          >
-            <BarChart3
-              size={19}
-              className={`transition-colors ${
-                page === 'performance' ? 'text-[#8B5CF6]' : isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            />
-            <span
-              className={`text-[10px] font-semibold mt-0.5 transition-colors ${
-                page === 'performance' ? 'text-[#8B5CF6]' : isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            >
-              {t('nav.performance')}
-            </span>
+        <nav className="arcade-global-nav" aria-label={t('sidebar.mainMenu')}>
+          <button type="button" aria-current={page === 'popular' ? 'page' : undefined} onClick={() => setPage('popular')}>
+            <Home size={21} aria-hidden="true" /><span>{t('nav.home')}</span>
           </button>
-
-          {/* 3. Inviter */}
-          <button
-            type="button"
-            onClick={() => setPage('invite')}
-            className="flex flex-col items-center justify-center py-1 flex-1 group"
-          >
-            <UserPlus
-              size={19}
-              className={`transition-colors ${
-                page === 'invite' ? 'text-[#8B5CF6]' : isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            />
-            <span
-              className={`text-[10px] font-semibold mt-0.5 transition-colors ${
-                page === 'invite' ? 'text-[#8B5CF6]' : isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            >
-              {t('nav.invite')}
-            </span>
+          <button type="button" aria-current={page === 'games' || page === 'performance' ? 'page' : undefined} onClick={() => setPage('games')}>
+            <Gamepad2 size={21} aria-hidden="true" /><span>{t('home.arcade')}</span>
           </button>
-
-          {/* 4. Compte */}
-          <button
-            type="button"
-            onClick={() => setPage('account')}
-            className="flex flex-col items-center justify-center py-1 flex-1 group"
-          >
-            <User
-              size={19}
-              className={`transition-colors ${
-                page === 'account' ? 'text-[#8B5CF6]' : isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            />
-            <span
-              className={`text-[10px] font-semibold mt-0.5 transition-colors ${
-                page === 'account' ? 'text-[#8B5CF6]' : isDark ? 'text-slate-400' : 'text-slate-500'
-              }`}
-            >
-              {t('nav.account')}
-            </span>
+          <button type="button" aria-current={page === 'invite' ? 'page' : undefined} onClick={() => setPage('invite')}>
+            <UserPlus size={21} aria-hidden="true" /><span>{t('nav.invite')}</span>
+          </button>
+          <button type="button" aria-current={page === 'account' ? 'page' : undefined} onClick={() => setPage('account')}>
+            <User size={21} aria-hidden="true" /><span>{t('nav.account')}</span>
+          </button>
+          <button type="button" className="arcade-global-search-button" onClick={() => setHomeSearchOpen(true)} aria-label={t('home.search')}>
+            <Search size={22} aria-hidden="true" />
           </button>
         </nav>
+
+        <div className="arcade-utility-tools">
+          {toolMenuOpen && (
+            <div id="arcade-utility-menu" className="arcade-utility-menu" role="group" aria-label={t('tool.menu')}>
+              <button
+                type="button"
+                onClick={() => {
+                  setToolMenuOpen(false)
+                  showToast(t('tool.helpMessage'))
+                }}
+              >
+                <HelpCircle size={18} aria-hidden="true" /><span>{t('tool.help')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setToolMenuOpen(false)
+                  showToast(t('tool.supportMessage'))
+                }}
+              >
+                <LifeBuoy size={18} aria-hidden="true" /><span>{t('tool.support')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setToolMenuOpen(false)
+                  toggleTheme()
+                }}
+              >
+                <Palette size={18} aria-hidden="true" /><span>{t('tool.changeTheme')}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={theme === 'arcade-black'}
+                onClick={() => {
+                  setToolMenuOpen(false)
+                  toggleArcadeBlackTheme()
+                }}
+              >
+                <Gamepad2 size={18} aria-hidden="true" /><span>{t('theme.arcadeBlack')}</span>
+                <span className={`account-theme-switch ${theme === 'arcade-black' ? 'is-active' : ''}`} aria-hidden="true">
+                  <span />
+                </span>
+              </button>
+              <button type="button" onClick={() => void copyAffiliateLink()}>
+                <Link size={18} aria-hidden="true" /><span>{t('tool.affiliate')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (account) {
+                    void handleLogout()
+                  } else {
+                    setToolMenuOpen(false)
+                    showToast(t('tool.notSignedIn'))
+                  }
+                }}
+              >
+                <LogOut size={18} aria-hidden="true" /><span>{t('tool.logout')}</span>
+              </button>
+              <AudioSettingsControls />
+            </div>
+          )}
+          <button
+            type="button"
+            className="arcade-utility-trigger"
+            aria-label={toolMenuOpen ? t('tool.closeMenu') : t('tool.openMenu')}
+            aria-expanded={toolMenuOpen}
+            aria-controls="arcade-utility-menu"
+            onClick={() => setToolMenuOpen((open) => !open)}
+          >
+            {toolMenuOpen ? <X size={21} aria-hidden="true" /> : <Wrench size={21} aria-hidden="true" />}
+          </button>
         </div>
 
         {/* ========================================================
@@ -1922,7 +2017,7 @@ export default function App() {
         {notificationsOpen && (
           <div className="fixed inset-0 z-[120] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
             <div
-              className={`w-full max-w-sm rounded-3xl p-5 shadow-2xl flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-150 ${
+              className={`notification-modal w-full max-w-sm rounded-3xl p-5 shadow-2xl flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-150 ${
                 isDark ? 'bg-[#161928] text-white border border-white/10' : 'bg-white text-slate-900'
               }`}
             >

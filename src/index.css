@@ -18,9 +18,27 @@ html, body {
   padding: 0;
   min-height: 100%;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   -webkit-tap-highlight-color: transparent;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+html {
+  overflow-x: clip;
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  overflow-x: clip;
+}
+
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
 }
 
 html::-webkit-scrollbar,
@@ -236,23 +254,6 @@ body[data-theme="lime"] [class~="shadow-purple-600/30"] {
   animation: introInkWrite 1900ms cubic-bezier(0.35, 0.05, 0.2, 1) 820ms forwards;
 }
 
-.intro-arabesque {
-  fill: none;
-  stroke: url(#intro-ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 440;
-  stroke-dashoffset: 440;
-  filter: url(#intro-ink-glow);
-  animation: introFlourishWrite 1200ms ease-out 2300ms forwards;
-}
-
-.intro-arabesque-bottom {
-  stroke-dasharray: 560;
-  stroke-dashoffset: 560;
-  animation-delay: 2450ms;
-}
-
 .intro-arabic-name {
   fill: #f5d894;
   font-family: 'Noto Naskh Arabic', 'Traditional Arabic', serif;
@@ -301,10 +302,6 @@ body[data-theme="lime"] [class~="shadow-purple-600/30"] {
   0% { fill-opacity: 0; stroke-dashoffset: 1450; }
   84% { fill-opacity: 0; }
   100% { fill-opacity: 1; stroke-dashoffset: 0; }
-}
-
-@keyframes introFlourishWrite {
-  to { stroke-dashoffset: 0; }
 }
 
 @keyframes introArabicReveal {
@@ -443,7 +440,6 @@ body[data-theme="lime"] [class~="shadow-purple-600/30"] {
   .chicago-ambient-token,
   .promotion-track,
   .intro-ink-word,
-  .intro-arabesque,
   .intro-arabic-name,
   .chrome-intro-caption,
   .chicago-intro-logo,
@@ -455,10 +451,6 @@ body[data-theme="lime"] [class~="shadow-purple-600/30"] {
 
   .intro-ink-word {
     fill-opacity: 1;
-    stroke-dashoffset: 0;
-  }
-
-  .intro-arabesque {
     stroke-dashoffset: 0;
   }
 
@@ -503,6 +495,18 @@ button:not(:disabled), a {
 
 button:not(:disabled):active, a:active {
   transform: scale(0.98);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  #root :where(button, a[role="button"]) {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  #root :where(input, select, textarea) {
+    min-height: 44px;
+    font-size: 16px;
+  }
 }
 
 #root img {

@@ -7,6 +7,7 @@ import {
   tickQuizArenaMatch,
   useQuizArenaJoker,
 } from './quiz-arena.mjs'
+import { QUIZ_TOPIC_CATEGORIES } from '../shared/quiz-questions.mjs'
 
 test('creates reproducible questions without exposing answers in active snapshots', () => {
   const first = createQuizArenaMatch(417, 1000)
@@ -14,11 +15,15 @@ test('creates reproducible questions without exposing answers in active snapshot
 
   assert.equal(first.questions.length, 15)
   assert.deepEqual(first.questions, second.questions)
+  assert.deepEqual(
+    first.questions.slice(0, QUIZ_TOPIC_CATEGORIES.length).map((question) => question.category).sort(),
+    [...QUIZ_TOPIC_CATEGORIES].sort(),
+  )
   const snapshot = quizArenaPlayerSnapshot(first, 0, 1000)
   assert.equal(snapshot.question.options.length, 4)
   assert.equal('correctIndex' in snapshot.question, false)
-  assert.deepEqual(snapshot.answers, [null, null])
-  assert.deepEqual(snapshot.results, null)
+  assert.equal('answers' in snapshot, false)
+  assert.equal('results' in snapshot, false)
   assert.equal('lives' in snapshot, false)
   assert.equal(snapshot.roundRemainingMs, 15_000)
 })
@@ -35,11 +40,11 @@ test('validates answers, scores both players, and hides private joker choices', 
   assert.equal(submitQuizArenaAnswer(state, 0, -1, 5000).ok, false)
   assert.equal(submitQuizArenaAnswer(state, 0, correct, 5000).ok, true)
   assert.equal(submitQuizArenaAnswer(state, 0, correct, 5000).ok, false)
-  assert.deepEqual(quizArenaPlayerSnapshot(state, 1, 5000).answers, [null, null])
+  assert.equal('answers' in quizArenaPlayerSnapshot(state, 1, 5000), false)
   assert.equal(submitQuizArenaAnswer(state, 1, (correct + 1) % 4, 5000).ok, true)
   assert.equal(state.phase, 'question')
   assert.deepEqual(state.scores, [0, 0])
-  assert.deepEqual(quizArenaPlayerSnapshot(state, 0, 5000).answers, [null, null])
+  assert.equal('answers' in quizArenaPlayerSnapshot(state, 0, 5000), false)
   const bothChosen = quizArenaPlayerSnapshot(state, 0, 8000)
   assert.equal(bothChosen.phase, 'question')
   assert.equal(bothChosen.roundRemainingMs, 12_000)
@@ -51,9 +56,10 @@ test('validates answers, scores both players, and hides private joker choices', 
   assert.equal(first.revealRemainingMs, 5000)
   assert.equal('correctIndex' in first.question, true)
   assert.deepEqual(first.scores, [100, 0])
-  assert.deepEqual(first.results, [true, false])
-  assert.deepEqual(first.answers, [correct, (correct + 1) % 4])
-  assert.equal(second.results[0], true)
+  assert.equal('answers' in first, false)
+  assert.equal('answers' in second, false)
+  assert.equal('results' in first, false)
+  assert.equal('results' in second, false)
 })
 
 test('times out unanswered players and finishes after fifteen questions with a five-second reveal', () => {

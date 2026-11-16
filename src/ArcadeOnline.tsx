@@ -2,12 +2,14 @@ import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from '
 import { ArrowLeft, Check, Clipboard, LoaderCircle, Users, Wifi, WifiOff } from 'lucide-react'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
+import type { PublicRoom } from './PublicRooms'
 import './ArcadeOnline.css'
 import { getMultiplayerUrl } from './multiplayer-url'
 import { getDemoWalletId } from './demo-wallet'
 import GameControlsGuide from './GameControlsGuide'
+import { useLocalization } from './useLocalization'
 
-export type ArcadeGameId = 'ping-pong' | 'basketball-stars' | 'ball-rush' | 'forest-bridge' | 'damned-maze' | 'princess-race' | 'grotte-aux-couteaux' | 'colonnes-du-canyon' | 'arena-helice' | 'duel-de-troncs' | 'chess-3d' | 'embuscade' | 'moto-taxi-afrique' | 'chemin-de-couleurs' | 'duel-de-cartes' | 'ghasaq' | 'counter-siege' | 'dashbot' | 'piaf-plume' | 'lave-montante' | 'mirror-run'
+export type ArcadeGameId = 'ping-pong' | 'basketball-stars' | 'ball-rush' | 'forest-bridge' | 'damned-maze' | 'princess-race' | 'grotte-aux-couteaux' | 'colonnes-du-canyon' | 'arena-helice' | 'duel-de-troncs' | 'chess-3d' | 'embuscade' | 'moto-taxi-afrique' | 'chemin-de-couleurs' | 'duel-de-cartes' | 'ghasaq' | 'counter-siege' | 'dashbot' | 'piaf-plume' | 'lave-montante' | 'mirror-run' | 'cube-2x2-chrono'
 
 type Player = { slot: number; you: boolean; name: string; connected: boolean; ready: boolean }
 type Room = {
@@ -29,6 +31,7 @@ type Room = {
 }
 type Ack = { ok: boolean; error?: string; code?: string; token?: string }
 type View = 'home' | 'join' | 'lobby' | 'game' | 'solo' | 'local'
+type MatchmakingStatus = 'idle' | 'searching' | 'joining'
 type ScoreState = { score?: unknown; scores?: unknown; players?: unknown }
 
 const socketUrl = getMultiplayerUrl()
@@ -54,6 +57,7 @@ const gameDetails: Record<ArcadeGameId, { title: string; label: string }> = {
   'piaf-plume': { title: 'Piaf Plume', label: 'PIAF PLUME' },
   'lave-montante': { title: 'Lave Montante', label: 'LAVE MONTANTE' },
   'mirror-run': { title: 'Mirror Run', label: 'MIRROR RUN' },
+  'cube-2x2-chrono': { title: 'Cube 2×2 Chrono', label: 'CUBE 2×2 CHRONO' },
 }
 
 function getBridgeName(game: ArcadeGameId) {
@@ -79,14 +83,16 @@ function isMinimalRoomGame(game: ArcadeGameId) {
 function isFreeOnlyGame(game: ArcadeGameId) {
   return game === 'ghasaq' || isMinimalRoomGame(game)
     || game === 'piaf-plume' || game === 'lave-montante' || game === 'mirror-run'
+    || game === 'cube-2x2-chrono'
 }
 
 function isSuppliedRunGame(game: ArcadeGameId) {
   return game === 'piaf-plume' || game === 'lave-montante' || game === 'mirror-run'
+    || game === 'cube-2x2-chrono'
 }
 
 function isPublicFreeRace(game: ArcadeGameId) {
-  return game === 'lave-montante' || game === 'mirror-run'
+  return game === 'lave-montante' || game === 'mirror-run' || game === 'cube-2x2-chrono'
 }
 
 function getInjectedBridgeFile(game: ArcadeGameId) {
@@ -123,6 +129,18 @@ function emitAck(socket: Socket, event: string, payload: object = {}) {
       resolve(response)
     })
   })
+}
+
+function clearMatchmakingTimers(
+  matchmakingRef: { current: boolean },
+  pollRef: { current: number | null },
+  timeoutRef: { current: number | null },
+) {
+  matchmakingRef.current = false
+  if (pollRef.current !== null) window.clearInterval(pollRef.current)
+  if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current)
+  pollRef.current = null
+  timeoutRef.current = null
 }
 
 function getGhasaqStartConfig(state: unknown): object | null {
@@ -162,6 +180,7 @@ export default function ArcadeOnline({
   publicJoin?: { game: string; code: string; stake: number } | null
   onWalletBalance?: (balance: number) => void
 }) {
+  const { t } = useLocalization()
   const [view, setView] = useState<View>('home')
   const [room, setRoom] = useState<Room | null>(null)
   const [nickname, setNickname] = useState('')
@@ -172,9 +191,13 @@ export default function ArcadeOnline({
   const [ghasaqMode, setGhasaqMode] = useState<'coop' | 'duel'>('coop')
   const [feedback, setFeedback] = useState('')
   const [connected, setConnected] = useState(false)
+  const [matchmakingStatus, setMatchmakingStatus] = useState<MatchmakingStatus>('idle')
   const [copied, setCopied] = useState(false)
   const [clock, setClock] = useState(0)
   const socketRef = useRef<Socket | null>(null)
+  const matchmakingRef = useRef(false)
+  const matchmakingPollRef = useRef<number | null>(null)
+  const matchmakingTimeoutRef = useRef<number | null>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const frameBridgeReadyRef = useRef(false)
   const roomRef = useRef<Room | null>(null)
@@ -185,9 +208,14 @@ export default function ArcadeOnline({
   const trunkHeldKeysRef = useRef(new Set<string>())
   const helixTouchPointersRef = useRef(new Map<number, 'left' | 'right' | 'up' | 'down' | 'jump'>())
   const nicknameRef = useRef(nickname)
+  const stakeRef = useRef(stake)
   const walletBalanceCallbackRef = useRef(onWalletBalance)
-  nicknameRef.current = nickname
-  walletBalanceCallbackRef.current = onWalletBalance
+
+  useEffect(() => {
+    nicknameRef.current = nickname
+    stakeRef.current = stake
+    walletBalanceCallbackRef.current = onWalletBalance
+  }, [nickname, stake, onWalletBalance])
 
   useEffect(() => {
     if (game !== 'arena-helice') return
@@ -325,12 +353,51 @@ export default function ArcadeOnline({
         setFeedback('Les informations de reconnexion sont invalides.')
       }
     })
-    socket.on('disconnect', () => setConnected(false))
+    socket.on('disconnect', () => {
+      setConnected(false)
+      const wasSearching = matchmakingRef.current
+      clearMatchmakingTimers(matchmakingRef, matchmakingPollRef, matchmakingTimeoutRef)
+      setMatchmakingStatus('idle')
+      if (wasSearching) setFeedback('Connexion interrompue. Relancez la recherche.')
+    })
     socket.on('connect_error', (error: Error) => {
       setConnected(false)
+      clearMatchmakingTimers(matchmakingRef, matchmakingPollRef, matchmakingTimeoutRef)
+      setMatchmakingStatus('idle')
       setFeedback(`Serveur multijoueur inaccessible : ${error.message}`)
     })
+    socket.on('arena:public-rooms', (rooms: PublicRoom[]) => {
+      if (!matchmakingRef.current || !Array.isArray(rooms)) return
+
+      const requestedStake = isFreeOnlyGame(game) ? 0 : Number(stakeRef.current)
+      const candidate = rooms.find((candidateRoom) => candidateRoom.game === game
+        && candidateRoom.players === 1
+        && candidateRoom.stake === requestedStake
+        && (candidateRoom.phase === 'waiting' || candidateRoom.phase === 'countdown')
+        && typeof candidateRoom.code === 'string'
+        && /^[A-Z0-9]{6}$/.test(candidateRoom.code))
+      if (!candidate) return
+
+      clearMatchmakingTimers(matchmakingRef, matchmakingPollRef, matchmakingTimeoutRef)
+      setMatchmakingStatus('joining')
+      setFeedback('')
+      socket.emit('arena:room:join', {
+        game,
+        code: candidate.code,
+        stake: requestedStake,
+        name: nicknameRef.current,
+        walletId: getDemoWalletId(),
+      }, (result: Ack) => {
+        if (!result?.ok) {
+          setMatchmakingStatus('idle')
+          setFeedback(result.error ?? 'Impossible de rejoindre ce salon.')
+        }
+      })
+    })
     socket.on('arena:state', (next: Room) => {
+      if (next.game !== game) return
+      clearMatchmakingTimers(matchmakingRef, matchmakingPollRef, matchmakingTimeoutRef)
+      setMatchmakingStatus('idle')
       const localRoom = next.countdownRemainingMs === null
         ? next
         : { ...next, countdownEndsAt: Date.now() + next.countdownRemainingMs }
@@ -381,6 +448,7 @@ export default function ArcadeOnline({
       setFeedback(reason ?? 'La salle a été fermée.')
     })
     return () => {
+      clearMatchmakingTimers(matchmakingRef, matchmakingPollRef, matchmakingTimeoutRef)
       socket.removeAllListeners()
       socket.disconnect()
       socketRef.current = null
@@ -404,6 +472,7 @@ export default function ArcadeOnline({
       frameRef.current.contentWindow.postMessage({
         type: `${getBridgeName(game)}:enable`,
         slot: current.yourSlot,
+        round: current.round,
         mode: current.ghasaqMode,
         phase: current.phase,
         seed: current.seed,
@@ -488,6 +557,8 @@ export default function ArcadeOnline({
               setFeedback(result?.error ?? 'Le serveur a refusé cette commande.')
             } else if (game === 'ghasaq' && message.input && (message.input as { type?: unknown }).type !== 'snapshot') {
               setFeedback(result?.error ?? 'Le serveur a refusé cette commande.')
+            } else if (game === 'cube-2x2-chrono') {
+              setFeedback(result?.error ?? 'Le serveur a refusé la synchronisation du cube.')
             }
           }
         })
@@ -530,6 +601,36 @@ export default function ArcadeOnline({
       setFeedback(error instanceof Error ? error.message : 'La demande a échoué.')
       return null
     }
+  }
+
+  function startRoomSearch() {
+    const socket = socketRef.current
+    if (!socket?.connected) {
+      setFeedback('Le serveur multijoueur n’est pas connecté.')
+      return
+    }
+    if (matchmakingRef.current) return
+
+    clearMatchmakingTimers(matchmakingRef, matchmakingPollRef, matchmakingTimeoutRef)
+    matchmakingRef.current = true
+    setMatchmakingStatus('searching')
+    setFeedback('')
+    setView('home')
+
+    const requestRooms = () => socket.emit('arena:public-rooms:request')
+    requestRooms()
+    matchmakingPollRef.current = window.setInterval(requestRooms, 1500)
+    matchmakingTimeoutRef.current = window.setTimeout(() => {
+      clearMatchmakingTimers(matchmakingRef, matchmakingPollRef, matchmakingTimeoutRef)
+      setMatchmakingStatus('idle')
+      setFeedback(t('lobby.matchmakingNoRoom'))
+    }, 15_000)
+  }
+
+  function cancelRoomSearch() {
+    clearMatchmakingTimers(matchmakingRef, matchmakingPollRef, matchmakingTimeoutRef)
+    setMatchmakingStatus('idle')
+    setFeedback('')
   }
 
   function sendFrameKey(key: string, code: string, pressed: boolean) {
@@ -715,6 +816,7 @@ export default function ArcadeOnline({
                   frame.postMessage({
                     type: `${getBridgeName(game)}:enable`,
                     slot: current.yourSlot,
+                    round: current.round,
                     mode: current.ghasaqMode,
                     phase: current.phase,
                     seed: current.seed,
@@ -741,6 +843,14 @@ export default function ArcadeOnline({
               frameBridgeReadyRef.current = true
               if (view === 'local' && game === 'damned-maze') {
                 frameRef.current?.contentWindow?.postMessage({ type: 'damned-maze:local' }, window.location.origin)
+                return
+              }
+              if (view === 'local' && game === 'cube-2x2-chrono') {
+                frameRef.current?.contentWindow?.postMessage({ type: 'cube-2x2-chrono:local' }, window.location.origin)
+                return
+              }
+              if (view === 'solo' && game === 'cube-2x2-chrono') {
+                frameRef.current?.contentWindow?.postMessage({ type: 'cube-2x2-chrono:solo' }, window.location.origin)
                 return
               }
               if (game === 'princess-race' && view === 'local') {
@@ -777,6 +887,7 @@ export default function ArcadeOnline({
               frameRef.current?.contentWindow?.postMessage({
                 type: `${getBridgeName(game)}:enable`,
                 slot: current.yourSlot,
+                round: current.round,
                 phase: current.phase,
                 seed: current.seed,
                 names: current.players.map((player) => player.name),
@@ -826,9 +937,12 @@ export default function ArcadeOnline({
           {isSuppliedRunGame(game) && room?.phase === 'finished' && (
             <div className="arcade-princess-result" role="status">
               <strong>{room.winnerSlot === null
-                ? 'Égalité — les deux parcours ont le même score.'
-                : room.winnerSlot === room.yourSlot ? 'Victoire — votre parcours est le meilleur !' : 'Défaite — votre adversaire a fait le meilleur parcours.'}</strong>
-              <span>{getScores(room.gameState, game)?.join(' : ') ?? '0 : 0'} points · parcours terminé</span>
+                ? game === 'cube-2x2-chrono' ? 'Égalité — aucun joueur n’a terminé avant l’autre.'
+                  : 'Égalité — les deux parcours ont le même score.'
+                : game === 'cube-2x2-chrono'
+                  ? room.winnerSlot === room.yourSlot ? 'Victoire — vous avez résolu le cube en premier !' : 'Défaite — votre adversaire a résolu le cube en premier.'
+                  : room.winnerSlot === room.yourSlot ? 'Victoire — votre parcours est le meilleur !' : 'Défaite — votre adversaire a fait le meilleur parcours.'}</strong>
+              <span>{getScores(room.gameState, game)?.join(' : ') ?? '0 : 0'} {game === 'cube-2x2-chrono' ? 'coups · partie terminée' : 'points · parcours terminé'}</span>
               <button type="button" className="arcade-primary-button" disabled={!connected || ownPlayer?.ready} onClick={requestRematch}>
                 {ownPlayer?.ready ? 'Revanche demandée' : 'Rejouer'}
               </button>
@@ -840,7 +954,7 @@ export default function ArcadeOnline({
                 <i className={player.connected ? 'is-connected' : ''} />{player.you ? 'Vous' : player.name}
                 {(game === 'chess-3d' || game === 'embuscade' || isSuppliedRunGame(game)) && (() => {
                   const scores = getScores(room.gameState, game)
-                  return scores ? ` · ${scores[player.slot]}${game === 'chess-3d' ? ' prises' : ' pts'}` : ''
+                  return scores ? ` · ${scores[player.slot]}${game === 'chess-3d' ? ' prises' : game === 'cube-2x2-chrono' ? ' coups' : ' pts'}` : ''
                 })()}
               </span>
             ))}
@@ -992,8 +1106,12 @@ export default function ArcadeOnline({
                 {game === 'duel-de-cartes'
                 ? <button type="button" className="arcade-secondary-button" onClick={() => setView('local')}>Jouer à deux en local</button>
                 : <button type="button" className="arcade-secondary-button" onClick={() => setView('solo')}>Jouer en solo</button>}
-                {!isMinimalRoomGame(game) && ['damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'moto-taxi-afrique'].includes(game) && <button type="button" className="arcade-secondary-button" onClick={() => setView('local')}>Jouer en local à deux</button>}
-                {isSuppliedRunGame(game) && <p className="arcade-lobby-hint">Duel gratuit : jouez chacun votre parcours et comparez vos scores en direct.</p>}
+                {!isMinimalRoomGame(game) && ['damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'moto-taxi-afrique', 'cube-2x2-chrono'].includes(game) && <button type="button" className="arcade-secondary-button" onClick={() => setView('local')}>Jouer en local à deux</button>}
+                {isSuppliedRunGame(game) && <p className="arcade-lobby-hint">
+                  {game === 'cube-2x2-chrono'
+                    ? 'Duel gratuit : chaque joueur résout le même mélange. Le premier à terminer gagne et les coups de l’adversaire apparaissent en direct.'
+                    : 'Duel gratuit : jouez chacun votre parcours et comparez vos scores en direct.'}
+                </p>}
                 {isPublicFreeRace(game) && (
                   <label className="arcade-public-toggle">
                     <input type="checkbox" checked={publicRoom} onChange={(event) => setPublicRoom(event.target.checked)} />
@@ -1009,8 +1127,38 @@ export default function ArcadeOnline({
                     Afficher mon salon sur l’accueil
                   </label>
                 </>}
-                <button type="button" className="arcade-primary-button" disabled={!connected} onClick={createRoom}>Créer une salle</button>
-                <button type="button" className="arcade-secondary-button" disabled={!connected} onClick={() => { setView('join'); setFeedback('') }}>Rejoindre une salle</button>
+                {matchmakingStatus === 'idle' ? (
+                  <div className="arcade-lobby-actions">
+                    <button type="button" className="arcade-primary-button" disabled={!connected} onClick={createRoom}>Créer une salle</button>
+                    <button type="button" className="arcade-secondary-button" disabled={!connected} onClick={startRoomSearch}>
+                      {t('lobby.searchRooms')}
+                    </button>
+                    <button
+                      type="button"
+                      className="arcade-code-entry-button"
+                      aria-expanded={view === 'join'}
+                      onClick={() => {
+                        setView((current) => current === 'join' ? 'home' : 'join')
+                        setFeedback('')
+                      }}
+                    >
+                      {t('lobby.joinWithCode')}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="arcade-matchmaking-status" role="status" aria-live="polite">
+                    <LoaderCircle size={23} className="arcade-matchmaking-spinner" aria-hidden="true" />
+                    <span>
+                      <strong>{t(matchmakingStatus === 'joining' ? 'lobby.matchmakingJoining' : 'lobby.matchmakingSearching')}</strong>
+                      <small>{t('lobby.matchmakingDescription')}</small>
+                    </span>
+                    {matchmakingStatus === 'searching' && (
+                      <button type="button" className="arcade-search-cancel" onClick={cancelRoomSearch}>
+                        {t('lobby.matchmakingCancel')}
+                      </button>
+                    )}
+                  </div>
+                )}
                 {view === 'join' && (
                   <form className="arcade-join-form" onSubmit={joinRoom}>
                     <label className="arcade-field">Code de la salle
@@ -1030,7 +1178,9 @@ export default function ArcadeOnline({
                   {game === 'ghasaq'
                     ? room.ghasaqMode === 'duel' ? 'Duel en ligne · premier joueur éliminé perd' : 'Coopération · vagues partagées contre les ennemis'
                     : isSuppliedRunGame(game)
-                      ? `${room.isPublic ? 'Salon gratuit visible sur l’accueil' : 'Salon gratuit privé'} · jouez dans la même course et voyez votre adversaire.`
+                      ? game === 'cube-2x2-chrono'
+                        ? `${room.isPublic ? 'Salon gratuit visible sur l’accueil' : 'Salon gratuit privé'} · résolvez le même mélange et suivez le cube adverse en direct.`
+                        : `${room.isPublic ? 'Salon gratuit visible sur l’accueil' : 'Salon gratuit privé'} · jouez dans la même course et voyez votre adversaire.`
                     : isMinimalRoomGame(game)
                       ? 'Salon privé · partagez le code pour inviter un adversaire.'
                       : `${room.isPublic ? 'Salon public · visible sur l’accueil' : 'Salon privé'} · Mise démo ${(room.stake ?? 0).toLocaleString('fr-FR')} crédits · Pot démo ${((room.stake ?? 0) * 2).toLocaleString('fr-FR')} crédits`}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#17223a"/>
+      <stop offset="1" stop-color="#080b14"/>
+    </linearGradient>
+    <filter id="shadow" x="-.25" y="-.2" width="1.5" height="1.5">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="9"/>
+      <feOffset dy="12"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="36" fill="url(#bg)"/>
+  <g stroke="#11141b" stroke-width="8" stroke-linejoin="round" filter="url(#shadow)">
+    <path d="m256 70 154 88-154 89-154-89z" fill="#222b3b"/>
+    <path d="m256 70 77 44-77 44-77-44z" fill="#ffd34e"/>
+    <path d="m333 114 77 44-77 44-77-44z" fill="#f2574b"/>
+    <path d="m179 114 77 44-77 44-77-44z" fill="#4e8df5"/>
+    <path d="m256 158 77 44-77 45-77-45z" fill="#53d68a"/>
+    <path d="m102 158 154 89v177l-154-89z" fill="#232a37"/>
+    <path d="m102 158 77 45v88l-77-44z" fill="#e84f4f"/>
+    <path d="m179 203 77 44v88l-77-44z" fill="#ffd34e"/>
+    <path d="m102 247 77 44v88l-77-44z" fill="#547ff2"/>
+    <path d="m179 291 77 44v89l-77-45z" fill="#f28a3b"/>
+    <path d="m256 247 154-89v177l-154 89z" fill="#232a37"/>
+    <path d="m256 247 77-44v88l-77 44z" fill="#53d68a"/>
+    <path d="m333 203 77-45v88l-77 45z" fill="#4e8df5"/>
+    <path d="m256 335 77-44v88l-77 44z" fill="#f2574b"/>
+    <path d="m333 291 77-45v89l-77 44z" fill="#ffd34e"/>
+  </g>
+</svg>

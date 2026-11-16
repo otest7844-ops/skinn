@@ -20,7 +20,10 @@
     staticPublishPath: ./dist
     envVars:
       - key: VITE_MULTIPLAYER_URL
-        value: https://skinn-multiplayer.onrender.com
+        fromService:
+          type: web
+          name: skinn-multiplayer
+          property: host
     routes:
       - type: rewrite
         source: /*

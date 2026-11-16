@@ -24,9 +24,9 @@ export default function SimpleIntro({ onEnter }: { onEnter: () => void }) {
       >
         <defs>
           <linearGradient id="intro-ink" x1="0" x2="1" y1="0" y2="1">
-            <stop stopColor="#ffe7a4" />
-            <stop offset=".48" stopColor="#e9b64d" />
-            <stop offset="1" stopColor="#a66c20" />
+            <stop stopColor="#ffffff" />
+            <stop offset=".48" stopColor="#d4d4d8" />
+            <stop offset="1" stopColor="#ffffff" />
           </linearGradient>
           <filter id="intro-ink-glow" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="3" result="blur" />
@@ -37,7 +37,6 @@ export default function SimpleIntro({ onEnter }: { onEnter: () => void }) {
           </filter>
         </defs>
 
-        <path className="intro-arabesque intro-arabesque-top" d="M383 105c34-31 63-28 72-8 9 21-16 32-28 17-11-15 8-29 28-21 25 10 54 3 82-13m-4 0c18 20 34 21 47 10 12-10 5-23-8-20-13 3-12 17 2 22 17 6 36-4 50-17" />
         <text
           className="intro-ink-word"
           x="675"
@@ -46,7 +45,7 @@ export default function SimpleIntro({ onEnter }: { onEnter: () => void }) {
           textLength="545"
           lengthAdjust="spacingAndGlyphs"
           fill="url(#intro-ink)"
-          stroke="#f1c96e"
+          stroke="#ffffff"
           strokeWidth="1.25"
           paintOrder="stroke"
           fontFamily="'Segoe Script', 'Brush Script MT', 'URW Chancery L', cursive"
@@ -55,7 +54,6 @@ export default function SimpleIntro({ onEnter }: { onEnter: () => void }) {
         >
           Chicago
         </text>
-        <path className="intro-arabesque intro-arabesque-bottom" d="M405 260c44 20 89 17 121 2 22-10 35-27 53-26 16 1 17 20 3 25-14 5-23-10-12-19 14-12 33-5 50 5 31 18 70 17 111-5m-61 24c30 9 51 3 66-12 13-13 4-27-10-21-12 5-8 19 5 23 14 4 28-3 40-12" />
         <text className="intro-arabic-name" x="680" y="323" textAnchor="middle" direction="rtl">
           شيكاغو
         </text>

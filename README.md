@@ -9,6 +9,13 @@ Lave Montante and Mirror Run also support free public rooms. Players race in the
 same course, see the opponent's live avatar and progress, and can join rooms
 from the home screen.
 
+Striker 3D replaces Head Football in the catalog. It brings the supplied 7-a-side
+Three.js match into the online room flow, relays both players' controls, and
+provides on-screen movement and action controls on touch devices. Three.js r160
+loads from unpkg; the player model is CC0 (see
+`public/games/striker-3d/assets/LICENSE-quaternius.txt`). Online match physics
+run in each browser, so results are not server-authoritative.
+
 Run the app and multiplayer server in two terminals:
 
 ```sh

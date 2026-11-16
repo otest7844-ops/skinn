@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, Check, Clipboard, Users, Wifi, WifiOff } from 'lucide-react'
+import { ArrowLeft, Check, Clipboard, LoaderCircle, Users, Wifi, WifiOff } from 'lucide-react'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
 import './ArcadeOnline.css'
@@ -9,8 +9,10 @@ import GameControlsGuide from './GameControlsGuide'
 import { HEAD_FOOTBALL_CLUBS, HEAD_FOOTBALL_PLAYERS, type HeadFootballSelection } from './head-football-data'
 import { WORD_SEARCH_CATEGORIES } from '../shared/word-search.mjs'
 import { useLocalization } from './useLocalization'
+import type { PublicRoom } from './PublicRooms'
 
-export type OnlineGame = 'football-19' | 'head-football' | 'tap-tape-arena' | 'memo-5x5' | 'word-search' | 'dictation-duel' | 'quiz-arena'
+export type OnlineGame = 'football-19' | 'head-football' | 'striker-3d' | 'tap-tape-arena' | 'memo-5x5' | 'word-search' | 'dictation-duel' | 'quiz-arena' | 'logo-quiz'
+export type LogoQuizId = 'solara' | 'orbita' | 'verdelle' | 'tidewell' | 'cindrel' | 'auralis' | 'petalune' | 'mistral' | 'coralia' | 'nivelle' | 'vespera' | 'rocana'
 type Player = { slot: number; you: boolean; name: string; connected: boolean; ready: boolean }
 export type HeadFootballMatch = {
   status: 'count' | 'play' | 'goal' | 'finished'
@@ -31,7 +33,9 @@ export type ArenaRoomView = {
   countdownRemainingMs: number | null
   players: Player[]
   gameState: {
-    scores?: number[]
+    scores?: number[] | null
+    teamSelections?: Array<string | null>
+    resultStatus?: 'pending' | 'verified' | 'disputed' | 'unconfirmed' | 'forfeit'
     attempts?: number[]
     winner?: number | null
     selections?: Array<HeadFootballSelection | null>
@@ -79,11 +83,22 @@ export type ArenaRoomView = {
     round?: number
     jokers?: number[]
     submitted?: boolean[]
-    answers?: Array<number | null>
-    results?: Array<boolean | null> | null
     eliminated?: number[]
     roundRemainingMs?: number
     revealRemainingMs?: number
+    logoQuiz?: {
+      status: 'playing' | 'finished'
+      phase: 'question' | 'reveal' | 'finished'
+      round: number
+      questionCount: number
+      question: { logoId: LogoQuizId; answer?: string } | null
+      scores: number[]
+      submitted: boolean[]
+      answerResult: 'correct' | 'wrong' | 'timeout' | null
+      roundRemainingMs: number
+      revealRemainingMs: number
+      winner: number | null
+    }
   } | null
   yourSlot: number
   stake?: number
@@ -124,14 +139,20 @@ export default function ArenaRoom({
   const [stake, setStake] = useState('500')
   const [joinStake, setJoinStake] = useState('500')
   const [connected, setConnected] = useState(false)
+  const [matchmaking, setMatchmaking] = useState(false)
   const [clock, setClock] = useState(0)
   const [feedback, setFeedback] = useState('')
   const [copied, setCopied] = useState(false)
   const [socket, setSocket] = useState<Socket | null>(null)
   const attemptedPublicJoinRef = useRef('')
+  const matchmakingRef = useRef(false)
+  const matchmakingPollRef = useRef<number | null>(null)
+  const matchmakingTimeoutRef = useRef<number | null>(null)
   const nameRef = useRef(name)
+  const stakeRef = useRef(stake)
   const walletBalanceCallbackRef = useRef(onWalletBalance)
   nameRef.current = name
+  stakeRef.current = stake
   walletBalanceCallbackRef.current = onWalletBalance
   const storageKey = `arena-room-${game}`
 
@@ -174,6 +195,35 @@ export default function ArenaRoom({
       }
     })
     socket.on('disconnect', () => setConnected(false))
+    socket.on('arena:public-rooms', (rooms: PublicRoom[]) => {
+      if (game !== 'logo-quiz' || !matchmakingRef.current || !Array.isArray(rooms)) return
+      const requestedStake = Number(stakeRef.current)
+      const candidate = rooms.find((item) => item.game === game
+        && item.players === 1
+        && item.stake === requestedStake
+        && (item.phase === 'waiting' || item.phase === 'countdown')
+        && /^[A-Z0-9]{6}$/.test(item.code))
+      if (!candidate) return
+
+      matchmakingRef.current = false
+      if (matchmakingPollRef.current !== null) window.clearInterval(matchmakingPollRef.current)
+      if (matchmakingTimeoutRef.current !== null) window.clearTimeout(matchmakingTimeoutRef.current)
+      matchmakingPollRef.current = null
+      matchmakingTimeoutRef.current = null
+      setMatchmaking(false)
+      socket.emit('arena:room:join', {
+        game,
+        code: candidate.code,
+        stake: requestedStake,
+        name: nameRef.current,
+        walletId: getDemoWalletId(),
+      }, (result: Ack) => {
+        if (!result?.ok) {
+          setFeedback(result.error ?? 'Impossible de rejoindre cette salle.')
+          setView('join')
+        }
+      })
+    })
     socket.on('connect_error', (error: Error) => {
       setConnected(false)
       setFeedback(`Serveur multijoueur inaccessible : ${error.message}`)
@@ -183,6 +233,12 @@ export default function ArenaRoom({
       const localRoom = next.countdownRemainingMs === null
         ? next
         : { ...next, countdownEndsAt: Date.now() + next.countdownRemainingMs }
+      matchmakingRef.current = false
+      if (matchmakingPollRef.current !== null) window.clearInterval(matchmakingPollRef.current)
+      if (matchmakingTimeoutRef.current !== null) window.clearTimeout(matchmakingTimeoutRef.current)
+      matchmakingPollRef.current = null
+      matchmakingTimeoutRef.current = null
+      setMatchmaking(false)
       setRoom(localRoom)
       if (localRoom.phase === 'countdown') setClock(Date.now())
       setView(localRoom.phase === 'running' || localRoom.phase === 'paused' ? 'playing' : 'lobby')
@@ -192,6 +248,9 @@ export default function ArenaRoom({
     })
     socket.on('arena:demo-wallet', ({ balance }: { balance: number }) => {
       if (Number.isFinite(balance)) walletBalanceCallbackRef.current?.(balance)
+    })
+    socket.on('arena:striker-3d:input', (detail: { slot: number; input: object }) => {
+      window.dispatchEvent(new CustomEvent('chicago:striker-input', { detail }))
     })
     socket.on('arena:expired', ({ message }: { message?: string }) => {
       window.sessionStorage.removeItem(storageKey)
@@ -206,6 +265,9 @@ export default function ArenaRoom({
       setFeedback(reason ?? 'La salle a été fermée.')
     })
     return () => {
+      matchmakingRef.current = false
+      if (matchmakingPollRef.current !== null) window.clearInterval(matchmakingPollRef.current)
+      if (matchmakingTimeoutRef.current !== null) window.clearTimeout(matchmakingTimeoutRef.current)
       socket.removeAllListeners()
       socket.disconnect()
     }
@@ -234,14 +296,57 @@ export default function ArenaRoom({
       name,
       walletId: getDemoWalletId(),
       isPublic: publicRoom,
-      stake: Number(stake),
+      stake: game === 'striker-3d' ? 0 : Number(stake),
       ...(game === 'word-search' ? { category: wordSearchCategory } : {}),
     })
   }
 
   function joinRoom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    perform('arena:room:join', { game, code: codeInput, name, walletId: getDemoWalletId(), stake: Number(joinStake) })
+    perform('arena:room:join', {
+      game,
+      code: codeInput,
+      name,
+      walletId: getDemoWalletId(),
+      stake: game === 'striker-3d' ? 0 : Number(game === 'logo-quiz' ? stake : joinStake),
+    })
+  }
+
+  function startLogoQuizMatchmaking() {
+    if (!socket?.connected) {
+      setFeedback('Le serveur multijoueur n’est pas connecté.')
+      return
+    }
+    if (matchmakingRef.current) return
+    if (matchmakingPollRef.current !== null) window.clearInterval(matchmakingPollRef.current)
+    if (matchmakingTimeoutRef.current !== null) window.clearTimeout(matchmakingTimeoutRef.current)
+
+    matchmakingRef.current = true
+    setMatchmaking(true)
+    setFeedback('')
+    setView('home')
+    const requestRooms = () => socket.emit('arena:public-rooms:request')
+    requestRooms()
+    matchmakingPollRef.current = window.setInterval(requestRooms, 1500)
+    matchmakingTimeoutRef.current = window.setTimeout(() => {
+      matchmakingRef.current = false
+      if (matchmakingPollRef.current !== null) window.clearInterval(matchmakingPollRef.current)
+      matchmakingPollRef.current = null
+      matchmakingTimeoutRef.current = null
+      setMatchmaking(false)
+      setView('join')
+      setFeedback(t('lobby.matchmakingNoRoom'))
+    }, 15_000)
+  }
+
+  function cancelLogoQuizMatchmaking() {
+    matchmakingRef.current = false
+    if (matchmakingPollRef.current !== null) window.clearInterval(matchmakingPollRef.current)
+    if (matchmakingTimeoutRef.current !== null) window.clearTimeout(matchmakingTimeoutRef.current)
+    matchmakingPollRef.current = null
+    matchmakingTimeoutRef.current = null
+    setMatchmaking(false)
+    setFeedback('')
   }
 
   function leaveRoom() {
@@ -279,7 +384,9 @@ export default function ArenaRoom({
       <section className="arcade-online-screen" aria-label={localizedTitle}>
         <header className="arcade-game-topbar">
           <button type="button" className="arcade-back-button" onClick={exitGame}><ArrowLeft size={17} /> {t('lobby.quit')}</button>
-          <div className="arcade-match-label">{localizedTitle}{room ? ` · ${t('lobby.duelRoom').toLocaleUpperCase()} ${room.code}` : view === 'local' ? ' · LOCAL' : ' · SOLO'}</div>
+          {!(game === 'striker-3d' && view === 'solo') && (
+            <div className="arcade-match-label">{localizedTitle}{room ? ` · ${t('lobby.duelRoom').toLocaleUpperCase()} ${room.code}` : view === 'local' ? ' · LOCAL' : ' · SOLO'}</div>
+          )}
           {connected ? <Wifi size={16} /> : <WifiOff size={16} />}
         </header>
         {room?.phase === 'paused' && <div className="arcade-disconnect-notice">{t('lobby.reconnecting')}</div>}
@@ -287,9 +394,15 @@ export default function ArenaRoom({
           room: view === 'solo' || view === 'local' ? null : room,
           local: view === 'local',
           onClose: exitGame,
-          onAction: (type, data = {}) => type === 'rematch'
-            ? perform('arena:room:rematch')
-            : perform('arena:game:action', { type, ...data }),
+          onAction: (type, data = {}) => {
+            if (type === 'striker-3d:input') {
+              socket?.emit('arena:game:action', { type, ...data })
+            } else if (type === 'rematch') {
+              perform('arena:room:rematch')
+            } else {
+              perform('arena:game:action', { type, ...data })
+            }
+          },
         })}
       </section>
     )
@@ -312,7 +425,7 @@ export default function ArenaRoom({
           />
           {!room ? <>
             <label className="arcade-field">{t('lobby.nickname')}<input value={name} maxLength={18} onChange={(event) => setName(event.target.value)} placeholder={t('lobby.player')} /></label>
-            <button type="button" className="arcade-secondary-button" onClick={() => setView('solo')}>{t('lobby.solo')}</button>
+            {game !== 'logo-quiz' && <button type="button" className="arcade-secondary-button" onClick={() => setView('solo')}>{t('lobby.solo')}</button>}
             {(game === 'head-football' || game === 'memo-5x5' || game === 'word-search') && <button type="button" className="arcade-secondary-button" onClick={() => setView('local')}>{t('lobby.local')}</button>}
             {game === 'word-search' && <label className="arcade-field">Catégorie de la grille
               <select value={wordSearchCategory} onChange={(event) => setWordSearchCategory(event.target.value)}>
@@ -320,24 +433,34 @@ export default function ArenaRoom({
                 {Object.keys(WORD_SEARCH_CATEGORIES).map((category) => <option key={category}>{category}</option>)}
               </select>
             </label>}
-            <label className="arcade-field">{t('lobby.demoStake')}<input type="number" min="1" max="1000000" step="1" value={stake} onChange={(event) => setStake(event.target.value)} /></label>
-            <label className="arcade-public-toggle"><input type="checkbox" checked={publicRoom} onChange={(event) => setPublicRoom(event.target.checked)} /> {t('lobby.public')}</label>
-            <button type="button" className="arcade-primary-button" disabled={!connected} onClick={createRoom}>{t('lobby.create')}</button>
-            <button type="button" className="arcade-secondary-button" disabled={!connected} onClick={() => setView('join')}>{t('lobby.joinRoom')}</button>
+            {game !== 'striker-3d' && <label className="arcade-field">{t('lobby.demoStake')}<input type="number" min="1" max="1000000" step="1" value={stake} onChange={(event) => setStake(event.target.value)} /></label>}
+            {matchmaking ? <div className="arcade-matchmaking-status" role="status" aria-live="polite">
+              <LoaderCircle size={23} className="arcade-matchmaking-spinner" aria-hidden="true" />
+              <span><strong>{t('lobby.matchmakingSearching')}</strong><small>{t('lobby.matchmakingDescription')}</small></span>
+              <button type="button" className="arcade-secondary-button" onClick={cancelLogoQuizMatchmaking}>{t('lobby.matchmakingCancel')}</button>
+            </div> : <>
+              <label className="arcade-public-toggle"><input type="checkbox" checked={publicRoom} onChange={(event) => setPublicRoom(event.target.checked)} /> {t('lobby.public')}</label>
+              <button type="button" className="arcade-primary-button" disabled={!connected} onClick={createRoom}>{t('lobby.create')}</button>
+              <button type="button" className="arcade-secondary-button" disabled={!connected} onClick={() => game === 'logo-quiz' ? startLogoQuizMatchmaking() : setView('join')}>{t('lobby.joinRoom')}</button>
+            </>}
             {view === 'join' && <form className="arcade-join-form" onSubmit={joinRoom}>
               <label className="arcade-field">{t('lobby.roomCode')}<input value={codeInput} maxLength={6} onChange={(event) => setCodeInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="ABC123" /></label>
-              <label className="arcade-field">{t('lobby.sameStake')}<input type="number" min="0" max="1000000" step="1" value={joinStake} onChange={(event) => setJoinStake(event.target.value)} /></label>
+              {game !== 'striker-3d' && game !== 'logo-quiz' && <label className="arcade-field">{t('lobby.sameStake')}<input type="number" min="0" max="1000000" step="1" value={joinStake} onChange={(event) => setJoinStake(event.target.value)} /></label>}
               <button type="submit" className="arcade-primary-button" disabled={!connected || codeInput.length !== 6}>{t('lobby.joinRoom')}</button>
             </form>}
           </> : <>
             <div className="arcade-room-code"><strong>{room.code}</strong><button type="button" onClick={() => void copyCode()}>{copied ? <Check size={17} /> : <Clipboard size={17} />}{copied ? t('lobby.copied') : t('lobby.copy')}</button></div>
             <p className="arcade-lobby-hint">
-              {room.isPublic ? t('lobby.publicVisible') : t('lobby.private')}
-              {' · '}{t('rooms.demoStake')} {formatAmount(room.stake ?? 0)}
-              {' · '}{t('wallet.demo')} {formatAmount((room.stake ?? 0) * 2)}
+              {game === 'striker-3d'
+                ? `${room.isPublic ? t('lobby.publicVisible') : t('lobby.private')} · Match gratuit, sans mise`
+                : `${room.isPublic ? t('lobby.publicVisible') : t('lobby.private')} · ${t('rooms.demoStake')} ${formatAmount(room.stake ?? 0)} · ${t('wallet.demo')} ${formatAmount((room.stake ?? 0) * 2)}`}
             </p>
             {outcome && <div className={`arcade-result-score ${outcome}`}>
-              <strong>{outcome === 'is-win' ? t('lobby.victory') : outcome === 'is-loss' ? t('lobby.defeat') : t('lobby.draw')}</strong>
+              <strong>{game === 'striker-3d' && room.gameState?.resultStatus === 'forfeit'
+                ? (winnerSlot === room.yourSlot ? 'Victoire par abandon' : 'Défaite par abandon')
+                : game === 'striker-3d' && room.gameState?.resultStatus !== 'verified'
+                ? 'Résultat non confirmé'
+                : outcome === 'is-win' ? t('lobby.victory') : outcome === 'is-loss' ? t('lobby.defeat') : t('lobby.draw')}</strong>
               <span>{room.gameState?.match?.scores.join(' – ') ?? room.gameState?.scores?.join(' – ') ?? ''}</span>
               <b>{room.payout && winnerSlot === room.yourSlot
                 ? `🪙 +${formatAmount(room.payout)}`

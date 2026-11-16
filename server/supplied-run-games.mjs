@@ -1,5 +1,6 @@
-const RUN_GAME_IDS = new Set(['piaf-plume', 'lave-montante', 'mirror-run'])
-const PUBLIC_RUN_GAME_IDS = new Set(['lave-montante', 'mirror-run'])
+const CUBE_GAME_ID = 'cube-2x2-chrono'
+const RUN_GAME_IDS = new Set(['piaf-plume', 'lave-montante', 'mirror-run', CUBE_GAME_ID])
+const PUBLIC_RUN_GAME_IDS = new Set(['lave-montante', 'mirror-run', CUBE_GAME_ID])
 const RUN_LIMIT_MS = 180_000
 const MAX_SCORE = 1_000_000
 
@@ -20,6 +21,8 @@ export function createSuppliedRunMatch(game, now = Date.now()) {
     progress: [0, 0],
     positions: [null, null],
     completed: [false, false],
+    completedAt: [null, null],
+    solved: [false, false],
     winner: null,
     deadline: now + RUN_LIMIT_MS,
     lastUpdateAt: [0, 0],
@@ -27,8 +30,27 @@ export function createSuppliedRunMatch(game, now = Date.now()) {
 }
 
 export function updateSuppliedRunMatch(state, slot, input, now = Date.now()) {
-  const positionKeys = ['x', 'y', 'z', 'yaw', 'vx', 'vy', 'vz', 'bestY', 'coins', 'alive', 'done']
+  const isCubeGame = state?.game === CUBE_GAME_ID
+  const positionKeys = ['x', 'y', 'z', 'yaw', 'vx', 'vy', 'vz', 'bestY', 'coins', 'alive', 'done', 'moves', 'solved', 'view']
   const position = input?.position
+  const cubeMoves = position?.moves
+  const view = position?.view
+  const previousMoves = state?.positions?.[slot]?.moves ?? []
+  const validCubeState = !isCubeGame || (
+    Array.isArray(cubeMoves) && cubeMoves.length <= 256
+    && cubeMoves.every((move) => typeof move === 'string' && /^[URFDLB]'?$/.test(move))
+    && previousMoves.every((move, index) => cubeMoves[index] === move)
+    && input.score === cubeMoves.length
+    && typeof position.solved === 'boolean'
+    && (!state.solved[slot] || position.solved)
+  )
+  const validCubeView = !isCubeGame || view === undefined || (
+    view && typeof view === 'object' && !Array.isArray(view)
+    && Object.keys(view).every((key) => ['theta', 'phi', 'zoom'].includes(key))
+    && Number.isFinite(view.theta) && view.theta >= 0 && view.theta < Math.PI * 2
+    && Number.isFinite(view.phi) && view.phi >= 0.12 && view.phi <= Math.PI - 0.12
+    && Number.isFinite(view.zoom) && view.zoom >= 0.5 && view.zoom <= 1.6
+  )
   const validPosition = position === undefined || (
     position && typeof position === 'object' && !Array.isArray(position)
     && Object.keys(position).every((key) => positionKeys.includes(key))
@@ -39,6 +61,10 @@ export function updateSuppliedRunMatch(state, slot, input, now = Date.now()) {
     && (position.bestY === undefined || Number.isFinite(position.bestY) && position.bestY >= 0 && position.bestY <= 500)
     && (position.coins === undefined || Number.isSafeInteger(position.coins) && position.coins >= 0 && position.coins <= 100)
     && ['alive', 'done'].every((key) => position[key] === undefined || typeof position[key] === 'boolean')
+    && (position.moves === undefined || isCubeGame)
+    && (position.solved === undefined || isCubeGame && typeof position.solved === 'boolean')
+    && (position.view === undefined || isCubeGame)
+    && validCubeView
   )
   if (!state || state.status !== 'playing' || (slot !== 0 && slot !== 1)
     || !input || typeof input !== 'object' || Array.isArray(input)
@@ -46,6 +72,7 @@ export function updateSuppliedRunMatch(state, slot, input, now = Date.now()) {
     || !Number.isFinite(input.progress) || input.progress < 0 || input.progress > 100
     || !Number.isSafeInteger(input.score) || input.score < 0 || input.score > MAX_SCORE
     || typeof input.finished !== 'boolean'
+    || !validCubeState
     || !validPosition
     || now >= state.deadline
     || state.completed[slot]
@@ -60,11 +87,17 @@ export function updateSuppliedRunMatch(state, slot, input, now = Date.now()) {
   if (position) state.positions[slot] = { ...position }
   state.lastUpdateAt[slot] = now
   state.completed[slot] = input.finished
+  if (isCubeGame) {
+    state.solved[slot] = position.solved
+    if (input.finished) state.completedAt[slot] = now
+  }
   if (state.completed.every(Boolean)) {
     state.status = 'finished'
-    state.winner = state.scores[0] === state.scores[1]
-      ? null
-      : state.scores[0] > state.scores[1] ? 0 : 1
+    state.winner = isCubeGame
+      ? getCubeWinner(state)
+      : state.scores[0] === state.scores[1]
+        ? null
+        : state.scores[0] > state.scores[1] ? 0 : 1
   }
   return { ok: true }
 }
@@ -73,8 +106,16 @@ export function tickSuppliedRunMatch(state, now = Date.now()) {
   if (!state || state.status !== 'playing' || now < state.deadline) return false
   state.status = 'finished'
   state.completed = [true, true]
-  state.winner = state.scores[0] === state.scores[1]
-    ? null
-    : state.scores[0] > state.scores[1] ? 0 : 1
+  state.winner = state.game === CUBE_GAME_ID
+    ? getCubeWinner(state)
+    : state.scores[0] === state.scores[1]
+      ? null
+      : state.scores[0] > state.scores[1] ? 0 : 1
   return true
+}
+
+function getCubeWinner(state) {
+  if (state.solved[0] !== state.solved[1]) return state.solved[0] ? 0 : 1
+  if (!state.solved[0] || state.completedAt[0] === state.completedAt[1]) return null
+  return state.completedAt[0] < state.completedAt[1] ? 0 : 1
 }

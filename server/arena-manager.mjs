@@ -16,6 +16,12 @@ import {
   tickQuizArenaMatch,
   useQuizArenaJoker,
 } from './quiz-arena.mjs'
+import {
+  createLogoQuizMatch,
+  logoQuizPlayerSnapshot,
+  submitLogoQuizAnswer,
+  tickLogoQuizMatch,
+} from './logo-quiz.mjs'
 import { applyDamnedMazeInput, createDamnedMazeState, tickDamnedMaze } from './damned-maze.mjs'
 import { applyPrincessRaceAction, createPrincessRaceState } from './princess-race.mjs'
 import {
@@ -63,7 +69,7 @@ import {
   updateSuppliedRunMatch,
 } from './supplied-run-games.mjs'
 
-const GAME_IDS = new Set(['tic-tac-toe', 'ping-pong', 'basketball-stars', 'cannon-duel', 'ball-rush', 'football-19', 'head-football', 'tap-tape-arena', 'memo-5x5', 'word-search', 'dictation-duel', 'quiz-arena', 'forest-bridge', 'damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade', 'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'ghasaq', 'counter-siege', 'dashbot', 'piaf-plume', 'lave-montante', 'mirror-run'])
+const GAME_IDS = new Set(['tic-tac-toe', 'ping-pong', 'basketball-stars', 'cannon-duel', 'ball-rush', 'football-19', 'head-football', 'striker-3d', 'tap-tape-arena', 'memo-5x5', 'word-search', 'dictation-duel', 'quiz-arena', 'logo-quiz', 'forest-bridge', 'damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade', 'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'ghasaq', 'counter-siege', 'dashbot', 'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono'])
 const GHASAQ_WEAPONS = {
   rifle: { damage: 34, rpm: 640 },
   smg: { damage: 29, rpm: 880 },
@@ -97,6 +103,31 @@ function playerName(value, slot) {
   return name || `Joueur ${slot + 1}`
 }
 
+function sanitizeStrikerInput(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const axis = (input) => Number.isFinite(input) ? Math.min(1, Math.max(-1, input)) : 0
+  const action = (input) => ({
+    pressed: input?.pressed === true,
+    released: input?.released === true,
+    heldSecs: Number.isFinite(input?.heldSecs) ? Math.min(2, Math.max(0, input.heldSecs)) : 0,
+  })
+  return {
+    move: { x: axis(value.move?.x), y: axis(value.move?.y) },
+    aim: { x: axis(value.aim?.x), y: axis(value.aim?.y) },
+    sprint: value.sprint === true,
+    finesse: value.finesse === true,
+    skill: value.skill === true,
+    pass: action(value.pass),
+    lob: action(value.lob),
+    shoot: action(value.shoot),
+    pause: action(value.pause),
+    through: { pressed: value.through?.pressed === true },
+    switchPlayer: { pressed: value.switchPlayer?.pressed === true },
+    dpad: Object.fromEntries(['up', 'down', 'left', 'right'].map((direction) => [direction, value.dpad?.[direction] === true])),
+    anyInput: value.anyInput === true,
+  }
+}
+
 function clearForestTimer(room, key) {
   if (room[key]) clearTimeout(room[key])
   room[key] = null
@@ -107,7 +138,7 @@ function isForestRace(room) {
     || room.game === 'grotte-aux-couteaux' || room.game === 'colonnes-du-canyon'
     || room.game === 'arena-helice' || room.game === 'duel-de-troncs'
     || room.game === 'moto-taxi-afrique' || room.game === 'chemin-de-couleurs'
-    || room.game === 'duel-de-cartes' || room.game === 'ghasaq' || isSuppliedRunGame(room.game)
+    || room.game === 'duel-de-cartes' || room.game === 'ghasaq' || room.game === 'striker-3d' || isSuppliedRunGame(room.game)
 }
 
 function createGhasaqState(mode) {
@@ -247,10 +278,15 @@ export function attachArenaManager(io, {
   function finishForestRoom(room, winnerSlot = null) {
     if (!isForestRace(room) || room.phase === 'finished') return
     clearForestTimer(room, 'waitingTimer')
+    clearForestTimer(room, 'strikerResultTimer')
     stopGameTimer(room)
     room.phase = 'finished'
     room.winnerSlot = winnerSlot
     if (room.gameState) {
+      if (room.game === 'striker-3d' && room.gameState.resultStatus === 'pending') {
+        room.gameState.scores = null
+        room.gameState.resultStatus = winnerSlot === null ? 'unconfirmed' : 'forfeit'
+      }
       room.gameState.winner = winnerSlot
       if (room.game === 'grotte-aux-couteaux' || room.game === 'colonnes-du-canyon'
         || room.game === 'arena-helice' || room.game === 'duel-de-troncs'
@@ -514,6 +550,9 @@ export function attachArenaManager(io, {
     } else if (room.game === 'quiz-arena' && gameState) {
       const slot = room.players.findIndex((player) => player.token === recipientToken)
       gameState = quizArenaPlayerSnapshot(gameState, slot)
+    } else if (room.game === 'logo-quiz' && gameState) {
+      const slot = room.players.findIndex((player) => player.token === recipientToken)
+      gameState = { logoQuiz: logoQuizPlayerSnapshot(gameState, slot) }
     }
     return {
       code: room.code,
@@ -627,6 +666,7 @@ export function attachArenaManager(io, {
       else if (room.game === 'word-search') tickWordSearchMatch(room.gameState, now)
       else if (room.game === 'dictation-duel') tickDictationMatch(room.gameState.dictation, now)
       else if (room.game === 'quiz-arena') tickQuizArenaMatch(room.gameState, now)
+      else if (room.game === 'logo-quiz') tickLogoQuizMatch(room.gameState, now)
       else if (room.game === 'damned-maze') tickDamnedMaze(room.gameState, dt)
       else if (room.game === 'grotte-aux-couteaux') tickKnifeDuel(room.gameState, dt)
       else if (room.game === 'colonnes-du-canyon') tickCanyonRace(room.gameState, dt)
@@ -659,7 +699,7 @@ export function attachArenaManager(io, {
       }
       const finished = room.game === 'dictation-duel'
         ? room.gameState.dictation.status === 'finished'
-        : room.game === 'quiz-arena'
+        : room.game === 'quiz-arena' || room.game === 'logo-quiz'
         ? room.gameState.status === 'finished'
         : room.game === 'ping-pong'
         ? room.gameState.state === 'over'
@@ -672,7 +712,7 @@ export function attachArenaManager(io, {
         stopGameTimer(room)
         if (room.game === 'damned-maze') scheduleMazeFinishedExpiry(room)
       }
-      const broadcastInterval = room.game === 'arena-helice' ? 33 : room.game === 'embuscade' ? 250 : room.game === 'quiz-arena' ? 100 : 50
+      const broadcastInterval = room.game === 'arena-helice' ? 33 : room.game === 'embuscade' ? 250 : room.game === 'quiz-arena' || room.game === 'logo-quiz' ? 100 : 50
       if (now - room.lastGameBroadcastAt >= broadcastInterval || finished) {
         room.lastGameBroadcastAt = now
         broadcast(room)
@@ -683,7 +723,7 @@ export function attachArenaManager(io, {
 
   function removeRoom(room, reason = null) {
     if (room.countdownTimer) clearTimeout(room.countdownTimer)
-    for (const key of ['waitingTimer', 'emptyTimer', 'disconnectTimer', 'finishedTimer']) clearForestTimer(room, key)
+    for (const key of ['waitingTimer', 'emptyTimer', 'disconnectTimer', 'finishedTimer', 'strikerResultTimer']) clearForestTimer(room, key)
     stopGameTimer(room)
     for (const [slot, player] of room.players.entries()) {
       const refund = room.escrowed?.[slot] ?? 0
@@ -721,6 +761,8 @@ export function attachArenaManager(io, {
       emptyTimer: null,
       disconnectTimer: null,
       finishedTimer: null,
+      strikerResultTimer: null,
+      strikerResults: [null, null],
       lastGameBroadcastAt: 0,
       pausedAt: null,
       pausedFrom: null,
@@ -728,6 +770,8 @@ export function attachArenaManager(io, {
         ? createGhasaqState(ghasaqMode)
         : game === 'counter-siege' || game === 'dashbot'
           ? null
+        : game === 'striker-3d'
+          ? { scores: [0, 0], winner: null, resultStatus: 'pending', teamSelections: [null, null] }
         : game === 'tic-tac-toe'
         ? { board: Array(9).fill(0), turn: 0, scores: [0, 0], winner: null }
         : game === 'ball-rush'
@@ -812,6 +856,17 @@ export function attachArenaManager(io, {
       }
     } else if (room.game === 'football-19') {
       room.gameState = { scores: [0, 0], attempts: [0, 0] }
+    } else if (room.game === 'striker-3d') {
+      room.gameState = {
+        scores: [0, 0],
+        winner: null,
+        resultStatus: 'pending',
+        teamSelections: [null, null],
+      }
+      room.players.forEach((player) => {
+        player.input = null
+        player.lastActionAt = 0
+      })
     } else if (room.game === 'head-football') {
       room.gameState = {
         selections: room.gameState?.selections ?? [null, null],
@@ -823,6 +878,8 @@ export function attachArenaManager(io, {
       startHeadFootballTimer(room)
     } else if (room.game === 'tap-tape-arena') {
       room.gameState = { scores: [0, 0], winner: null }
+      room.strikerResults = [null, null]
+      clearForestTimer(room, 'strikerResultTimer')
       room.players.forEach((player) => { player.lastActionAt = 0 })
       startTapTimer(room)
     } else if (room.game === 'memo-5x5') {
@@ -839,6 +896,9 @@ export function attachArenaManager(io, {
       startAuthoritativeTimer(room)
     } else if (room.game === 'quiz-arena') {
       room.gameState = createQuizArenaMatch(room.seed)
+      startAuthoritativeTimer(room)
+    } else if (room.game === 'logo-quiz') {
+      room.gameState = createLogoQuizMatch(room.seed)
       startAuthoritativeTimer(room)
     } else if (room.game === 'damned-maze') {
       room.gameState = createDamnedMazeState(room.seed)
@@ -926,7 +986,11 @@ export function attachArenaManager(io, {
       if (!Number.isSafeInteger(stake) || stake < 0 || stake > 1_000_000) {
         return callback?.({ ok: false, error: 'La mise de démonstration est invalide.' })
       }
-      if (payload?.isPublic === true && stake < 1 && !isPublicSuppliedRunGame(payload?.game)) {
+      if (payload?.game === 'striker-3d' && stake !== 0) {
+        return callback?.({ ok: false, error: 'Les duels Striker 3D sont gratuits : aucune mise n’est autorisée.' })
+      }
+      if (payload?.isPublic === true && stake < 1 && !isPublicSuppliedRunGame(payload?.game)
+        && payload?.game !== 'striker-3d') {
         return callback?.({ ok: false, error: 'Un salon public doit avoir une mise de démonstration positive.' })
       }
       if (['ghasaq', 'counter-siege', 'dashbot'].includes(payload?.game)
@@ -1028,6 +1092,9 @@ export function attachArenaManager(io, {
         if (room.game === 'quiz-arena' && room.gameState) {
           if (room.gameState.roundDeadline !== null) room.gameState.roundDeadline += pauseDuration
           if (room.gameState.revealEndsAt !== null) room.gameState.revealEndsAt += pauseDuration
+        } else if (room.game === 'logo-quiz' && room.gameState) {
+          if (room.gameState.roundDeadline !== null) room.gameState.roundDeadline += pauseDuration
+          if (room.gameState.revealEndsAt !== null) room.gameState.revealEndsAt += pauseDuration
         }
         room.pausedAt = null
         if (isForestRace(room) && room.players.length === 1) scheduleForestWaitingExpiry(room)
@@ -1112,7 +1179,68 @@ export function attachArenaManager(io, {
         return callback?.({ ok: false, error: 'La partie n’est pas active.' })
       }
 
-      if (room.game === 'football-19' && payload?.type === 'shot' && typeof payload.scored === 'boolean') {
+      if (room.game === 'striker-3d' && payload?.type === 'striker-3d:team-select') {
+        if (!['ARGENTINA', 'SPAIN'].includes(payload.team)) {
+          return callback?.({ ok: false, error: 'Cette équipe n’est pas disponible.' })
+        }
+        const teamSelections = room.gameState.teamSelections ?? [null, null]
+        teamSelections[player.slot] = payload.team
+        room.gameState.teamSelections = teamSelections
+        broadcast(room)
+        callback?.({ ok: true })
+        return
+      } else if (room.game === 'striker-3d' && payload?.type === 'striker-3d:input') {
+        const input = sanitizeStrikerInput(boundedObject(payload.input, 2048))
+        const now = Date.now()
+        if (room.phase !== 'running' || !input || now - player.lastActionAt < 25) {
+          return callback?.({ ok: false, error: 'Commande invalide ou envoyée trop rapidement.' })
+        }
+        player.lastActionAt = now
+        player.input = input
+        room.players.forEach((recipient) => {
+          if (recipient.slot !== player.slot && recipient.connected && recipient.socketId) {
+            io.to(recipient.socketId).emit('arena:striker-3d:input', { slot: player.slot, input })
+          }
+        })
+        callback?.({ ok: true })
+        return
+      } else if (room.game === 'striker-3d' && payload?.type === 'striker-3d:finished') {
+        const scores = payload.scores
+        if (!Array.isArray(scores) || scores.length !== 2
+          || !scores.every((score) => Number.isInteger(score) && score >= 0 && score <= 50)
+          || room.phase !== 'running') {
+          return callback?.({ ok: false, error: 'Le résultat du match est invalide.' })
+        }
+        if (room.strikerResults[player.slot] !== null) {
+          return callback?.({ ok: false, error: 'Votre résultat a déjà été envoyé.' })
+        }
+        room.strikerResults[player.slot] = scores.slice()
+        if (!room.strikerResultTimer) {
+          room.strikerResultTimer = setTimeout(() => {
+            room.strikerResultTimer = null
+            if (room.phase !== 'running') return
+            room.gameState.scores = null
+            room.gameState.resultStatus = 'unconfirmed'
+            finishForestRoom(room, null)
+          }, 45_000)
+          room.strikerResultTimer.unref?.()
+        }
+        if (room.strikerResults.every((result) => result !== null)) {
+          const [hostScores, guestScores] = room.strikerResults
+          if (hostScores[0] === guestScores[0] && hostScores[1] === guestScores[1]) {
+            room.gameState.scores = hostScores
+            room.gameState.resultStatus = 'verified'
+            room.gameState.winner = hostScores[0] === hostScores[1] ? null : hostScores[0] > hostScores[1] ? 0 : 1
+            finishForestRoom(room, room.gameState.winner)
+          } else {
+            room.gameState.scores = null
+            room.gameState.resultStatus = 'disputed'
+            finishForestRoom(room, null)
+          }
+        }
+        callback?.({ ok: true })
+        return
+      } else if (room.game === 'football-19' && payload?.type === 'shot' && typeof payload.scored === 'boolean') {
         const state = room.gameState
         if (state.attempts[player.slot] >= 5) {
           return callback?.({ ok: false, error: 'Vos cinq tirs sont déjà terminés.' })
@@ -1167,6 +1295,9 @@ export function attachArenaManager(io, {
       } else if (room.game === 'quiz-arena' && payload?.type === 'quiz:joker') {
         const result = useQuizArenaJoker(room.gameState, player.slot)
         if (!result.ok) return callback?.(result)
+      } else if (room.game === 'logo-quiz' && payload?.type === 'logo-quiz:answer') {
+        const result = submitLogoQuizAnswer(room.gameState, player.slot, payload.answer)
+        if (!result.ok) return callback?.(result)
       } else if (room.game === 'tap-tape-arena' && payload?.type === 'tap') {
         const now = Date.now()
         if (now - player.lastActionAt < 65) {
@@ -1197,7 +1328,7 @@ export function attachArenaManager(io, {
       if (!room || room.phase !== 'running' || room.game === 'tic-tac-toe'
         || room.game === 'ping-pong' || room.game === 'basketball-stars' || room.game === 'cannon-duel'
         || room.game === 'forest-bridge' || room.game === 'princess-race' || room.game === 'damned-maze'
-        || room.game === 'head-football' || room.game === 'arena-helice' || room.game === 'duel-de-troncs'
+        || room.game === 'head-football' || room.game === 'striker-3d' || room.game === 'arena-helice' || room.game === 'duel-de-troncs'
         || room.game === 'chess-3d' || !state) {
         return callback?.({ ok: false, error: 'État de partie non autorisé ou invalide.' })
       }
@@ -1270,7 +1401,7 @@ export function attachArenaManager(io, {
     socket.on('arena:room:finish', (_payload, callback) => {
       const entry = lookup(socket)
       if (!entry || entry.room.phase !== 'running' || entry.player.slot !== 0
-      || ['ball-rush', 'ping-pong', 'basketball-stars', 'head-football', 'forest-bridge', 'damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade', 'ghasaq'].includes(entry.room.game)) {
+      || ['ball-rush', 'ping-pong', 'basketball-stars', 'head-football', 'striker-3d', 'forest-bridge', 'damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade', 'ghasaq'].includes(entry.room.game)) {
         return callback?.({ ok: false, error: 'Cette manche ne peut pas être terminée par ce joueur.' })
       }
       entry.room.phase = 'finished'
@@ -1547,6 +1678,11 @@ export function attachArenaManager(io, {
       entry.player.ready = true
       if (entry.room.players.every((player) => player.connected && player.ready)) {
         clearForestTimer(entry.room, 'finishedTimer')
+        clearForestTimer(entry.room, 'strikerResultTimer')
+        if (entry.room.game === 'striker-3d') {
+          entry.room.strikerResults = [null, null]
+          entry.room.gameState = { scores: [0, 0], winner: null, resultStatus: 'pending' }
+        }
         if (entry.room.stake > 0) {
           for (const player of entry.room.players) {
             if (getDemoBalance(player.walletId) < entry.room.stake) {
@@ -1568,6 +1704,8 @@ export function attachArenaManager(io, {
           entry.room.gameState = { ...entry.room.gameState, board: Array(9).fill(0), winner: null }
         } else if (entry.room.game === 'football-19') {
           entry.room.gameState = { scores: [0, 0], attempts: [0, 0] }
+        } else if (entry.room.game === 'striker-3d') {
+          entry.room.gameState = { scores: [0, 0], winner: null }
         } else if (entry.room.game === 'head-football') {
           entry.room.gameState = {
             selections: entry.room.gameState.selections,
@@ -1579,6 +1717,8 @@ export function attachArenaManager(io, {
         } else if (entry.room.game === 'tap-tape-arena') {
           entry.room.gameState = { scores: [0, 0], winner: null }
         } else if (entry.room.game === 'quiz-arena') {
+          entry.room.gameState = null
+        } else if (entry.room.game === 'logo-quiz') {
           entry.room.gameState = null
         } else if (entry.room.game === 'damned-maze' || entry.room.game === 'princess-race'
           || entry.room.game === 'grotte-aux-couteaux' || entry.room.game === 'colonnes-du-canyon') {
