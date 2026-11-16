@@ -36,7 +36,6 @@ import AudioSettingsControls from './AudioSettingsControls'
 import { useAudioSettings } from './AudioSettingsContext'
 import ChicagoWordmark from './ChicagoWordmark'
 import PublicRooms from './PublicRooms'
-import WelcomeLoginPage from './WelcomeLoginPage'
 import { getAuthApiBaseUrl } from './multiplayer-url'
 import { getResponsiveImageProps, hideBrokenImage } from './responsive-image'
 import { useLocalization } from './useLocalization'
@@ -823,10 +822,6 @@ export default function App() {
         <SimpleIntro onEnter={() => setShowIntro(false)} />
       </Suspense>
     )
-  }
-
-  if (!authReady || !account) {
-    return <WelcomeLoginPage onAuthenticated={setAccount} />
   }
 
   if (activeMemo) {
