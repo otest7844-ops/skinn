@@ -1,39 +1,60 @@
-export const QUIZ_TOPIC_CATEGORIES = [
-  'Culture générale',
-  'Langues',
-  'Musique',
-  'Histoire',
-  'Icônes',
-  'Cinéma',
-  'Animaux',
-]
+export { QUIZ_TOPIC_CATEGORIES, QUIZ_TOPIC_QUESTIONS } from '../public/games/quiz-question-data.js'
 
-export const QUIZ_TOPIC_QUESTIONS = [
-  { prompt: 'Quelle est la monnaie utilisée au Japon ?', correct: 'Le yen', wrong: ['Le won', 'Le yuan', 'Le baht'], category: 'Culture générale' },
-  { prompt: 'Quel est le plus haut sommet du monde ?', correct: 'L’Everest', wrong: ['Le Kilimandjaro', 'Le Mont-Blanc', 'Le K2'], category: 'Culture générale' },
-  { prompt: 'Quelle ville est surnommée la Ville éternelle ?', correct: 'Rome', wrong: ['Athènes', 'Lisbonne', 'Le Caire'], category: 'Culture générale' },
-  { prompt: 'Quelle langue parle-t-on principalement au Brésil ?', correct: 'Le portugais', wrong: ['L’espagnol', 'Le français', 'L’italien'], category: 'Langues' },
-  { prompt: 'Quel est le pluriel correct de « cheval » ?', correct: 'Chevaux', wrong: ['Chevals', 'Chevales', 'Chevau'], category: 'Langues' },
-  { prompt: 'Que signifie le mot anglais « library » ?', correct: 'Bibliothèque', wrong: ['Librairie', 'Laboratoire', 'Livre'], category: 'Langues' },
-  { prompt: 'Comment dit-on « bonjour » en italien ?', correct: 'Buongiorno', wrong: ['Buenas noches', 'Guten Morgen', 'Bonsoir'], category: 'Langues' },
-  { prompt: 'Qui interprète la chanson « Billie Jean » ?', correct: 'Michael Jackson', wrong: ['Prince', 'Stevie Wonder', 'Lionel Richie'], category: 'Musique' },
-  { prompt: 'Qui a composé « Les Quatre Saisons » ?', correct: 'Antonio Vivaldi', wrong: ['Johann Sebastian Bach', 'Wolfgang Amadeus Mozart', 'Ludwig van Beethoven'], category: 'Musique' },
-  { prompt: 'Quel groupe a enregistré l’album « Abbey Road » ?', correct: 'Les Beatles', wrong: ['Queen', 'Pink Floyd', 'The Rolling Stones'], category: 'Musique' },
-  { prompt: 'Quel instrument possède généralement 88 touches ?', correct: 'Le piano', wrong: ['La guitare', 'La flûte', 'Le violon'], category: 'Musique' },
-  { prompt: 'En quelle année le mur de Berlin est-il tombé ?', correct: '1989', wrong: ['1987', '1990', '1991'], category: 'Histoire' },
-  { prompt: 'En quelle année commence la Révolution française ?', correct: '1789', wrong: ['1776', '1792', '1804'], category: 'Histoire' },
-  { prompt: 'En quelle année les premiers humains ont-ils marché sur la Lune ?', correct: '1969', wrong: ['1959', '1972', '1981'], category: 'Histoire' },
-  { prompt: 'Quel système d’écriture était utilisé dans l’Égypte ancienne ?', correct: 'Les hiéroglyphes', wrong: ['Le cunéiforme', 'L’alphabet cyrillique', 'Le braille'], category: 'Histoire' },
-  { prompt: 'Que signifie le pictogramme 🚭 ?', correct: 'Interdiction de fumer', wrong: ['Zone de repos', 'Sortie de secours', 'Risque électrique'], category: 'Icônes' },
-  { prompt: 'Que signifie le symbole ♻️ ?', correct: 'Recyclage', wrong: ['Produit fragile', 'Sens interdit', 'Énergie solaire'], category: 'Icônes' },
-  { prompt: 'Que signale généralement le pictogramme ⚠️ ?', correct: 'Un avertissement ou un danger', wrong: ['Un parking', 'Une information touristique', 'Une zone de baignade'], category: 'Icônes' },
-  { prompt: 'Que représente généralement le symbole 🔋 ?', correct: 'Une batterie', wrong: ['Un appareil photo', 'Un haut-parleur', 'Une ampoule'], category: 'Icônes' },
-  { prompt: 'Qui a réalisé le film « Titanic » sorti en 1997 ?', correct: 'James Cameron', wrong: ['Steven Spielberg', 'Ridley Scott', 'Christopher Nolan'], category: 'Cinéma' },
-  { prompt: 'Quel studio a produit le film « Toy Story » ?', correct: 'Pixar', wrong: ['Ghibli', 'DreamWorks', 'Aardman'], category: 'Cinéma' },
-  { prompt: 'Dans quel pays imaginaire se déroule « Black Panther » ?', correct: 'Le Wakanda', wrong: ['La Genovie', 'Le Zamunda', 'La Syldavie'], category: 'Cinéma' },
-  { prompt: 'Quel personnage est le lionceau du « Roi Lion » ?', correct: 'Simba', wrong: ['Timon', 'Pumbaa', 'Zazu'], category: 'Cinéma' },
-  { prompt: 'Quel est le plus grand animal vivant sur Terre ?', correct: 'La baleine bleue', wrong: ['L’éléphant d’Afrique', 'Le requin-baleine', 'La girafe'], category: 'Animaux' },
-  { prompt: 'Combien de cœurs possède une pieuvre ?', correct: '3', wrong: ['1', '2', '8'], category: 'Animaux' },
-  { prompt: 'Quel est l’animal terrestre le plus rapide ?', correct: 'Le guépard', wrong: ['Le lion', 'L’autruche', 'Le cheval'], category: 'Animaux' },
-  { prompt: 'Quel animal est le seul mammifère capable de voler activement ?', correct: 'La chauve-souris', wrong: ['L’écureuil volant', 'Le lémurien', 'Le colugo'], category: 'Animaux' },
-]
+export function validateQuizQuestionBank(bank) {
+  const errors = []
+  const prompts = new Set()
+  const ids = new Set()
+
+  if (!Array.isArray(bank)) {
+    return { ok: false, errors: ['La banque de questions doit être un tableau.'], validCount: 0 }
+  }
+
+  bank.forEach((question, index) => {
+    const label = `Question ${index + 1}`
+    if (!question || typeof question !== 'object') {
+      errors.push(`${label}: données invalides.`)
+      return
+    }
+    if (typeof question.prompt !== 'string' || !question.prompt.trim()) {
+      errors.push(`${label}: prompt manquant.`)
+    } else if (prompts.has(question.prompt.trim().toLocaleLowerCase('fr-FR'))) {
+      errors.push(`${label}: question dupliquée.`)
+    } else {
+      prompts.add(question.prompt.trim().toLocaleLowerCase('fr-FR'))
+    }
+    if (typeof question.correct !== 'string' || !question.correct.trim()) {
+      errors.push(`${label}: bonne réponse manquante.`)
+    }
+    if (!Array.isArray(question.wrong) || question.wrong.length !== 3) {
+      errors.push(`${label}: exactement trois mauvaises réponses sont requises.`)
+    } else {
+      const options = [question.correct, ...question.wrong].filter((value) => typeof value === 'string')
+      if (new Set(options.map((value) => value.trim().toLocaleLowerCase('fr-FR'))).size !== 4) {
+        errors.push(`${label}: propositions dupliquées.`)
+      }
+      if (typeof question.correct === 'string' && question.wrong.some((value) =>
+        typeof value === 'string'
+        && value.trim().toLocaleLowerCase('fr-FR') === question.correct.trim().toLocaleLowerCase('fr-FR'))) {
+        errors.push(`${label}: la bonne réponse apparaît aussi parmi les mauvaises.`)
+      }
+    }
+    if (typeof question.category !== 'string' || !question.category.trim()) {
+      errors.push(`${label}: catégorie manquante.`)
+    }
+    if (question.id !== undefined) {
+      if (typeof question.id !== 'string' || !question.id.trim()) {
+        errors.push(`${label}: identifiant invalide.`)
+      } else if (ids.has(question.id)) {
+        errors.push(`${label}: identifiant dupliqué.`)
+      } else {
+        ids.add(question.id)
+      }
+    }
+    if (question.difficulty !== undefined
+      && !['Facile', 'Intermédiaire', 'Difficile'].includes(question.difficulty)) {
+      errors.push(`${label}: difficulté invalide.`)
+    }
+  })
+
+  return { ok: errors.length === 0, errors, validCount: bank.length - errors.length }
+}

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2a22">
+<link rel="stylesheet" href="/ios-viewport.css">
+<script defer src="/ios-viewport.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<title>Échecs – Cahier</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#8a4f24;--wood2:#6b3a18;--paper:#fbfdff;--grid:#9ec9f0;--ink:#5560b8;--red:#d9263b;--green:#1fb04a;--dark:#3a3a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wood:#5a3417;--wood2:#3f2410}}
+:root[data-theme="dark"]{--wood:#5a3417;--wood2:#3f2410}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:repeating-linear-gradient(90deg,var(--wood) 0 38px,var(--wood2) 38px 41px,var(--wood) 41px 80px);font-family:'Baloo Bhai 2','Comic Sans MS',cursive;display:flex;justify-content:center;align-items:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{position:relative;height:100%;max-height:900px;aspect-ratio:647/863;max-width:100%;background:
+linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,
+linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--paper);
+margin:0 14px;box-shadow:0 0 18px #0008;display:flex;flex-direction:column;overflow:hidden}
+#top{position:relative;height:12%;border-bottom:4px solid var(--red);background:var(--paper);overflow:hidden;flex:none}
+#deco{position:absolute;inset:0;opacity:.5;display:flex;flex-wrap:wrap;align-content:flex-start}
+#deco svg{width:12.5%;height:50%}
+#back{position:absolute;left:3%;top:12%;width:11%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:#4d4fb3;box-shadow:0 0 0 2px var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;z-index:3}
+#level{position:absolute;left:50%;transform:translateX(-50%);top:-2%;font-weight:800;font-size:clamp(18px,4.2vh,32px);color:var(--red);background:var(--paper);padding:0 14px;border:0;cursor:pointer;font-family:inherit;z-index:2}
+#score{position:relative;height:14%;display:flex;justify-content:space-between;padding:3% 7% 0;flex:none}
+.pl{width:34%;text-align:center;transition:opacity .3s}
+.pl .nm{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:clamp(16px,3.6vh,28px);border-bottom:3px solid var(--dark);padding-bottom:2px}
+.pl.p1 .nm{color:var(--ink)}
+.pl.ai .nm{color:var(--red);border-color:#e8a0a8}
+.pl .pt{font-weight:800;font-size:clamp(24px,5.5vh,42px);line-height:1.1}
+.pl.p1 .pt{color:var(--ink)}.pl.ai .pt{color:var(--red)}
+.pl.off{opacity:.5}
+#goal{position:absolute;left:50%;top:44%;transform:translateX(-50%);width:11%;aspect-ratio:1}
+#goal:after{content:"";position:absolute;left:-60%;right:-60%;top:50%;height:3px;background:var(--red)}
+#goal svg{width:100%;height:100%;position:relative;z-index:1}
+#boardwrap{flex:1;display:flex;align-items:center;justify-content:center;padding:0 3%;min-height:0}
+#board{width:100%;height:100%}
+#board:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#board .cell-hit:focus-visible{outline:none;stroke:var(--red);stroke-width:3}
+#caps{flex:none;padding:2px 6% 10px;min-height:11%;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.cr{display:flex;align-items:center;gap:4px;min-height:26px;font-weight:800;font-size:clamp(12px,2.3vh,17px)}
+.cr b{width:70px;color:var(--ink)}.cr.r b{color:var(--red)}
+.cr span{font-size:clamp(18px,3.2vh,26px);line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}
+#msg{position:absolute;left:0;right:0;bottom:13%;text-align:center;font-weight:800;font-size:clamp(20px,4vh,32px);color:var(--red);text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 6px #fff;pointer-events:none;opacity:0;transition:opacity .3s}
+#msg.show{opacity:1}
+#trophy{position:absolute;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;cursor:pointer}
+#trophy.show{display:flex}
+.tbox{background:var(--paper);border:4px solid var(--red);border-radius:18px;padding:22px 30px;text-align:center;animation:pop .7s}
+.tt{font-weight:800;font-size:clamp(24px,5vh,38px);color:var(--red)}
+.ts{color:var(--ink);font-size:clamp(13px,2.4vh,18px)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.pc.mv{transform-box:fill-box;transform-origin:center;animation:pp .55s}
+@keyframes pp{from{transform:scale(1.6);opacity:.3}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top">
+  <div id="deco"></div>
+  <button id="back" aria-label="Nouvelle partie"><svg viewBox="0 0 40 40" width="60%"><path d="M34 20H8M18 9L7 20l11 11" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="level">Level:Medium</button>
+ </div>
+ <div id="score">
+  <div class="pl p1" id="p1"><div class="nm"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 4L26 26M26 4L4 26" stroke="#3a3a3a" stroke-width="3.5" stroke-linecap="round"/></svg>player1</div><div class="pt" id="s1">0</div></div>
+  <div id="goal"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" stroke="#d9263b" stroke-width="2.5" fill="#fbfdff"/><text x="20" y="21" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="800" fill="#d9263b" font-family="'Baloo Bhai 2','Comic Sans MS',cursive">5</text></svg></div>
+  <div class="pl ai off" id="p2"><div class="nm"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" stroke="#d9263b" stroke-width="3" fill="none"/></svg>Ai</div><div class="pt" id="s2">0</div></div>
+ </div>
+ <div id="boardwrap"><svg id="board" viewBox="-12 -12 504 504" role="grid" aria-label="Échiquier. Sélectionnez une pièce puis une case de destination."></svg></div>
+ <div id="caps"><div class="cr" id="c0"><b>player1</b></div><div class="cr r" id="c1"><b>Ai</b></div></div>
+ <div id="trophy"><div class="tbox"><svg viewBox="0 0 120 120" width="150"><path d="M35 15h50v30a25 25 0 0 1-50 0z" fill="#f5b800" stroke="#b07d00" stroke-width="3"/><path d="M35 22H18c0 22 8 32 22 34M85 22h17c0 22-8 32-22 34" fill="none" stroke="#f5b800" stroke-width="6" stroke-linecap="round"/><rect x="54" y="70" width="12" height="18" fill="#e0a400"/><rect x="38" y="88" width="44" height="12" rx="3" fill="#b07d00"/><rect x="30" y="100" width="60" height="9" rx="3" fill="#8a4f24"/><path d="M60 26l5 10 11 1.5-8 8 2 11-10-5.5-10 5.5 2-11-8-8 11-1.5z" fill="#fff6c0"/></svg><div class="tt">Bravo player1 !</div><div class="ts">5 pièces prises · touche pour rejouer</div></div></div>
+ <div id="msg" role="status" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+var NS="http://www.w3.org/2000/svg",C=60,GL={k:"\u265A\uFE0E",q:"\u265B\uFE0E",r:"\u265C\uFE0E",b:"\u265D\uFE0E",n:"\u265E\uFE0E",p:"\u265F\uFE0E"},V={p:1,n:3,b:3,r:5,q:9,k:1000};
+var levels=["Easy","Medium","Hard"],DEPTH=[1,2,3],NOISE=[2.5,.15,.05],lv=1;
+var ST=[[1,0],[-1,0],[0,1],[0,-1]],DG=[[1,1],[1,-1],[-1,1],[-1,-1]];
+var svg=document.getElementById("board"),B,turn,sel,moves,last,cap,capList,over,busy;
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+(function(){var d=document.getElementById("deco");for(var i=0;i<16;i++){var s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 40 40");s.innerHTML=(i+Math.floor(i/8))%2?'<circle cx="20" cy="20" r="14" stroke="#e8a0a8" stroke-width="2.5" fill="none"/>':'<path d="M7 7L33 33M33 7L7 33" stroke="#aaa" stroke-width="2.5" stroke-linecap="round"/>';d.appendChild(s)}})();
+function ib(r,c){return r>=0&&c>=0&&r<8&&c<8}
+function init(){B=[];for(var r=0;r<8;r++)B.push(new Array(8).fill(null));var bk="rnbqkbnr";for(var c=0;c<8;c++){B[0][c]={t:bk[c],s:1};B[1][c]={t:"p",s:1};B[6][c]={t:"p",s:0};B[7][c]={t:bk[c],s:0}}
+turn=0;sel=null;moves=[];last=null;cap=[0,0];capList=[[],[]];over=false;busy=false;setMsg("");upd();render()}
+function pm(r,c,p,out){function add(tr,tc){out.push([r,c,tr,tc])}
+if(p.t==="p"){var d=p.s?1:-1,nr=r+d;if(ib(nr,c)&&!B[nr][c]){add(nr,c);if(r===(p.s?1:6)&&!B[nr+d][c])add(nr+d,c)}[-1,1].forEach(function(dc){var nc=c+dc;if(ib(nr,nc)&&B[nr][nc]&&B[nr][nc].s!==p.s)add(nr,nc)});return}
+if(p.t==="n"||p.t==="k"){var o=p.t==="n"?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]:ST.concat(DG);o.forEach(function(x){var tr=r+x[0],tc=c+x[1];if(ib(tr,tc)&&(!B[tr][tc]||B[tr][tc].s!==p.s))add(tr,tc)});return}
+var ds=p.t==="b"?DG:p.t==="r"?ST:DG.concat(ST);ds.forEach(function(x){var tr=r+x[0],tc=c+x[1];while(ib(tr,tc)){var q=B[tr][tc];if(q){if(q.s!==p.s)add(tr,tc);break}add(tr,tc);tr+=x[0];tc+=x[1]}})}
+function gen(s){var out=[];for(var r=0;r<8;r++)for(var c=0;c<8;c++){var p=B[r][c];if(p&&p.s===s)pm(r,c,p,out)}return out}
+function ap(m){var p=B[m[0]][m[1]],q=B[m[2]][m[3]],pr=false;B[m[2]][m[3]]=p;B[m[0]][m[1]]=null;if(p.t==="p"&&(m[2]===0||m[2]===7)){p.t="q";pr=true}return{p:p,q:q,pr:pr}}
+function un(m,u){B[m[0]][m[1]]=u.p;B[m[2]][m[3]]=u.q;if(u.pr)u.p.t="p"}
+function ev(){var s=0;for(var r=0;r<8;r++)for(var c=0;c<8;c++){var p=B[r][c];if(!p)continue;var v=V[p.t]+(p.t==="p"?(p.s?r:7-r)*.08:0)+(p.t==="k"?0:(7-Math.abs(c-3.5)-Math.abs(r-3.5))*.03);s+=p.s?v:-v}return s}
+function cv(m){var q=B[m[2]][m[3]];return q?V[q.t]:0}
+function search(s,d,a,b){if(d===0)return ev();var ms=gen(s);if(!ms.length)return 0;ms.sort(function(x,y){return cv(y)-cv(x)});var best=s?-1e9:1e9;
+for(var i=0;i<ms.length;i++){var m=ms[i],u=ap(m),sc;if(u.q&&u.q.t==="k")sc=s?1e4+d:-1e4-d;else sc=search(1-s,d-1,a,b);un(m,u);
+if(s){if(sc>best)best=sc;if(best>a)a=best}else{if(sc<best)best=sc;if(best<b)b=best}if(b<=a)break}return best}
+function aiPick(){var ms=gen(1),best=-1e9,bm=null;ms.forEach(function(m){var u=ap(m),sc;if(u.q&&u.q.t==="k")sc=1e5;else sc=search(0,DEPTH[lv]-1,-1e9,1e9);un(m,u);sc+=Math.random()*NOISE[lv];if(sc>best){best=sc;bm=m}});return bm}
+function setMsg(t){var m=document.getElementById("msg");m.textContent=t;m.classList.toggle("show",!!t)}
+function upd(){document.getElementById("s1").textContent=cap[0];document.getElementById("s2").textContent=cap[1];document.getElementById("p1").classList.toggle("off",turn!==0);document.getElementById("p2").classList.toggle("off",turn!==1);
+[0,1].forEach(function(s){var row=document.getElementById("c"+s);row.innerHTML="<b>"+(s?"Ai":"player1")+"</b>";capList[s].forEach(function(q){var sp=document.createElement("span");sp.textContent=GL[q.t];sp.style.color=q.s?"#d9263b":"#3a3a3a";row.appendChild(sp)})})}
+function render(){svg.innerHTML="";var S=8*C,g=el("g",{});
+for(var r=0;r<8;r++)for(var c=0;c<8;c++)if((r+c)%2)el("rect",{x:c*C,y:r*C,width:C,height:C,fill:"rgba(158,201,240,.35)"},g);
+if(last){[[last[0],last[1]],[last[2],last[3]]].forEach(function(p){el("rect",{x:p[1]*C+2,y:p[0]*C+2,width:C-4,height:C-4,fill:"#fbe6d8"},g)})}
+if(sel)el("rect",{x:sel[1]*C+2,y:sel[0]*C+2,width:C-4,height:C-4,fill:"#f9d2b8"},g);
+for(var i=0;i<=8;i++){el("line",{x1:i*C+(i%2?1:-1),y1:-8,x2:i*C+(i%2?-1:1),y2:S+8,stroke:"#5a63b9","stroke-width":4,"stroke-linecap":"round"},g);el("line",{x1:-8,y1:i*C+(i%2?1:-1),x2:S+8,y2:i*C+(i%2?-1:1),stroke:"#5a63b9","stroke-width":4,"stroke-linecap":"round"},g)}
+for(r=0;r<8;r++)for(c=0;c<8;c++){var p=B[r][c];if(!p)continue;var mv=last&&last[2]===r&&last[3]===c;var t=el("text",{x:c*C+C/2,y:r*C+C/2+3,"text-anchor":"middle","dominant-baseline":"central","font-size":C*.82,fill:p.s?"#d9263b":"#3a3a3a",stroke:"#fff","stroke-width":1.2,"paint-order":"stroke","font-family":"'Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans',serif","pointer-events":"none",class:"pc"+(mv?" mv":"")},g);t.textContent=GL[p.t]}
+moves.forEach(function(m){var q=B[m[2]][m[3]];if(q)el("circle",{cx:m[3]*C+C/2,cy:m[2]*C+C/2,r:C*.42,fill:"none",stroke:"#d9263b","stroke-width":4,"stroke-dasharray":"7 6","pointer-events":"none"},g);else el("circle",{cx:m[3]*C+C/2,cy:m[2]*C+C/2,r:8,fill:"#5560b8",opacity:.7,"pointer-events":"none"},g)});
+for(r=0;r<8;r++)for(c=0;c<8;c++)(function(r,c){var h=el("rect",{x:c*C,y:r*C,width:C,height:C,fill:"transparent",style:"cursor:pointer",class:"cell-hit",tabindex:"0",role:"button",focusable:"true","aria-label":"Case "+String.fromCharCode(97+c)+(8-r)},g);h.addEventListener("click",function(){onCell(r,c)});h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();onCell(r,c)}})})(r,c)}
+function doMove(m){var p=B[m[0]][m[1]],q=B[m[2]][m[3]];B[m[2]][m[3]]=p;B[m[0]][m[1]]=null;if(p.t==="p"&&(m[2]===0||m[2]===7))p.t="q";last=m;if(q){cap[p.s]++;capList[p.s].push(q)}sel=null;moves=[];upd();render();
+if((q&&q.t==="k")||cap[p.s]>=5){finish(p.s);return true}return false}
+function finish(s){over=true;upd();if(s===0){setMsg("Tu as gagné !");setTimeout(function(){document.getElementById("trophy").classList.add("show")},1500)}else{setMsg("L'IA a gagné !");setTimeout(init,3800)}}
+function onCell(r,c){if(over||busy||turn!==0)return;var p=B[r][c];
+if(p&&p.s===0){sel=[r,c];moves=gen(0).filter(function(m){return m[0]===r&&m[1]===c});render();return}
+if(!sel)return;var m=null;moves.forEach(function(x){if(x[2]===r&&x[3]===c)m=x});
+if(!m){sel=null;moves=[];render();return}
+if(doMove(m))return;turn=1;busy=true;upd();setTimeout(aiMove,1100)}
+function aiMove(){var m=aiPick();if(!m){over=true;setMsg("Match nul");setTimeout(init,3000);return}
+if(doMove(m))return;turn=0;busy=false;upd();if(!gen(0).length){over=true;setMsg("Match nul");setTimeout(init,3000)}}
+document.getElementById("trophy").onclick=function(){this.classList.remove("show");init()};
+document.getElementById("level").onclick=function(){lv=(lv+1)%3;this.textContent="Level:"+levels[lv];init()};
+document.getElementById("back").onclick=function(){init()};
+init();
+})();
+</script>
+</body>
+</html>

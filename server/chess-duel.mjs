@@ -120,7 +120,7 @@ export function submitChessMove(state, slot, from, to) {
   state.moves.push({ from, to })
   state.turn = state.turn === 'w' ? 'b' : 'w'
 
-  if (state.scores[slot] >= 10) {
+  if (state.scores[slot] >= 5) {
     state.status = 'finished'
     state.winner = slot
   } else if (!hasLegalMove(state.board, state.turn)) {

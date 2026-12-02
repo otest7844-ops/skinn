@@ -78,12 +78,20 @@ export type ArenaRoomView = {
       category: string
       options: string[]
       correctIndex?: number
+      difficulty?: 'Facile' | 'Intermédiaire' | 'Difficile'
+      explanation?: string
+      source?: string
     } | null
     phase?: string
     round?: number
+    questionCount?: number
     jokers?: number[]
     submitted?: boolean[]
     eliminated?: number[]
+    result?: boolean | null
+    opponentResult?: boolean | null
+    correctAnswers?: number[]
+    wrongAnswers?: number[]
     roundRemainingMs?: number
     revealRemainingMs?: number
     logoQuiz?: {
@@ -157,7 +165,7 @@ export default function ArenaRoom({
   const storageKey = `arena-room-${game}`
 
   useEffect(() => {
-    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000 })
+    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000, withCredentials: true })
     socket.on('connect', () => {
       setSocket(socket)
       setConnected(true)
@@ -404,6 +412,7 @@ export default function ArenaRoom({
             }
           },
         })}
+        <p className="game-safety-note">Pièces virtuelles, sans argent réel · 18+</p>
       </section>
     )
   }

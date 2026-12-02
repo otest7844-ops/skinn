@@ -41,7 +41,7 @@ html,body{height:100%;background:#7fdcfa url('/images/memo-sky.svg') center/100%
 .p2 .btn{box-shadow:0 0 0 8px #f725850d,0 0 50px #f7258522}
 #arena{flex:0 0 38%;position:relative;border-block:1px solid #ffffff1a}
 #cv{width:100%;height:100%;display:block}
-#ov{position:fixed;inset:0;background:rgba(127,220,250,.94);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;z-index:5;padding:24px}
+#ov{position:fixed;inset:0;background:#7fdcfa;backdrop-filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;z-index:5;padding:24px}
 #ov h1{margin:0;font-size:clamp(24px,6vw,40px);font-weight:300;letter-spacing:.2em;text-transform:uppercase}
 #ov p{margin:0;color:var(--mut);font-size:13px;letter-spacing:.08em}
 #ov button{margin-top:10px;font:600 13px inherit;letter-spacing:.25em;text-transform:uppercase;padding:12px 36px;border-radius:40px;border:1.5px solid #1b2f7a;background:#fff;color:#1b2f7a;cursor:pointer}
@@ -239,7 +239,7 @@ loop();
   return (
     <div ref={containerRef} className="fixed inset-0 z-[120] bg-[#7fdcfa] flex flex-col overflow-hidden">
       {/* Header bar */}
-      <div className="flex-shrink-0 flex items-center justify-between px-3 py-2 bg-black/60 backdrop-blur-md border-b border-white/10">
+      <div className="flex-shrink-0 flex items-center justify-between px-3 py-2 bg-black border-b border-white/10">
         <button
           type="button"
           onClick={onClose}

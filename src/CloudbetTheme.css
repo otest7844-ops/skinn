@@ -1,0 +1,5352 @@
+/* Thème « cloudbet » : noir profond + accent vert citron.
+   À importer EN DERNIER dans main.tsx pour passer après les autres feuilles. */
+
+body[data-theme="cloudbet"] {
+  --cb-bg: #050705;
+  --cb-panel: #0c100c;
+  --cb-card: #131813;
+  --cb-line: rgb(218 253 78 / 0.18);
+  --cb-violet: #dafd4e;
+  --cb-violet-soft: #e4ff83;
+  --cb-lime: #dafd4e;
+  --cb-text: #f5f7f1;
+  --cb-muted: #a0a99b;
+  background-color: var(--cb-bg);
+  color: var(--cb-text);
+  color-scheme: dark;
+}
+
+/* ---------- Coque globale ---------- */
+body[data-theme="cloudbet"] .desktop-app-shell {
+  background: var(--cb-bg) !important;
+  color: var(--cb-text);
+}
+body[data-theme="cloudbet"] .chicago-world::before,
+body[data-theme="cloudbet"] .chicago-world::after,
+body[data-theme="cloudbet"] .chicago-ambient { display: none; }
+
+body[data-theme="cloudbet"] [class~="bg-[#0B0D19]"] { background-color: var(--cb-bg) !important; }
+body[data-theme="cloudbet"] [class~="bg-[#161928]"] { background-color: var(--cb-card) !important; }
+body[data-theme="cloudbet"] [class~="bg-[#6B38FB]"],
+body[data-theme="cloudbet"] [class~="bg-purple-600"] { background-color: var(--cb-violet) !important; }
+body[data-theme="cloudbet"] [class~="bg-amber-300"] { background-color: var(--cb-lime) !important; color: #14110a !important; }
+body[data-theme="cloudbet"] [class~="text-[#8B5CF6]"],
+body[data-theme="cloudbet"] [class~="text-purple-400"],
+body[data-theme="cloudbet"] [class~="text-purple-500"] { color: var(--cb-violet-soft) !important; }
+body[data-theme="cloudbet"] [class~="text-[#FACC15]"] { color: var(--cb-lime) !important; }
+
+/* En-tête classique masqué sur l'accueil (remplacé par la barre du haut) */
+.chicago-world.is-cloudbet-home .desktop-main-header { display: none !important; }
+
+/* ---------- Navigation du bas ---------- */
+body[data-theme="cloudbet"] .arcade-global-nav {
+  background: rgb(12 16 12 / 0.96) !important;
+  border-top: 1px solid var(--cb-line) !important;
+  backdrop-filter: blur(14px);
+}
+body[data-theme="cloudbet"] .arcade-global-nav button { color: var(--cb-muted) !important; }
+body[data-theme="cloudbet"] .arcade-global-nav button[aria-current="page"] { color: var(--cb-lime) !important; }
+body[data-theme="cloudbet"] .arcade-global-invite-button {
+  background: var(--cb-violet) !important;
+  color: #080a04 !important;
+  box-shadow: 0 0 24px rgb(218 253 78 / 0.24) !important;
+}
+
+/* ---------- Barre latérale (bureau) ---------- */
+body[data-theme="cloudbet"] .desktop-sidebar {
+  background: var(--cb-panel) !important;
+  border-color: var(--cb-line) !important;
+}
+body[data-theme="cloudbet"] .desktop-sidebar-link { color: var(--cb-muted) !important; }
+body[data-theme="cloudbet"] .desktop-sidebar-link.is-active {
+  background: rgb(218 253 78 / 0.12) !important;
+  color: var(--cb-violet-soft) !important;
+}
+body[data-theme="cloudbet"] .desktop-sidebar-promo { background: var(--cb-card) !important; }
+
+/* ---------- Compte / bonus ---------- */
+body[data-theme="cloudbet"] .wallet-account-page,
+body[data-theme="cloudbet"] .bonus-page { background: var(--cb-bg) !important; }
+body[data-theme="cloudbet"] .wallet-account-section,
+body[data-theme="cloudbet"] .wallet-account-actions button { background: var(--cb-card) !important; border-color: var(--cb-line) !important; }
+body[data-theme="cloudbet"] .fortune-wheel-spin { background: var(--cb-lime); color: #14110a; box-shadow: 0 8px 22px rgb(216 242 58 / 0.25); }
+
+/* ======================================================================
+   ACCUEIL
+   ====================================================================== */
+.cb-home {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 24px;
+  color: #f5f3ff;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+.cb-home h2 { margin: 0; }
+.cb-home button { cursor: pointer; font-family: inherit; }
+.cb-home button:focus-visible,
+.cb-home input:focus-visible,
+.cb-home select:focus-visible { outline: 2px solid #d8f23a; outline-offset: 2px; }
+
+/* Barre du haut */
+.cb-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+  background: rgb(11 8 19 / 0.94);
+  backdrop-filter: blur(14px);
+}
+.cb-spacer { flex: 1; min-width: 0; }
+.cb-logo { border: 0; padding: 0; background: none; display: grid; align-items: center; color: #fff; }
+.cb-logo-mark { height: 30px; width: auto; max-width: 112px; }
+.cb-icon-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #f5f3ff;
+  background: #1e1735;
+  flex: none;
+}
+.cb-bell i {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  color: #fff;
+  background: #ff5f6d;
+}
+.cb-signin,
+.cb-join {
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex: none;
+}
+.cb-signin { color: #fff; background: #7b4dff; padding-left: 8px; }
+.cb-signin img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: #1e1735; }
+.cb-join { color: #14110a; background: #d8f23a; }
+
+/* Onglets */
+.cb-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 2px 14px 10px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+}
+.cb-tab {
+  flex: none;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #9d95b8;
+  background: transparent;
+}
+.cb-tab-icon { padding: 0 10px; }
+.cb-tab.is-active { color: #fff; background: #3a2680; box-shadow: inset 0 0 0 1px rgb(183 156 255 / 0.4); }
+
+/* Bannière */
+.cb-banner { margin: 14px 14px 0; }
+.cb-banner-inner {
+  position: relative;
+  min-height: 150px;
+  border-radius: 18px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 8px;
+  overflow: hidden;
+  background:
+    linear-gradient(#150f27, #150f27) padding-box,
+    linear-gradient(135deg, #7b4dff, #2b1a66 55%, #d8f23a) border-box;
+  border: 1.5px solid transparent;
+}
+.cb-banner-copy { display: grid; align-content: center; gap: 8px; min-width: 0; }
+.cb-banner-copy > small { color: #d8f23a; font-size: 9px; font-weight: 900; letter-spacing: 0.1em; }
+.cb-banner-copy h2 { font-size: 18px; line-height: 1.1; font-weight: 900; color: #d8f23a; letter-spacing: 0.01em; }
+.cb-banner-copy h1 { margin: 0; font-size: clamp(17px, 4.8vw, 22px); line-height: 1.1; font-weight: 900; color: #d8f23a; letter-spacing: 0.01em; }
+.cb-banner-copy p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #e4defa; }
+.cb-banner-copy button {
+  justify-self: start;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+}
+.cb-banner-art {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 40%, rgb(123 77 255 / 0.55), transparent 68%);
+}
+.cb-banner-art strong {
+  font-family: 'Bangers', 'Plus Jakarta Sans', sans-serif;
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 3px 0 #4a2bb5, 0 0 24px rgb(183 156 255 / 0.8);
+  transform: rotate(-4deg);
+}
+.cb-banner-art small { margin-top: 4px; font-size: 10px; font-weight: 900; letter-spacing: 0.12em; color: #d8f23a; }
+.cb-banner-spark { position: absolute; top: 4px; right: 10px; color: #8feaff; }
+.cb-dots { display: flex; justify-content: center; gap: 5px; margin-top: 8px; }
+.cb-dots button { width: 6px; height: 6px; min-height: 0; padding: 0; border: 0; border-radius: 999px; background: #4b3f73; transition: width 160ms ease, background 160ms ease; }
+.cb-dots button.is-active { width: 18px; background: #d8f23a; }
+
+/* Catégories */
+.cb-categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 14px 0; }
+.cb-category {
+  position: relative;
+  min-height: 74px;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 14px;
+  padding: 10px 6px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  color: #cfc7ea;
+  background: #1e1735;
+}
+.cb-category.is-active { color: #fff; background: #3a2680; border-color: rgb(183 156 255 / 0.55); }
+.cb-category em {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+  color: #e4defa;
+}
+.cb-category em::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #ff5f6d; }
+
+/* Puces */
+.cb-chips { display: flex; gap: 8px; overflow-x: auto; margin: 12px 0 0; padding: 0 14px; scrollbar-width: none; -ms-overflow-style: none; }
+.cb-chips::-webkit-scrollbar { display: none; }
+.cb-chips button {
+  flex: none;
+  height: 38px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 999px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e4defa;
+  background: #15101f;
+}
+.cb-chips button[aria-pressed="true"] { color: #14110a; background: #d8f23a; border-color: #d8f23a; }
+
+/* Titres et grille */
+.cb-section-heading { display: flex; align-items: baseline; gap: 10px; margin: 18px 14px 10px; }
+.cb-section-title { margin: 0 !important; font-size: 20px; font-weight: 900; color: #fff; }
+.cb-game-count { color: #9d95b8; font-size: 12px; font-weight: 700; }
+.cb-grid {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 14px 8px;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.cb-grid::-webkit-scrollbar { display: none; }
+.cb-game-rows {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  padding: 4px 14px 18px;
+}
+
+@media (max-width: 700px) {
+  .cb-home:not(.cb-home-redesigned) *:not(.chicago-monogram-art) {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cb-game-rows {
+    contain: layout paint style;
+  }
+  .arcade-global-nav,
+  .arcade-utility-menu,
+  .arcade-utility-trigger,
+  .cb-topbar,
+  .cb-tabs,
+  .cb-tile,
+  .cb-category {
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  .cb-tile,
+  .cb-category {
+    transition: none !important;
+    animation: none !important;
+  }
+  .cb-game-rows {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  * {
+    backdrop-filter: none !important;
+  }
+}
+.cb-empty { margin: 8px 14px; padding: 18px; border-radius: 14px; text-align: center; font-size: 13px; color: #9d95b8; background: #15101f; }
+
+.cb-tile {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  color: #fff;
+  background: #2a2147;
+  isolation: isolate;
+  scroll-snap-align: start;
+}
+.cb-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.cb-tile-video-media {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.cb-tile-video::after {
+  z-index: 1;
+}
+.cb-tile-video .cb-tile-name,
+.cb-tile-video .cb-tile-brand,
+.cb-tile-video .cb-tile-badge {
+  z-index: 2;
+}
+.cb-tile::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0.1) 35%, rgb(8 4 20 / 0.92)); }
+.cb-tile-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 9px;
+  font-weight: 900;
+  color: #14110a;
+  background: #d8f23a;
+}
+.cb-tile-name { position: absolute; left: 7px; right: 7px; bottom: 21px; font-size: clamp(9px, 2.7vw, 11px); font-weight: 900; line-height: 1.08; text-shadow: 0 2px 6px rgb(0 0 0 / 0.7); }
+.cb-tile-brand { position: absolute; left: 7px; right: 7px; bottom: 7px; display: inline-flex; align-items: center; gap: 3px; font-size: 7.5px; font-weight: 900; letter-spacing: 0.04em; color: #d8f23a; }
+
+.cb-animated-cards {
+  align-items: stretch;
+}
+
+.cb-tv-card {
+  --tv-accent: #d8f23a;
+  position: relative;
+  flex: 0 0 178px;
+  width: 178px;
+  height: 210px;
+  overflow: hidden;
+  border: 2px solid #3b3b46;
+  border-radius: 18px;
+  background: linear-gradient(#2b2b33, #15151a);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.48), inset 0 -2px 0 rgb(245 197 66 / 0.12);
+  color: #f6eefc;
+  isolation: isolate;
+  scroll-snap-align: start;
+}
+
+.cb-tv-video {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  bottom: 38px;
+  width: calc(100% - 24px);
+  height: calc(100% - 50px);
+  object-fit: cover;
+  border: 3px solid #050507;
+  border-radius: 12px;
+  background: #07130d;
+  pointer-events: none;
+}
+
+.cb-tv-card::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  bottom: 38px;
+  border: 3px solid #050507;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 0%, rgb(123 77 255 / 0.22), transparent 70%),
+    #07130d;
+  pointer-events: none;
+}
+
+.cb-tv-title {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  bottom: 10px;
+  max-width: calc(100% - 34px);
+  overflow: hidden;
+  color: var(--tv-accent);
+  font-size: 11px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cb-tv-led {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d92b3a;
+  box-shadow: 0 0 8px #d92b3a;
+  animation: cbLedBlink 1s steps(2, end) infinite;
+}
+
+@keyframes cbLedBlink { 50% { opacity: 0.25; } }
+
+.tv-dino,
+.tv-ninja,
+.tv-chicago,
+.tv-foot,
+.tv-snake,
+.tv-shoot,
+.tv-ttt,
+.tv-cube {
+  position: absolute;
+  z-index: 4;
+  left: 15px;
+  right: 15px;
+  top: 15px;
+  bottom: 41px;
+  display: block;
+  overflow: hidden;
+  border-radius: 9px;
+}
+
+.tv-dino {
+  background: linear-gradient(#dff4e3 0 72%, #8b6b3a 73% 76%, #d8f0dc 77%);
+}
+.tv-dino-runner {
+  position: absolute;
+  left: 18px;
+  bottom: 25px;
+  font-size: 38px;
+  transform-origin: 50% 100%;
+  animation: cbDinoJump 1.8s ease-in-out infinite;
+}
+.tv-dino-cactus {
+  position: absolute;
+  right: -20px;
+  bottom: 24px;
+  font-size: 30px;
+  animation: cbDinoCactus 2.2s linear infinite;
+}
+@keyframes cbDinoJump { 0%,55%,100% { transform: translateY(0) } 68% { transform: translateY(-38px) } }
+@keyframes cbDinoCactus { to { transform: translateX(-220px) } }
+
+.tv-ttt {
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  grid-auto-rows: 40px;
+  place-content: center;
+  gap: 5px;
+  background: #12301f;
+}
+.tv-ttt i {
+  display: grid;
+  place-items: center;
+  border: 2px solid #f5c542;
+  border-radius: 6px;
+  color: #f5c542;
+  font-size: 25px;
+  font-style: normal;
+  font-weight: 900;
+  background: #12301f;
+}
+.tv-ttt i:nth-child(1),
+.tv-ttt i:nth-child(5),
+.tv-ttt i:nth-child(9) { background: #f5c542; color: #12301f; }
+
+.tv-ninja {
+  background: linear-gradient(#1a1040, #4a1d5a 70%, #2a0f33);
+}
+.tv-moon {
+  position: absolute;
+  right: 22px;
+  top: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff6c8;
+  box-shadow: 0 0 18px #fff6c8;
+}
+.tv-bamboo {
+  position: absolute;
+  bottom: 28px;
+  width: 5px;
+  height: 78px;
+  background: #2f6b3a;
+  animation: cbBamboo 3s linear infinite;
+}
+.tv-bamboo-a { left: 4px; }
+.tv-bamboo-b { left: 92px; height: 58px; animation-delay: -1.2s; }
+.tv-shuriken {
+  position: absolute;
+  top: 48px;
+  left: -15px;
+  color: #fff;
+  animation: cbShuriken 2.2s linear infinite;
+}
+.tv-ninja-runner {
+  position: absolute;
+  left: 24px;
+  bottom: 22px;
+  font-size: 38px;
+  animation: cbNinjaJump 1.8s ease-in-out infinite;
+}
+@keyframes cbBamboo { to { transform: translateX(-140px) } }
+@keyframes cbShuriken { to { transform: translateX(210px) rotate(720deg) } }
+@keyframes cbNinjaJump { 0%,65%,100% { transform: translateY(0) } 75% { transform: translateY(-32px) rotate(360deg) } }
+
+.tv-cube {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#2a2a4a, #0a0a18);
+  perspective: 500px;
+}
+.tv-cube-face {
+  position: absolute;
+  width: 86px;
+  height: 86px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  padding: 2px;
+  background: #000;
+  border-radius: 4px;
+  transform-style: preserve-3d;
+  animation: cbCubeSpin 7s linear infinite;
+}
+.tv-cube-face b { border-radius: 2px; background: #f5d90a; }
+.tv-cube-face-0 { transform: translateZ(43px) }
+.tv-cube-face-1 { transform: rotateY(180deg) translateZ(43px) }
+.tv-cube-face-1 b { background: #d92b3a }
+.tv-cube-face-2 { transform: rotateY(90deg) translateZ(43px) }
+.tv-cube-face-2 b { background: #2d6cdf }
+.tv-cube-face-3 { transform: rotateY(-90deg) translateZ(43px) }
+.tv-cube-face-3 b { background: #1fa65a }
+.tv-cube-face-4 { transform: rotateX(90deg) translateZ(43px) }
+.tv-cube-face-4 b { background: #f5f5f5 }
+.tv-cube-face-5 { transform: rotateX(-90deg) translateZ(43px) }
+@keyframes cbCubeSpin { to { rotate: y 360deg } }
+
+.tv-chicago {
+  background: linear-gradient(#050514, #16102e);
+  display: grid;
+  place-items: center;
+}
+.tv-chicago strong {
+  z-index: 2;
+  color: #ffd6e8;
+  font-size: 22px;
+  letter-spacing: 3px;
+  text-shadow: 0 0 7px #ff3d9a, 0 0 16px #ff3d9a;
+  animation: cbNeon 4s infinite;
+}
+.tv-chicago strong span {
+  display: block;
+  color: #9fe8ff;
+  font-size: 8px;
+  text-align: center;
+  letter-spacing: 6px;
+  text-shadow: 0 0 8px #3dd4ff;
+}
+.tv-skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62px;
+  background:
+    linear-gradient(#0a0a1c,#0a0a1c) 8% 100%/28px 44px no-repeat,
+    linear-gradient(#0a0a1c,#0a0a1c) 30% 100%/24px 58px no-repeat,
+    linear-gradient(#0a0a1c,#0a0a1c) 55% 100%/30px 40px no-repeat,
+    linear-gradient(#0a0a1c,#0a0a1c) 82% 100%/28px 52px no-repeat;
+}
+@keyframes cbNeon { 0%,18%,22%,60%,64%,100% { opacity: 1 } 20%,62% { opacity: .35 } }
+
+.tv-foot {
+  background: linear-gradient(#34a853 20%, #2e9b4a);
+}
+.tv-foot-goal {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 16px;
+  height: 58px;
+  border: 4px solid #fff;
+  border-bottom: 0;
+}
+.tv-foot-ball {
+  position: absolute;
+  left: 64px;
+  bottom: 14px;
+  font-size: 24px;
+  animation: cbPenaltyBall 1.8s ease-in-out infinite;
+}
+.tv-foot-keeper {
+  position: absolute;
+  right: 50px;
+  top: 38px;
+  font-size: 22px;
+  animation: cbKeeper 1.8s ease-in-out infinite;
+}
+@keyframes cbPenaltyBall { 65% { transform: translate(30px,-78px) } 100% { transform: translate(30px,-78px) } }
+@keyframes cbKeeper { 65% { transform: translateX(-18px) } 100% { transform: translateX(-18px) } }
+
+.tv-snake {
+  background: #0b2a1a;
+}
+.tv-snake i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #3ddc84;
+  top: 72px;
+  animation: cbSnake 4s linear infinite;
+}
+.tv-snake i:nth-child(1) { left: 22px }
+.tv-snake i:nth-child(2) { left: 38px; animation-delay: -.12s }
+.tv-snake i:nth-child(3) { left: 54px; animation-delay: -.24s }
+.tv-snake i:nth-child(4) { left: 70px; animation-delay: -.36s }
+.tv-snake b {
+  position: absolute;
+  right: 20px;
+  top: 38px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff4d4d;
+  box-shadow: 0 0 8px #ff4d4d;
+}
+@keyframes cbSnake { 25% { transform: translateY(-28px) } 50% { transform: translate(36px,-28px) } 75% { transform: translate(36px,20px) } 100% { transform: translate(0,20px) } }
+
+.tv-shoot {
+  background: radial-gradient(circle at 50% 55%, #292641, #17151f);
+}
+.tv-shoot i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 90px;
+  height: 90px;
+  border: 10px solid #ef4444;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: cbTarget 2s ease-in-out infinite;
+}
+.tv-shoot i:nth-child(2) { width: 58px; height: 58px; border: 8px solid #fff; }
+.tv-shoot i:nth-child(3) { width: 26px; height: 26px; border: 6px solid #ef4444; }
+.tv-shoot b {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  color: #ffd84a;
+  font-size: 24px;
+  animation: cbScope 2s ease-in-out infinite;
+}
+@keyframes cbTarget { 50% { scale: .82 } }
+@keyframes cbScope { 50% { transform: translate(-95px,75px) } }
+.cb-tone-0 { box-shadow: inset 0 0 0 1.5px rgb(123 77 255 / 0.55); }
+.cb-tone-1 { box-shadow: inset 0 0 0 1.5px rgb(255 159 67 / 0.55); }
+.cb-tone-2 { box-shadow: inset 0 0 0 1.5px rgb(60 207 145 / 0.55); }
+.cb-tone-3 { box-shadow: inset 0 0 0 1.5px rgb(66 223 255 / 0.55); }
+.cb-tone-4 { box-shadow: inset 0 0 0 1.5px rgb(255 103 199 / 0.55); }
+.cb-tone-5 { box-shadow: inset 0 0 0 1.5px rgb(216 242 58 / 0.55); }
+
+@media (min-width: 700px) {
+  .cb-grid { gap: 12px; }
+  .cb-banner-inner { min-height: 190px; padding: 24px; }
+  .cb-banner-copy h2 { font-size: 26px; }
+  .cb-banner-copy p { font-size: 14px; }
+  .cb-banner-art strong { font-size: 60px; }
+  .cb-tile { flex-basis: 120px; width: 120px; }
+  .cb-tile-name { font-size: 12px; }
+}
+
+@media (max-width: 380px) {
+  .cb-join { padding: 0 10px; }
+  .cb-signin span { max-width: 74px; overflow: hidden; text-overflow: ellipsis; }
+  .cb-logo-mark { max-width: 84px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-dots button { transition: none; }
+}
+
+/* Adaptation globale : aucune ancienne surface claire ne reste visible */
+body[data-theme="cloudbet"] .login-screen,
+body[data-theme="cloudbet"] .login-shell,
+body[data-theme="cloudbet"] .desktop-page,
+body[data-theme="cloudbet"] .desktop-page-content,
+body[data-theme="cloudbet"] .wallet-account-page,
+body[data-theme="cloudbet"] .bonus-page,
+body[data-theme="cloudbet"] .invite-page,
+body[data-theme="cloudbet"] .performance-page,
+body[data-theme="cloudbet"] .admin-dashboard {
+  background: var(--cb-bg) !important;
+  color: var(--cb-text) !important;
+}
+
+body[data-theme="cloudbet"] :is(.login-card,.login-form,.desktop-search-results,.desktop-sidebar-promo,.account-settings,.account-profile,.account-balance-card,.account-wallet-card,.account-wallet-pocket,.wallet-account-section,.wallet-account-actions button,.invite-panel,.invite-row,.fortune-wheel-section,.fortune-wheel,.admin-panel,.admin-stat,.admin-sidebar,.admin-header,.desktop-games-catalog) {
+  border: 1px solid var(--cb-line) !important;
+  background: var(--cb-card) !important;
+  color: var(--cb-text) !important;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.24) !important;
+}
+
+body[data-theme="cloudbet"] :is(.desktop-page button,.arcade-primary-button,.arcade-secondary-button,.wallet-account-actions button,.login-submit,.admin-maintenance,.admin-profile) {
+  border-radius: 999px !important;
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+body[data-theme="cloudbet"] :is(.desktop-page button,.arcade-primary-button,.login-submit) {
+  border: 1px solid rgb(216 242 58 / 0.18) !important;
+  background: linear-gradient(135deg, #7b4dff, #5630c9) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px rgb(123 77 255 / 0.22) !important;
+}
+
+body[data-theme="cloudbet"] :is(.desktop-page button,.arcade-primary-button,.login-submit):active {
+  transform: scale(0.95);
+  filter: brightness(1.08);
+}
+
+body[data-theme="cloudbet"] :is(.game-category-tile,.cb-tile,.arcade-home-game-tile) {
+  border: 1px solid rgb(255 255 255 / 0.08) !important;
+  border-radius: 16px !important;
+  background: #1e1735 !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgb(123 77 255 / 0.12), 0 8px 22px rgb(0 0 0 / 0.22) !important;
+}
+
+body[data-theme="cloudbet"] :is(input,select,textarea) {
+  border-color: rgb(255 255 255 / 0.10) !important;
+  background: #15101f !important;
+  color: #f5f3ff !important;
+}
+
+body[data-theme="cloudbet"] :is(.desktop-page h1,.desktop-page h2,.desktop-page h3,.wallet-account-page h1,.wallet-account-page h2,.admin-dashboard h1) {
+  color: #f5f3ff !important;
+  text-shadow: none !important;
+}
+
+body[data-theme="cloudbet"] .desktop-app-shell.is-cloudbet-home .desktop-page-content {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  height: auto;
+  min-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 0 calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  background: var(--cb-bg) !important;
+}
+
+body[data-theme="cloudbet"] .desktop-app-shell.is-cloudbet-home .desktop-page-content > .cb-home {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  margin-inline: 0;
+  overflow: visible;
+  background: var(--cb-bg);
+}
+
+html:has(.desktop-app-shell.is-cloudbet-home),
+body:has(.desktop-app-shell.is-cloudbet-home) {
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto;
+}
+
+.desktop-app-shell.is-cloudbet-home,
+.desktop-app-shell.is-cloudbet-home .desktop-content-shell,
+.desktop-app-shell.is-cloudbet-home .desktop-page-content,
+.desktop-app-shell.is-cloudbet-home .cb-home {
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.desktop-app-shell.is-cloudbet-home {
+  --cb-bg: #0b0813;
+  --cb-panel: #15101f;
+  --cb-card: #1e1735;
+  --cb-line: rgb(255 255 255 / 0.08);
+  --cb-violet: #7b4dff;
+  --cb-violet-soft: #b79cff;
+  --cb-lime: #d8f23a;
+  --cb-text: #f5f3ff;
+  --cb-muted: #9d95b8;
+  min-height: 100dvh;
+  background: var(--cb-bg) !important;
+  color: var(--cb-text) !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.desktop-app-shell.is-cloudbet-home::before,
+.desktop-app-shell.is-cloudbet-home::after,
+.desktop-app-shell.is-cloudbet-home .chicago-ambient {
+  display: none !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .desktop-content-shell,
+.desktop-app-shell.is-cloudbet-home .desktop-page-content {
+  background: var(--cb-bg) !important;
+  color: var(--cb-text) !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .desktop-page-content {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  padding: 0 !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .desktop-sidebar {
+  border-color: var(--cb-line) !important;
+  background: var(--cb-panel) !important;
+  color: var(--cb-text) !important;
+  box-shadow: none !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .desktop-sidebar-link {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--cb-muted) !important;
+  box-shadow: none !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .desktop-sidebar-link:hover,
+.desktop-app-shell.is-cloudbet-home .desktop-sidebar-link.is-active {
+  border-color: rgb(123 77 255 / 0.35) !important;
+  background: rgb(123 77 255 / 0.18) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .desktop-sidebar-brand {
+  color: var(--cb-text) !important;
+  filter: none !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .desktop-sidebar-label,
+.desktop-app-shell.is-cloudbet-home .desktop-sidebar-toggle {
+  color: var(--cb-muted) !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .desktop-sidebar-toggle {
+  border-color: var(--cb-line) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .desktop-sidebar-promo {
+  border: 1px solid var(--cb-line) !important;
+  border-radius: 14px;
+  background: var(--cb-card) !important;
+  color: var(--cb-text) !important;
+  box-shadow: none !important;
+}
+
+.cb-logo-mark {
+  display: block;
+  width: 112px;
+  height: 34px;
+  flex: none;
+}
+
+@media (min-width: 1200px) {
+  .desktop-app-shell.is-cloudbet-home .desktop-sidebar {
+    display: none !important;
+  }
+
+  .desktop-app-shell.is-cloudbet-home .desktop-content-shell {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .cb-logo-mark {
+    width: 84px;
+    height: 28px;
+  }
+}
+
+body[data-theme="theme-casino"] .desktop-main-header {
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  background: #0b0813;
+}
+
+body[data-theme="theme-casino"] .cb-logo {
+  --chicago-chrome-1: #f5f3ff;
+  --chicago-chrome-2: #b79cff;
+  --chicago-chrome-3: #eee7ff;
+  --chicago-chrome-4: #6941c6;
+  --chicago-chrome-5: #d2c2ff;
+  --chicago-chrome-6: #372260;
+  --chicago-chrome-7: #f5f3ff;
+  --chicago-chrome-8: #8d68ed;
+  --chicago-chrome-9: #291848;
+  --chicago-drip-1: #eee7ff;
+  --chicago-drip-2: #4c326f;
+  --chicago-drip-3: #c6b5ff;
+  --chicago-drip-4: #3d2762;
+  --chicago-drip-5: #9b83d8;
+  --chicago-wordmark-stroke: #1a102a;
+}
+
+body[data-theme="theme-casino"] .cb-logo-mark {
+  filter: drop-shadow(0 0 5px rgb(123 77 255 / 0.28));
+}
+
+body[data-theme="theme-casino"] .arcade-global-nav {
+  border-color: rgb(255 255 255 / 0.08) !important;
+  background: rgb(18 13 34 / 0.97) !important;
+  backdrop-filter: blur(14px);
+}
+
+body[data-theme="theme-casino"] .arcade-global-nav > button {
+  color: #9d95b8 !important;
+}
+
+body[data-theme="theme-casino"] .arcade-global-nav > button[aria-current="page"] {
+  color: #d8f23a !important;
+}
+
+body[data-theme="theme-casino"] .arcade-global-invite-button,
+body[data-theme="theme-casino"] .arcade-utility-trigger {
+  border-color: #7b4dff !important;
+  background: #7b4dff !important;
+  color: #fff !important;
+  box-shadow: 0 8px 22px rgb(123 77 255 / 0.3) !important;
+}
+
+body[data-theme="theme-casino"] .desktop-sidebar {
+  border-color: rgb(255 255 255 / 0.08) !important;
+  background: #15101f !important;
+}
+
+body[data-theme="theme-casino"] .desktop-sidebar-link {
+  color: #9d95b8 !important;
+}
+
+body[data-theme="theme-casino"] .desktop-sidebar-link.is-active {
+  background: rgb(123 77 255 / 0.2) !important;
+  color: #b79cff !important;
+}
+
+body[data-theme="theme-casino"] .fortune-wheel-spin {
+  background: #d8f23a !important;
+  color: #14110a !important;
+  box-shadow: 0 8px 22px rgb(216 242 58 / 0.25) !important;
+}
+
+body[data-theme="theme-casino"] .cb-banner-inner {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(#150f27, #150f27) padding-box,
+    linear-gradient(135deg, #7b4dff, #2b1a66 55%, #d8f23a) border-box !important;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.28) !important;
+}
+
+body[data-theme="theme-casino"] .cb-banner-copy button {
+  background: #d8f23a !important;
+  color: #14110a !important;
+}
+
+body[data-theme="theme-casino"] .cb-home .cb-section-title {
+  color: #f5f3ff !important;
+}
+
+body[data-theme="theme-casino"] .cb-category.is-active {
+  border-color: rgb(183 156 255 / 0.55) !important;
+  background: #3a2680 !important;
+  color: #fff !important;
+}
+
+body[data-theme="theme-casino"] .desktop-app-shell.is-cloudbet-home .cb-categories .cb-category.is-active {
+  border-color: rgb(183 156 255 / 0.55) !important;
+  background: #3a2680 !important;
+  color: #fff !important;
+}
+
+body[data-theme="theme-casino"] .arcade-online-screen,
+body[data-theme="theme-casino"] .arcade-lobby {
+  background: #0b0813 !important;
+  color: #f5f3ff !important;
+}
+
+body[data-theme="theme-casino"] .arcade-lobby-card {
+  border-color: rgb(183 156 255 / 0.24) !important;
+  background: linear-gradient(145deg, #1e1735, #15101f) !important;
+  color: #f5f3ff !important;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.52), 0 0 36px rgb(123 77 255 / 0.12) !important;
+}
+
+body[data-theme="theme-casino"] .arcade-lobby-game-art {
+  background: radial-gradient(circle, rgb(123 77 255 / 0.4), transparent 70%) !important;
+}
+
+body[data-theme="theme-casino"] .arcade-back-button,
+body[data-theme="theme-casino"] .arcade-secondary-button,
+body[data-theme="theme-casino"] .arcade-code-entry-button {
+  border-color: rgb(255 255 255 / 0.12) !important;
+  background: #211a34 !important;
+  color: #e4defa !important;
+}
+
+@media (max-width: 380px) {
+  .cb-game-rows {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cb-search-filter {
+    min-width: 88px;
+    padding-inline: 10px;
+  }
+
+  .cb-banner-inner {
+    grid-template-columns: minmax(0, 1.15fr) minmax(82px, 0.85fr);
+  }
+
+  .cb-banner-copy h1 {
+    font-size: 17px;
+  }
+}
+
+body[data-theme="theme-casino"] .desktop-app-shell.is-cloudbet-home .desktop-content-shell {
+  padding-bottom: 0 !important;
+}
+
+body[data-theme="theme-casino"] .desktop-app-shell.is-cloudbet-home .desktop-page-content {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+@media (max-width: 700px) {
+  .desktop-app-shell.is-cloudbet-home .arcade-utility-tools {
+    display: none !important;
+  }
+
+  .cb-section-title {
+    font-size: 15px;
+  }
+
+  .cb-topbar {
+    gap: 6px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .cb-logo-mark {
+    width: 80px;
+    height: 28px;
+  }
+
+  .desktop-app-shell.is-cloudbet-home .cb-logo > .cb-logo-mark {
+    width: 80px !important;
+    height: 28px !important;
+  }
+
+  .cb-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .cb-signin {
+    height: 36px;
+    gap: 4px;
+    padding-right: 8px;
+    font-size: 11px;
+  }
+
+  .cb-signin span {
+    max-width: 54px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cb-join {
+    height: 36px;
+    gap: 4px;
+    padding-right: 10px;
+    padding-left: 10px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .cb-topbar {
+    gap: 4px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .cb-logo-mark {
+    width: 70px;
+    height: 26px;
+  }
+
+  .desktop-app-shell.is-cloudbet-home .cb-logo > .cb-logo-mark {
+    width: 70px !important;
+    height: 26px !important;
+  }
+
+  .cb-icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .cb-signin {
+    gap: 3px;
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 10px;
+  }
+
+  .cb-signin img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cb-signin span {
+    max-width: 28px;
+  }
+
+  .cb-join {
+    gap: 3px;
+    padding-right: 6px;
+    padding-left: 6px;
+    font-size: 10px;
+  }
+
+  .cb-join svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+body:is([data-theme^="theme-"]) {
+  --cb-bg: #000000 !important;
+  --cb-panel: #000000 !important;
+  --cb-card: #000000 !important;
+  --cb-line: rgb(218 253 78 / 0.38) !important;
+  --cb-lime: #DAFD4E !important;
+  --cb-violet: #DAFD4E !important;
+  --cb-violet-soft: #DAFD4E !important;
+  background: #000000 !important;
+  color-scheme: dark;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app.is-caveboy-home {
+  background: #000000 !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app :is(.desktop-sidebar, .desktop-sidebar-promo) {
+  background: #000000 !important;
+  border-color: var(--app-line) !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .desktop-sidebar-link {
+  background: #000000 !important;
+  border-color: var(--app-line) !important;
+  color: #DAFD4E !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .desktop-sidebar-link.is-active {
+  background: #DAFD4E !important;
+  color: #000000 !important;
+}
+
+body:is([data-theme^="theme-"]) :is(
+  .desktop-app-shell,
+  .desktop-content-shell,
+  .desktop-page,
+  .desktop-page-content,
+  .cb-home,
+  .cb-topbar,
+  .cb-tabs,
+  .desktop-sidebar,
+  .desktop-main-header,
+  .login-screen,
+  .login-shell,
+  .wallet-account-page,
+  .bonus-page,
+  .invite-page,
+  .performance-page,
+  .admin-dashboard,
+  .arcade-online-screen,
+  .arcade-lobby,
+  .arcade-global-nav
+) {
+  background: #000000 !important;
+  color: #f5f5f5 !important;
+}
+
+body:is([data-theme^="theme-"]) :is(
+  .cb-banner-inner,
+  .cb-category,
+  .cb-search,
+  .cb-chips button,
+  .cb-tile,
+  .cb-tv-card,
+  .desktop-sidebar-promo,
+  .login-card,
+  .login-form,
+  .account-settings,
+  .account-profile,
+  .account-balance-card,
+  .account-wallet-card,
+  .wallet-account-section,
+  .invite-panel,
+  .invite-row,
+  .fortune-wheel-section,
+  .fortune-wheel,
+  .arcade-lobby-card,
+  .admin-panel,
+  .admin-stat,
+  .admin-sidebar,
+  .admin-header,
+  .desktop-games-catalog
+) {
+  background: #000000 !important;
+  border-color: var(--app-line) !important;
+  color: #f5f5f5 !important;
+}
+
+body:is([data-theme^="theme-"]) :is(
+  .cb-join,
+  .cb-signin,
+  .cb-banner-copy button,
+  .cb-category.is-active,
+  .cb-chips button[aria-pressed="true"],
+  .cb-tab.is-active,
+  .desktop-sidebar-link.is-active,
+  .arcade-global-invite-button,
+  .arcade-primary-button,
+  .fortune-wheel-spin,
+  .login-submit,
+  .wallet-account-actions button,
+  .invite-submit,
+  .cb-layout-wheel-button
+) {
+  border-color: #DAFD4E !important;
+  background: #DAFD4E !important;
+  color: #000000 !important;
+  box-shadow: 0 0 18px rgb(218 253 78 / 0.2) !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-cloudbet-home .cb-categories .cb-category.is-active {
+  border-color: #DAFD4E !important;
+  background: #DAFD4E !important;
+  color: #000000 !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-cloudbet-home .cb-tab.is-active,
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-cloudbet-home .cb-category.is-active svg {
+  color: #000000 !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app :is(
+  .arcade-back-button,
+  .arcade-secondary-button,
+  .arcade-code-entry-button
+) {
+  border-color: #DAFD4E !important;
+  background: #000000 !important;
+  color: #DAFD4E !important;
+  box-shadow: none !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .arcade-primary-button {
+  border-color: #DAFD4E !important;
+  background: #DAFD4E !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .arcade-online-screen .arcade-lobby-actions .arcade-primary-button {
+  background: #DAFD4E !important;
+  color: #000000 !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page {
+  background: #000000 !important;
+  color: #f5f5f5 !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page :is(
+  .wallet-account-toolbar button,
+  .wallet-account-routing-details button,
+  .wallet-account-section,
+  .wallet-account-section-heading button,
+  .wallet-account-game-tile,
+  .wallet-account-id
+) {
+  border-color: var(--app-line) !important;
+  background: #000000 !important;
+  color: #f5f5f5 !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-actions button {
+  border-color: #DAFD4E !important;
+  background: #DAFD4E !important;
+  color: #000000 !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page .wallet-account-actions button > strong {
+  color: #000000 !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page :is(
+  .wallet-account-toolbar button svg,
+  .wallet-account-section-heading button svg,
+  .wallet-account-asset-icon svg
+) {
+  color: #DAFD4E !important;
+}
+
+body:is([data-theme^="theme-"]) :is(
+  .cb-icon-btn,
+  .cb-tab-icon,
+  .cb-search-filter,
+  .arcade-back-button,
+  .arcade-secondary-button,
+  .arcade-code-entry-button,
+  .desktop-sidebar-toggle
+) {
+  border: 1px solid #DAFD4E !important;
+  background: #000000 !important;
+  color: #DAFD4E !important;
+}
+
+body:is([data-theme^="theme-"]) :is(
+  .cb-icon-btn svg,
+  .cb-tab-icon svg,
+  .cb-search-filter svg,
+  .cb-category svg,
+  .desktop-sidebar-link svg,
+  .desktop-sidebar-toggle svg,
+  .arcade-global-nav svg,
+  .arcade-back-button svg,
+  .arcade-secondary-button svg,
+  .arcade-code-entry-button svg
+) {
+  color: #DAFD4E !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(218 253 78 / 0.24), transparent 30rem),
+    radial-gradient(ellipse at 88% 72%, rgb(105 173 35 / 0.2), transparent 34rem),
+    #071109 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account :is(.desktop-content-shell, .desktop-page-content, .wallet-account-page) {
+  background: transparent !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page {
+  gap: 0.45rem;
+  padding-top: 0.4rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-toolbar {
+  min-height: 3.8rem;
+  margin-bottom: 0.15rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-greeting {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-greeting > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-greeting small {
+  color: rgb(238 250 212 / 0.72);
+  font-size: 0.7rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-greeting strong {
+  overflow: hidden;
+  color: #f5f8e9;
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-greeting .wallet-account-avatar {
+  width: 2.7rem;
+  height: 2.7rem;
+  border: 1px solid rgb(218 253 78 / 0.45) !important;
+  background: linear-gradient(145deg, #d9fa68, #8cbf26) !important;
+  box-shadow: 0 0 1.2rem rgb(218 253 78 / 0.2) !important;
+  color: #172609 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-avatar svg {
+  color: #172609 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-toolbar-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.45rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-hero {
+  align-items: stretch;
+  gap: 0.7rem;
+  padding: 0.15rem 0 0.35rem;
+  text-align: left;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-balance-card {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(circle at 88% 18%, rgb(255 255 255 / 0.48), transparent 7rem),
+    linear-gradient(135deg, #e1fb76, #b4e742 70%, #d8f85a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 16px 34px rgb(131 186 41 / 0.2);
+  padding: 1rem 1.15rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-balance-label {
+  color: #3a551e;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-balance-card .wallet-account-balance {
+  width: auto;
+  min-height: 0;
+  place-items: initial;
+  margin: 0.25rem 0 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #17250b !important;
+  font-size: clamp(2rem, 8vw, 2.7rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-align: left;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-balance-card .wallet-account-demo-label {
+  width: auto;
+  margin: 0.3rem 0 0;
+  color: #3a551e !important;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page :is(
+  .wallet-account-routing-details,
+  .wallet-account-section,
+  .wallet-account-toolbar button,
+  .wallet-account-game-tile
+) {
+  border: 1px solid rgb(218 253 78 / 0.18) !important;
+  background: rgb(7 29 11 / 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 12px 30px rgb(0 0 0 / 0.24) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-routing-details {
+  min-height: 3.25rem;
+  margin-top: 0.8rem;
+  border-color: rgb(218 253 78 / 0.25) !important;
+  border-radius: 0.85rem;
+  background: rgb(23 38 9 / 0.1) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(130%) !important;
+  backdrop-filter: blur(12px) saturate(130%) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-section {
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-section-heading {
+  border-top: 0 !important;
+  grid-column: 1 / -1;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-section-heading h2 {
+  color: #f3f8df !important;
+  font-size: 0.95rem !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-section-heading button {
+  border-radius: 999px !important;
+  background: rgb(218 253 78 / 0.1) !important;
+  color: #dafe70 !important;
+  padding: 0.35rem 0.6rem !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-routing-details button {
+  min-height: 3.25rem !important;
+  background: transparent !important;
+  color: #17250b !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-routing-details button + button {
+  border-left-color: rgb(23 38 9 / 0.16) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-routing-details :is(strong, small) {
+  color: #263d12 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-assets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-actions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.2rem 0 0.55rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-actions button {
+  min-height: 4.7rem !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: #f5f8e9 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-actions button:first-child {
+  border: 0 !important;
+  background: transparent !important;
+  color: #17250b !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-actions button > span {
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: 0 0 2.65rem;
+  place-items: center;
+  border: 1px solid rgb(218 253 78 / 0.34) !important;
+  border-radius: 50%;
+  background: rgb(7 29 11 / 0.84) !important;
+  color: #dafe70 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-actions button:first-child > span {
+  border-color: rgb(218 253 78 / 0.38) !important;
+  background: linear-gradient(145deg, #dffc6d, #a9dd36) !important;
+  color: #17250b !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-actions button > strong {
+  color: inherit !important;
+  font-size: 0.72rem !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-assets .wallet-account-asset-row {
+  display: flex;
+  min-width: 0;
+  min-height: 7.4rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.55rem;
+  border: 1px solid rgb(218 253 78 / 0.15);
+  border-radius: 0.95rem;
+  background: rgb(7 29 11 / 0.72);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 24px rgb(0 0 0 / 0.18);
+  padding: 0.65rem;
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-assets .wallet-account-asset-icon {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-assets .wallet-account-asset-copy {
+  width: 100%;
+  gap: 0.2rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-assets .wallet-account-asset-copy strong {
+  font-size: 0.68rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-assets .wallet-account-asset-amount {
+  font-size: 0.67rem;
+  text-align: left;
+  white-space: normal;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-asset-copy small {
+  color: rgb(229 242 205 / 0.66) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-asset-amount {
+  color: #e1fb76 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-asset-icon {
+  border: 1px solid rgb(218 253 78 / 0.2);
+  box-shadow: 0 0 1rem rgb(218 253 78 / 0.1);
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-asset-icon-main {
+  background: linear-gradient(145deg, #dcfa6f, #8ebc2a);
+  color: #17250b;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-asset-icon-bonus {
+  background: linear-gradient(145deg, #a6e34d, #4d922d);
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-asset-icon-withdrawal {
+  background: linear-gradient(145deg, #67c77c, #267347);
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page button.wallet-account-game-tile {
+  height: auto;
+  aspect-ratio: auto;
+  display: grid;
+  width: 100%;
+  min-height: 3.8rem !important;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  border-color: rgb(218 253 78 / 0.2) !important;
+  border-radius: 0.9rem !important;
+  background: rgb(7 29 11 / 0.72) !important;
+  padding: 0.4rem 0.65rem !important;
+  text-align: left;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-game-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-game-tile img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.65rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-game-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-game-copy strong {
+  overflow: hidden;
+  color: #f5f8e9;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-game-copy small {
+  color: rgb(229 242 205 / 0.66);
+  font-size: 0.68rem;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-game-tile > svg {
+  color: #dafe70 !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .arcade-global-nav {
+  border: 1px solid rgb(218 253 78 / 0.46) !important;
+  background: rgb(206 242 91 / 0.92) !important;
+  box-shadow: 0 12px 34px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.4) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .arcade-global-nav > button,
+body[data-theme] .desktop-app-shell.is-wallet-account .arcade-global-nav > button[aria-current="page"] {
+  color: #23340e !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .arcade-global-nav > button[aria-current="page"] {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.34) !important;
+}
+
+body:is([data-theme^="theme-"]) :is(
+  input,
+  select,
+  textarea,
+  .cb-search-filter
+) {
+  border-color: var(--app-line) !important;
+  background-color: #000000 !important;
+  color: #f5f5f5 !important;
+}
+
+body:is([data-theme^="theme-"]) :is(
+  .cb-section-title,
+  .cb-banner-copy h1,
+  .cb-banner-copy h2,
+  .cb-tab,
+  .cb-category svg,
+  .cb-tile-brand,
+  .desktop-sidebar-link svg,
+  .arcade-global-nav > button[aria-current="page"]
+) {
+  color: #DAFD4E !important;
+}
+
+body[data-theme] .wallet-transfer-screen {
+  position: fixed;
+  z-index: 220;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgb(56 84 8 / 0.26), transparent 34rem),
+    #020801;
+  color: #eff8d7;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+body[data-theme] .wallet-transfer-device {
+  display: flex;
+  width: min(100%, 430px);
+  height: 100dvh;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: calc(0.7rem + env(safe-area-inset-top, 0px)) 1rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse at 50% 70%, rgb(44 77 9 / 0.25), transparent 50%),
+    linear-gradient(180deg, #091504, #020801 65%);
+}
+
+body[data-theme] .wallet-transfer-header {
+  display: grid;
+  min-height: 2.8rem;
+  flex: 0 0 auto;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  text-align: center;
+}
+
+body[data-theme] .wallet-transfer-back {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.08) !important;
+  border-radius: 50% !important;
+  background: #1b2b0d !important;
+  color: #eff8d7 !important;
+}
+
+body[data-theme] .wallet-transfer-scan {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  justify-self: end;
+  border: 1px solid rgb(255 255 255 / 0.08) !important;
+  border-radius: 50% !important;
+  background: #1b2b0d !important;
+  color: #eff8d7 !important;
+}
+
+body[data-theme] .wallet-transfer-back svg {
+  transform: rotate(180deg);
+}
+
+body[data-theme] .wallet-transfer-header h1 {
+  margin: 0;
+  color: #f5f8eb !important;
+  font-size: 0.92rem !important;
+  font-weight: 750;
+  text-transform: none !important;
+  letter-spacing: normal;
+}
+
+body[data-theme] .wallet-transfer-main {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.8rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem 0 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(218 253 78 / 0.35) transparent;
+}
+
+body[data-theme] .wallet-transfer-source {
+  display: flex;
+  min-width: 0;
+  min-height: 4.65rem;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 1.15rem;
+  padding: 0.55rem 0.65rem;
+  background: linear-gradient(120deg, #d9fa68, #b8e63e 72%, #d9f76b);
+  box-shadow: 0 12px 30px rgb(136 190 44 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.55);
+  color: #1b2b0d;
+}
+
+body[data-theme] .wallet-transfer-source-avatar {
+  display: grid;
+  width: 2.3rem;
+  height: 2.3rem;
+  flex: 0 0 2.3rem;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid rgb(255 255 255 / 0.76);
+  border-radius: 50%;
+  background: #8db82e;
+  color: #152109;
+}
+
+body[data-theme] .wallet-transfer-source-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body[data-theme] .wallet-transfer-source-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 0.08rem;
+}
+
+body[data-theme] .wallet-transfer-source-copy small {
+  overflow: hidden;
+  color: #435b20;
+  font-size: 0.58rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-theme] .wallet-transfer-source-copy strong {
+  overflow: hidden;
+  color: #1a2a0c;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-theme] .wallet-transfer-source-balance {
+  flex: 0 0 auto;
+  color: #1a2a0c;
+  font-size: 0.65rem;
+  font-weight: 850;
+  text-align: right;
+}
+
+body[data-theme] .wallet-transfer-amount {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.2rem 0 0;
+  text-align: center;
+}
+
+body[data-theme] .wallet-transfer-amount > span {
+  color: rgb(237 247 214 / 0.74);
+  font-size: 0.67rem;
+  font-weight: 650;
+}
+
+body[data-theme] .wallet-transfer-amount > strong {
+  color: #e2fb76;
+  font-size: clamp(1.8rem, 8vw, 2.45rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+body[data-theme] .wallet-transfer-amount > small {
+  color: rgb(226 238 204 / 0.56);
+  font-size: 0.6rem;
+}
+
+body[data-theme] .wallet-transfer-limits {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.1rem 0.1rem 0;
+}
+
+body[data-theme] .wallet-transfer-limits-heading,
+body[data-theme] .wallet-transfer-quick-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+body[data-theme] .wallet-transfer-limits-heading span,
+body[data-theme] .wallet-transfer-quick-heading h2 {
+  margin: 0;
+  color: #eef6da;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: none !important;
+  letter-spacing: normal;
+}
+
+body[data-theme] .wallet-transfer-limits-heading strong,
+body[data-theme] .wallet-transfer-quick-heading > span {
+  color: rgb(225 239 193 / 0.72);
+  font-size: 0.59rem;
+  font-weight: 650;
+}
+
+body[data-theme] .wallet-transfer-limit-track {
+  height: 0.3rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(218 253 78 / 0.16);
+}
+
+body[data-theme] .wallet-transfer-limit-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #b6e347;
+}
+
+body[data-theme] .wallet-transfer-limits > small {
+  color: rgb(225 239 193 / 0.58);
+  font-size: 0.58rem;
+}
+
+body[data-theme] .wallet-transfer-quick {
+  display: grid;
+  gap: 0.45rem;
+}
+
+body[data-theme] .wallet-transfer-quick-list {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+body[data-theme] .wallet-transfer-quick-list button {
+  display: grid;
+  width: 2.85rem;
+  height: 2.85rem;
+  flex: 0 0 2.85rem;
+  place-items: center;
+  border: 1px solid rgb(218 253 78 / 0.16) !important;
+  border-radius: 50% !important;
+  background: #14240b !important;
+  color: #ecf7d8 !important;
+  font-size: 0.58rem !important;
+  font-weight: 750;
+  padding: 0.15rem !important;
+}
+
+body[data-theme] .wallet-transfer-quick-list button.is-selected {
+  border-color: #dbfa65 !important;
+  background: #263d12 !important;
+  color: #e5ff78 !important;
+  box-shadow: 0 0 0 2px rgb(218 253 78 / 0.1);
+}
+
+body[data-theme] .wallet-transfer-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding: 0.1rem 0 0.2rem;
+}
+
+body[data-theme] .wallet-transfer-keypad button {
+  display: grid;
+  min-height: 2.5rem;
+  place-items: center;
+  border: 1px solid rgb(218 253 78 / 0.035) !important;
+  border-radius: 0.72rem !important;
+  background: #102009 !important;
+  color: #f2f7e8 !important;
+  font-size: 0.96rem !important;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+
+body[data-theme] .wallet-transfer-screen button:focus-visible {
+  outline: 2px solid #e4ff7b;
+  outline-offset: 3px;
+}
+
+body[data-theme] .wallet-transfer-screen button {
+  text-transform: none !important;
+}
+
+body[data-theme] .wallet-transfer-footer {
+  z-index: 1;
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.4rem;
+  padding: 0.6rem 0 0;
+  background: linear-gradient(180deg, rgb(2 8 1 / 0%), #020801 24%);
+}
+
+body[data-theme] .wallet-transfer-disclaimer {
+  margin: 0;
+  color: rgb(225 239 193 / 0.56);
+  font-size: 0.58rem;
+  text-align: center;
+}
+
+body[data-theme] .wallet-transfer-notice {
+  margin: 0;
+  color: #e2fb76;
+  font-size: 0.65rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+body[data-theme] .wallet-transfer-confirm {
+  position: relative;
+  min-height: 2.8rem;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.28) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(105deg, #dffc6d, #c9ef51) !important;
+  color: #15210a !important;
+  font-size: 0.78rem !important;
+  font-weight: 850;
+  touch-action: none;
+}
+
+body[data-theme] .wallet-transfer-confirm::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: inherit;
+  background: rgb(93 132 22 / 0.14);
+  content: "";
+  pointer-events: none;
+}
+
+body[data-theme] .wallet-transfer-confirm:active::after {
+  width: 100%;
+  transition: width 800ms linear;
+}
+
+@media (min-width: 520px) {
+  body[data-theme] .wallet-transfer-screen {
+    align-items: center;
+    padding: 1.5rem;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgb(70 104 18 / 0.24), transparent 30rem),
+      #020801;
+  }
+
+  body[data-theme] .wallet-transfer-device {
+    height: min(850px, calc(100dvh - 3rem));
+    border: 1px solid rgb(218 253 78 / 0.16);
+    border-radius: 2rem;
+    padding-top: 1rem;
+    box-shadow: 0 28px 90px rgb(0 0 0 / 0.66), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+}
+
+@media (max-height: 600px) {
+  body[data-theme] .wallet-transfer-main {
+    gap: 0.55rem;
+  }
+
+  body[data-theme] .wallet-transfer-keypad button {
+    min-height: 2.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme] .wallet-transfer-confirm:active::after {
+    transition: none;
+  }
+}
+
+body[data-paper-background="true"] {
+  --app-bg: #fbfdff !important;
+  --app-panel: rgb(255 255 255 / 0.92) !important;
+  --app-primary: #DAFD4E !important;
+  --app-secondary: #DAFD4E !important;
+  --app-line: rgb(23 37 52 / 0.2) !important;
+  --app-text: #172534 !important;
+  --app-muted: #59636d !important;
+  background:
+    linear-gradient(90deg, transparent calc(8% - 1px), #e8606f calc(8% - 1px), #e8606f calc(8% + 1px), transparent calc(8% + 1px)),
+    linear-gradient(#9ec9f0 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #9ec9f0 1px, transparent 1px) 0 0 / 24px 24px,
+    #fbfdff !important;
+  background-attachment: fixed !important;
+  color: #172534 !important;
+  color-scheme: light;
+}
+
+body[data-paper-background="true"] .desktop-app-shell,
+body[data-paper-background="true"] .desktop-content-shell,
+body[data-paper-background="true"] .desktop-page,
+body[data-paper-background="true"] .desktop-page-content,
+body[data-paper-background="true"] .cb-home,
+body[data-paper-background="true"] .login-screen,
+body[data-paper-background="true"] .bonus-page,
+body[data-paper-background="true"] .invite-page,
+body[data-paper-background="true"] .performance-page {
+  background: transparent !important;
+  color: var(--app-text) !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell.is-wallet-account,
+body[data-paper-background="true"] .desktop-app-shell.is-cloudbet-home .desktop-page-content,
+body[data-paper-background="true"] .desktop-app-shell.is-cloudbet-home .desktop-page-content > .cb-home {
+  background: transparent !important;
+}
+
+body[data-paper-background="true"] .desktop-sidebar,
+body[data-paper-background="true"] .desktop-main-header,
+body[data-paper-background="true"] .cb-topbar {
+  border-color: var(--app-line) !important;
+  background-color: rgb(251 253 255 / 0.88) !important;
+  color: var(--app-text) !important;
+}
+
+body[data-paper-background="true"] :is(
+  .desktop-main-header,
+  .desktop-main-header button,
+  .desktop-sidebar,
+  .desktop-sidebar-link,
+  .desktop-page,
+  .desktop-page-content,
+  .cb-home,
+  .cb-topbar
+) {
+  color: var(--app-text);
+}
+
+body[data-paper-background="true"] :is(
+  .desktop-page h1,
+  .desktop-page h2,
+  .desktop-page h3,
+  .wallet-account-page .wallet-account-greeting strong,
+  .wallet-account-page .wallet-account-greeting small,
+  .wallet-account-page .wallet-account-section-heading h2,
+  .cb-section-title
+) {
+  color: #172534 !important;
+  text-shadow: none !important;
+}
+
+body[data-paper-background="true"] .arcade-global-nav {
+  border-color: var(--app-line) !important;
+  background: rgb(251 253 255 / 0.9) !important;
+}
+
+body[data-paper-background="true"] .arcade-global-nav > button {
+  color: #344658 !important;
+}
+
+body[data-paper-background="true"] .arcade-global-nav > button[aria-current="page"] {
+  border-radius: 999px;
+  background: #DAFD4E !important;
+  color: #17210a !important;
+}
+
+body[data-paper-background="true"] .wallet-transfer-screen {
+  background: transparent !important;
+  color: var(--app-text) !important;
+}
+
+body[data-paper-background="true"] .wallet-transfer-device {
+  border-color: var(--app-line) !important;
+  background: rgb(251 253 255 / 0.78) !important;
+}
+
+body[data-paper-background="true"] .wallet-transfer-header h1,
+body[data-paper-background="true"] .wallet-transfer-amount > span,
+body[data-paper-background="true"] .wallet-transfer-limits-heading span,
+body[data-paper-background="true"] .wallet-transfer-quick-heading h2 {
+  color: #172534 !important;
+}
+
+body[data-paper-background="true"] .wallet-transfer-amount > strong {
+  color: #374e14 !important;
+}
+
+body[data-paper-background="true"] .wallet-transfer-limits-heading strong,
+body[data-paper-background="true"] .wallet-transfer-quick-heading > span,
+body[data-paper-background="true"] .wallet-transfer-limits > small,
+body[data-paper-background="true"] .wallet-transfer-disclaimer {
+  color: #4b5c6e !important;
+}
+
+body[data-paper-background="true"] .wallet-transfer-footer {
+  background: linear-gradient(180deg, rgb(251 253 255 / 0%), #fbfdff 24%) !important;
+}
+
+body[data-paper-background="true"] .wallet-transfer-notice {
+  color: #344b13 !important;
+}
+
+body[data-theme] .app-paper-toggle {
+  display: flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--app-line) !important;
+  border-radius: 0.8rem !important;
+  background: var(--app-panel) !important;
+  color: var(--app-text) !important;
+  padding: 0.55rem 0.75rem !important;
+  text-align: left;
+}
+
+body[data-theme] .app-paper-toggle[aria-pressed="true"] {
+  border-color: #DAFD4E !important;
+  background: #DAFD4E !important;
+  color: #17210a !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app.is-caveboy-home,
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-cloudbet-home {
+  background: transparent !important;
+  color: var(--app-text) !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app {
+  background: transparent !important;
+  color: var(--app-text) !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell {
+  --arcade-page-bg: transparent !important;
+  --arcade-page-text: #172534 !important;
+  --arcade-page-muted: #59636d !important;
+  --arcade-page-surface: rgb(251 253 255 / 0.94) !important;
+  --arcade-page-surface-raised: rgb(255 255 255 / 0.98) !important;
+  --arcade-page-border: rgb(23 37 52 / 0.2) !important;
+  --arcade-page-accent: #DAFD4E !important;
+  --arcade-page-accent-soft: #DAFD4E !important;
+  --arcade-page-accent-text: #172534 !important;
+  --arcade-page-accent-glow: rgb(218 253 78 / 0.2) !important;
+}
+
+body[data-paper-background="true"] :is(
+  .desktop-app-shell,
+  .desktop-content-shell,
+  .desktop-page,
+  .desktop-page-content,
+  .cb-home,
+  .wallet-account-page,
+  .bonus-page,
+  .invite-page,
+  .performance-page,
+  .admin-dashboard,
+  .arcade-online-screen,
+  .arcade-lobby
+) {
+  background: transparent !important;
+  color: #172534 !important;
+}
+
+body[data-paper-background="true"] :is(
+  .desktop-sidebar,
+  .desktop-main-header,
+  .arcade-global-nav,
+  .arcade-utility-menu,
+  .cb-banner-inner,
+  .cb-category,
+  .cb-search,
+  .cb-chips button,
+  .cb-tile,
+  .cb-tv-card,
+  .desktop-sidebar-promo,
+  .desktop-games-catalog article,
+  .arcade-home-game-tile,
+  .game-category-tile,
+  .arcade-lobby-card,
+  .login-card,
+  .login-form,
+  .account-settings,
+  .account-profile,
+  .account-balance-card,
+  .account-wallet-card,
+  .wallet-account-section,
+  .invite-panel,
+  .invite-row,
+  .fortune-wheel-section,
+  .fortune-wheel,
+  .admin-panel,
+  .admin-stat,
+  .admin-sidebar,
+  .admin-header,
+  .wallet-transfer-device
+) {
+  border-color: var(--app-line) !important;
+  background: rgb(251 253 255 / 0.94) !important;
+  color: #172534 !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell :is(h1, h2, h3, p, label, small, strong, span, a) {
+  color: #172534 !important;
+  text-shadow: none !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell :is(button, input, select, textarea) {
+  border-color: var(--app-line) !important;
+  background: rgb(255 255 255 / 0.96) !important;
+  color: #172534 !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell :is(
+  .cb-join,
+  .cb-signin,
+  .cb-banner-copy button,
+  .cb-category.is-active,
+  .cb-chips button[aria-pressed="true"],
+  .cb-tab.is-active,
+  .desktop-sidebar-link.is-active,
+  .arcade-global-nav > button[aria-current="page"],
+  .arcade-global-invite-button,
+  .arcade-utility-trigger,
+  .arcade-primary-button,
+  .fortune-wheel-spin,
+  .login-submit,
+  .wallet-account-actions button,
+  .invite-submit,
+  .cb-layout-wheel-button,
+  .app-paper-toggle[aria-pressed="true"],
+  button[aria-pressed="true"],
+  button[aria-current="page"]
+) {
+  border-color: #DAFD4E !important;
+  background: #DAFD4E !important;
+  color: #172534 !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell svg {
+  color: #172534 !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-sidebar,
+  .desktop-main-header,
+  .arcade-global-nav,
+  .arcade-utility-menu
+) {
+  border-color: var(--app-line) !important;
+  background: rgb(251 253 255 / 0.94) !important;
+  color: #172534 !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-sidebar-brand,
+  .desktop-sidebar-link,
+  .desktop-sidebar-toggle,
+  .arcade-global-nav > button,
+  .arcade-utility-menu > button
+) {
+  border-color: var(--app-line) !important;
+  background: rgb(255 255 255 / 0.96) !important;
+  color: #172534 !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-sidebar-link.is-active,
+  .arcade-global-nav > button[aria-current="page"],
+  .arcade-utility-menu .app-paper-toggle[aria-pressed="true"]
+) {
+  border-color: #DAFD4E !important;
+  background: #DAFD4E !important;
+  color: #172534 !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-sidebar-link svg,
+  .desktop-sidebar-toggle svg,
+  .arcade-global-nav svg,
+  .arcade-utility-menu svg
+) {
+  color: #172534 !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell :is(.fortune-wheel-shell, .fortune-wheel, .fortune-wheel-pointer, .fortune-wheel-center, .fortune-wheel-prize) {
+  border-color: #172534 !important;
+  background: #DAFD4E !important;
+  box-shadow: none !important;
+  color: #172534 !important;
+  filter: none !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .fortune-wheel {
+  background: conic-gradient(
+    #DAFD4E 0 45deg,
+    #fbfdff 45deg 90deg,
+    #DAFD4E 90deg 135deg,
+    #fbfdff 135deg 180deg,
+    #DAFD4E 180deg 225deg,
+    #fbfdff 225deg 270deg,
+    #DAFD4E 270deg 315deg,
+    #fbfdff 315deg 360deg
+  ) !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .fortune-wheel::before {
+  border-color: rgb(23 37 52 / 0.55) !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .invite-page :is(
+  .invite-panel,
+  .invite-row,
+  input,
+  select,
+  textarea,
+  button
+) {
+  border-color: var(--app-line) !important;
+  background: rgb(251 253 255 / 0.96) !important;
+  background-image: none !important;
+  color: #172534 !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .invite-page form.invite-panel button {
+  border-color: #DAFD4E !important;
+  background: #DAFD4E !important;
+  color: #172534 !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app.is-wallet-account :is(
+  .wallet-account-avatar,
+  .wallet-account-balance-card,
+  .wallet-account-asset-icon
+) {
+  border-color: var(--app-line) !important;
+  background: #DAFD4E !important;
+  background-image: none !important;
+  color: #172534 !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-sidebar,
+  .desktop-main-header,
+  .arcade-global-nav,
+  .arcade-utility-menu,
+  .cb-banner-inner,
+  .cb-category:not(.is-active),
+  .cb-search,
+  .cb-chips button:not([aria-pressed="true"]),
+  .cb-tile,
+  .cb-tv-card,
+  .desktop-sidebar-promo,
+  .desktop-games-catalog article,
+  .arcade-home-game-tile,
+  .game-category-tile,
+  .arcade-lobby-card,
+  .login-card,
+  .login-form,
+  .account-settings,
+  .account-profile,
+  .account-balance-card,
+  .account-wallet-card,
+  .wallet-account-section,
+  .wallet-account-avatar,
+  .wallet-account-balance-card,
+  .wallet-account-asset-icon,
+  .invite-page .invite-panel,
+  .invite-page .invite-row,
+  .fortune-wheel-section,
+  .admin-panel,
+  .admin-stat,
+  .admin-sidebar,
+  .admin-header,
+  .wallet-transfer-device
+) {
+  border-color: transparent !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .cb-tab:not(.is-active):not([aria-current="page"]),
+  .desktop-sidebar-link:not(.is-active),
+  .desktop-sidebar-toggle,
+  .arcade-global-nav > button:not([aria-current="page"]),
+  .arcade-utility-menu > button:not(.app-paper-toggle),
+  .cb-icon-btn,
+  .cb-tab-icon:not(.is-active),
+  .wallet-account-section-heading button,
+  .wallet-account-routing-details button,
+  .wallet-account-id
+) {
+  border-color: transparent !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: #172534 !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .cb-icon-btn svg,
+  .cb-tab-icon svg,
+  .desktop-sidebar-link:not(.is-active) svg,
+  .desktop-sidebar-toggle svg,
+  .arcade-global-nav > button:not([aria-current="page"]) svg,
+  .arcade-utility-menu > button:not(.app-paper-toggle) svg,
+  .wallet-account-section-heading button svg,
+  .wallet-account-routing-details button svg,
+  .wallet-account-asset-icon svg
+) {
+  color: #DAFD4E !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .invite-page :is(
+  .invite-panel,
+  .invite-row
+) {
+  border-color: transparent !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-content-shell,
+  .desktop-page,
+  .desktop-page-content,
+  .cb-home,
+  .arcade-home-page,
+  .wallet-account-page,
+  .bonus-page,
+  .invite-page,
+  .performance-page,
+  .admin-dashboard,
+  .arcade-online-screen,
+  .arcade-lobby
+) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .desktop-page :is(
+  .desktop-games-catalog,
+  .home-games-group,
+  .home-games-row
+) {
+  border-color: transparent !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .desktop-page .game-category-tile {
+  border-color: transparent !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .desktop-page .game-category-tile::after {
+  display: none !important;
+  background: none !important;
+  content: none !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .desktop-page .game-category-tile .sports-category-image {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .desktop-page .sports-category-label {
+  color: #DAFD4E !important;
+  text-shadow: none !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference {
+  width: min(100%, 34rem) !important;
+  max-width: 34rem !important;
+  min-height: 100dvh;
+  overflow-y: auto;
+  padding: max(0.75rem, env(safe-area-inset-top, 0px)) 1rem calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  background:
+    linear-gradient(90deg, transparent calc(6% - 1px), #e8606f calc(6% - 1px), #e8606f calc(6% + 1px), transparent calc(6% + 1px)),
+    linear-gradient(#a9d3ee 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, #a9d3ee 1px, transparent 1px) 0 0 / 26px 26px,
+    #fbfdf6 !important;
+  color: #1b300c !important;
+  font-family: "Segoe UI", system-ui, sans-serif !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference :is(h1, h2, h3) {
+  color: #1b300c !important;
+}
+
+.wallet-account-page.account-reference .wallet-account-toolbar {
+  min-height: 4rem;
+  gap: 0.75rem;
+}
+
+.wallet-account-page.account-reference .wallet-account-greeting {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.7rem;
+  color: #1b300c !important;
+}
+
+.wallet-account-page.account-reference .wallet-account-greeting > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.05rem;
+}
+
+.wallet-account-page.account-reference .wallet-account-greeting small {
+  color: #56702a;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.wallet-account-page.account-reference .wallet-account-greeting strong {
+  overflow: hidden;
+  color: #1b300c;
+  font-size: 1rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallet-account-page.account-reference .wallet-account-avatar {
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 2px solid #1b300c !important;
+  background: #8fc10e !important;
+  box-shadow: none !important;
+  color: #1b300c;
+}
+
+.wallet-account-page.account-reference .wallet-account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wallet-account-page.account-reference .wallet-account-toolbar-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.wallet-account-page.account-reference .wallet-account-toolbar-actions button {
+  width: 2.65rem;
+  height: 2.65rem;
+  border: 2px solid #1b300c !important;
+  border-radius: 0.85rem !important;
+  background: #dcf75e !important;
+  color: #1b300c !important;
+}
+
+.wallet-account-page.account-reference .account-reference-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.55rem 0 0.8rem;
+}
+
+.wallet-account-page.account-reference .account-reference-tabs button {
+  display: flex;
+  min-width: 0;
+  min-height: 2.8rem !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.2rem !important;
+  border: 1.5px solid #1b300c !important;
+  border-radius: 0.8rem !important;
+  background: #fbfdf6 !important;
+  color: #1b300c !important;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.wallet-account-page.account-reference .account-reference-tabs button[aria-current="page"] {
+  background: linear-gradient(180deg, #dcf75e, #b3de1c) !important;
+  box-shadow: 0 2px 0 #8fc10e !important;
+}
+
+.wallet-account-page.account-reference .account-reference-tabs button:focus-visible,
+.wallet-account-page.account-reference :is(.wallet-account-toolbar-actions button, .wallet-account-actions button, .account-reference-section button, .account-reference-card-actions button, .account-reference-add-card):focus-visible {
+  outline: 3px solid #56702a !important;
+  outline-offset: 3px;
+}
+
+.wallet-account-page.account-reference .account-reference-balance {
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 0.95rem 0.75rem;
+  border: 2px solid #1b300c;
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, #dcf75e, #b3de1c);
+  box-shadow: 0 3px 0 #8fc10e;
+  color: #1b300c;
+}
+
+.wallet-account-page.account-reference .account-reference-balance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.wallet-account-page.account-reference .account-reference-demo-chip {
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.45rem;
+  background: #1b300c;
+  color: #dcf75e;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.wallet-account-page.account-reference .account-reference-balance > strong {
+  overflow-wrap: anywhere;
+  margin-top: 0.15rem;
+  color: #1b300c;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.wallet-account-page.account-reference .account-reference-balance > small {
+  color: #2f4a14;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.wallet-account-page.account-reference .wallet-account-actions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.85rem 0 0.05rem;
+}
+
+.wallet-account-page.account-reference .wallet-account-actions button {
+  display: flex;
+  min-width: 0;
+  min-height: 3.4rem !important;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.3rem;
+  padding: 0.1rem !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  color: #1b300c !important;
+}
+
+.wallet-account-page.account-reference .wallet-account-actions button > span {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 2.25rem;
+  border: 1.5px solid #1b300c;
+  border-radius: 0.75rem;
+  background: #1b300c !important;
+  color: #dcf75e !important;
+}
+
+.wallet-account-page.account-reference .wallet-account-actions button > strong {
+  color: #1b300c !important;
+  font-size: 0.68rem !important;
+  font-weight: 800;
+  text-align: center;
+}
+
+.wallet-account-page.account-reference .account-reference-section {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1.5px solid #1b300c;
+}
+
+.wallet-account-page.account-reference .account-reference-section-heading {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0 0 0.35rem;
+}
+
+.wallet-account-page.account-reference .account-reference-section-heading h1,
+.wallet-account-page.account-reference .account-reference-section-heading h2 {
+  color: #1b300c !important;
+  font-size: 1rem !important;
+  font-weight: 800;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .account-reference-section-heading :is(h1, h2) {
+  color: #1b300c !important;
+}
+
+.wallet-account-page.account-reference .account-reference-section-heading > span {
+  color: #56702a;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.wallet-account-page.account-reference .account-reference-section-heading button {
+  display: inline-flex;
+  min-height: 2.25rem !important;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem 0.5rem !important;
+  border: 1px solid #1b300c !important;
+  border-radius: 0.65rem !important;
+  background: #dcf75e !important;
+  color: #1b300c !important;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.wallet-account-page.account-reference .account-reference-empty {
+  margin: 0;
+  padding: 0.85rem 0.7rem;
+  border: 1.5px dashed #56702a;
+  border-radius: 0.85rem;
+  background: rgb(251 253 246 / 0.82);
+  color: #2f4a14;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.wallet-account-page.account-reference .account-reference-cards {
+  padding-top: 0.3rem;
+}
+
+.wallet-account-page.account-reference .account-reference-card {
+  position: relative;
+  display: flex;
+  min-height: 13.5rem;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 1rem;
+  border: 2px solid #1b300c;
+  border-radius: 1.2rem;
+  background: linear-gradient(135deg, #9bd01c, #4c8a0f);
+  box-shadow: 0 3px 0 #2d5a0a;
+  color: #1b300c;
+}
+
+.wallet-account-page.account-reference .account-reference-card::after {
+  position: absolute;
+  top: -2.5rem;
+  right: -2.3rem;
+  width: 8rem;
+  height: 8rem;
+  border: 1px solid rgb(27 48 12 / 0.18);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.wallet-account-page.account-reference .account-reference-card-brand,
+.wallet-account-page.account-reference .account-reference-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.wallet-account-page.account-reference .account-reference-card-brand > span {
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.wallet-account-page.account-reference .account-reference-card-brand > strong {
+  font-size: 0.66rem;
+  font-style: italic;
+  font-weight: 800;
+}
+
+.wallet-account-page.account-reference .account-reference-card-name {
+  max-width: 75%;
+  color: #1b300c;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.wallet-account-page.account-reference .account-reference-card-number {
+  color: #1b300c;
+  font-size: clamp(0.95rem, 4vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.wallet-account-page.account-reference .account-reference-card-meta {
+  color: #2f4a14;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.wallet-account-page.account-reference .account-reference-card-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.wallet-account-page.account-reference .account-reference-card-actions button {
+  display: flex;
+  min-width: 0;
+  min-height: 4rem !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.15rem !important;
+  border: 1px solid #1b300c !important;
+  border-radius: 0.8rem !important;
+  background: rgb(251 253 246 / 0.84) !important;
+  color: #1b300c !important;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.wallet-account-page.account-reference .account-reference-card-actions button > span {
+  display: grid;
+  width: 1.85rem;
+  height: 1.85rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: #1b300c;
+  color: #dcf75e;
+}
+
+.wallet-account-page.account-reference .account-reference-add-card {
+  display: flex;
+  width: 100%;
+  min-height: 3.1rem !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+  border: 2px solid #1b300c !important;
+  border-radius: 0.9rem !important;
+  background: linear-gradient(180deg, #dcf75e, #b3de1c) !important;
+  color: #1b300c !important;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.account-reference-send-contacts {
+  padding: 0.75rem;
+  border: 1.5px dashed #56702a;
+  border-radius: 0.9rem;
+  background: #fbfdf6;
+  color: #1b300c;
+}
+
+.account-reference-send-contacts h2 {
+  margin: 0;
+  color: #1b300c;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.account-reference-send-contacts p {
+  margin: 0.25rem 0 0;
+  color: #56702a;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 360px) {
+  .wallet-account-page.account-reference {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .wallet-account-page.account-reference .wallet-account-actions {
+    gap: 0.15rem;
+  }
+
+  .wallet-account-page.account-reference .account-reference-card-actions {
+    gap: 0.25rem;
+  }
+
+  .wallet-account-page.account-reference .account-reference-card-actions button {
+    font-size: 0.6rem;
+  }
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .wallet-account-greeting :is(small, strong) {
+  color: #1b300c !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .wallet-account-toolbar-actions button {
+  border-color: #1b300c !important;
+  background: #dcf75e !important;
+  color: #1b300c !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .account-reference-tabs button {
+  border: 1.5px solid #1b300c !important;
+  background: #fbfdf6 !important;
+  color: #1b300c !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .account-reference-tabs button[aria-current="page"] {
+  background: linear-gradient(180deg, #dcf75e, #b3de1c) !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .wallet-account-actions button {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: #1b300c !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .wallet-account-actions button > span {
+  border-color: #1b300c !important;
+  background: #1b300c !important;
+  color: #dcf75e !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .wallet-account-actions button > strong {
+  color: #1b300c !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .wallet-account-toolbar-actions button svg {
+  color: #1b300c !important;
+}
+
+body[data-theme] .wallet-transfer-screen.account-reference-transfer {
+  background:
+    linear-gradient(90deg, transparent calc(6% - 1px), #e8606f calc(6% - 1px), #e8606f calc(6% + 1px), transparent calc(6% + 1px)),
+    linear-gradient(#a9d3ee 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, #a9d3ee 1px, transparent 1px) 0 0 / 26px 26px,
+    #fbfdf6 !important;
+  color: #1b300c !important;
+}
+
+body[data-theme] .wallet-transfer-screen.account-reference-transfer .wallet-transfer-device {
+  border: 2px solid #1b300c !important;
+  border-radius: 2rem;
+  background: rgb(251 253 246 / 0.92) !important;
+  color: #1b300c !important;
+  box-shadow: 0 14px 28px rgb(27 48 12 / 0.2);
+}
+
+body[data-theme] .wallet-transfer-screen.account-reference-transfer .wallet-transfer-header h1,
+body[data-theme] .wallet-transfer-screen.account-reference-transfer .wallet-transfer-amount > span,
+body[data-theme] .wallet-transfer-screen.account-reference-transfer .wallet-transfer-limits-heading span,
+body[data-theme] .wallet-transfer-screen.account-reference-transfer .wallet-transfer-quick-heading h2 {
+  color: #1b300c !important;
+}
+
+body[data-theme] .wallet-transfer-screen.account-reference-transfer :is(.wallet-transfer-back, .wallet-transfer-scan) {
+  border: 2px solid #1b300c !important;
+  background: #dcf75e !important;
+  color: #1b300c !important;
+}
+
+body[data-theme] .wallet-transfer-screen.account-reference-transfer .wallet-transfer-amount > strong {
+  color: #2f4a14 !important;
+}
+
+body[data-theme] .wallet-transfer-screen.account-reference-transfer .wallet-transfer-amount > small {
+  color: #56702a !important;
+}
+
+body[data-theme] .wallet-transfer-screen.account-reference-transfer :is(
+  .wallet-transfer-limits-heading strong,
+  .wallet-transfer-quick-heading > span,
+  .wallet-transfer-limits > small,
+  .wallet-transfer-disclaimer
+) {
+  color: #4b5c6e !important;
+}
+
+body[data-theme] .wallet-transfer-screen.account-reference-transfer .wallet-transfer-footer {
+  background: linear-gradient(180deg, rgb(251 253 246 / 0%), #fbfdf6 24%) !important;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"] {
+  --app-bg: #fffdf3 !important;
+  --app-panel: rgb(255 254 246 / 0.96) !important;
+  --app-primary: #DAFD4E !important;
+  --app-secondary: #e8893c !important;
+  --app-line: rgb(75 132 66 / 0.4) !important;
+  --app-text: #111111 !important;
+  --app-muted: #262626 !important;
+  background:
+    linear-gradient(90deg, transparent calc(8% - 1px), #e8893c calc(8% - 1px), #e8893c calc(8% + 1px), transparent calc(8% + 1px)),
+    linear-gradient(#91bf72 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #91bf72 1px, transparent 1px) 0 0 / 24px 24px,
+    #fffdf3 !important;
+  background-attachment: fixed !important;
+  color: #111111 !important;
+  color-scheme: light;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"] :is(
+  .desktop-app-shell,
+  .desktop-content-shell,
+  .desktop-page,
+  .desktop-page-content,
+  .cb-home,
+  .wallet-account-page,
+  .bonus-page,
+  .invite-page,
+  .performance-page
+) {
+  background: transparent !important;
+  color: #111111 !important;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"] :is(
+  .desktop-main-header,
+  .desktop-sidebar,
+  .cb-topbar,
+  .cb-tabs,
+  .arcade-global-nav,
+  .arcade-utility-menu
+) {
+  border-color: rgb(75 132 66 / 0.42) !important;
+  background: rgb(255 254 246 / 0.96) !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"] .desktop-app-shell :is(
+  h1,
+  h2,
+  h3,
+  p,
+  label,
+  small,
+  strong,
+  span,
+  a,
+  button,
+  li,
+  dt,
+  dd
+) {
+  color: #111111 !important;
+  text-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"] .desktop-app-shell :is(
+  .cb-tab:not(.is-active),
+  .arcade-global-nav > button:not([aria-current="page"])
+) {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: #111111 !important;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"] .desktop-app-shell :is(
+  .cb-tab.is-active,
+  .cb-chips button[aria-pressed="true"],
+  .arcade-global-nav > button[aria-current="page"],
+  .app-paper-toggle[aria-pressed="true"],
+  button[aria-pressed="true"],
+  button[aria-current="page"]
+) {
+  border-color: #e8893c !important;
+  background: #DAFD4E !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"] .wallet-account-page.account-reference {
+  background:
+    linear-gradient(90deg, transparent calc(6% - 1px), #e8893c calc(6% - 1px), #e8893c calc(6% + 1px), transparent calc(6% + 1px)),
+    linear-gradient(#91bf72 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, #91bf72 1px, transparent 1px) 0 0 / 26px 26px,
+    #fffdf3 !important;
+  color: #111111 !important;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"] .wallet-account-page.account-reference :is(
+  .account-reference-demo-chip,
+  .wallet-account-actions button > span,
+  .account-reference-card-actions button > span
+) {
+  border-color: #e8893c !important;
+  background: #e8893c !important;
+  color: #111111 !important;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+    display: grid !important;
+    position: fixed !important;
+    z-index: 120 !important;
+    right: max(0.75rem, env(safe-area-inset-right, 0px)) !important;
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px)) !important;
+    left: max(0.75rem, env(safe-area-inset-left, 0px)) !important;
+    width: calc(100% - 1.5rem) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference {
+  background:
+    linear-gradient(90deg, transparent calc(6% - 1px), #e8893c calc(6% - 1px), #e8893c calc(6% + 1px), transparent calc(6% + 1px)),
+    linear-gradient(#91bf72 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, #91bf72 1px, transparent 1px) 0 0 / 26px 26px,
+    #fffdf3 !important;
+  color: #111111 !important;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference :is(
+  h1,
+  h2,
+  h3,
+  p,
+  small,
+  strong,
+  span,
+  a,
+  button
+) {
+  color: #111111 !important;
+  text-shadow: none !important;
+}
+
+body[data-paper-background="true"][data-paper-palette="green-orange"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference :is(
+  .account-reference-demo-chip,
+  .wallet-account-actions button > span,
+  .account-reference-card-actions button > span
+) {
+  border-color: #e8893c !important;
+  background: #e8893c !important;
+  color: #111111 !important;
+}
+
+.account-home-dashboard-page {
+  --account-paper: #fbfdff;
+  --account-grid: #9ec9f0;
+  --account-margin: #e8606f;
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100dvh;
+  width: 100%;
+  place-items: center;
+  padding: 2rem 1rem calc(6rem + env(safe-area-inset-bottom));
+  overflow: hidden;
+  color: #172534;
+  background:
+    linear-gradient(90deg, transparent calc(8% - 1px), var(--account-margin) calc(8% - 1px), var(--account-margin) calc(8% + 1px), transparent calc(8% + 1px)),
+    linear-gradient(var(--account-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--account-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--account-paper);
+}
+
+.account-home-dashboard-page.is-green-orange {
+  --account-paper: #fffdf3;
+  --account-grid: #a4c985;
+  --account-margin: #e8893c;
+}
+
+.account-home-dashboard-content {
+  container-type: inline-size;
+  display: flex;
+  width: min(100%, 32rem);
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.account-home-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #0b0b0f;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.account-home-brand-mark {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border-radius: 0.45rem;
+  background: #0b0b0f;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.account-home-headline {
+  max-width: 13ch;
+  margin: 1.35rem 0 0;
+  color: #0b0b0f;
+  font-size: clamp(1.7rem, 6vw, 2.4rem);
+  font-size: clamp(1.7rem, 6.4cqw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+.account-home-subtitle {
+  margin: 0.65rem 0 0;
+  color: #55586a;
+  font-size: 0.83rem;
+  font-weight: 500;
+}
+
+.account-home-card-stack {
+  position: relative;
+  container-type: inline-size;
+  display: block;
+  width: 100%;
+  height: clamp(12rem, 52vw, 17rem);
+  height: max(12rem, 52cqw);
+  margin: 4.5rem 0 1.25rem;
+  margin: max(4.5rem, 18cqw) 0 1.25rem;
+  padding: 0 !important;
+  overflow: visible;
+  border: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  cursor: pointer;
+  perspective: 80rem;
+  perspective: 150cqw;
+}
+
+.account-home-card-stack:focus-visible {
+  outline: 3px solid #197b35;
+  outline-offset: 6px;
+  border-radius: 1rem;
+}
+
+.account-home-card {
+  position: absolute;
+  top: 0;
+  left: 9%;
+  width: 82%;
+  height: auto;
+  aspect-ratio: 1.586;
+  border-radius: 1.2rem;
+  left: 9cqw;
+  width: 82cqw;
+  height: 51.7cqw;
+  border-radius: 4.6cqw;
+  transform-style: preserve-3d;
+  transition:
+    transform 1s cubic-bezier(.55, 0, .2, 1),
+    opacity 0.5s ease,
+    z-index 0s 0.5s;
+  pointer-events: none;
+}
+
+.account-home-card-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 10px 24px rgb(30 35 60 / 0.28);
+  box-shadow: 0 2.2cqw 4cqw rgb(30 35 60 / 0.28);
+}
+
+.account-home-card-face::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.34), transparent 38%, rgb(0 0 0 / 0.1));
+  content: "";
+  pointer-events: none;
+}
+
+.account-home-card-back {
+  transform: rotateX(180deg);
+  background: linear-gradient(#f6f6f9, #e3e4ea);
+}
+
+.account-home-card-logo {
+  position: absolute;
+  z-index: 2;
+  top: 12%;
+  left: 8.5%;
+  top: 6.2cqw;
+  left: 7cqw;
+  color: #0b0b0f;
+  font-size: clamp(1.2rem, 4.5vw, 2rem);
+  font-size: 6.6cqw;
+  font-weight: 800;
+  letter-spacing: -0.25cqw;
+}
+
+.account-home-card-logo:not(.has-dark-ink) {
+  color: #fff;
+}
+
+.account-home-card-tag {
+  position: absolute;
+  z-index: 2;
+  top: 14.7%;
+  right: 7.3%;
+  top: 7.6cqw;
+  right: 6cqw;
+  color: #0b0b0f;
+  font-size: 0.55rem;
+  font-size: 2.1cqw;
+  font-weight: 800;
+  letter-spacing: 0.2cqw;
+}
+
+.account-home-card-tag:not(.has-dark-ink) {
+  color: rgb(255 255 255 / 0.88);
+}
+
+.account-home-card-chip {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 13.4%;
+  right: 11cqw;
+  width: 11.5%;
+  height: 13.5%;
+  width: 9.4cqw;
+  height: 7cqw;
+  border-radius: 1.4cqw;
+  background: linear-gradient(135deg, #f2f2f4, #b9bac2 55%, #e7e7ea);
+  box-shadow: inset 0 0 0 0.3cqw rgb(0 0 0 / 0.18);
+}
+
+.account-home-card-chip::before {
+  position: absolute;
+  inset: 0 30%;
+  border-right: 1px solid rgb(0 0 0 / 0.2);
+  border-left: 1px solid rgb(0 0 0 / 0.2);
+  border-right: 0.3cqw solid rgb(0 0 0 / 0.2);
+  border-left: 0.3cqw solid rgb(0 0 0 / 0.2);
+  content: "";
+}
+
+.account-home-card-number {
+  position: absolute;
+  z-index: 2;
+  bottom: 11.6%;
+  right: 0;
+  bottom: 6cqw;
+  left: 0;
+  color: #5b5e6d;
+  font-size: 0.65rem;
+  font-size: 3.3cqw;
+  font-weight: 650;
+  letter-spacing: 0.35cqw;
+  line-height: 1;
+  text-align: center;
+}
+
+.account-home-card-number small {
+  display: block;
+  margin-top: 0.5rem;
+  margin-top: 1.8cqw;
+  color: #5b5e6d;
+  font-size: 0.5rem;
+  font-size: 2.4cqw;
+  letter-spacing: 0.2cqw;
+}
+
+.account-home-card-contactless {
+  position: absolute;
+  bottom: 11.6%;
+  left: 7.3%;
+  bottom: 6cqw;
+  left: 6cqw;
+  color: #777b8b;
+  font-size: 0.9rem;
+  font-size: 4cqw;
+  font-style: normal;
+  transform: rotate(90deg);
+}
+
+.account-home-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.account-home-actions button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-home-action-primary {
+  background: #0b0b0f;
+  color: #fff;
+}
+
+.account-home-action-secondary {
+  border-color: rgb(11 11 15 / 0.08) !important;
+  background: #f1f2f6;
+  color: #0b0b0f;
+}
+
+.account-home-actions button:focus-visible {
+  outline: 3px solid #197b35;
+  outline-offset: 3px;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-brand,
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-headline,
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-subtitle {
+  color: #0b0b0f !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-brand-mark {
+  color: #fff !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-card-stack {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-card-logo.has-dark-ink,
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-card-tag.has-dark-ink {
+  color: #0b0b0f !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-card-logo:not(.has-dark-ink),
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-card-tag:not(.has-dark-ink) {
+  color: #fff !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-card-number,
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-card-number small,
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-card-contactless {
+  color: #5b5e6d !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-action-primary {
+  border-color: #0b0b0f !important;
+  background: #0b0b0f !important;
+  color: #fff !important;
+}
+
+body[data-paper-background="true"] .desktop-app-shell .account-home-dashboard-page .account-home-action-secondary {
+  border-color: rgb(11 11 15 / 0.08) !important;
+  background: #f1f2f6 !important;
+  color: #0b0b0f !important;
+}
+
+@media (min-width: 1200px) {
+  .account-home-dashboard-page {
+    padding: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-home-card {
+    transition: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .account-home-dashboard-page {
+    padding-right: 0.85rem;
+    padding-left: 0.85rem;
+  }
+}
+
+/* ---------- Accueil : carrousel de jeux ---------- */
+.cb-game-browser {
+  --cb-game-card-width: clamp(238px, 26vw, 310px);
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(30px, 6vh, 68px) 0 calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+
+.cb-game-browser-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 clamp(20px, 4vw, 56px) 12px;
+}
+
+.cb-game-browser-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  color: #d8f23a;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.cb-game-browser-heading h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(28px, 5vw, 46px);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.cb-game-browser-hint {
+  margin: 10px 0 0;
+  color: #b6aec9;
+  font-size: 14px;
+}
+
+.cb-game-browser-controls {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.cb-game-browser-controls button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 50%;
+  background: #171322;
+  color: #fff;
+}
+
+.cb-game-card-track {
+  display: flex;
+  gap: clamp(14px, 2vw, 24px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 26px clamp(20px, 4vw, 56px) 36px;
+  scroll-padding-inline: clamp(20px, 4vw, 56px);
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.cb-game-card-track::-webkit-scrollbar {
+  display: none;
+}
+
+.cb-game-card {
+  --cb-game-accent: #d8f23a;
+  display: flex;
+  flex: 0 0 var(--cb-game-card-width);
+  aspect-ratio: 0.69;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 22px;
+  padding: 11px;
+  background: linear-gradient(155deg, #211b2e, #0d0b13 70%);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+  color: #fff;
+  text-align: left;
+  scroll-snap-align: center;
+  transform: perspective(1100px) rotateY(-2deg);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.cb-game-card:nth-child(even) {
+  --cb-game-accent: #bd93f9;
+  transform: perspective(1100px) rotateY(2deg);
+}
+
+.cb-game-card:nth-child(3n) {
+  --cb-game-accent: #70d6ff;
+}
+
+.cb-game-card-topline {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cb-game-card-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: #f5f3ff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.cb-game-card-brand svg {
+  flex: none;
+  color: var(--cb-game-accent);
+}
+
+.cb-game-card-badge {
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--cb-game-accent) 54%, transparent);
+  border-radius: 999px;
+  padding: 4px 7px;
+  color: var(--cb-game-accent);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.cb-game-card-art {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 14px;
+  background: #171322;
+}
+
+.cb-game-card-art::after {
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgb(8 5 15 / 0.55));
+  content: "";
+  pointer-events: none;
+}
+
+.cb-game-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.cb-game-card-caption {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cb-game-card-caption strong {
+  overflow: hidden;
+  color: #fff;
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cb-game-card-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--cb-game-accent);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.cb-game-card-track:focus-visible,
+.cb-game-card:focus-visible,
+.cb-game-browser-controls button:focus-visible {
+  outline: 3px solid #70d6ff;
+  outline-offset: 4px;
+}
+
+.cb-game-browser-empty {
+  margin: 24px clamp(20px, 4vw, 56px);
+  color: #b6aec9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cb-game-card:hover {
+    border-color: color-mix(in srgb, var(--cb-game-accent) 70%, transparent);
+    box-shadow: 0 24px 48px rgb(0 0 0 / 0.48);
+    transform: perspective(1100px) translateY(-5px) rotateY(0);
+  }
+
+  .cb-game-card:hover .cb-game-card-art img {
+    transform: scale(1.035);
+  }
+}
+
+@media (max-width: 700px) {
+  .cb-game-browser {
+    --cb-game-card-width: min(74vw, 288px);
+    padding-top: 30px;
+  }
+
+  .cb-game-browser-heading {
+    align-items: center;
+    margin-inline: 18px;
+  }
+
+  .cb-game-browser-hint {
+    max-width: 25ch;
+    font-size: 12px;
+  }
+
+  .cb-game-browser-controls {
+    gap: 6px;
+  }
+
+  .cb-game-browser-controls button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .cb-game-card-track {
+    gap: 14px;
+    padding: 20px 18px 30px;
+    scroll-padding-inline: 18px;
+  }
+}
+
+@media (max-width: 390px) {
+  .cb-game-browser-controls button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .cb-game-card {
+    padding: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-game-card-track {
+    scroll-behavior: auto;
+  }
+
+  .cb-game-card,
+  .cb-game-card-art img {
+    transition: none;
+  }
+
+  .cb-game-card,
+  .cb-game-card:nth-child(even) {
+    transform: none;
+  }
+}
+
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-game-browser-heading h1 {
+  color: #fff !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.045em !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home {
+  min-height: 100dvh;
+  background: #2b2932 !important;
+  background-image: none !important;
+  color: #f5f3ff !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home {
+  background: #2b2932 !important;
+  background-image: none !important;
+  color: #f5f3ff !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-topbar {
+  border-color: transparent !important;
+  background: #2b2932 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-topbar.cb-topbar {
+  border-color: transparent !important;
+  background: #2b2932 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.cb-game-browser {
+  --cb-carousel-card-width: min(64vw, 420px, 48dvh);
+  display: flex;
+  width: 100%;
+  min-height: calc(100dvh - 60px);
+  flex-direction: column;
+  justify-content: center;
+  max-width: none;
+  flex: 0 0 100%;
+  align-self: stretch;
+  padding: 0 0 calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.cb-game-browser-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.cb-game-carousel {
+  position: relative;
+  display: grid;
+  width: min(100%, 860px);
+  height: min(74dvh, 700px);
+  min-height: 300px;
+  flex: none;
+  align-self: center;
+  place-items: center;
+  overflow: hidden;
+  perspective: 1400px;
+  perspective-origin: center;
+  touch-action: pan-y;
+  transform: translateY(clamp(16px, 4vh, 36px));
+  transform-style: preserve-3d;
+}
+
+.cb-game-card {
+  --cb-game-card-transform: translate(-50%, -50%);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: var(--cb-carousel-card-width);
+  height: auto;
+  aspect-ratio: 0.67;
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 22px;
+  padding: 0;
+  background: #050507;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.42);
+  color: #f5f3ff;
+  text-align: left;
+  transform: var(--cb-game-card-transform);
+  transform-style: preserve-3d;
+  transition:
+    transform 780ms cubic-bezier(0.2, 0.72, 0.2, 1),
+    opacity 780ms ease,
+    filter 780ms ease,
+    box-shadow 220ms ease;
+}
+
+.cb-game-card[data-position="0"] {
+  z-index: 5;
+  opacity: 1;
+  filter: none;
+  --cb-game-card-transform: translate(-50%, -50%) translateZ(0) rotateY(0) scale(1);
+  transform: var(--cb-game-card-transform);
+}
+
+.cb-game-card[data-position="-1"] {
+  z-index: 4;
+  opacity: 0.94;
+  filter: brightness(0.78);
+  --cb-game-card-transform: translate(-50%, -50%) translateX(-112%) translateZ(-150px) rotateY(38deg) scale(0.86);
+  transform: var(--cb-game-card-transform);
+}
+
+.cb-game-card[data-position="1"] {
+  z-index: 4;
+  opacity: 0.94;
+  filter: brightness(0.78);
+  --cb-game-card-transform: translate(-50%, -50%) translateX(112%) translateZ(-150px) rotateY(-38deg) scale(0.86);
+  transform: var(--cb-game-card-transform);
+}
+
+.cb-game-card[data-position="-2"] {
+  z-index: 3;
+  opacity: 0.48;
+  filter: brightness(0.55);
+  --cb-game-card-transform: translate(-50%, -50%) translateX(-220%) translateZ(-320px) rotateY(54deg) scale(0.68);
+  transform: var(--cb-game-card-transform);
+}
+
+.cb-game-card[data-position="2"] {
+  z-index: 3;
+  opacity: 0.48;
+  filter: brightness(0.55);
+  --cb-game-card-transform: translate(-50%, -50%) translateX(220%) translateZ(-320px) rotateY(-54deg) scale(0.68);
+  transform: var(--cb-game-card-transform);
+}
+
+.cb-game-card-topline {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  color: #f5f3ff;
+  background: #050507;
+}
+
+.cb-game-card-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  overflow: hidden;
+  color: #f5f3ff;
+  font-size: clamp(12px, 1.4vw, 15px);
+  font-weight: 800;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+}
+
+.cb-game-card-brand > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cb-game-card-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cb-game-accent, #df62c1);
+  color: #100d13;
+}
+
+.cb-game-card-topline > svg {
+  flex: none;
+  color: #f5f3ff;
+}
+
+.cb-game-card-art {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  margin: 0 11px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: #17151c;
+}
+
+.cb-game-card-art::after {
+  display: none;
+}
+
+.cb-game-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: none;
+}
+
+.cb-game-card-caption {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 15px;
+  color: #f5f3ff;
+}
+
+.cb-game-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #f5f3ff;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.cb-game-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px auto 0;
+}
+
+.cb-game-carousel-controls button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 50%;
+  background: rgb(5 5 7 / 0.6);
+  color: #f5f3ff;
+}
+
+.cb-game-carousel:focus-visible,
+.cb-game-card:focus-visible,
+.cb-game-carousel-controls button:focus-visible {
+  outline: 3px solid #ff8ad8;
+  outline-offset: 4px;
+}
+
+.cb-game-browser-empty {
+  margin: 0;
+  color: #f5f3ff;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .cb-game-browser {
+    --cb-carousel-card-width: min(68vw, 420px, 48dvh);
+    min-height: calc(100dvh - 54px);
+  }
+
+  .cb-game-carousel {
+    width: 100%;
+    height: min(74dvh, 700px);
+    min-height: 290px;
+  }
+
+  .cb-game-card[data-position="-1"] {
+    --cb-game-card-transform: translate(-50%, -50%) translateX(-78%) translateZ(-130px) rotateY(40deg) scale(0.84);
+  }
+
+  .cb-game-card[data-position="1"] {
+    --cb-game-card-transform: translate(-50%, -50%) translateX(78%) translateZ(-130px) rotateY(-40deg) scale(0.84);
+  }
+
+  .cb-game-card[data-position="-2"] {
+    --cb-game-card-transform: translate(-50%, -50%) translateX(-165%) translateZ(-280px) rotateY(54deg) scale(0.66);
+  }
+
+  .cb-game-card[data-position="2"] {
+    --cb-game-card-transform: translate(-50%, -50%) translateX(165%) translateZ(-280px) rotateY(-54deg) scale(0.66);
+  }
+
+  .cb-game-card-topline {
+    min-height: 48px;
+    padding-inline: 11px;
+  }
+
+  .cb-game-card-caption {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-height: 520px) {
+  .cb-game-browser {
+    --cb-carousel-card-width: min(52vw, 420px, 30dvh);
+    min-height: calc(100dvh - 60px);
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cb-game-carousel {
+    height: min(55dvh, 700px);
+    min-height: 190px;
+  }
+
+  .cb-game-carousel-controls {
+    margin-top: 10px;
+  }
+}
+
+.cb-home .cb-game-carousel .cb-game-card:active {
+  transform: var(--cb-game-card-transform);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-game-card {
+    transition: none !important;
+  }
+}
+
+/* ---------- Accueil : animations des jeux ---------- */
+.cb-home-redesigned {
+  display: flex;
+  width: 100%;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  background: #050507;
+  color: #f3f3f3;
+  font-family: Arial, sans-serif;
+}
+
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned {
+  min-height: 100dvh !important;
+  padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  background: #050507 !important;
+  background-image: radial-gradient(ellipse at 50% 18%, #171018 0%, #09080b 54%, #050507 100%) !important;
+  color: #f3f3f3 !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned {
+  height: 100dvh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  background: #050507 !important;
+  background-image: radial-gradient(ellipse at 50% 18%, #171018 0%, #09080b 54%, #050507 100%) !important;
+  color: #f3f3f3 !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home-topbar {
+  position: relative;
+  flex: none;
+  border: 0 !important;
+  background: #09080b !important;
+  color: #f3f3f3 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home-topbar .cb-logo {
+  color: #f3f3f3 !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home-topbar :is(.cb-icon-btn, .cb-signin, .cb-join) {
+  border: 1px solid #ffffff24 !important;
+  background: #2a2933 !important;
+  color: #f3f3f3 !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-topbar.cb-home-topbar {
+  border: 0 !important;
+  background: #09080b !important;
+  color: #f3f3f3 !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-topbar :is(.cb-icon-btn, .cb-signin, .cb-join) {
+  border: 1px solid #ffffff24 !important;
+  background: #2a2933 !important;
+  background-image: none !important;
+  color: #f3f3f3 !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-topbar .cb-logo {
+  color: #f3f3f3 !important;
+}
+
+.cb-home-animation-tabs {
+  z-index: 2;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 12px 10px;
+}
+
+.cb-home-animation-tabs button {
+  min-height: 40px;
+  border: 1px solid #ffffff30;
+  border-radius: 999px;
+  padding: 0 16px;
+  background: #2a2933;
+  color: #f3f3f3;
+  cursor: pointer;
+  font: 600 14px Arial, sans-serif;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.cb-home-animation-tabs button[aria-pressed="true"] {
+  border-color: #ff4a2b;
+  background: #ff4a2b;
+  color: #fff;
+}
+
+.cb-home-showcase {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  place-items: center;
+  padding: 0 10px;
+}
+
+.cb-home-stage {
+  position: relative;
+  width: min(100%, 720px, calc((100dvh - 276px) * 0.8));
+  max-height: calc(100dvh - 276px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  container-type: size;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  perspective: 900px;
+  perspective-origin: 50% 40%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cb-home-stage:focus-visible {
+  outline: 3px solid #ff4a2b;
+  outline-offset: 3px;
+}
+
+.cb-home-halloween-decor {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cb-home-spiderweb {
+  position: absolute;
+  top: -1%;
+  width: clamp(100px, 30cqw, 190px);
+  color: #a59aa9;
+  opacity: 0.34;
+  filter: drop-shadow(0 0 5px #8f718b55);
+}
+
+.cb-home-spiderweb--left {
+  left: -1%;
+}
+
+.cb-home-spiderweb--right {
+  right: -1%;
+  transform: scaleX(-1);
+}
+
+.cb-home-spiderweb-accent {
+  fill: none;
+  stroke: #c76a34;
+  stroke-width: 1.5;
+  opacity: 0.75;
+}
+
+.cb-home-pumpkin {
+  position: absolute;
+  bottom: 5%;
+  width: clamp(28px, 8cqw, 48px);
+  overflow: visible;
+  filter: drop-shadow(0 0 9px #f1762e55);
+  opacity: 0.88;
+  animation: cbHomePumpkinFloat 5s ease-in-out infinite;
+}
+
+.cb-home-pumpkin--left {
+  left: 3%;
+  transform: rotate(-8deg);
+}
+
+.cb-home-pumpkin--right {
+  right: 3%;
+  bottom: 12%;
+  width: clamp(24px, 6.5cqw, 40px);
+  opacity: 0.72;
+  animation-delay: -2.5s;
+}
+
+.cb-home-pumpkin-stem {
+  fill: #637344;
+}
+
+.cb-home-pumpkin-body {
+  fill: #c95c1d;
+  stroke: #f08a32;
+  stroke-width: 1.5;
+}
+
+.cb-home-pumpkin-ridge {
+  fill: none;
+  stroke: #f28a36;
+  stroke-linecap: round;
+  stroke-width: 1.4;
+  opacity: 0.7;
+}
+
+.cb-home-pumpkin-face {
+  fill: #21100b;
+}
+
+@keyframes cbHomePumpkinFloat {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+.cb-home-stage--two {
+  width: min(100%, 430px, calc((100dvh - 276px) * 0.5625));
+  aspect-ratio: 9 / 16;
+  background: transparent;
+  perspective-origin: 50% 45%;
+  touch-action: none;
+}
+
+.cb-home-hero {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 38cqw;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cb-home-hero::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#15141a33, transparent);
+  content: "";
+}
+
+.cb-home-hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(1.5px) brightness(1.12) saturate(1.25);
+  transform: scale(1.05);
+  animation: cbHomeHeroDrift 18s ease-in-out infinite alternate;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+
+.cb-home-featured-title {
+  position: absolute;
+  z-index: 5;
+  top: 25cqw;
+  right: 5cqw;
+  left: 5cqw;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: #fff;
+  text-shadow: 0 1px 4px #0008;
+  pointer-events: none;
+}
+
+.cb-home-kicker {
+  position: absolute;
+  top: -4cqw;
+  font-size: clamp(8px, 2.3cqw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.cb-home-featured-title h1 {
+  overflow: hidden;
+  margin: 0;
+  color: #fff !important;
+  font-size: clamp(15px, 6.2cqw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: cbHomeTitleReveal 380ms ease-out both;
+}
+
+.cb-home-featured-title button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font: 600 clamp(10px, 3cqw, 15px) Arial, sans-serif;
+  pointer-events: auto;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.cb-home-categories {
+  position: absolute;
+  z-index: 5;
+  top: 38cqw;
+  right: 5cqw;
+  left: 5cqw;
+  color: #fff;
+  text-shadow: 0 1px 3px #0008;
+  animation: cbHomeCategoriesReveal 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both;
+}
+
+.cb-home-category-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2.4cqw;
+}
+
+.cb-home-category-heading h2 {
+  margin: 0;
+  color: #fff !important;
+  font-size: clamp(11px, 3.8cqw, 18px);
+  font-weight: 700;
+}
+
+.cb-home-category-heading button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: 600 clamp(9px, 2.8cqw, 14px) Arial, sans-serif;
+  opacity: 0.85;
+}
+
+.cb-home-category-list {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2cqw;
+}
+
+.cb-home-category {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff !important;
+  cursor: pointer;
+  font: 500 clamp(8px, 2.7cqw, 13px) Arial, sans-serif;
+  text-align: center;
+  transition: filter 180ms ease, transform 180ms ease;
+  animation: cbHomeCategoryReveal 420ms ease-out both;
+}
+
+.cb-home-category > span:last-child {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.1;
+}
+
+.cb-home-category-image {
+  display: block;
+  width: min(12.5cqw, 76px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 0.7cqw solid #fff;
+  border-radius: 50%;
+  background: #2a2933;
+  box-shadow: 0 0.8cqw 2cqw #0006;
+  opacity: 0.85;
+  transition: transform 180ms ease, opacity 180ms ease, border-color 180ms ease;
+}
+
+@media (hover: hover) {
+  .cb-home-category:hover {
+    filter: brightness(1.12);
+    transform: translateY(-3px);
+  }
+
+  .cb-home-featured-title button:hover {
+    color: #ff765e;
+    transform: translateX(2px);
+  }
+}
+
+.cb-home-category-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.cb-home-category[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+.cb-home-category[aria-pressed="true"] .cb-home-category-image {
+  border-color: #ff4a2b;
+  box-shadow: 0 0 3cqw #ff4a2baa;
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.cb-home-gallery {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cb-home-gallery-card {
+  position: absolute;
+  top: 70.4%;
+  left: 50%;
+  display: block;
+  width: clamp(72px, 42cqw, 320px);
+  aspect-ratio: 1;
+  overflow: visible;
+  border: 0;
+  border-radius: 5cqw;
+  padding: 0;
+  background: transparent;
+  box-shadow: 0 3cqw 8cqw #000a;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: center;
+  translate: -50% -50%;
+  will-change: transform, opacity, filter;
+}
+
+.cb-home-gallery-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5cqw;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-box-reflect: below 1.5cqw linear-gradient(to bottom, transparent 60%, rgb(255 255 255 / 0.32));
+}
+
+.cb-home-stage--two .cb-home-hero,
+.cb-home-stage--two .cb-home-featured-title,
+.cb-home-stage--two .cb-home-categories {
+  display: none;
+}
+
+.cb-home-stage--two .cb-home-gallery-card {
+  top: 50%;
+  width: clamp(72px, 56cqw, 360px);
+  border-radius: 6cqw;
+}
+
+.cb-home-stage--two .cb-home-gallery-card img {
+  border-radius: 6cqw;
+  -webkit-box-reflect: none;
+}
+
+.cb-home-empty {
+  color: #f3f3f3;
+  text-align: center;
+}
+
+.cb-home-redesigned :is(button, [tabindex="0"]):focus-visible {
+  outline: 2px solid #ff4a2b;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .cb-home-stage--two {
+    width: min(100%, calc((100dvh - 276px) * 0.5625));
+  }
+}
+
+@media (max-height: 520px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .cb-home-topbar {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .cb-home-animation-tabs {
+    padding-top: 2px;
+    padding-bottom: 6px;
+  }
+
+  .cb-home-animation-tabs button {
+    min-height: 36px;
+  }
+
+  .cb-home-stage {
+    width: min(100%, 720px, calc((100dvh - 200px) * 0.8));
+    max-height: calc(100dvh - 200px);
+  }
+
+  .cb-home-stage--two {
+    width: min(100%, 430px, calc((100dvh - 200px) * 0.5625));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .cb-home-stage--two {
+    width: min(100%, 720px, calc((100dvh - 200px) * 0.8));
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-home-redesigned *,
+  .cb-home-redesigned *::before,
+  .cb-home-redesigned *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned #cb-home-featured-title,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-category-heading h2 {
+  color: #fff !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-featured-title h1,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-categories,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-categories h2,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-category-heading button {
+  color: #fff !important;
+}
+
+@media (min-width: 768px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .desktop-page-content.desktop-page-content {
+    padding-bottom: 0 !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned {
+    height: calc(100dvh - 62px) !important;
+    min-height: calc(100dvh - 62px) !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+/* ---------- Accueil : découverte de jeux ---------- */
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-showcase {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: clamp(12px, 2.4vh, 24px);
+  overflow: auto;
+  padding: 14px clamp(14px, 3vw, 40px) 20px;
+}
+
+.cb-home-featured {
+  position: relative;
+  display: flex;
+  min-height: 180px;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid #ffffff20;
+  border-radius: 22px;
+  background: #23212a;
+  box-shadow: 0 16px 38px #0005;
+  isolation: isolate;
+}
+
+.cb-home-featured-image,
+.cb-home-featured-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cb-home-featured-image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.cb-home-featured-shade {
+  z-index: -1;
+  background: linear-gradient(90deg, #15141af2 0%, #15141ac9 44%, #15141a26 100%),
+    linear-gradient(0deg, #15141acc, transparent 70%);
+}
+
+.cb-home-featured-copy {
+  display: flex;
+  width: min(100%, 520px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(6px, 1.2vh, 12px);
+  padding: clamp(18px, 3.2vw, 36px);
+}
+
+.cb-home-kicker {
+  color: #ff765e;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+#cb-home-featured-title {
+  max-width: 100%;
+  overflow: hidden;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(25px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 12px #0008;
+}
+
+.cb-home-play-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 18px;
+  background: #ff4a2b;
+  color: #fff;
+  cursor: pointer;
+  font: 700 14px Arial, sans-serif;
+}
+
+.cb-home-play-button:hover {
+  background: #ff6448;
+}
+
+.cb-home-games-section {
+  width: 100%;
+  flex: 0 0 auto;
+  margin-inline: auto;
+}
+
+.cb-home-category-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cb-home-category-heading h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 750;
+}
+
+.cb-home-category-heading button {
+  min-height: 32px;
+  border: 0;
+  padding: 0 4px;
+  background: transparent;
+  color: #ff765e;
+  cursor: pointer;
+  font: 700 13px Arial, sans-serif;
+}
+
+.cb-home-game-list {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin: 0;
+  padding: 2px 2px 8px;
+  list-style: none;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff3d transparent;
+}
+
+.cb-home-game-list li {
+  min-width: 0;
+  flex: 0 0 clamp(112px, 18vw, 184px);
+  scroll-snap-align: start;
+}
+
+.cb-home-game-card {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  padding: 7px;
+  background: #24222b;
+  color: #f3f3f3;
+  cursor: pointer;
+  font: 650 12px/1.25 Arial, sans-serif;
+  text-align: left;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.cb-home-game-card:hover {
+  background: #302d38;
+}
+
+.cb-home-game-card[aria-pressed="true"] {
+  border-color: #ff4a2b;
+  background: #30232a;
+}
+
+.cb-home-game-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.45;
+  border-radius: 8px;
+  background: #15141a;
+  object-fit: cover;
+}
+
+.cb-home-game-card span {
+  display: block;
+  min-height: 30px;
+  overflow: hidden;
+  padding: 0 3px 2px;
+  text-overflow: ellipsis;
+}
+
+.cb-home-redesigned :is(button, a):focus-visible {
+  outline: 2px solid #ff765e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-showcase {
+    gap: 12px;
+    padding: 12px 12px 16px;
+  }
+
+  .cb-home-featured {
+    border-radius: 16px;
+  }
+
+  .cb-home-featured-copy {
+    padding: 16px;
+  }
+
+  .cb-home-game-list {
+    gap: 9px;
+  }
+
+  .cb-home-game-list li {
+    flex-basis: clamp(108px, 33vw, 150px);
+  }
+}
+
+@media (max-height: 520px) {
+  body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-showcase {
+    gap: 10px;
+    padding-block: 8px 12px;
+  }
+
+  .cb-home-featured {
+    min-height: 145px;
+  }
+
+  .cb-home-featured-copy {
+    gap: 5px;
+    padding: 12px 16px;
+  }
+
+  .cb-home-game-list li {
+    flex-basis: clamp(100px, 16vw, 150px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-home-redesigned *,
+  .cb-home-redesigned *::before,
+  .cb-home-redesigned *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned #cb-home-featured-title,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-category-heading h2 {
+  color: #fff !important;
+}
+
+@media (max-height: 520px) {
+  body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-showcase {
+    gap: 5px;
+    padding-block: 2px;
+  }
+
+  .cb-home-featured {
+    min-height: 110px;
+  }
+
+  .cb-home-category-heading {
+    margin-bottom: 4px;
+  }
+
+  .cb-home-game-list li {
+    flex-basis: clamp(100px, 13vw, 120px);
+  }
+
+  .cb-home-game-card {
+    gap: 5px;
+    padding: 4px;
+  }
+
+  .cb-home-game-card img {
+    aspect-ratio: 1.55;
+  }
+
+  .cb-home-game-card span {
+    min-height: 22px;
+    white-space: nowrap;
+  }
+}
+
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-showcase {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  padding: 0 10px 10px;
+}
+
+body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-stage {
+  width: min(720px, calc(80dvh - 131px), calc(100dvw - 16px));
+  max-height: calc(100dvh - 164px);
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  perspective: 900px;
+  perspective-origin: 50% 40%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.desktop-app-shell.is-cloudbet-home .arcade-global-nav {
+  max-width: none;
+}
+
+.cb-home-stage:active {
+  cursor: grabbing;
+}
+
+.cb-home-stage--two {
+  display: none;
+}
+
+.cb-home-categories {
+  top: 39.5cqw;
+}
+
+.cb-home-category-heading {
+  align-items: baseline;
+  margin-bottom: 2.4cqw;
+}
+
+.cb-home-category-heading h2 {
+  color: #fff !important;
+  font-size: clamp(11px, 3.8cqw, 18px);
+}
+
+.cb-home-category-heading button {
+  color: #fff;
+  font-size: clamp(9px, 2.8cqw, 14px);
+  opacity: 0.85;
+}
+
+.cb-home-category-list {
+  display: flex;
+  grid-template-columns: none;
+  justify-content: flex-start;
+  gap: 2cqw;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+
+.cb-home-category-list::-webkit-scrollbar {
+  display: none;
+}
+
+.cb-home-category {
+  flex: 0 0 clamp(44px, 13.5cqw, 76px);
+  scroll-snap-align: start;
+}
+
+@media (max-width: 520px) {
+  body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-showcase {
+    padding: 0 8px 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-showcase {
+    grid-template-rows: minmax(0, 1fr);
+    place-items: stretch;
+    padding: 0 8px 8px;
+  }
+
+  body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-stage {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .cb-home-categories {
+    top: 42cqw;
+  }
+
+  .cb-home-category-list {
+    display: flex;
+    grid-template-columns: none;
+    justify-content: flex-start;
+    gap: 1cqw;
+  }
+
+  .cb-home-category-image {
+    width: min(100%, 16cqw, 76px);
+  }
+
+  .cb-home-category[aria-pressed="true"] .cb-home-category-image {
+    transform: scale(1.06);
+  }
+
+  .cb-home-gallery-card {
+    top: clamp(66%, calc(42cqw + 42.8cqh), 75%);
+    width: min(52cqw, 25cqh, 320px);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 600px) {
+  .cb-home-gallery-card {
+    width: min(52cqw, 23cqh, 320px);
+  }
+}
+
+@media (max-width: 767px) {
+  body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-stage {
+    background: transparent;
+  }
+
+  .cb-home-hero {
+    height: 44cqw;
+  }
+}
+
+@keyframes cbHomeHeroDrift {
+  from {
+    transform: scale(1.05) translate3d(-0.4%, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(0.8%, -1%, 0);
+  }
+}
+
+@keyframes cbHomeTitleReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cbHomeCategoriesReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cbHomeCategoryReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-home-redesigned *,
+  .cb-home-redesigned *::before,
+  .cb-home-redesigned *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

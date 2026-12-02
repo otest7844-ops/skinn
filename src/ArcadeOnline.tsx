@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react'
 import { ArrowLeft, Check, Clipboard, LoaderCircle, Users, Wifi, WifiOff } from 'lucide-react'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
@@ -9,7 +9,7 @@ import { getDemoWalletId } from './demo-wallet'
 import GameControlsGuide from './GameControlsGuide'
 import { useLocalization } from './useLocalization'
 
-export type ArcadeGameId = 'ping-pong' | 'basketball-stars' | 'ball-rush' | 'forest-bridge' | 'damned-maze' | 'princess-race' | 'grotte-aux-couteaux' | 'colonnes-du-canyon' | 'arena-helice' | 'duel-de-troncs' | 'chess-3d' | 'embuscade' | 'moto-taxi-afrique' | 'chemin-de-couleurs' | 'duel-de-cartes' | 'ghasaq' | 'counter-siege' | 'dashbot' | 'piaf-plume' | 'lave-montante' | 'mirror-run' | 'cube-2x2-chrono'
+export type ArcadeGameId = 'ping-pong' | 'basketball-stars' | 'ball-rush' | 'forest-bridge' | 'damned-maze' | 'princess-race' | 'grotte-aux-couteaux' | 'colonnes-du-canyon' | 'arena-helice' | 'duel-de-troncs' | 'chess-3d' | 'embuscade' | 'moto-taxi-afrique' | 'chemin-de-couleurs' | 'duel-de-cartes' | 'ghasaq' | 'counter-siege' | 'dashbot' | 'piaf-plume' | 'lave-montante' | 'mirror-run' | 'cube-2x2-chrono' | 'dino-duel' | 'kiko-quest' | 'snake-ia'
 
 type Player = { slot: number; you: boolean; name: string; connected: boolean; ready: boolean }
 type Room = {
@@ -35,6 +35,12 @@ type MatchmakingStatus = 'idle' | 'searching' | 'joining'
 type ScoreState = { score?: unknown; scores?: unknown; players?: unknown }
 
 const socketUrl = getMultiplayerUrl()
+const lobbyThemes = [
+  ['Casino Royal', '#0b1a12', '#f5c542', '#e63946', '#13281d'],
+  ['Rouge Poker', '#1a0507', '#ff3b4e', '#ffd9a0', '#2a0b0f'],
+  ['Bonbon Pop', '#1d1033', '#ff8ad8', '#ffe66d', '#2b1a4a'],
+  ['Thème blanc', '#f4f5f7', '#1b2433', '#697586', '#ffffff'],
+] as const
 const gameDetails: Record<ArcadeGameId, { title: string; label: string }> = {
   'ping-pong': { title: 'Ping Pong', label: 'PING-PONG' },
   'basketball-stars': { title: 'Basketball Stars', label: 'BASKETBALL' },
@@ -58,6 +64,9 @@ const gameDetails: Record<ArcadeGameId, { title: string; label: string }> = {
   'lave-montante': { title: 'Lave Montante', label: 'LAVE MONTANTE' },
   'mirror-run': { title: 'Mirror Run', label: 'MIRROR RUN' },
   'cube-2x2-chrono': { title: 'Cube 2×2 Chrono', label: 'CUBE 2×2 CHRONO' },
+  'dino-duel': { title: 'Dino Duel', label: 'DINO DUEL' },
+  'kiko-quest': { title: 'Kiko Quest', label: 'KIKO QUEST' },
+  'snake-ia': { title: 'Snake contre l’IA', label: 'SNAKE' },
 }
 
 function getBridgeName(game: ArcadeGameId) {
@@ -67,7 +76,7 @@ function getBridgeName(game: ArcadeGameId) {
 function usesInjectedBridge(game: ArcadeGameId) {
   return game === 'chess-3d' || game === 'embuscade'
     || game === 'moto-taxi-afrique' || game === 'chemin-de-couleurs'
-    || game === 'duel-de-cartes' || game === 'ghasaq'
+    || game === 'duel-de-cartes' || game === 'ghasaq' || game === 'snake-ia'
     || game === 'counter-siege' || game === 'dashbot'
 }
 
@@ -83,16 +92,17 @@ function isMinimalRoomGame(game: ArcadeGameId) {
 function isFreeOnlyGame(game: ArcadeGameId) {
   return game === 'ghasaq' || isMinimalRoomGame(game)
     || game === 'piaf-plume' || game === 'lave-montante' || game === 'mirror-run'
-    || game === 'cube-2x2-chrono'
+    || game === 'cube-2x2-chrono' || game === 'dino-duel' || game === 'kiko-quest' || game === 'snake-ia'
 }
 
 function isSuppliedRunGame(game: ArcadeGameId) {
   return game === 'piaf-plume' || game === 'lave-montante' || game === 'mirror-run'
-    || game === 'cube-2x2-chrono'
+    || game === 'cube-2x2-chrono' || game === 'dino-duel' || game === 'kiko-quest'
 }
 
 function isPublicFreeRace(game: ArcadeGameId) {
   return game === 'lave-montante' || game === 'mirror-run' || game === 'cube-2x2-chrono'
+    || game === 'dino-duel' || game === 'kiko-quest' || game === 'snake-ia'
 }
 
 function getInjectedBridgeFile(game: ArcadeGameId) {
@@ -194,6 +204,11 @@ export default function ArcadeOnline({
   const [matchmakingStatus, setMatchmakingStatus] = useState<MatchmakingStatus>('idle')
   const [copied, setCopied] = useState(false)
   const [clock, setClock] = useState(0)
+  const [lobbyTheme, setLobbyTheme] = useState(() => {
+    const saved = window.localStorage.getItem('chicago-lobby-theme')
+    const index = Number(saved)
+    return Number.isInteger(index) && index >= 0 && index < lobbyThemes.length ? index : 0
+  })
   const socketRef = useRef<Socket | null>(null)
   const matchmakingRef = useRef(false)
   const matchmakingPollRef = useRef<number | null>(null)
@@ -304,7 +319,7 @@ export default function ArcadeOnline({
   }, [game])
 
   useEffect(() => {
-    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000 })
+    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000, withCredentials: true })
     socketRef.current = socket
     socket.on('connect', () => {
       setConnected(true)
@@ -577,7 +592,11 @@ export default function ArcadeOnline({
         const state = message.state as { status?: unknown; state?: unknown } | null
         const hasFinished = game === 'basketball-stars'
           ? state?.status === 'finished'
-          : game === 'ping-pong' && state?.state === 'over'
+          : game === 'ping-pong'
+            ? state?.state === 'over'
+            : game === 'snake-ia'
+              ? (message.state as { finished?: unknown } | null)?.finished === true
+              : false
         if (hasFinished && !finishRequestedRef.current) {
           finishRequestedRef.current = true
           socket.emit('arena:room:finish')
@@ -796,8 +815,9 @@ export default function ArcadeOnline({
           <iframe
             ref={frameRef}
             className="arcade-game-frame"
-            src={`/games/${getGameFile(game)}${game === 'ghasaq' || isMinimalRoomGame(game) ? '' : '.html'}${game === 'colonnes-du-canyon' ? '?v=canyon-fullscreen-20261111' : game === 'grotte-aux-couteaux' ? '?v=mobile-portrait-2' : ''}`}
+            src={`/games/${getGameFile(game)}${game === 'ghasaq' || isMinimalRoomGame(game) ? '' : '.html'}${game === 'colonnes-du-canyon' ? '?v=canyon-fullscreen-20261111' : game === 'grotte-aux-couteaux' ? '?v=mobile-portrait-2' : game === 'snake-ia' ? '?v=snake-walls-fullscreen-1' : ''}`}
             title={details.title}
+            allowFullScreen={game === 'snake-ia'}
             onLoad={() => {
               const frame = frameRef.current?.contentWindow
               if (usesInjectedBridge(game) && frame) {
@@ -807,6 +827,14 @@ export default function ArcadeOnline({
                 script.onload = () => {
                   frameBridgeReadyRef.current = true
                   const current = roomRef.current
+                  if (game === 'snake-ia' && view === 'local') {
+                    frame.postMessage({ type: 'snake-ia:local' }, window.location.origin)
+                    return
+                  }
+                  if (game === 'snake-ia' && view === 'solo') {
+                    frame.postMessage({ type: 'snake-ia:solo' }, window.location.origin)
+                    return
+                  }
                   if (isMinimalRoomGame(game) && view === 'solo') {
                     frame.postMessage({ type: `${getBridgeName(game)}:solo` }, window.location.origin)
                     return
@@ -845,6 +873,10 @@ export default function ArcadeOnline({
                 frameRef.current?.contentWindow?.postMessage({ type: 'damned-maze:local' }, window.location.origin)
                 return
               }
+              if (view === 'local' && (game === 'dino-duel' || game === 'kiko-quest')) {
+                frameRef.current?.contentWindow?.postMessage({ type: `${game}:local` }, window.location.origin)
+                return
+              }
               if (view === 'local' && game === 'cube-2x2-chrono') {
                 frameRef.current?.contentWindow?.postMessage({ type: 'cube-2x2-chrono:local' }, window.location.origin)
                 return
@@ -880,6 +912,10 @@ export default function ArcadeOnline({
               }
               if (game === 'princess-race' && view === 'solo') {
                 frameRef.current?.contentWindow?.postMessage({ type: 'princess-race:solo' }, window.location.origin)
+                return
+              }
+              if ((game === 'dino-duel' || game === 'kiko-quest') && view === 'solo') {
+                frameRef.current?.contentWindow?.postMessage({ type: `${game}:solo` }, window.location.origin)
                 return
               }
               if (!current || !['running', 'paused', 'finished'].includes(current.phase)) return
@@ -923,6 +959,7 @@ export default function ArcadeOnline({
               {connected ? <Wifi size={16} /> : <WifiOff size={16} />}
             </span>
           </header>
+          <p className="game-safety-note">Pièces virtuelles, sans argent réel · 18+</p>
           {game === 'ghasaq' && room?.phase === 'finished' && (
             <div className="arcade-princess-result" role="status">
               <strong>{room.ghasaqMode === 'duel'
@@ -943,6 +980,7 @@ export default function ArcadeOnline({
                   ? room.winnerSlot === room.yourSlot ? 'Victoire — vous avez résolu le cube en premier !' : 'Défaite — votre adversaire a résolu le cube en premier.'
                   : room.winnerSlot === room.yourSlot ? 'Victoire — votre parcours est le meilleur !' : 'Défaite — votre adversaire a fait le meilleur parcours.'}</strong>
               <span>{getScores(room.gameState, game)?.join(' : ') ?? '0 : 0'} {game === 'cube-2x2-chrono' ? 'coups · partie terminée' : 'points · parcours terminé'}</span>
+              {game === 'kiko-quest' && <span>Le premier joueur à atteindre le drapeau gagne.</span>}
               <button type="button" className="arcade-primary-button" disabled={!connected || ownPlayer?.ready} onClick={requestRematch}>
                 {ownPlayer?.ready ? 'Revanche demandée' : 'Rejouer'}
               </button>
@@ -1080,11 +1118,45 @@ export default function ArcadeOnline({
               {connected ? <Wifi size={16} /> : <WifiOff size={16} />} {connected ? 'Connecté' : 'Hors ligne'}
             </span>
           </header>
-          <main className="arcade-lobby-card">
+          <main
+            className="arcade-lobby-card"
+            style={{
+              '--lobby-bg': lobbyThemes[lobbyTheme][1],
+              '--lobby-primary': lobbyThemes[lobbyTheme][2],
+              '--lobby-secondary': lobbyThemes[lobbyTheme][3],
+              '--lobby-panel': lobbyThemes[lobbyTheme][4],
+            } as CSSProperties}
+          >
             <span className="arcade-lobby-eyebrow"><Users size={15} /> {game === 'ghasaq' ? '2 JOUEURS · EN LIGNE' : '1 CONTRE 1 · EN LIGNE'}</span>
+            {!room && (
+              <div className="arcade-lobby-game-art" aria-hidden="true">
+                <span>{game === 'snake-ia' ? '🐍' : game === 'dino-duel' ? '🦖' : game === 'ping-pong' ? '🏓' : game === 'kiko-quest' ? '🗝️' : game === 'lave-montante' ? '🌋' : game === 'cube-2x2-chrono' ? '🧊' : '🎮'}</span>
+                <span>{game === 'snake-ia' ? '🍎' : game === 'dino-duel' ? '🌵' : game === 'ping-pong' ? '🏆' : game === 'kiko-quest' ? '🏁' : game === 'lave-montante' ? '🏃' : game === 'cube-2x2-chrono' ? '⏱️' : '⭐'}</span>
+                <span>⚔</span>
+              </div>
+            )}
             <h1>{room && game === 'ghasaq'
               ? room.ghasaqMode === 'duel' ? 'Salon de duel' : 'Salon coopératif'
-              : room ? 'Salon de duel' : 'Jouez à deux'}</h1>
+              : room ? 'Salon de duel' : 'All-in'}</h1>
+            {!room && (
+              <div className="arcade-theme-switcher" aria-label="Choisir une maquette">
+                {lobbyThemes.map((theme, index) => (
+                  <button
+                    type="button"
+                    key={theme[0]}
+                    className={lobbyTheme === index ? 'is-active' : ''}
+                    aria-pressed={lobbyTheme === index}
+                    onClick={() => {
+                      setLobbyTheme(index)
+                      window.localStorage.setItem('chicago-lobby-theme', String(index))
+                    }}
+                    title={theme[0]}
+                  >
+                    {[2, 7, 8, 'W'][index]}
+                  </button>
+                ))}
+              </div>
+            )}
             <GameControlsGuide
               game={game}
               playerSlot={room ? room.yourSlot === 1 ? 1 : 0 : null}
@@ -1103,14 +1175,23 @@ export default function ArcadeOnline({
                   Votre pseudo
                   <input value={nickname} maxLength={18} onChange={(event) => setNickname(event.target.value)} placeholder="Joueur" />
                 </label>
-                {game === 'duel-de-cartes'
-                ? <button type="button" className="arcade-secondary-button" onClick={() => setView('local')}>Jouer à deux en local</button>
-                : <button type="button" className="arcade-secondary-button" onClick={() => setView('solo')}>Jouer en solo</button>}
-                {!isMinimalRoomGame(game) && ['damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'moto-taxi-afrique', 'cube-2x2-chrono'].includes(game) && <button type="button" className="arcade-secondary-button" onClick={() => setView('local')}>Jouer en local à deux</button>}
+                {game !== 'duel-de-cartes' && (
+                  <button type="button" className="arcade-mode-card arcade-mode-card--solo" onClick={() => setView('solo')}>
+                    <span className="arcade-mode-icon" aria-hidden="true">▶</span>
+                    <span><strong>Jouer en solo</strong><small>Affrontez le jeu</small></span>
+                  </button>
+                )}
                 {isSuppliedRunGame(game) && <p className="arcade-lobby-hint">
-                  {game === 'cube-2x2-chrono'
+                  {game === 'kiko-quest'
+                    ? `${publicRoom ? 'Salon gratuit visible sur l’accueil' : 'Salon gratuit privé'} · franchissez la ligne d’arrivée avant votre adversaire.`
+                    : game === 'dino-duel'
+                      ? `${publicRoom ? 'Salon gratuit visible sur l’accueil' : 'Salon gratuit privé'} · survivez plus longtemps que votre adversaire.`
+                  : game === 'cube-2x2-chrono'
                     ? 'Duel gratuit : chaque joueur résout le même mélange. Le premier à terminer gagne et les coups de l’adversaire apparaissent en direct.'
                     : 'Duel gratuit : jouez chacun votre parcours et comparez vos scores en direct.'}
+                </p>}
+                {game === 'snake-ia' && <p className="arcade-lobby-hint">
+                  {publicRoom ? 'Salon gratuit visible sur l’accueil' : 'Salon gratuit privé'} · mangez les pommes avant votre adversaire. Premier à 10 gagne.
                 </p>}
                 {isPublicFreeRace(game) && (
                   <label className="arcade-public-toggle">

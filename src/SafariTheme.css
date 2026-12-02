@@ -1,0 +1,2498 @@
+body[data-appearance-theme] {
+  color-scheme: light;
+  --safari-cream: #fbfbe9;
+  --safari-sky: #cfeeff;
+  --safari-sky-light: #e8f8cf;
+  --safari-green: #8cc63f;
+  --safari-green-light: #e3f4c4;
+  --safari-green-soft: #d9f0b0;
+  --safari-green-mid: #a7d85f;
+  --safari-accent-foreground: var(--safari-forest);
+  --safari-forest: #2b4a12;
+  --safari-muted: #4d6b2a;
+  --safari-pink: #f0245c;
+  --safari-pink-action: #d20f45;
+  --safari-pink-action-shadow: #8e1534;
+  --safari-sun: #ffd84a;
+  --safari-sun-border: #d9a700;
+  --safari-card-border: 1.5px solid var(--safari-green);
+  --app-bg: var(--safari-cream);
+  --app-panel: #fff;
+  --app-primary: var(--safari-green);
+  --app-secondary: var(--safari-pink);
+  --app-line: rgb(43 74 18 / 0.18);
+  --app-text: var(--safari-forest);
+  --app-muted: var(--safari-muted);
+  --appearance-bg: var(--safari-cream);
+  --appearance-surface: #fff;
+  --appearance-surface-raised: var(--safari-green-light);
+  --appearance-border: var(--safari-green);
+  --appearance-text: var(--safari-forest);
+  --appearance-muted: var(--safari-muted);
+  background: var(--safari-cream) !important;
+  color: var(--safari-forest) !important;
+  font-family: Nunito, 'Trebuchet MS', sans-serif !important;
+}
+
+html:has(body[data-appearance-theme]) {
+  background: #fbfbe9;
+}
+
+html:has(body[data-appearance-theme]:has(.arcade-online-screen)),
+body[data-appearance-theme]:has(.arcade-online-screen) {
+  background: #1a2a22 !important;
+}
+
+body[data-appearance-theme][data-safari-accent="red"] {
+  --safari-green: #d20f45;
+  --safari-green-light: #ffe1e9;
+  --safari-green-soft: #ffc1d0;
+  --safari-green-mid: #f58aa6;
+  --safari-accent-foreground: #fff;
+}
+
+body[data-appearance-theme][data-safari-accent="sky"] {
+  --safari-green: #1d78a8;
+  --safari-green-light: #e3f6ff;
+  --safari-green-soft: #c7ebfa;
+  --safari-green-mid: #9cdbf4;
+  --safari-accent-foreground: #fff;
+}
+
+body[data-appearance-theme][data-safari-accent="black"] {
+  --safari-green: #2b2b2b;
+  --safari-green-light: #e5e5e5;
+  --safari-green-soft: #d0d0d0;
+  --safari-green-mid: #8a8a8a;
+  --safari-accent-foreground: #fff;
+}
+
+body[data-appearance-theme] .desktop-app-shell,
+body[data-appearance-theme] .desktop-app-shell *,
+body[data-appearance-theme] .desktop-app-shell *::before,
+body[data-appearance-theme] .desktop-app-shell *::after {
+  transition: background-color 900ms ease, border-color 900ms ease, color 900ms ease, fill 900ms ease, stroke 900ms ease;
+}
+
+body[data-appearance-theme] :is(button, input, select, textarea) {
+  font-family: Nunito, 'Trebuchet MS', sans-serif;
+}
+
+body[data-appearance-theme] :is(h1, h2, h3, .cb-banner-copy h1, .cb-section-title, .bonus-page-header h1) {
+  color: var(--safari-forest) !important;
+  font-family: Chewy, 'Comic Sans MS', cursive !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  text-transform: none !important;
+}
+
+body[data-appearance-theme] :is(
+  .desktop-app-shell,
+  .desktop-content-shell,
+  .desktop-page-content,
+  .desktop-page,
+  .cb-home,
+  .account-home-dashboard-page,
+  .wallet-account-page,
+  .bonus-page,
+  .invite-page,
+  .performance-page,
+  .login-screen,
+  .admin-dashboard
+) {
+  background: var(--safari-cream) !important;
+  background-image: none !important;
+  color: var(--safari-forest) !important;
+  font-family: Nunito, 'Trebuchet MS', sans-serif !important;
+}
+
+body[data-appearance-theme] :is(.grid.min-h-screen[role="status"], .game-loading-fallback) {
+  background: var(--safari-cream) !important;
+  color: var(--safari-forest) !important;
+  font-family: Chewy, 'Comic Sans MS', cursive !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell {
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] .chicago-ambient,
+body[data-appearance-theme] .desktop-app-shell::before,
+body[data-appearance-theme] .desktop-app-shell::after {
+  display: none !important;
+}
+
+body[data-appearance-theme] .desktop-page-content {
+  min-height: 100dvh;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+body[data-appearance-theme] .desktop-sidebar,
+body[data-appearance-theme] .desktop-main-header,
+body[data-appearance-theme] .desktop-sidebar-promo,
+body[data-appearance-theme] .arcade-utility-menu,
+body[data-appearance-theme] .desktop-search-results,
+body[data-appearance-theme] .arcade-home-search-panel {
+  border-color: rgb(43 74 18 / 0.18) !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(.desktop-sidebar-link, .desktop-sidebar-toggle, .desktop-main-header button) {
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] :is(.desktop-sidebar-link.is-active, .desktop-sidebar-promo button) {
+  border-color: var(--safari-green) !important;
+  border-radius: 22px !important;
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] .arcade-global-nav {
+  border: 0 !important;
+  border-radius: 28px 28px 0 0 !important;
+  background: var(--safari-green) !important;
+  color: var(--safari-accent-foreground) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+body[data-appearance-theme] .arcade-global-nav > button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: transparent !important;
+  color: var(--safari-accent-foreground) !important;
+  box-shadow: none !important;
+  font-family: Nunito, sans-serif !important;
+  font-weight: 800 !important;
+}
+
+body[data-appearance-theme] .arcade-global-nav > button[aria-current="page"] {
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] .arcade-global-invite-button {
+  background: #d20f45 !important;
+  color: #fff !important;
+  box-shadow: 0 5px 0 #8e1534 !important;
+}
+
+body[data-appearance-theme] :is(.cb-topbar, .cb-tabs, .account-reference-tabs) {
+  border-color: rgb(43 74 18 / 0.16) !important;
+  background: var(--safari-cream) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+body[data-appearance-theme] .cb-logo {
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] :is(.cb-tab, .account-reference-tabs button) {
+  min-height: 44px;
+  border-radius: 22px !important;
+  color: var(--safari-muted) !important;
+  font-weight: 800 !important;
+}
+
+body[data-appearance-theme] :is(.cb-tab.is-active, .account-reference-tabs button[aria-current="page"]) {
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] .cb-home {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] .cb-banner-inner {
+  position: relative;
+  min-height: 205px;
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 32px !important;
+  background:
+    radial-gradient(ellipse at 82% 18%, #fff 0 5%, transparent 5.3%),
+    radial-gradient(circle at 84% 18%, var(--safari-sun) 0 8%, transparent 8.3%),
+    radial-gradient(ellipse at 73% 110%, #b9e27a 0 32%, transparent 32.5%),
+    linear-gradient(180deg, var(--safari-sky), var(--safari-sky-light) 82%) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] .cb-safari-landscape {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+body[data-appearance-theme] .cb-banner-copy,
+body[data-appearance-theme] .cb-banner-art {
+  z-index: 1;
+}
+
+body[data-appearance-theme] .cb-banner-copy > small {
+  color: var(--safari-muted) !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+}
+
+body[data-appearance-theme] .cb-banner-copy h1 {
+  font-size: clamp(24px, 5vw, 36px) !important;
+  line-height: 1.05 !important;
+}
+
+body[data-appearance-theme] .cb-banner-copy p,
+body[data-appearance-theme] .cb-banner-art small {
+  color: var(--safari-forest) !important;
+  font-weight: 800 !important;
+}
+
+body[data-appearance-theme] .cb-banner-copy button,
+body[data-appearance-theme] :is(
+  .cb-join,
+  .login-submit,
+  .auth-submit,
+  .arcade-primary-button,
+  .fortune-wheel-spin,
+  .account-home-action-primary,
+  .support-submit
+) {
+  min-height: 48px;
+  border: 0 !important;
+  border-radius: 28px !important;
+  color: #fff !important;
+  background: var(--safari-pink-action) !important;
+  box-shadow: 0 6px 0 var(--safari-pink-action-shadow) !important;
+  font-family: Chewy, 'Comic Sans MS', cursive !important;
+  font-size: 24px !important;
+  font-weight: 400 !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme] .cb-banner-copy button {
+  padding: 0 18px !important;
+}
+
+body[data-appearance-theme] .cb-join {
+  min-width: max-content;
+  padding-inline: 12px !important;
+  background: var(--safari-pink-action) !important;
+  box-shadow: 0 5px 0 var(--safari-pink-action-shadow) !important;
+  font-size: 16px !important;
+}
+
+body[data-appearance-theme] :is(.cb-signin, .cb-icon-btn, .cb-category, .cb-chips button, .cb-tile) {
+  border: var(--safari-card-border) !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(.cb-signin, .cb-icon-btn, .cb-category, .cb-chips button) {
+  min-height: 44px;
+  border-radius: 26px !important;
+  font-weight: 800 !important;
+}
+
+body[data-appearance-theme] :is(.cb-category.is-active, .cb-chips button[aria-pressed="true"]) {
+  border-color: var(--safari-green) !important;
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] .cb-icon-btn {
+  width: 44px;
+  background: var(--safari-green-soft) !important;
+}
+
+body[data-appearance-theme] .cb-banner-art {
+  position: relative;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent !important;
+}
+
+body[data-appearance-theme] .cb-safari-mascot {
+  position: relative;
+  z-index: 2;
+  width: clamp(100px, 30vw, 150px);
+  height: auto;
+  overflow: visible;
+}
+
+body[data-appearance-theme] .cb-banner-art > img {
+  display: none !important;
+}
+
+body[data-appearance-theme] .cb-banner-art-stamp {
+  display: none !important;
+}
+
+body[data-appearance-theme] :is(.cb-categories, .cb-chips) {
+  gap: 8px;
+}
+
+body[data-appearance-theme] .cb-section-heading {
+  align-items: center;
+  margin-top: 22px;
+}
+
+body[data-appearance-theme] .cb-section-title {
+  font-size: 25px !important;
+}
+
+body[data-appearance-theme] .cb-game-count,
+body[data-appearance-theme] .cb-empty,
+body[data-appearance-theme] .cb-tile-brand {
+  color: var(--safari-muted) !important;
+  font-weight: 800 !important;
+}
+
+body[data-appearance-theme] .cb-game-rows {
+  gap: 10px;
+}
+
+body[data-appearance-theme] .cb-tile {
+  border-radius: 22px !important;
+  background: #fff !important;
+}
+
+body[data-appearance-theme] :is(
+  .desktop-games-page > div > button,
+  .desktop-games-catalog .game-category-tile,
+  .performance-page > div,
+  .performance-panel,
+  .invite-panel,
+  .invite-row,
+  .bonus-page .fortune-wheel-section,
+  .wallet-account-section,
+  .account-reference-card,
+  .account-reference-settings,
+  .account-reference-settings-section,
+  .account-home-balance-panel,
+  .account-home-progress-panel,
+  .account-home-trophies-panel,
+  .account-home-trophy-card
+) {
+  border: var(--safari-card-border) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell :is(.text-slate-400, .text-slate-500, .text-purple-400, .text-purple-500, .text-emerald-500, .text-red-500, .text-\[\#FACC15\], .text-\[\#4F46E5\], .text-\[\#8B5CF6\]):not(button):not(button *) {
+  color: var(--safari-muted) !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell button:not(:disabled) {
+  min-height: 44px;
+  border-radius: 22px;
+  font-family: Nunito, 'Trebuchet MS', sans-serif;
+}
+
+body[data-appearance-theme] :where(.desktop-app-shell .desktop-page button:not(:disabled):not(.cb-tile):not(.arcade-primary-button):not(.fortune-wheel-spin)) {
+  border-color: var(--safari-green) !important;
+  background-color: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(.admin-sidebar, .admin-header, .admin-panel, .admin-stat, .admin-stat-card) {
+  border-color: var(--safari-green) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(
+  .account-home-balance-panel,
+  .account-home-progress-panel,
+  .account-home-trophies-panel,
+  .fortune-wheel-section,
+  .invite-panel,
+  .invite-row
+) {
+  padding: 18px !important;
+}
+
+body[data-appearance-theme] :is(
+  .account-home-eyebrow,
+  .account-home-panel-label,
+  .account-home-bonus-line,
+  .account-home-total-label,
+  .account-home-trophy-note,
+  .bonus-page-header small,
+  .fortune-wheel-head small,
+  .cb-banner-copy p,
+  .cb-categories span,
+  .cb-chips button,
+  .cb-tile-name,
+  .desktop-sidebar-label,
+  .desktop-sidebar-link,
+  .wallet-account-greeting,
+  .account-reference-tabs button,
+  .invite-panel label,
+  .performance-page span
+) {
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] :is(
+  .account-home-balance-value,
+  .account-home-total-value,
+  .account-home-trophy-count,
+  .fortune-wheel-prize,
+  .performance-page .text-xl,
+  .performance-page .text-base
+) {
+  color: var(--safari-pink-action) !important;
+  font-family: Chewy, 'Comic Sans MS', cursive !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em;
+}
+
+body[data-appearance-theme] :is(.account-home-action-secondary, .account-home-settings-button, .wallet-account-toolbar-actions button, .desktop-sidebar-toggle) {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 50% !important;
+  background: var(--safari-green-soft) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] .account-home-progress-track {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--safari-green-light) !important;
+}
+
+body[data-appearance-theme] .account-home-progress-track > span {
+  border-radius: inherit;
+  background: var(--safari-green) !important;
+}
+
+body[data-appearance-theme] :is(
+  .account-home-live-indicator,
+  .account-home-current-badge,
+  .account-home-trophy-status,
+  .account-home-trophy-count
+) {
+  border-color: var(--safari-green) !important;
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] .account-home-trophy-icon {
+  border-color: var(--safari-sun-border) !important;
+  background: var(--safari-sun) !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] :is(.bonus-page-header, .wallet-account-toolbar, .account-home-dashboard-header) {
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] .bonus-page-header h1 {
+  font-size: clamp(28px, 6vw, 40px) !important;
+}
+
+body[data-appearance-theme] .fortune-wheel-section {
+  overflow: visible;
+  background: var(--safari-green-light) !important;
+}
+
+body[data-appearance-theme] .fortune-wheel-shell {
+  padding: 10px;
+  background: var(--safari-green) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] .fortune-wheel {
+  border: 5px solid var(--safari-sun) !important;
+  background: conic-gradient(
+    var(--safari-sun) 0 45deg,
+    var(--safari-pink) 45deg 90deg,
+    var(--safari-green-mid) 90deg 135deg,
+    #fff 135deg 180deg,
+    var(--safari-green) 180deg 225deg,
+    var(--safari-sky) 225deg 270deg,
+    var(--safari-sun) 270deg 315deg,
+    var(--safari-pink) 315deg 360deg
+  ) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] .fortune-wheel-label {
+  color: var(--safari-forest) !important;
+  font-family: Chewy, 'Comic Sans MS', cursive !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme] .fortune-wheel-center {
+  border: 3px solid var(--safari-sun-border) !important;
+  background: var(--safari-sun) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] .fortune-wheel-mascot {
+  width: 44px;
+  height: 44px;
+}
+
+body[data-appearance-theme] .fortune-wheel-spin {
+  font-size: 24px !important;
+}
+
+body[data-appearance-theme] :is(input, select, textarea, .auth-field input, .arcade-field input, .arcade-field select) {
+  min-height: 44px;
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(input, select, textarea)::placeholder {
+  color: #61794c !important;
+  opacity: 1;
+}
+
+body[data-appearance-theme] :is(.auth-screen, .auth-brand-panel, .auth-panel) {
+  background: var(--safari-cream) !important;
+  color: var(--safari-forest) !important;
+  font-family: Nunito, 'Trebuchet MS', sans-serif !important;
+}
+
+body[data-appearance-theme] .auth-brand-panel {
+  background: linear-gradient(180deg, var(--safari-sky), var(--safari-sky-light)) !important;
+}
+
+body[data-appearance-theme] .auth-brand-mark .chicago-monogram-art {
+  filter: brightness(0) saturate(100%) invert(21%) sepia(34%) saturate(1140%) hue-rotate(53deg) brightness(91%) contrast(91%) !important;
+}
+
+body[data-appearance-theme] .auth-panel {
+  border-color: var(--safari-green) !important;
+  border-radius: 32px 32px 0 0 !important;
+}
+
+body[data-appearance-theme] .auth-submit {
+  min-height: 56px;
+}
+
+body[data-appearance-theme] :is(.auth-field, .auth-panel label, .auth-mode-switch button) {
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] .auth-mode-switch {
+  background: var(--safari-green-light) !important;
+}
+
+body[data-appearance-theme] .auth-mode-switch button.is-active {
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme] :is(
+  .arcade-online-screen,
+  .arcade-lobby,
+  .mosswing-online,
+  .mosswing-lobby,
+  .memo-game,
+  .quiz-arena-online,
+  .word-search-menu,
+  .word-search-game,
+  .dictation-solo,
+  .dictation-online,
+  .ghasaq-screen,
+  .standalone-game,
+  .logo-quiz-game
+) {
+  background: var(--safari-cream) !important;
+  background-image: none !important;
+  color: var(--safari-forest) !important;
+  font-family: Nunito, 'Trebuchet MS', sans-serif !important;
+}
+
+body[data-appearance-theme] .arcade-online-screen :is(.arcade-lobby-card, .arcade-princess-result, .arcade-score-strip),
+body[data-appearance-theme] .mosswing-online :is(.mosswing-panel, .mosswing-scoreboard, .mosswing-result) {
+  border-color: var(--safari-green) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(
+  .arcade-lobby-card,
+  .game-controls-guide,
+  .mosswing-panel,
+  .memo-stats,
+  .memo-win,
+  .word-search-menu-card,
+  .word-search-scoreboard,
+  .quiz-arena-online-card,
+  .dictation-write,
+  .dictation-round-result,
+  .logo-quiz-card
+) {
+  border: var(--safari-card-border) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(
+  .arcade-lobby-card h1,
+  .mosswing-panel h1,
+  .memo-header h1,
+  .quiz-arena-online-card h1,
+  .word-search-header h1,
+  .dictation-online-header h1
+) {
+  color: var(--safari-forest) !important;
+  font-family: Chewy, 'Comic Sans MS', cursive !important;
+  font-size: clamp(24px, 6vw, 36px) !important;
+  font-weight: 400 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+body[data-appearance-theme] :is(
+  .arcade-primary-button,
+  .mosswing-primary,
+  .memo-restart,
+  .memo-win button,
+  .quiz-arena-options button,
+  .word-search-menu-card > button,
+  .dictation-submit-row button,
+  .dictation-round-result button,
+  .fortune-wheel-spin
+) {
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--safari-pink-action) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 0 var(--safari-pink-action-shadow) !important;
+  font-family: Chewy, 'Comic Sans MS', cursive !important;
+  font-weight: 400 !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(
+  .arcade-back-button,
+  .arcade-secondary-button,
+  .mosswing-back,
+  .mosswing-secondary,
+  .memo-close,
+  .quiz-arena-back,
+  .word-search-close,
+  .word-search-sound,
+  .standalone-game-toolbar button
+) {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 24px !important;
+  background: var(--safari-green-soft) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+  font-family: Nunito, sans-serif !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(.arcade-game-topbar, .mosswing-topbar, .word-search-header, .standalone-game-toolbar) {
+  border-color: var(--safari-green) !important;
+  background: var(--safari-cream) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme] :is(.arcade-online-screen, .mosswing-online, .standalone-game, .memo-game, .word-search-game) button:focus-visible {
+  outline: 3px solid var(--safari-forest) !important;
+  outline-offset: 3px;
+}
+
+body[data-appearance-theme] .game-safety-note {
+  position: fixed;
+  z-index: 2000;
+  right: 0;
+  bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  left: 0;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  margin: 0 auto;
+  border: 1px solid var(--safari-green);
+  border-radius: 16px;
+  padding: 4px 10px;
+  background: var(--safari-cream);
+  color: var(--safari-forest);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
+
+body[data-appearance-theme] .standalone-game {
+  background: var(--safari-cream) !important;
+}
+
+body[data-appearance-theme] .standalone-game-toolbar strong,
+body[data-appearance-theme] .standalone-game-toolbar > span {
+  border: 1px solid var(--safari-green);
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell button:focus-visible,
+body[data-appearance-theme] .desktop-app-shell a:focus-visible {
+  outline: 3px solid var(--safari-forest) !important;
+  outline-offset: 3px;
+}
+
+body[data-appearance-theme] :is(.auth-error, .arcade-error, .game-error, [role="alert"]) {
+  border-color: var(--safari-pink) !important;
+  color: #8e1534 !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .desktop-content-shell,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .desktop-page-content,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home {
+  background: var(--safari-cream) !important;
+  background-image: none !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home :is(.cb-topbar, .cb-tabs) {
+  border-color: rgb(43 74 18 / 0.18) !important;
+  background: var(--safari-cream) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-logo-mark .chicago-monogram-art {
+  filter: brightness(0) saturate(100%) invert(21%) sepia(34%) saturate(1140%) hue-rotate(53deg) brightness(91%) contrast(91%) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-topbar :is(.cb-icon-btn, .cb-signin) {
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 22px !important;
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-topbar .cb-join {
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--safari-pink-action) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 0 var(--safari-pink-action-shadow) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-banner-inner {
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 32px !important;
+  background:
+    radial-gradient(ellipse at 82% 18%, #fff 0 5%, transparent 5.3%),
+    radial-gradient(circle at 84% 18%, var(--safari-sun) 0 8%, transparent 8.3%),
+    radial-gradient(ellipse at 73% 110%, #b9e27a 0 32%, transparent 32.5%),
+    linear-gradient(180deg, var(--safari-sky), var(--safari-sky-light) 82%) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-banner-copy :is(h1, h2, p, small),
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(.cb-section-title, .cb-game-count, .cb-empty, .cb-tile-name, .cb-tile-brand) {
+  color: var(--safari-forest) !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-banner-copy button {
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--safari-pink-action) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 0 var(--safari-pink-action-shadow) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(.cb-tab, .cb-category, .cb-chips button) {
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(.cb-tab svg, .cb-category svg) {
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(.cb-tab.is-active, .cb-category.is-active, .cb-chips button[aria-pressed="true"]) {
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-tile {
+  border: var(--safari-card-border) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+  border: 0 !important;
+  border-radius: 28px 28px 0 0 !important;
+  background: var(--safari-green) !important;
+  color: var(--safari-accent-foreground) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: transparent !important;
+  color: var(--safari-accent-foreground) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"] {
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button:not([aria-current="page"]) :is(svg, span) {
+  color: var(--safari-accent-foreground) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"] :is(svg, span) {
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .desktop-main-header {
+  border-color: rgb(43 74 18 / 0.18) !important;
+  background: #fff !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .desktop-main-header button {
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 22px !important;
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .login-submit,
+  .auth-submit,
+  .arcade-primary-button,
+  .fortune-wheel-spin,
+  .account-home-action-primary,
+  .support-submit,
+  .mosswing-primary,
+  .memo-restart,
+  .memo-win button,
+  .word-search-menu-card > button,
+  .dictation-submit-row button,
+  .dictation-round-result button
+) {
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--safari-pink-action) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 0 var(--safari-pink-action-shadow) !important;
+  font-family: Chewy, 'Comic Sans MS', cursive !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .account-home-total-placeholder {
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 16px !important;
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell .fortune-wheel {
+  border: 5px solid var(--safari-sun) !important;
+  background: conic-gradient(
+    var(--safari-sun) 0 45deg,
+    var(--safari-pink) 45deg 90deg,
+    var(--safari-green-mid) 90deg 135deg,
+    #fff 135deg 180deg,
+    var(--safari-green) 180deg 225deg,
+    var(--safari-sky) 225deg 270deg,
+    var(--safari-sun) 270deg 315deg,
+    var(--safari-pink) 315deg 360deg
+  ) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell .fortune-wheel-pointer {
+  border-color: var(--safari-sun-border) !important;
+  background: var(--safari-sun) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell .fortune-wheel-label {
+  border: 1px solid var(--safari-green) !important;
+  border-radius: 12px !important;
+  padding: 2px 5px !important;
+  background: var(--safari-cream) !important;
+  color: var(--safari-forest) !important;
+  text-shadow: none !important;
+  white-space: nowrap;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-utility-trigger {
+  border: 1.5px solid var(--safari-green) !important;
+  border-radius: 50% !important;
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  html,
+  body,
+  #root {
+    height: 100%;
+    min-height: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  #root {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-main-header {
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+    position: fixed !important;
+    z-index: 9999 !important;
+    right: 0 !important;
+    bottom: calc(0px - env(safe-area-inset-bottom, 0px)) !important;
+    left: 0 !important;
+    display: grid !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    min-height: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid rgb(43 74 18 / 0.2) !important;
+    border-radius: 24px 24px 0 0 !important;
+    padding: 8px 8px env(safe-area-inset-bottom, 0px) !important;
+    background: var(--safari-green) !important;
+    box-shadow: 0 -4px 18px rgb(43 74 18 / 0.18) !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 52px !important;
+    height: 100% !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 18px !important;
+    padding: 4px 2px !important;
+    background: transparent !important;
+    color: var(--safari-accent-foreground) !important;
+    box-shadow: none !important;
+    font-size: clamp(10px, 2.7vw, 12px) !important;
+    line-height: 1.05 !important;
+    white-space: normal !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"] {
+    background: #fff !important;
+    color: var(--safari-forest) !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button > svg {
+    width: 20px !important;
+    height: 20px !important;
+    flex: 0 0 20px;
+    color: currentColor !important;
+    stroke: currentColor !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button > span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > .arcade-global-invite-button {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 52px !important;
+    align-self: stretch !important;
+    justify-self: stretch !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 18px !important;
+    background: transparent !important;
+    color: var(--safari-accent-foreground) !important;
+    box-shadow: none !important;
+    font-size: clamp(10px, 2.7vw, 12px) !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > .arcade-global-invite-button[aria-current="page"] {
+    background: #fff !important;
+    color: var(--safari-forest) !important;
+  }
+
+  body[data-appearance-theme] .desktop-page-content {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .desktop-content-shell {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home {
+    width: 100% !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-appearance-theme] *,
+  body[data-appearance-theme] *::before,
+  body[data-appearance-theme] *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-section-heading {
+  justify-content: space-between;
+  min-height: 56px;
+  margin: 22px clamp(14px, 2vw, 28px) 12px;
+  border: 1px solid var(--safari-green) !important;
+  border-radius: 18px;
+  padding: 12px 18px;
+  background: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-section-title {
+  color: #fff !important;
+  font-size: clamp(20px, 2.4vw, 28px) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-count {
+  color: #ffd84a !important;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  padding: 0 clamp(12px, 2vw, 28px) 24px;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  aspect-ratio: 4 / 5;
+  border: 1.5px solid rgb(255 216 74 / 0.55) !important;
+  border-radius: 22px !important;
+  background: #244b34 !important;
+  color: #fff !important;
+  box-shadow: 0 5px 0 rgb(43 74 18 / 0.2) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile::after {
+  background: linear-gradient(180deg, rgb(15 35 23 / 0.04) 30%, rgb(15 35 23 / 0.9) 100%);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-tile-name {
+  right: 12px;
+  bottom: 34px;
+  left: 12px;
+  color: #fff !important;
+  font-size: clamp(13px, 1.2vw, 17px);
+  line-height: 1.15;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-tile-brand {
+  right: 12px;
+  bottom: 11px;
+  left: 12px;
+  color: #ffd84a !important;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 479px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 767px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (min-width: 700px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile {
+    width: 120px !important;
+    justify-self: center;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 rgb(43 74 18 / 0.2) !important;
+  }
+}
+
+body[data-appearance-theme="dark-gold"] {
+  color-scheme: dark;
+  --safari-cream: #101a14;
+  --safari-sky: #172936;
+  --safari-sky-light: #20382a;
+  --safari-green: #4a7b2f;
+  --safari-green-light: #203629;
+  --safari-green-soft: #2a4533;
+  --safari-green-mid: #507b3b;
+  --safari-accent-foreground: #fff;
+  --safari-forest: #f0f4e8;
+  --safari-muted: #b6c4ac;
+  --safari-pink-action: #e53a62;
+  --safari-pink-action-shadow: #8e1534;
+  --safari-sun: #ffd84a;
+  --safari-sun-border: #b98918;
+  --safari-card-border: 1.5px solid #3b5741;
+  --app-bg: #101a14;
+  --app-panel: #17251b;
+  --app-primary: var(--safari-green);
+  --app-secondary: var(--safari-sun);
+  --app-line: rgb(201 221 183 / 0.16);
+  --app-text: var(--safari-forest);
+  --app-muted: var(--safari-muted);
+  --appearance-bg: #101a14;
+  --appearance-surface: #17251b;
+  --appearance-surface-raised: #203329;
+  --appearance-border: #3b5741;
+  --appearance-text: var(--safari-forest);
+  --appearance-muted: var(--safari-muted);
+  --appearance-gold: #ffd84a;
+  --appearance-gold-bright: #ffe98a;
+  --appearance-on-gold: #26340f;
+  background: var(--safari-cream) !important;
+  color: var(--safari-forest) !important;
+}
+
+html:has(body[data-appearance-theme="dark-gold"]) {
+  background: #101a14 !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-safari-accent] {
+  --safari-green: #4a7b2f;
+  --safari-green-light: #203629;
+  --safari-green-soft: #2a4533;
+  --safari-green-mid: #507b3b;
+  --safari-accent-foreground: #fff;
+}
+
+body[data-appearance-theme="dark-gold"][data-safari-accent="red"] {
+  --safari-green: #b52e4b;
+  --safari-green-light: #3b2028;
+  --safari-green-soft: #4a2932;
+  --safari-green-mid: #813246;
+}
+
+body[data-appearance-theme="dark-gold"][data-safari-accent="sky"] {
+  --safari-green: #26748a;
+  --safari-green-light: #1c3440;
+  --safari-green-soft: #25414d;
+  --safari-green-mid: #347b8d;
+}
+
+body[data-appearance-theme="dark-gold"][data-safari-accent="black"] {
+  --safari-green: #566353;
+  --safari-green-light: #252e27;
+  --safari-green-soft: #303b32;
+  --safari-green-mid: #687665;
+}
+
+body[data-appearance-theme="dark-gold"] :is(
+  .desktop-app-shell,
+  .desktop-content-shell,
+  .desktop-page-content,
+  .desktop-page,
+  .cb-home,
+  .account-home-dashboard-page,
+  .wallet-account-page,
+  .bonus-page,
+  .invite-page,
+  .performance-page,
+  .login-screen,
+  .admin-dashboard,
+  .arcade-online-screen,
+  .arcade-lobby,
+  .mosswing-online,
+  .mosswing-lobby,
+  .memo-game,
+  .quiz-arena-online,
+  .word-search-game,
+  .standalone-game
+) {
+  background-color: var(--safari-cream) !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell {
+  background-image:
+    radial-gradient(ellipse at 82% 0%, rgb(255 216 74 / 0.06), transparent 42rem),
+    radial-gradient(ellipse at 12% 48%, rgb(107 157 76 / 0.06), transparent 34rem) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  .desktop-sidebar,
+  .desktop-main-header,
+  .desktop-sidebar-promo,
+  .desktop-search-box,
+  .arcade-global-nav,
+  .arcade-utility-menu,
+  .desktop-search-results,
+  .arcade-home-search-panel,
+  .arcade-home-search-results,
+  .cb-topbar,
+  .cb-tabs,
+  .account-reference-tabs,
+  .arcade-game-topbar,
+  .mosswing-topbar,
+  .word-search-header,
+  .standalone-game-toolbar
+) {
+  border-color: var(--appearance-border) !important;
+  background-color: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  .desktop-games-page > div > button,
+  .desktop-games-catalog .game-category-tile,
+  .performance-page > div,
+  .performance-panel,
+  .invite-panel,
+  .invite-row,
+  .bonus-page .fortune-wheel-section,
+  .wallet-account-section,
+  .account-reference-card,
+  .account-reference-settings,
+  .account-reference-settings-section,
+  .account-home-balance-panel,
+  .account-home-progress-panel,
+  .account-home-trophies-panel,
+  .account-home-trophy-card,
+  .arcade-lobby-card,
+  .game-controls-guide,
+  .mosswing-panel,
+  .memo-stats,
+  .memo-win,
+  .word-search-menu-card,
+  .word-search-scoreboard,
+  .quiz-arena-online-card,
+  .dictation-write,
+  .dictation-round-result,
+  .logo-quiz-card
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  .desktop-sidebar-link,
+  .desktop-sidebar-toggle,
+  .desktop-main-header button,
+  .arcade-global-nav > button,
+  .cb-tab,
+  .account-reference-tabs button,
+  .arcade-back-button,
+  .arcade-secondary-button,
+  .mosswing-back,
+  .mosswing-secondary,
+  .memo-close,
+  .quiz-arena-back,
+  .word-search-close,
+  .word-search-sound
+) {
+  color: var(--safari-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  .desktop-sidebar-link.is-active,
+  .arcade-global-nav > button[aria-current="page"],
+  .cb-tab.is-active,
+  .account-reference-tabs button[aria-current="page"]
+) {
+  border-color: var(--safari-green) !important;
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  input,
+  select,
+  textarea,
+  .auth-field input,
+  .arcade-field input,
+  .arcade-field select
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(input, select, textarea)::placeholder {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :where(
+  .desktop-page button:not(:disabled):not(.cb-tile):not(.arcade-primary-button):not(.fortune-wheel-spin),
+  .auth-mode-switch,
+  .auth-mode-switch button,
+  .appearance-theme-option
+) {
+  border-color: var(--appearance-border) !important;
+  background-color: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  .auth-mode-switch button.is-active,
+  .appearance-theme-option.is-selected .appearance-theme-selection,
+  .desktop-sidebar-promo button,
+  .arcade-global-invite-button,
+  .arcade-utility-trigger,
+  .cb-chips button[aria-pressed="true"],
+  .desktop-page button[class*="primary"],
+  .login-submit,
+  .arcade-primary-button,
+  .wallet-transfer-confirm,
+  .account-home-action-primary,
+  .fortune-wheel-spin
+) {
+  border-color: var(--safari-sun) !important;
+  background: var(--safari-sun) !important;
+  color: #26340f !important;
+}
+
+body[data-appearance-theme="dark-gold"] .arcade-global-nav > button[aria-current="page"] {
+  background: var(--safari-green-light) !important;
+  color: var(--safari-forest) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-inner {
+  border-color: var(--appearance-border) !important;
+  background:
+    radial-gradient(ellipse at 82% 18%, rgb(255 216 74 / 0.16) 0 5%, transparent 5.3%),
+    radial-gradient(ellipse at 74% 110%, #355833 0 32%, transparent 32.5%),
+    linear-gradient(180deg, #172936, #20382a 82%) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-copy > small,
+body[data-appearance-theme="dark-gold"] .cb-banner-copy h1,
+body[data-appearance-theme="dark-gold"] .cb-banner-copy h2,
+body[data-appearance-theme="dark-gold"] .cb-banner-art small {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-copy p,
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  .cb-section-title,
+  .cb-game-count,
+  .cb-empty,
+  .account-home-eyebrow,
+  .account-home-panel-label,
+  .account-home-bonus-line,
+  .account-home-total-label,
+  .account-home-trophy-note,
+  .bonus-page-header small,
+  .fortune-wheel-head small,
+  .wallet-account-greeting,
+  .performance-page span
+) {
+  color: var(--safari-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-copy button {
+  border: 1px solid var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-home .cb-section-heading {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-count {
+  color: var(--safari-sun) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-home .cb-chips button {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-home .cb-chips button[aria-pressed="true"] {
+  border-color: var(--safari-sun) !important;
+  background: var(--safari-sun) !important;
+  color: #26340f !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile {
+  border-color: rgb(255 216 74 / 0.45) !important;
+  background: #1a2a1e !important;
+  color: #fff !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-home .cb-tile-name {
+  color: #fff !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-home .cb-tile-brand {
+  color: var(--safari-sun) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .game-safety-note {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell button:focus-visible,
+body[data-appearance-theme="dark-gold"] .desktop-app-shell a:focus-visible {
+  outline-color: var(--safari-sun) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-bg) !important;
+  background-image: none !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference :is(
+  h1,
+  h2,
+  h3,
+  p,
+  small,
+  strong,
+  label,
+  .wallet-account-greeting,
+  .account-reference-section-heading,
+  .account-reference-settings-section
+) {
+  color: var(--appearance-text) !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference :is(
+  .wallet-account-greeting small,
+  .account-reference-card-description,
+  .account-reference-settings-section p,
+  .appearance-theme-option-description
+) {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference :is(
+  .account-reference-settings,
+  .account-reference-settings-section,
+  .appearance-theme-option
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .account-reference-tabs button {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .account-reference-tabs button[aria-current="page"] {
+  border-color: var(--safari-green) !important;
+  background: var(--safari-green) !important;
+  color: var(--safari-accent-foreground) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .wallet-account-toolbar-actions button {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-sidebar,
+  .desktop-main-header,
+  .desktop-sidebar-promo,
+  .desktop-search-box,
+  .arcade-utility-menu,
+  .desktop-search-results,
+  .arcade-home-search-panel
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-cloudbet-home .cb-logo-mark .chicago-monogram-art {
+  filter: brightness(0) invert(1) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-section-heading {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-section-title {
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-count {
+  color: var(--safari-sun) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(.cb-tab, .cb-chips button) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(
+  .cb-tab.is-active,
+  .cb-chips button[aria-pressed="true"]
+) {
+  border-color: var(--safari-green) !important;
+  background: var(--safari-green) !important;
+  color: var(--safari-accent-foreground) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home {
+  --galaxy-bg: #0b0618;
+  --galaxy-panel: #170d2e;
+  --galaxy-panel-raised: #21133f;
+  --galaxy-line: rgb(188 147 255 / 0.24);
+  --galaxy-violet: #b98aff;
+  --galaxy-pink: #ff76d8;
+  --galaxy-cyan: #7de8ff;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgb(91 53 168 / 0.2), transparent 34rem),
+    radial-gradient(ellipse at 88% 40%, rgb(56 45 136 / 0.16), transparent 38rem),
+    var(--galaxy-bg) !important;
+  color: #f5efff !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home :is(.desktop-content-shell, .desktop-page-content) {
+  background: transparent !important;
+  color: #f5efff !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home {
+  position: relative;
+  isolation: isolate;
+  max-width: 1180px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+  background-color: var(--galaxy-bg) !important;
+  background-image:
+    radial-gradient(1.5px 1.5px at 7% 9%, rgb(255 255 255 / 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 22% 24%, rgb(205 179 255 / 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 41% 12%, rgb(255 255 255 / 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 63% 31%, rgb(125 232 255 / 0.75) 50%, transparent 100%),
+    radial-gradient(1px 1px at 82% 17%, rgb(255 255 255 / 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 93% 48%, rgb(205 179 255 / 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 14% 68%, rgb(255 255 255 / 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 56% 78%, rgb(125 232 255 / 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 77% 91%, rgb(255 255 255 / 0.8) 50%, transparent 100%),
+    radial-gradient(ellipse at 50% 0%, rgb(65 41 125 / 0.34), transparent 55%) !important;
+  color: #f5efff !important;
+  font-family: 'Plus Jakarta Sans', Nunito, system-ui, sans-serif !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(.cb-topbar, .cb-tabs) {
+  border-color: var(--galaxy-line) !important;
+  background: rgb(11 6 24 / 0.9) !important;
+  color: #f5efff !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-logo {
+  color: #fff !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-logo-mark .chicago-monogram-art {
+  filter: brightness(0) invert(1) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(.cb-tab, .cb-icon-btn, .cb-signin, .cb-chips button) {
+  border: 1px solid var(--galaxy-line) !important;
+  background: var(--galaxy-panel) !important;
+  color: #e9ddff !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(.cb-tab.is-active, .cb-chips button[aria-pressed="true"]) {
+  border-color: var(--galaxy-violet) !important;
+  background: rgb(185 138 255 / 0.2) !important;
+  color: #fff !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-join {
+  border: 1px solid rgb(255 255 255 / 0.18) !important;
+  background: linear-gradient(110deg, #965bff, #d35fe9) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 18px rgb(143 89 255 / 0.3) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-inner {
+  min-height: 190px;
+  border: 1px solid var(--galaxy-line) !important;
+  border-radius: 28px !important;
+  background:
+    radial-gradient(circle at 77% 40%, rgb(173 109 255 / 0.24), transparent 27%),
+    radial-gradient(ellipse at 100% 100%, rgb(56 42 129 / 0.6), transparent 55%),
+    linear-gradient(125deg, #160d2c 4%, #201044 56%, #11132f 100%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 42px rgb(4 2 17 / 0.28) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-safari-landscape,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-safari-mascot {
+  display: none !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-copy > small {
+  color: var(--galaxy-cyan) !important;
+  letter-spacing: 0.14em !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-copy h1 {
+  max-width: 15ch;
+  color: #fff !important;
+  font-family: 'Plus Jakarta Sans', Nunito, system-ui, sans-serif !important;
+  font-size: clamp(21px, 3vw, 30px) !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-copy p {
+  max-width: 38ch;
+  color: #d3c7ef !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-copy button {
+  border: 1px solid rgb(255 255 255 / 0.18) !important;
+  background: linear-gradient(110deg, #945bff, #c759e8) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 18px rgb(143 89 255 / 0.32) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-art {
+  position: relative;
+  min-height: 145px;
+  background: radial-gradient(circle, rgb(161 98 255 / 0.22), transparent 68%) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-art::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(90px, 13vw, 130px);
+  aspect-ratio: 1;
+  border: 1px solid rgb(225 208 255 / 0.52);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 34% 39%, rgb(101 213 155 / 0.9) 0 7%, transparent 8%),
+    radial-gradient(ellipse at 59% 24%, rgb(66 183 131 / 0.9) 0 8%, transparent 9%),
+    radial-gradient(ellipse at 66% 57%, rgb(73 192 137 / 0.86) 0 10%, transparent 11%),
+    radial-gradient(circle at 34% 28%, #9de7ff 0, #287fbd 34%, #164276 69%, #091d49 100%);
+  box-shadow: inset -14px -16px 26px rgb(4 11 38 / 0.62), 0 0 28px rgb(67 159 255 / 0.32);
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-art::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(125px, 20vw, 185px);
+  height: 42px;
+  border: 1.5px solid rgb(196 220 255 / 0.78);
+  border-radius: 50%;
+  content: '';
+  transform: translate(-50%, -50%) rotate(-22deg);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-section-heading {
+  min-height: 54px;
+  margin: 22px clamp(14px, 2.5vw, 30px) 12px;
+  border: 1px solid var(--galaxy-line) !important;
+  border-radius: 18px !important;
+  padding: 10px 16px;
+  background: rgb(23 13 46 / 0.88) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-section-title {
+  color: #fff !important;
+  font-family: 'Plus Jakarta Sans', Nunito, system-ui, sans-serif !important;
+  font-size: clamp(19px, 2.2vw, 25px) !important;
+  font-weight: 800 !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-count {
+  color: var(--galaxy-cyan) !important;
+  font-size: 13px;
+  font-weight: 800 !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-chips {
+  padding-inline: clamp(14px, 2.5vw, 30px);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-chips button {
+  min-height: 44px;
+  border-radius: 999px !important;
+  padding-inline: 16px;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: 8px clamp(14px, 2.5vw, 30px) 28px;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  aspect-ratio: 4 / 5;
+  border: 1px solid rgb(188 147 255 / 0.38) !important;
+  border-radius: 15px !important;
+  background: var(--galaxy-panel-raised) !important;
+  color: #fff !important;
+  box-shadow: 0 9px 22px rgb(3 1 16 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.08) !important;
+  transform-style: preserve-3d;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile:nth-child(4n + 1) {
+  transform: perspective(900px) rotateY(-7deg) rotateX(2deg);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile:nth-child(4n + 2) {
+  transform: perspective(900px) rotateY(6deg) rotateX(-2deg);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile:nth-child(4n + 3) {
+  transform: perspective(900px) rotateY(-4deg) rotateX(-1deg);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile:nth-child(4n + 4) {
+  transform: perspective(900px) rotateY(5deg) rotateX(2deg);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile::after {
+  background: linear-gradient(180deg, rgb(8 4 24 / 0.02) 28%, rgb(8 4 24 / 0.88) 100%) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-tile-name {
+  right: 8px;
+  bottom: 27px;
+  left: 8px;
+  color: #fff !important;
+  font-size: clamp(10px, 1vw, 13px);
+  line-height: 1.2;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.72);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-tile-brand {
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  color: #d8c2ff !important;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-empty {
+  border: 1px solid var(--galaxy-line);
+  border-radius: 18px;
+  background: var(--galaxy-panel);
+  color: #d3c7ef !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(.cb-tab svg, .cb-category svg) {
+  color: #e9ddff !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home :is(button, a):focus-visible {
+  outline: 3px solid var(--galaxy-cyan) !important;
+  outline-offset: 3px;
+}
+
+@media (min-width: 390px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 700px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows {
+    grid-template-columns: repeat(5, minmax(0, 140px));
+    justify-content: center;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1050px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows {
+    grid-template-columns: repeat(5, minmax(0, 132px));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 479px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-inner {
+    min-height: 165px;
+    padding: 14px;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-banner-art {
+    min-height: 112px;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows {
+    gap: 10px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile:hover {
+    border-color: var(--galaxy-violet) !important;
+    box-shadow: 0 0 0 1px rgb(185 138 255 / 0.18), 0 12px 26px rgb(120 71 215 / 0.28) !important;
+    transform: perspective(900px) translateY(-3px) rotateX(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-game-rows .cb-tile {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-stage {
+  position: relative;
+  isolation: isolate;
+  height: clamp(430px, 65dvh, 700px);
+  margin: 8px clamp(10px, 1.8vw, 22px) 0;
+  overflow: hidden;
+  border: 1px solid rgb(158 172 255 / 0.22);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgb(33 39 92 / 0.42), transparent 56%),
+    radial-gradient(ellipse at 14% 12%, rgb(105 69 190 / 0.18), transparent 38%),
+    #070916;
+  box-shadow: inset 0 0 44px rgb(3 5 20 / 0.62), 0 16px 38px rgb(4 4 18 / 0.34);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-canvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  outline: none;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-canvas:focus-visible {
+  outline: 3px solid #7de8ff;
+  outline-offset: -4px;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-hud {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 16px;
+  left: 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-title {
+  max-width: 260px;
+  border: 1px solid rgb(179 154 255 / 0.2);
+  border-radius: 14px;
+  padding: 9px 12px;
+  background: rgb(8 10 26 / 0.64);
+  backdrop-filter: blur(8px);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-title small {
+  color: #a7c7ff;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-title h1 {
+  margin: 3px 0 0;
+  color: #fff !important;
+  font-family: 'Plus Jakarta Sans', Nunito, system-ui, sans-serif !important;
+  font-size: clamp(14px, 2vw, 18px) !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-games-button,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-shortcuts button {
+  min-height: 42px;
+  border: 1px solid rgb(171 155 255 / 0.34) !important;
+  border-radius: 13px !important;
+  padding: 0 12px;
+  background: rgb(13 17 42 / 0.76) !important;
+  color: #f2efff !important;
+  box-shadow: 0 5px 16px rgb(4 5 20 / 0.24) !important;
+  font-family: 'Plus Jakarta Sans', Nunito, system-ui, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-games-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-shortcuts {
+  position: absolute;
+  z-index: 2;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  gap: 7px;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-hint {
+  position: absolute;
+  z-index: 2;
+  bottom: 15px;
+  left: 16px;
+  margin: 0;
+  border: 1px solid rgb(171 155 255 / 0.18);
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: rgb(8 10 26 / 0.68);
+  color: #c9c4df !important;
+  font-size: 9px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-loading,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-error {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(7 9 22 / 0.82);
+  color: #e8e4ff !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 479px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-stage {
+    height: clamp(420px, 60dvh, 570px);
+    border-radius: 18px;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-hud {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    gap: 6px;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-title {
+    max-width: 190px;
+    padding: 7px 9px;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-title small {
+    font-size: 7px;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-games-button {
+    min-height: 40px;
+    padding-inline: 9px;
+    font-size: 10px !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-shortcuts {
+    right: 10px;
+    bottom: 10px;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-shortcuts button {
+    min-height: 38px;
+    padding-inline: 9px;
+    font-size: 10px !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-hint {
+    bottom: 11px;
+    left: 10px;
+    max-width: 45%;
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 359px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-title {
+    max-width: calc(100% - 100px);
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-title small {
+    letter-spacing: 0.06em;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-games-button {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-space-hint {
+    max-width: 42%;
+  }
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home > .desktop-content-shell {
+  display: flex;
+  height: 100dvh;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .desktop-page-content {
+  display: flex !important;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 0 0 calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home {
+  display: flex !important;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding-bottom: 0 !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home > :is(.cb-topbar, .cb-tabs) {
+  flex: 0 0 auto;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-stage {
+  min-height: 0;
+  height: auto;
+  flex: 1 1 auto;
+  margin-bottom: 8px;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-stations {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-station {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  min-width: 44px;
+  max-width: 60px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  transform: translate(-50%, -50%);
+  border: 1px solid;
+  border-radius: 13px;
+  background: rgb(8 10 26 / 88%);
+  color: #fff !important;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 160ms ease, background-color 160ms ease;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-station:hover {
+  background: rgb(17 21 44 / 96%);
+  box-shadow: 0 0 20px rgb(143 197 255 / 54%) !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-station:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-station img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-station-title {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  color: #fff !important;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.15;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-wheel {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 8%, transparent 9%),
+    conic-gradient(#7b54dc 0deg 45deg, #f05a9d 45deg 90deg, #36b8d5 90deg 135deg, #f1b84b 135deg 180deg, #4b72d8 180deg 225deg, #42bd93 225deg 270deg, #db5a68 270deg 315deg, #8e67ed 315deg);
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-station[data-artwork-missing='true'] img {
+  display: none;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-station[data-artwork-missing='true']::before {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+  content: '!';
+  font-size: 20px;
+  font-weight: 800;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-stations.is-fallback {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  align-content: center;
+  gap: 8px;
+  overflow: auto;
+  padding: 60px 12px 12px;
+  pointer-events: auto;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-stations.is-fallback .cb-galaxy-station {
+  position: relative;
+  top: auto !important;
+  left: auto !important;
+  width: auto !important;
+  min-width: 0;
+  max-width: none;
+  transform: none !important;
+  visibility: visible !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-galaxy-error {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home .cb-galaxy-station {
+    transition: none;
+  }
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  margin-inline: 0 !important;
+}
+
+@media (min-width: 768px) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .arcade-global-nav {
+    width: auto !important;
+    max-width: none !important;
+    right: max(0px, env(safe-area-inset-right, 0px)) !important;
+    left: max(0px, env(safe-area-inset-left, 0px)) !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+    right: auto !important;
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+    left: 50% !important;
+    display: grid !important;
+    width: min(480px, max(280px, 72vw)) !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    border: 1px solid rgb(255 255 255 / 0.14) !important;
+    border-radius: 999px !important;
+    padding: 0 10px !important;
+    background: #000 !important;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.55) !important;
+    backdrop-filter: none !important;
+    transform: translateX(-50%) !important;
+    transition: none !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+    position: relative !important;
+    display: grid !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    place-items: center !important;
+    justify-self: center !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #fff !important;
+    font-size: 0 !important;
+    transition: none !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button > svg {
+    width: 21px !important;
+    height: 21px !important;
+    color: currentColor !important;
+    stroke: currentColor !important;
+    transition: none !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button > span {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"]:not(.arcade-global-invite-button) {
+    background: transparent !important;
+    color: #8cff00 !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"]:not(.arcade-global-invite-button) > svg {
+    color: #8cff00 !important;
+    stroke: #8cff00 !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"]:not(.arcade-global-invite-button)::after {
+    position: absolute;
+    bottom: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #8d72ff;
+    content: "";
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > .arcade-global-invite-button {
+    z-index: 1 !important;
+    width: 58px !important;
+    height: 58px !important;
+    min-height: 58px !important;
+    align-self: center !important;
+    justify-self: center !important;
+    margin: 0 !important;
+    border: 2px solid #8065ff !important;
+    border-radius: 50% !important;
+    background: #000 !important;
+    box-shadow: 0 0 0 3px #26232f, 0 0 20px rgb(128 101 255 / 0.65) !important;
+    color: #fff !important;
+    transform: translateY(-8px) !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > .arcade-global-invite-button[aria-current="page"] {
+    background: #000 !important;
+    color: #fff !important;
+  }
+
+  body[data-appearance-theme][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button:focus-visible {
+    outline: 2px solid #a692ff !important;
+    outline-offset: 3px !important;
+  }
+}
+
+body[data-theme] .desktop-app-shell,
+body[data-theme] .desktop-app-shell *,
+body[data-theme] .desktop-app-shell *::before,
+body[data-theme] .desktop-app-shell *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page :is(
+  .wallet-account-routing-details,
+  .wallet-account-toolbar button,
+  .wallet-account-game-tile,
+  .wallet-account-assets .wallet-account-asset-row
+) {
+  background-color: #071d0b !important;
+  background-image: none !important;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.24) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .wallet-account-page .wallet-account-routing-details {
+  background-color: #172609 !important;
+  box-shadow: none !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .arcade-global-nav {
+  border-color: rgb(255 255 255 / 0.14) !important;
+  background: #000 !important;
+  background-image: none !important;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.55) !important;
+}
+
+body[data-theme] .desktop-app-shell.is-wallet-account .arcade-global-nav > button {
+  color: #fff !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home-stage-status,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home-frame-controls button {
+  background: #15141a !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home-stage-status {
+  box-shadow: 0 2cqw 6cqw #0004 !important;
+}
+
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home-frame-controls button {
+  box-shadow: none !important;
+}

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2a22">
+<link rel="stylesheet" href="/ios-viewport.css">
+<script defer src="/ios-viewport.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<title>Clique Couleur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout : écran unique ; tableau des joueurs (toi / IA) en haut, plaque noire 4x4 partagée, la main de l'IA glisse au-dessus */
+:root{
+  --bg:#000; --tile:#0c0c0e; --line:#1c1c21; --fg:#eceef0; --muted:#76767f;
+  --ai:#9b6bff; --green:#2fe06a; --red:#f0304a;
+  --display:"Chakra Petch",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--display);display:flex;justify-content:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+.app{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:1.05rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lvl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.lvl b{color:var(--fg)}
+.players{display:flex;flex-direction:column;gap:6px}
+.pl{display:flex;align-items:center;gap:10px;background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.pl .name{font-weight:700;letter-spacing:.1em;font-size:.8rem;width:28px}
+.pl.ai .name{color:var(--ai)}
+.hearts{display:flex;gap:4px;flex:1}
+.hearts svg{width:22px;height:22px;transition:transform .2s}
+.hearts path{fill:var(--red)}
+.pl.ai .hearts path{fill:var(--ai)}
+.hearts .lost path,.pl.ai .hearts .lost path{fill:var(--line)}
+.hearts .lost{transform:scale(.85)}
+.hearts .pop{animation:hp .35s}
+@keyframes hp{40%{transform:scale(1.45)}100%{transform:scale(.85)}}
+.pts{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);font-size:.8rem;white-space:nowrap}
+.pts b{color:var(--fg);font-size:1.15rem}
+.board{position:relative;aspect-ratio:1;max-width:100%;border-radius:10px;outline:2px solid transparent;outline-offset:4px;transition:outline-color .15s}
+.board.flash{outline-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;height:100%}
+.cell{position:relative;border:0;padding:0;border-radius:8px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;touch-action:manipulation;display:grid;place-items:center;transition:background-color .12s,transform .1s}
+.cell:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cell::after{content:"";width:26%;aspect-ratio:1;border-radius:50%;background:#fff;opacity:0}
+.cell svg{position:absolute;width:34%;height:34%;opacity:0}
+.cell svg line{stroke:#fff;stroke-width:16;stroke-linecap:round}
+.cell.g{background:var(--green);box-shadow:none;animation:in .12s ease-out}
+.cell.g::after{opacity:1}
+.cell.r{background:var(--red);box-shadow:none;animation:in .12s ease-out}
+.cell.r svg{opacity:1}
+.cell.gh{background:#0f3a20;box-shadow:none;transform:scale(.93)}
+.cell.gh::after{opacity:.35}
+.cell.ah{background:#24164a;box-shadow:inset 0 0 0 2px var(--ai);transform:scale(.93)}
+.cell.ah::after{opacity:.5;background:var(--ai)}
+.cell.rh{background:#3a0f17;box-shadow:none;transform:scale(.93)}
+.cell.rh svg{opacity:.4}
+@keyframes in{from{transform:scale(.6)}to{transform:scale(1)}}
+.hand{position:absolute;left:0;top:0;width:46px;height:46px;pointer-events:none;z-index:3;transition:transform .25s cubic-bezier(.3,.7,.3,1);filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.hand svg{width:100%;height:100%;transform-origin:42% 10%;transition:transform .09s}
+.hand.press svg{transform:scale(.8)}
+.hand path{fill:var(--ai);stroke:#fff;stroke-width:1.3;stroke-linejoin:round}
+.hand span{position:absolute;left:30px;top:30px;background:var(--ai);color:#fff;font:700 .62rem var(--mono);padding:1px 4px;border-radius:3px}
+.overlay{position:absolute;inset:0;z-index:5;background:var(--bg);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:12px;box-sizing:border-box}
+#overlay[hidden]{display:none}
+.count{font:700 6rem/1 var(--display);color:var(--fg)}
+.overlay h2{margin:0;font-size:2.2rem;text-transform:uppercase;letter-spacing:.04em}
+.overlay p{margin:0;color:var(--muted);max-width:32ch;line-height:1.5}
+.overlay p strong{color:var(--fg)}
+.modes{display:flex;flex-direction:column;gap:10px;width:100%;max-width:260px}
+.btn{font:700 .95rem var(--display);text-transform:uppercase;letter-spacing:.1em;background:var(--green);color:#04170b;border:0;padding:13px 20px;border-radius:6px;cursor:pointer}
+.btn.ai{background:var(--ai);color:#fff}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;background:transparent;color:var(--muted);border:0;padding:8px 4px;font:600 .75rem var(--display);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ai);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.score{background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:14px 26px;display:flex;flex-direction:column;gap:3px}
+.score b{font-size:1.9rem}
+.score span{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.small{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+footer{color:var(--muted);font-size:.74rem;font-family:var(--mono);text-align:center}
+@media (prefers-reduced-motion:reduce){.cell{transition:none;animation:none!important}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>Clique Couleur</h1><div class="lvl">Niveau <b id="lvl">1</b></div></div>
+  <div class="players">
+    <div class="pl"><div class="name">TOI</div><div class="hearts" id="heartsP"></div><div class="pts"><b id="ptsP">0</b> pts</div></div>
+    <div class="pl ai" id="rowAI" hidden><div class="name">IA</div><div class="hearts" id="heartsA"></div><div class="pts"><b id="ptsA">0</b> pts</div></div>
+  </div>
+
+  <div class="board" id="board">
+    <div class="grid" id="grid"></div>
+    <div class="hand" id="hand" hidden><svg viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5v-.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.7 6-6 6h-1.2c-1.7 0-3.3-.8-4.3-2.2L4.4 15a1.4 1.4 0 0 1 2.2-1.8L9 15z"/></svg><span>IA</span></div>
+    <div class="overlay" id="overlay"></div>
+  </div>
+  <footer>Vert +1 point · Rouge −1 cœur · 0 cœur = mort</footer>
+</div>
+
+<script>
+const N=16, LIVES=5;
+const $=id=>document.getElementById(id);
+const grid=$('grid'), board=$('board'), overlay=$('overlay'), hand=$('hand');
+const X='<svg viewBox="0 0 100 100"><line x1="15" y1="15" x2="85" y2="85"/><line x1="85" y1="15" x2="15" y2="85"/></svg>';
+const HEART='<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/>';
+const AI_LEVELS={
+  facile:{react:[520,780],move:420,err:.2},
+  normal:{react:[330,520],move:300,err:.1},
+  difficile:{react:[180,320],move:210,err:.04}
+};
+let cells=[],st=[],expire=[],playing=false,t0=0,nextSpawn=0,raf=0,mode='solo',aiLevel='normal';
+let P,A,ai,best=0;
+try{best=+localStorage.getItem('cc-best3')||0}catch(e){}
+try{aiLevel=localStorage.getItem('cc-ailvl')||'normal'}catch(e){}
+if(!AI_LEVELS[aiLevel])aiLevel='normal';
+
+for(let i=0;i<N;i++){
+  const b=document.createElement('button');
+  b.className='cell';b.innerHTML=X;b.setAttribute('aria-label','Case '+(i+1));
+  b.addEventListener('pointerdown',e=>{e.preventDefault();tap(i,P)});
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(i,P)}});
+  grid.appendChild(b);cells.push(b);
+}
+function set(i,s,until){st[i]=s;expire[i]=until||0;cells[i].className='cell'+(s?' '+s:'')}
+function clearAll(){for(let i=0;i<N;i++)set(i,'')}
+function newPlayer(isAI){return{ai:isAI,lives:LIVES,pts:0,hits:0,reds:0}}
+
+function renderHearts(p,pop){
+  $(p.ai?'heartsA':'heartsP').innerHTML=Array.from({length:LIVES},(_,i)=>
+    `<svg viewBox="0 0 24 24" class="${i>=p.lives?'lost':''} ${i===pop?'pop':''}">${HEART}</svg>`).join('');
+  $(p.ai?'ptsA':'ptsP').textContent=p.pts;
+}
+
+/* ---------- apparition des cases : pas de chrono, ça accélère et le rouge augmente ---------- */
+function spawn(now,el){
+  const free=[...Array(N).keys()].filter(i=>!st[i]);
+  const r=Math.random(), k=Math.min(free.length, el>40&&r<.2?3 : r<.55?2:1);
+  const redP=Math.min(.68,.5+el*.004);
+  const life=Math.max(480,1300-el*12);
+  for(let n=0;n<k;n++){
+    const j=Math.floor(Math.random()*free.length),i=free.splice(j,1)[0];
+    set(i,Math.random()<redP?'r':'g',now+life+Math.random()*250);
+  }
+  nextSpawn=now+Math.max(240,700-el*8)+Math.random()*220;
+}
+
+function tick(now){
+  if(!playing)return;
+  const el=(now-t0)/1000;
+  $('lvl').textContent=1+Math.floor(el/10);
+  for(let i=0;i<N;i++) if(expire[i]&&now>=expire[i]) set(i,'');
+  if(now>=nextSpawn) spawn(now,el);
+  if(mode==='ai') aiThink(now);
+  if(playing) raf=requestAnimationFrame(tick);
+}
+
+function tap(i,p){
+  if(!playing)return;
+  const now=performance.now();
+  if(st[i]==='g'){p.hits++;p.pts++;set(i,p.ai?'ah':'gh',now+240);renderHearts(p)}
+  else if(st[i]==='r'){
+    p.reds++;p.lives--;set(i,'rh',now+260);renderHearts(p,p.lives);
+    if(!p.ai){board.classList.add('flash');setTimeout(()=>board.classList.remove('flash'),220)}
+    if(p.lives<=0) end(p);
+  }
+}
+
+/* ---------- l'IA : elle repère une case, la main glisse, puis appuie ---------- */
+function cellCenter(i){const c=cells[i];return{x:c.offsetLeft+c.offsetWidth/2,y:c.offsetTop+c.offsetHeight/2}}
+function moveHand(x,y,ms){
+  hand.style.transitionDuration=ms+'ms';
+  hand.style.transform=`translate(${x-19}px,${y-5}px)`; // le bout du doigt sur le point visé
+}
+function aiThink(now){
+  const L=AI_LEVELS[aiLevel];
+  if(ai.phase==='idle'){
+    const greens=[],reds=[];
+    st.forEach((s,i)=>{if(s==='g')greens.push(i);else if(s==='r')reds.push(i)});
+    if(!greens.length&&!reds.length)return;
+    let target;
+    if(reds.length&&(Math.random()<L.err||!greens.length&&Math.random()<L.err*2)) target=reds[Math.floor(Math.random()*reds.length)];
+    else if(greens.length) target=greens[Math.floor(Math.random()*greens.length)];
+    else return;
+    ai.target=target;ai.wantRed=st[target]==='r';
+    ai.phase='react';ai.at=now+L.react[0]+Math.random()*(L.react[1]-L.react[0]);
+  }else if(ai.phase==='react'&&now>=ai.at){
+    if(!st[ai.target]||st[ai.target]==='gh'||st[ai.target]==='rh'||st[ai.target]==='ah'){ai.phase='idle';return}
+    const c=cellCenter(ai.target),d=Math.hypot(c.x-ai.x,c.y-ai.y);
+    const ms=Math.round(L.move*(.5+d/board.offsetWidth));
+    moveHand(c.x,c.y,ms);ai.x=c.x;ai.y=c.y;
+    ai.phase='move';ai.at=now+ms;
+  }else if(ai.phase==='move'&&now>=ai.at){
+    hand.classList.add('press');setTimeout(()=>hand.classList.remove('press'),110);
+    const s=st[ai.target];
+    if(s==='g'||(s==='r'&&ai.wantRed)) tap(ai.target,A);
+    ai.phase='rest';ai.at=now+90;
+  }else if(ai.phase==='rest'&&now>=ai.at){ai.phase='idle'}
+}
+
+/* ---------- écrans ---------- */
+function menu(){
+  overlay.innerHTML=`<h2>Prêt ?</h2>
+    <p>Touche les cases <strong>vertes</strong>. Évite les <strong>rouges</strong> : chacune te coûte un cœur. Plus de cœur, tu es mort.</p>
+    <div class="modes">
+      <button class="btn" id="bSolo">Jouer seul</button>
+      <button class="btn ai" id="bAI">Jouer contre l'IA</button>
+      <div class="seg" role="group" aria-label="Niveau de l'IA">
+        ${Object.keys(AI_LEVELS).map(k=>`<button data-l="${k}" aria-pressed="${k===aiLevel}">${k}</button>`).join('')}
+      </div>
+    </div>
+    <div class="small">Record solo : ${best} pts</div>`;
+  overlay.hidden=false;
+  $('bSolo').onclick=()=>start('solo');
+  $('bAI').onclick=()=>start('ai');
+  overlay.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+    aiLevel=b.dataset.l;try{localStorage.setItem('cc-ailvl',aiLevel)}catch(e){}
+    overlay.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  });
+}
+function start(m){
+  mode=m;P=newPlayer(false);A=newPlayer(true);
+  $('rowAI').hidden=m!=='ai';renderHearts(P);renderHearts(A);$('lvl').textContent=1;
+  clearAll();
+  hand.hidden=m!=='ai';
+  ai={phase:'idle',x:board.offsetWidth/2,y:board.offsetHeight+10,target:-1,at:0};
+  moveHand(ai.x,ai.y,0);
+  countdown(3);
+}
+function countdown(n){
+  overlay.hidden=false;overlay.innerHTML=`<div class="count">${n}</div>`;
+  setTimeout(n>1?()=>countdown(n-1):go,700);
+}
+function go(){overlay.hidden=true;playing=true;t0=performance.now();nextSpawn=t0+150;raf=requestAnimationFrame(tick)}
+
+function end(loser){
+  playing=false;cancelAnimationFrame(raf);clearAll();
+  let title,color,extra='';
+  if(mode==='solo'){
+    title='Mort';color='var(--red)';
+    if(P.pts>best){best=P.pts;try{localStorage.setItem('cc-best3',best)}catch(e){}extra='<p><strong>Nouveau record !</strong></p>'}
+    else extra=`<p>Record : ${best} pts</p>`;
+  }else if(loser.ai){title='Tu gagnes';color='var(--green)'}
+  else{title="L'IA gagne";color='var(--ai)'}
+  const card=(n,p)=>`<div class="score"><span>${n}</span><b>${p.pts} pt${p.pts>1?'s':''}</b><span>${p.hits} verts · ${p.reds} rouge${p.reds>1?'s':''}</span></div>`;
+  overlay.innerHTML=`<h2 style="color:${color}">${title}</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${card('Toi',P)}${mode==='ai'?card('IA · '+aiLevel,A):''}</div>
+    ${extra}
+    <div class="modes"><button class="btn ${mode==='ai'?'ai':''}" id="again">Rejouer</button><button class="btn ghost" id="toMenu">Menu</button></div>`;
+  overlay.hidden=false;
+  $('again').onclick=()=>start(mode);
+  $('toMenu').onclick=menu;
+}
+
+P=newPlayer(false);A=newPlayer(true);renderHearts(P);renderHearts(A);clearAll();menu();
+</script>
+</body>
+</html>

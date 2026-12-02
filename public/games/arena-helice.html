@@ -3,6 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2a22">
+<link rel="stylesheet" href="/ios-viewport.css">
+<script defer src="/ios-viewport.js"></script>
+
+
+
+
+
+
+
+
+
+
+
 <title>Arène Hélice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -155,6 +171,8 @@ html.touch #touch { display: flex; }
   #banner.pop span { animation: none; }
 }
 </style>
+</head>
+<body>
 
 <canvas id="gl" role="img" aria-label="Arène circulaire en 3D avec une hélice au centre"></canvas>
 
@@ -807,7 +825,7 @@ html.touch #touch { display: flex; }
         var r = Math.hypot(p.x, p.z);
         if (r < HUB_R + PR * .8 && p.y < HUB_H - .05) { kill(p, 'hub'); return; }
         var lx = p.x * c - p.z * s, sy = -(p.x * s + p.z * c);
-        
+
         if (p.y < BLADE_H - .08 && lx > 0 && bladeHit(lx, sy)) {
           kill(p, 'blade', p.x * c - p.z * s, -s, -c);
         }

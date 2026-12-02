@@ -17,6 +17,22 @@ test('scores two supplied game runs and picks the higher score after both finish
   assert.equal(state.winner, 1)
 })
 
+test('Kiko Quest finishes the room as soon as the first player reaches the flag', () => {
+  const state = createSuppliedRunMatch('kiko-quest', 1000)
+  const result = updateSuppliedRunMatch(state, 1, {
+    progress: 100,
+    score: 420,
+    finished: true,
+    position: { x: 420, y: 12, z: 1, done: true },
+  }, 1400)
+
+  assert.equal(result.ok, true)
+  assert.equal(state.status, 'finished')
+  assert.equal(state.winner, 1)
+  assert.equal(state.completed[1], true)
+  assert.equal(state.completed[0], false)
+})
+
 test('rejects invalid or regressing progress and caps client-reported scores', () => {
   const state = createSuppliedRunMatch('lave-montante', 1000)
   assert.equal(updateSuppliedRunMatch(state, 0, { progress: 70, score: 10, finished: false }, 1400).ok, true)

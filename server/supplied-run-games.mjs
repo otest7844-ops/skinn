@@ -1,6 +1,8 @@
 const CUBE_GAME_ID = 'cube-2x2-chrono'
-const RUN_GAME_IDS = new Set(['piaf-plume', 'lave-montante', 'mirror-run', CUBE_GAME_ID])
-const PUBLIC_RUN_GAME_IDS = new Set(['lave-montante', 'mirror-run', CUBE_GAME_ID])
+const KIKO_GAME_ID = 'kiko-quest'
+const RUN_GAME_IDS = new Set(['piaf-plume', 'lave-montante', 'mirror-run', CUBE_GAME_ID, 'dino-duel', KIKO_GAME_ID])
+const PUBLIC_RUN_GAME_IDS = new Set(['lave-montante', 'mirror-run', CUBE_GAME_ID, 'dino-duel', KIKO_GAME_ID])
+const PUBLIC_FREE_GAME_IDS = new Set([...PUBLIC_RUN_GAME_IDS, 'snake-ia'])
 const RUN_LIMIT_MS = 180_000
 const MAX_SCORE = 1_000_000
 
@@ -10,6 +12,10 @@ export function isSuppliedRunGame(game) {
 
 export function isPublicSuppliedRunGame(game) {
   return PUBLIC_RUN_GAME_IDS.has(game)
+}
+
+export function isPublicFreeGame(game) {
+  return PUBLIC_FREE_GAME_IDS.has(game)
 }
 
 export function createSuppliedRunMatch(game, now = Date.now()) {
@@ -91,7 +97,11 @@ export function updateSuppliedRunMatch(state, slot, input, now = Date.now()) {
     state.solved[slot] = position.solved
     if (input.finished) state.completedAt[slot] = now
   }
-  if (state.completed.every(Boolean)) {
+  if (state.game === KIKO_GAME_ID && input.finished) {
+    state.status = 'finished'
+    state.winner = slot
+    state.completedAt[slot] = now
+  } else if (state.completed.every(Boolean)) {
     state.status = 'finished'
     state.winner = isCubeGame
       ? getCubeWinner(state)

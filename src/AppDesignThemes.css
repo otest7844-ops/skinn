@@ -1,0 +1,299 @@
+:root {
+  --app-bg: #0d0a1f;
+  --app-panel: #1a1530;
+  --app-primary: #c6ff3d;
+  --app-secondary: #7c4dff;
+  --app-line: rgba(198,255,61,.18);
+  --app-text: #f1eeff;
+  --app-muted: #9a94b8;
+}
+
+body:is([data-theme="theme-neon"],[data-theme="theme-casino"],[data-theme="theme-cyber"],[data-theme="theme-ocean"],[data-theme="theme-sunset"],[data-theme="theme-aurora"],[data-theme="theme-poker"],[data-theme="theme-pop"],[data-theme="theme-gold"],[data-theme="theme-jade"],[data-theme="theme-galaxy"],[data-theme="theme-pixel"],[data-theme="theme-glacier"],[data-theme="theme-lava"],[data-theme="theme-emerald"]) {
+  --app-text: #f4f4f5;
+  --app-muted: #aaa6bd;
+}
+
+body[data-theme="theme-neon"] { --app-bg:#0d0a1f;--app-panel:#1a1530;--app-primary:#c6ff3d;--app-secondary:#7c4dff;--app-line:rgba(198,255,61,.18); }
+body[data-theme="theme-casino"] { --app-bg:#0b0813;--app-panel:#15101f;--app-primary:#d8f23a;--app-secondary:#7b4dff;--app-line:rgba(255,255,255,.08);--app-text:#f5f3ff;--app-muted:#9d95b8; }
+body[data-theme="theme-cyber"] { --app-bg:#12061c;--app-panel:#1e0c2e;--app-primary:#ff3df2;--app-secondary:#00e5ff;--app-line:rgba(255,61,242,.2); }
+body[data-theme="theme-ocean"] { --app-bg:#04131f;--app-panel:#0a2236;--app-primary:#29d3ff;--app-secondary:#7affc1;--app-line:rgba(41,211,255,.2); }
+body[data-theme="theme-sunset"] { --app-bg:#1c0a14;--app-panel:#2c1220;--app-primary:#ff7a3d;--app-secondary:#ffd23d;--app-line:rgba(255,122,61,.22); }
+body[data-theme="theme-aurora"] { --app-bg:#0a0f24;--app-panel:#151b3a;--app-primary:#9b8cff;--app-secondary:#5ef2c4;--app-line:rgba(155,140,255,.22); }
+body[data-theme="theme-poker"] { --app-bg:#1a0507;--app-panel:#2a0b0f;--app-primary:#ff3b4e;--app-secondary:#ffd9a0;--app-line:rgba(255,59,78,.2); }
+body[data-theme="theme-pop"] { --app-bg:#1d1033;--app-panel:#2b1a4a;--app-primary:#ff8ad8;--app-secondary:#ffe66d;--app-line:rgba(255,138,216,.22); }
+body[data-theme="theme-gold"] { --app-bg:#0c0a06;--app-panel:#1c170c;--app-primary:#ffcf4a;--app-secondary:#a86b00;--app-line:rgba(255,207,74,.22); }
+body[data-theme="theme-jade"] { --app-bg:#031a14;--app-panel:#07281f;--app-primary:#2dff9a;--app-secondary:#00b37a;--app-line:rgba(45,255,154,.22); }
+body[data-theme="theme-galaxy"] { --app-bg:#0b0618;--app-panel:#170d2e;--app-primary:#b37bff;--app-secondary:#ff6bd6;--app-line:rgba(179,123,255,.22); }
+body[data-theme="theme-pixel"] { --app-bg:#101028;--app-panel:#1b1b45;--app-primary:#ffe14a;--app-secondary:#ff4a6e;--app-line:rgba(255,225,74,.22); }
+body[data-theme="theme-glacier"] { --app-bg:#07151c;--app-panel:#0e2a36;--app-primary:#8ff0ff;--app-secondary:#3a7bd5;--app-line:rgba(143,240,255,.22); }
+body[data-theme="theme-lava"] { --app-bg:#1a0600;--app-panel:#2b0e03;--app-primary:#ff5a1f;--app-secondary:#ffb703;--app-line:rgba(255,90,31,.22); }
+body[data-theme="theme-emerald"] { --app-bg:#04140c;--app-panel:#0a2a1a;--app-primary:#3dff8b;--app-secondary:#f5c542;--app-line:rgba(61,255,139,.22); }
+body[data-theme="theme-white"] { --app-bg:#f4f5f7;--app-panel:#ffffff;--app-primary:#1b2433;--app-secondary:#697586;--app-line:#d8dde5;--app-text:#1b2433;--app-muted:#6f7f96; }
+
+body:is([data-theme^="theme-"]) {
+  --app-bg: #000000 !important;
+  --app-panel: #000000 !important;
+  --app-primary: #DAFD4E !important;
+  --app-secondary: #DAFD4E !important;
+  --app-line: rgb(218 253 78 / 0.38) !important;
+  --app-text: #f5f5f5 !important;
+  --app-muted: #a1a1aa !important;
+}
+
+body:is([data-theme^="theme-"]) {
+  background: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell,
+body:is([data-theme^="theme-"]) .desktop-content-shell,
+body:is([data-theme^="theme-"]) .desktop-page,
+body:is([data-theme^="theme-"]) .desktop-page-content,
+body:is([data-theme^="theme-"]) .cb-home,
+body:is([data-theme^="theme-"]) .login-screen,
+body:is([data-theme^="theme-"]) .wallet-account-page,
+body:is([data-theme^="theme-"]) .bonus-page,
+body:is([data-theme^="theme-"]) .invite-page,
+body:is([data-theme^="theme-"]) .performance-page {
+  background: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+body:is([data-theme^="theme-"]) :is(.cb-home,.cb-banner,.cb-category,.cb-search,.cb-chips button,.cb-tile,.cb-tv-card,.desktop-page button,.login-card,.login-form,.account-settings,.account-profile,.account-balance-card,.account-wallet-card,.wallet-account-section,.invite-panel,.invite-row,.fortune-wheel-section,.fortune-wheel,.desktop-sidebar-promo) {
+  --app-local-border: var(--app-line);
+}
+
+body:is([data-theme^="theme-"]) :is(.cb-banner-inner,.cb-category,.cb-search,.cb-chips button,.cb-tile,.cb-tv-card,.login-card,.login-form,.account-settings,.account-profile,.account-balance-card,.account-wallet-card,.wallet-account-section,.invite-panel,.invite-row,.fortune-wheel-section,.fortune-wheel,.desktop-sidebar-promo) {
+  border-color: var(--app-line) !important;
+  background: var(--app-panel) !important;
+  color: var(--app-text) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.28) !important;
+}
+
+body:is([data-theme^="theme-"]) :is(.cb-join,.cb-chips button[aria-pressed="true"],.cb-category.is-active,.desktop-page button[class*="primary"],.login-submit,.arcade-primary-button,.wallet-account-actions button,.invite-submit) {
+  border-color: var(--app-primary) !important;
+  background: var(--app-primary) !important;
+  color: #111 !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--app-primary) 24%, transparent) !important;
+}
+
+body:is([data-theme^="theme-"]) :is(.cb-section-title,.cb-banner-copy h2,.cb-tv-title,.cb-lobby-title,.cb-tab.is-active) {
+  color: var(--app-primary) !important;
+}
+
+body:is([data-theme^="theme-"]) :is(.cb-tab,.cb-chips button,.cb-category,.cb-search-row,.cb-search input,.cb-search select) {
+  color: var(--app-text);
+}
+
+body:is([data-theme^="theme-"]) :is(input,select,textarea) {
+  border-color: var(--app-line) !important;
+  background: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+body:is([data-theme^="theme-"]) :is(.cb-tv-card,.cb-tile,.cb-category,.invite-row,.account-wallet-card) {
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+body:is([data-theme^="theme-"]) :is(.cb-tv-card,.cb-tile,.cb-category,.invite-row,.account-wallet-card):hover {
+  transform: translateY(-3px);
+  border-color: var(--app-primary) !important;
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--app-primary) 12%, transparent) !important;
+}
+
+.app-theme-picker {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 2.25rem);
+  justify-content: center;
+  gap: .35rem;
+  width: 100%;
+  border: 1px solid var(--app-line);
+  border-radius: 1rem;
+  background: var(--app-panel);
+  padding: .55rem;
+}
+
+.app-theme-picker button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--app-line) !important;
+  border-radius: 50% !important;
+  background: var(--app-bg) !important;
+  color: var(--app-text) !important;
+  font-size: .68rem;
+  font-weight: 900;
+  box-shadow: none !important;
+}
+
+.app-theme-picker button.is-active {
+  border-color: var(--app-primary) !important;
+  background: var(--app-primary) !important;
+  color: #111 !important;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--app-primary) 38%, transparent) !important;
+}
+
+/* 15 switchable app layouts */
+.cb-featured { min-height: 210px; }
+.cb-layout-1 .cb-layout-jackpot,
+.cb-layout-5 .cb-layout-jackpot {
+  margin: 0 14px 8px;
+  border: 1px solid var(--app-line);
+  border-radius: 14px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--app-primary) 12%, transparent), transparent), var(--app-panel);
+  padding: 10px;
+  text-align: center;
+  color: var(--app-muted);
+  font-size: 11px;
+}
+.cb-layout-jackpot strong { display: block; color: var(--app-primary); font-size: 22px; }
+.cb-layout-list { display: grid; gap: 7px; margin: 0 14px; }
+.cb-layout-list-row {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--app-line);
+  border-radius: 12px;
+  background: var(--app-panel);
+  color: var(--app-text);
+  padding: 7px;
+  text-align: left;
+}
+.cb-layout-list-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(145deg, var(--app-secondary), var(--app-primary)); font-size: 22px; }
+.cb-layout-list-row > span:nth-child(2) { flex: 1; display: grid; }
+.cb-layout-list-row small { color: var(--app-primary); }
+.cb-layout-list-row b { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--app-primary); color: #111; }
+.cb-layout-bento { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 92px; gap: 8px; margin: 0 14px; }
+.cb-layout-bento button { position: relative; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-panel); color: var(--app-text); }
+.cb-layout-bento button:first-child { grid-row: span 2; }
+.cb-layout-bento button span { display: block; font-size: 42px; }
+.cb-layout-bento button b { position: absolute; left: 7px; bottom: 6px; font-size: 10px; }
+.cb-layout-wheel-wrap { display: grid; justify-items: center; gap: 8px; }
+.cb-layout-wheel { width: 130px; height: 130px; position: relative; border: 5px solid var(--app-primary); border-radius: 50%; background: conic-gradient(var(--app-primary) 0 12.5%, var(--app-secondary) 0 25%, #fff 0 37.5%, var(--app-secondary) 0 50%, var(--app-primary) 0 62.5%, var(--app-secondary) 0 75%, #fff 0 87.5%, var(--app-secondary) 0); box-shadow: 0 0 28px var(--app-primary); animation: cbThemeSpin 8s linear infinite; }
+.cb-layout-wheel span { position: absolute; inset: 50%; width: 28px; height: 28px; margin: -14px; border: 3px solid var(--app-primary); border-radius: 50%; background: var(--app-bg); }
+.cb-layout-wheel-button { min-height: 38px; border: 0; border-radius: 999px; background: var(--app-primary); color: #111; padding: 0 22px; font-weight: 900; }
+@keyframes cbThemeSpin { to { transform: rotate(360deg); } }
+.cb-layout-stories { display: flex; gap: 9px; margin: 0 14px 8px; }
+.cb-layout-stories button { width: 48px; height: 48px; border: 2px solid var(--app-primary); border-radius: 50%; background: var(--app-bg); color: var(--app-text); padding: 3px; }
+.cb-layout-stories button span { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; background: var(--app-panel); }
+.cb-layout-live { width: calc(100% - 28px); min-height: 54px; display: flex; align-items: center; gap: 9px; margin: 0 14px; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-panel); color: var(--app-text); padding: 8px; text-align: left; }
+.cb-layout-live i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; }
+.cb-layout-live span { display: grid; }
+.cb-layout-live small { color: var(--app-muted); }
+.cb-layout-slots { display: flex; justify-content: center; gap: 6px; }
+.cb-layout-slots span { width: 52px; height: 52px; display: grid; place-items: center; overflow: hidden; border: 2px solid var(--app-primary); border-radius: 10px; background: #fff; color: #111; font-size: 30px; }
+.cb-layout-slots i { font-style: normal; }
+
+body:is([data-theme^="theme-"]) .app-layout-1 .arcade-global-nav,
+body:is([data-theme^="theme-"]) .app-layout-8 .arcade-global-nav,
+body:is([data-theme^="theme-"]) .app-layout-13 .arcade-global-nav {
+  border-radius: 18px;
+  background: var(--app-panel) !important;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--app-primary) 16%, transparent);
+}
+
+body:is([data-theme^="theme-"]) .app-layout-2 .cb-featured,
+body:is([data-theme^="theme-"]) .app-layout-7 .cb-featured,
+body:is([data-theme^="theme-"]) .app-layout-14 .cb-featured {
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--app-primary) 4%, transparent);
+  padding-top: 8px;
+}
+
+body:is([data-theme^="theme-"]) .app-layout-3 .cb-search-row,
+body:is([data-theme^="theme-"]) .app-layout-9 .cb-search-row {
+  order: 2;
+}
+
+body:is([data-theme^="theme-"]) .app-layout-3 .cb-featured,
+body:is([data-theme^="theme-"]) .app-layout-9 .cb-featured {
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--app-line);
+  padding-bottom: 10px;
+}
+
+body:is([data-theme^="theme-"]) .app-layout-4 .arcade-global-nav,
+body:is([data-theme^="theme-"]) .app-layout-10 .arcade-global-nav {
+  border-radius: 999px;
+  border: 2px solid var(--app-primary) !important;
+}
+
+body:is([data-theme^="theme-"]) .app-layout-5 .cb-featured,
+body:is([data-theme^="theme-"]) .app-layout-11 .cb-featured {
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--app-line);
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-cloudbet-home .desktop-main-header {
+  display: none !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-cloudbet-home .desktop-page-content {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  height: auto;
+  min-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 0 calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  background: var(--app-bg) !important;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-cloudbet-home .desktop-page-content > .cb-home {
+  display: block !important;
+  width: 100% !important;
+  max-width: none;
+  min-width: 0;
+  height: auto;
+  margin-inline: 0;
+  overflow: visible;
+  background: var(--app-bg) !important;
+}
+
+body:is([data-theme^="theme-"]) .arcade-global-nav {
+  border: 1px solid var(--app-line) !important;
+  background: color-mix(in srgb, var(--app-bg) 92%, transparent) !important;
+  backdrop-filter: blur(14px);
+}
+
+body:is([data-theme^="theme-"]) .arcade-global-nav > button {
+  color: var(--app-muted) !important;
+}
+
+body:is([data-theme^="theme-"]) .arcade-global-nav > button[aria-current="page"] {
+  color: var(--app-primary) !important;
+}
+
+body:is([data-theme^="theme-"]) .arcade-global-invite-button,
+body:is([data-theme^="theme-"]) .arcade-utility-trigger {
+  border-color: var(--app-primary) !important;
+  background: linear-gradient(135deg, var(--app-secondary), var(--app-primary)) !important;
+  color: #111 !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--app-primary) 25%, transparent) !important;
+}
+
+body[data-theme="theme-white"] .cb-tile,
+body[data-theme="theme-white"] .cb-category,
+body[data-theme="theme-white"] .cb-video-card,
+body[data-theme="theme-white"] .arcade-global-nav,
+body[data-theme="theme-white"] .app-theme-picker,
+body[data-theme="theme-white"] .app-theme-picker button {
+  border-color: #d8dde5 !important;
+  box-shadow: 0 10px 28px rgb(27 36 51 / 0.12) !important;
+}
+
+body[data-theme="theme-white"] .cb-video-card {
+  background: #ffffff;
+  color: #1b2433;
+}
+
+body[data-theme="theme-white"] .arcade-global-nav > button {
+  color: #6f7f96 !important;
+}
+
+body[data-theme="theme-white"] .arcade-global-nav > button[aria-current="page"],
+body[data-theme="theme-white"] .cb-section-title {
+  color: #1b2433 !important;
+}

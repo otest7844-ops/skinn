@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2a22">
+<link rel="stylesheet" href="/ios-viewport.css">
+<script defer src="/ios-viewport.js"></script>
+
+
+
+
+
+
+
+
+
+
+
 <title>Cube 2×2 Chrono</title>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,6 +142,9 @@ body{
 
 .pad{display:none!important}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:430px;margin-inline:auto}
+.orbit-controls{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;pointer-events:auto}
+.orbit-controls button{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--fg);font-size:22px;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(10px)}
+.orbit-controls button:active{transform:scale(.94);background:var(--accent);color:var(--accent-ink)}
 .mv{
   height:46px;padding:0;border:1px solid var(--line);border-radius:9px;cursor:pointer;
   background:var(--btn);color:var(--fg);
@@ -187,6 +206,10 @@ body{
 </head>
 <body>
 <canvas id="gl" aria-label="Cube 2×2 en 3D"></canvas>
+<div class="orbit-controls" aria-label="Rotation horizontale et verticale du cube">
+  <button type="button" id="orbitHorizontal" aria-label="Rotation horizontale">↔</button>
+  <button type="button" id="orbitVertical" aria-label="Rotation verticale">↕</button>
+</div>
 <main class="hud" id="hud" data-mode="1">
   <header class="top gut" id="top">
     <div class="stat"><span class="k">Record</span><span class="v" id="best">—</span></div>
@@ -964,6 +987,14 @@ body{
   }
 
   const drags = new Map();
+  document.getElementById('orbitHorizontal')?.addEventListener('pointerdown', (e) => {
+    e.preventDefault()
+    for (const player of players) player.theta += Math.PI / 2
+  })
+  document.getElementById('orbitVertical')?.addEventListener('pointerdown', (e) => {
+    e.preventDefault()
+    for (const player of players) player.phi = clamp(player.phi + Math.PI / 4, 0.12, Math.PI - 0.12)
+  })
   els.canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     const p = playerAt(e.clientX, e.clientY);

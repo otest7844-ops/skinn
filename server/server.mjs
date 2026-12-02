@@ -31,14 +31,94 @@ export function createMosswingServer({
   authDatabasePath,
 } = {}) {
   const app = express()
+  app.use(express.json({ limit: '128kb' }))
+  app.use((request, response, next) => {
+    const origin = request.get('Origin')
+    if (origin) {
+      response.setHeader('Access-Control-Allow-Origin', origin)
+      response.setHeader('Access-Control-Allow-Credentials', 'true')
+      response.setHeader('Vary', 'Origin')
+      response.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+    }
+    if (request.method === 'OPTIONS') return response.sendStatus(204)
+    next()
+  })
   app.get('/health', (_request, response) => response.json({ status: 'ok', game: 'mosswing-online' }))
   const accountAuth = attachAccountAuth(app, { databasePath: authDatabasePath })
+  let maintenanceEnabled = false
+  const supportTickets = []
+  const playActivity = new Map()
+
+  app.post('/api/admin/login', (request, response) => {
+    const { id, password } = request.body ?? {}
+    if (id !== '2008' || password !== '2008') {
+      return response.status(401).json({ error: 'Identifiant ou mot de passe administrateur incorrect.' })
+    }
+    response.json({ ok: true, token: 'chicago-admin-2008' })
+  })
+
+  app.get('/api/admin/state', (_request, response) => {
+    response.json({
+      maintenanceEnabled,
+      supportTickets,
+      playActivity: Object.fromEntries(playActivity),
+      stats: {
+        totalBalance: 124320,
+        activeUsers: 1284,
+        totalUsers: 1284,
+        transactions: 124,
+        averageSessionMinutes: 42,
+        totalSessionHours: 1836,
+      },
+    })
+  })
+
+  app.post('/api/admin/maintenance', (request, response) => {
+    const { token, enabled } = request.body ?? {}
+    if (token !== 'chicago-admin-2008') return response.status(401).json({ error: 'Accès administrateur requis.' })
+    maintenanceEnabled = Boolean(enabled)
+    response.json({ ok: true, maintenanceEnabled })
+  })
+
+  app.post('/api/support/tickets', (request, response) => {
+    const name = typeof request.body?.name === 'string' ? request.body.name.trim().slice(0, 80) : 'Utilisateur'
+    const subject = typeof request.body?.subject === 'string' ? request.body.subject.trim().slice(0, 120) : 'Demande'
+    const message = typeof request.body?.message === 'string' ? request.body.message.trim().slice(0, 2000) : ''
+    if (!message) return response.status(400).json({ error: 'Décrivez votre problème.' })
+    const ticket = {
+      id: `SUP-${Date.now().toString(36).slice(-6).toUpperCase()}`,
+      name,
+      subject,
+      message,
+      status: 'new',
+      createdAt: new Date().toISOString(),
+    }
+    supportTickets.unshift(ticket)
+    response.status(201).json({ ok: true, ticket })
+  })
+
+  app.post('/api/play/activity', (request, response) => {
+    const game = typeof request.body?.game === 'string' ? request.body.game.slice(0, 80) : ''
+    if (!game) return response.status(400).json({ error: 'Jeu requis.' })
+    playActivity.set(game, (playActivity.get(game) ?? 0) + 1)
+    response.json({ ok: true })
+  })
 
   const httpServer = createServer(app)
   const io = new Server(httpServer, {
-    cors: { origin: true, methods: ['GET', 'POST'] },
+    cors: { origin: true, methods: ['GET', 'POST'], credentials: true },
     pingInterval: 5000,
     pingTimeout: 10000,
+  })
+  io.use((socket, next) => {
+    const origin = socket.handshake.headers.origin
+    if (origin && !accountAuth.isAllowedOrigin(origin)) {
+      return next(new Error('Origine non autorisée.'))
+    }
+    const account = accountAuth.getAccountForSocketCookie(socket.request.headers.cookie ?? '')
+    socket.data.accountId = account?.id ?? null
+    next()
   })
   const arenaManager = attachArenaManager(io, {
     countdownMs,
@@ -50,6 +130,7 @@ export function createMosswingServer({
     mazeEmptyMs,
     mazeDisconnectMs,
     mazeFinishedMs,
+    recordNetGain: accountAuth.recordNetGain,
   })
 
   const rooms = new Map()
@@ -591,7 +672,7 @@ export function createMosswingServer({
     }
   }
 
-  return { app, httpServer, io, rooms, arenaRooms: arenaManager.rooms, start, stop }
+  return { app, httpServer, io, rooms, arenaRooms: arenaManager.rooms, accountAuth, start, stop }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

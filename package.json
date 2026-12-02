@@ -8,7 +8,7 @@
     "dev": "vite --host 0.0.0.0",
     "prebuild": "node scripts/copy-striker-vendor.mjs",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint src server scripts",
     "preview": "vite preview --host 0.0.0.0",
     "server": "node server/server.mjs",
     "test:server": "node --test server/*.test.mjs",
@@ -20,6 +20,7 @@
     "lucide-react": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "^0.35.5",
     "socket.io": "^4.8.4",
     "socket.io-client": "^4.8.4",
     "three": "^0.187.0"

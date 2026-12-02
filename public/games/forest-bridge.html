@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2a22">
+<link rel="stylesheet" href="/ios-viewport.css">
+<script defer src="/ios-viewport.js"></script>
+
+
+
+
+
+
 <title>Le Pont de la Forêt 3D</title>
 <style>
 :root{--gold:#ffe082}
@@ -101,13 +112,30 @@ function upd(now){for(let i=A.length-1;i>=0;i--){const a=A[i],k=Math.min(1,(now-
 function hop(p,to,done){const f=p.position.clone();tw(450,k=>{p.position.lerpVectors(f,to,k);p.position.y+=Math.sin(k*Math.PI)*.7},done)}
 const cel=w=>{const p=P[w],y=p.position.y;tw(1800,k=>{p.rotation.y=k*12.56;p.position.y=y+Math.abs(Math.sin(k*12))*.5})};
 // jeu
-let bad,pos,col,turn,over,busy,safe,fell,ft;const xs=[];
+let bad,pos,col,turn,over,busy,safe,fell,ft,online=false,slot=0,seed=1;const xs=[];
+function seededBad(seedValue){
+ let value=(seedValue>>>0)||1
+ const next=()=>{value^=value<<13;value^=value>>>17;value^=value<<5;return(value>>>0)/0x100000000}
+ const result=Array.from({length:R+1},()=>[])
+ for(let r=1;r<=R;r++){const first=Math.floor(next()*C);let second=Math.floor(next()*4);if(second>=first)second+=1;result[r]=[first,second]}
+ return result
+}
+function applyServerState(state){
+ if(!state||!Array.isArray(state.positions))return
+ pos=state.positions.map(value=>Number.isFinite(value)?value:0)
+ col=state.columns?.map(value=>Number.isInteger(value)?value:0)??col
+ turn=Number.isInteger(state.turn)?state.turn:turn
+ over=state.winner!==null
+ safe=state.revealed?.map(row=>row.map(value=>value===1||value===2?value-1:-1))??safe
+ P.forEach((p,i)=>{if(pos[i]>=0&&pos[i]<=R)p.position.copy(spot(pos[i],col[i],i))})
+ hud()
+}
 const spot=(r,c,p)=>new THREE.Vector3((c-(C-1)/2)*DX+(r>0?(p?.2:-.2):0),.08,r?-r*DZ:.4);
 const goal=t=>new THREE.Vector3(t?.8:-.8,.08,-11.5);
 const msg=t=>$('msg').textContent=t;
 function hud(){[0,1].forEach(i=>{const e=$('c'+i);e.style.setProperty('--pc',CS[i]);e.classList.toggle('on',!over&&turn===i);
  e.innerHTML=`<span style="font-size:24px">${E[i]}</span><span><b style="color:${CS[i]}">Joueur ${i+1} · ${NM[i]}</b>${fell===i?'💥 Tombé':pos[i]===R?'🏁 Arrivé':'Ligne '+pos[i]+' / '+R}</span>`})}
-function init(){bad=Array.from({length:R+1},()=>[...Array(C).keys()].sort(()=>Math.random()-.5).slice(0,2));pos=[0,0];col=[0,C-1];turn=0;over=busy=false;fell=-1;
+function init(){bad=online?seededBad(seed):Array.from({length:R+1},()=>[...Array(C).keys()].sort(()=>Math.random()-.5).slice(0,2));pos=[0,0];col=[0,C-1];turn=0;over=busy=false;fell=-1;
  safe=Array.from({length:R+1},()=>Array(C).fill(0));ft=Array.from({length:R+1},()=>Array(C).fill(0));xs.forEach(s=>scene.remove(s));xs.length=0;
  for(let r=1;r<=R;r++)for(let c=0;c<C;c++){const m=planks[r][c];m.position.y=0;m.rotation.set(0,0,0);m.userData.brk=false}
  P.forEach((p,i)=>{p.visible=true;p.position.copy(spot(0,col[i],i));p.rotation.set(0,0,0)});msg('Joueur 1 (Rouge) 🦊 commence : 2 planches piégées par ligne, touche-en une de la ligne 1');hud()}
@@ -122,12 +150,26 @@ function step(r,c){if(busy||over||pos[turn]+1!==r)return;busy=true;const t=turn,
    if(r===R){hud();hop(p,goal(t),()=>{over=true;busy=false;msg(`🏆 Le Joueur ${t+1} (${NM[t]}) ${E[t]} a traversé la forêt et gagne !`);hud();cel(t)});return}
    turn=1-t;busy=false;msg(`✅ Bien joué ! Au tour du Joueur ${turn+1} (${NM[turn]}) ${E[turn]}`);hud()}})}
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
-ren.domElement.addEventListener('pointerdown',e=>{if(busy||over)return;mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);
- const h=ray.intersectObjects(planks[pos[turn]+1]);if(h.length)step(h[0].object.userData.r,h[0].object.userData.c)});
+ren.domElement.addEventListener('pointerdown',e=>{if(busy||over)return;if(online&&turn!==slot)return;mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);
+ const h=ray.intersectObjects(planks[pos[turn]+1]);if(h.length){const r=h[0].object.userData.r,c=h[0].object.userData.c;if(online){window.parent.postMessage({type:'forest-bridge:input',input:{type:'step',row:r,column:c}},window.location.origin)}else step(r,c)}});
+$('re').onclick=()=>{if(online)return;init()};
 $('re').onclick=init;
 function rs(){const a=innerWidth/innerHeight,t=Math.tan(22.5*Math.PI/180),d=Math.max(4.8/(t*a),7.6/t),tg=new THREE.Vector3(-.5,0,-5.6);
  cam.aspect=a;cam.position.set(tg.x,d*.86,tg.z+d*.5);cam.lookAt(tg);cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)}
 addEventListener('resize',rs);rs();
+window.addEventListener('message',(event)=>{
+ if(event.source!==window.parent||event.origin!==window.location.origin)return
+ const message=event.data
+ if(!message?.type)return
+ if(message.type==='forest-bridge:enable'){
+  online=true;slot=message.slot===1?1:0;seed=Number.isFinite(message.seed)?message.seed:1
+  bad=seededBad(seed)
+  pos=[0,0];col=[0,C-1];turn=0;over=false;busy=false
+  P.forEach((p,i)=>p.position.copy(spot(0,col[i],i)))
+  hud();msg(`Joueur ${slot+1}, ${slot===0?'Rouge':'Bleu'} : attendez votre tour`)
+ }
+ if(message.type==='forest-bridge:state')applyServerState(message.state)
+})
 function loop(now){requestAnimationFrame(loop);upd(now);
  const ar=!over&&!busy?pos[turn]+1:-1,s=Math.sin(now/250);
  for(let r=1;r<=R;r++)for(let c=0;c<C;c++){const m=planks[r][c],em=m.material[2].emissive;

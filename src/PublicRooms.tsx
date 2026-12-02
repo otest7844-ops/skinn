@@ -17,64 +17,38 @@ export type PublicRoom = {
 
 const TITLES: Record<string, string> = {
   'tic-tac-toe': 'Quantum Duel',
-  'ping-pong': 'Ping Pong',
-  'basketball-stars': 'Basketball Stars',
-  'ball-rush': 'Ball Rush 3D',
-  'football-19': 'Football 19',
-  'head-football': 'Head Football',
-  'striker-3d': 'Striker 3D',
   'tap-tape-arena': 'Tape-Tape Arena',
   'memo-5x5': 'Mémo 5×5',
   'word-search': 'Chasse aux mots',
-  'dictation-duel': 'Dictée Éclair',
   'quiz-arena': 'Quiz Arène',
   'logo-quiz': 'Quiz des logos',
   'forest-bridge': 'Pont de la forêt 3D',
-  'damned-maze': 'Le Labyrinthe des Damnés',
-  'princess-race': 'La Course vers la Princesse',
-  'grotte-aux-couteaux': 'Grotte aux Couteaux',
-  'colonnes-du-canyon': 'Colonnes du Canyon',
-  'arena-helice': 'Arène Hélice',
-  'duel-de-troncs': 'Duel de Troncs',
   'chess-3d': 'Échecs 3D',
   embuscade: 'Embuscade',
-  'moto-taxi-afrique': 'Moto Taxi Afrique',
   'chemin-de-couleurs': 'Chemin de couleurs 3D',
   'duel-de-cartes': 'Duel de cartes 3D',
-  'lave-montante': 'Lave Montante',
   'mirror-run': 'Mirror Run',
   'cube-2x2-chrono': 'Cube 2×2 Chrono',
+  'kiko-quest': 'Kiko Quest',
+  'snake-ia': 'Snake contre l’IA',
 }
 
 const IMAGES: Record<string, string> = {
-  'tic-tac-toe': '/images/game-tic-tac-toe.jpg',
-  'ping-pong': '/images/game-ping-pong.jpg',
-  'basketball-stars': '/images/basketball-stars.jpg',
-  'ball-rush': '/images/game-ball-rush.jpg',
-  'football-19': '/images/football-19.jpg',
-  'head-football': '/images/football-19.jpg',
-  'striker-3d': '/images/football-19.jpg',
+  'tic-tac-toe': '/images/game-tic-tac-toe-neon.webp',
   'tap-tape-arena': '/images/tape-tape-arena.jpg',
   'memo-5x5': '/images/memo-5x5.jpg',
-  'word-search': '/images/game-word-search.jpg',
-  'dictation-duel': '/images/dictee-eclair.jpg',
-  'quiz-arena': '/images/quiz-arena.jpg',
+  'word-search': '/images/game-word-search-glow.webp',
+  'quiz-arena': '/images/game-quiz-neon.webp',
   'logo-quiz': '/images/logo-quiz-cover.svg',
   'forest-bridge': '/images/forest-bridge.jpg',
-  'damned-maze': '/images/damned-maze.jpg',
-  'princess-race': '/images/princess-race.jpg',
-  'grotte-aux-couteaux': '/images/damned-maze.jpg',
-  'colonnes-du-canyon': '/images/forest-bridge.jpg',
-  'arena-helice': '/images/arena-helice.gif',
-  'duel-de-troncs': '/images/duel-de-troncs.jpg',
-  'chess-3d': '/images/game-stone.jpg',
-  embuscade: '/images/game-western.svg',
-  'moto-taxi-afrique': '/images/moto-taxi-afrique.jpg',
+  'chess-3d': '/images/game-chess-neon.webp',
+  embuscade: '/images/game-embuscade-sniper.webp',
   'chemin-de-couleurs': '/images/chemin-de-couleurs.jpg',
   'duel-de-cartes': '/images/duel-de-cartes.jpg',
-  'lave-montante': '/images/lave-montante.svg',
   'mirror-run': '/images/mirror-run.svg',
-  'cube-2x2-chrono': '/images/cube-2x2-chrono.svg',
+  'cube-2x2-chrono': '/images/game-cube-2x2-color.webp',
+  'kiko-quest': '/images/forest-bridge.jpg',
+  'snake-ia': '/images/game-snake-apple.webp',
 }
 
 export default function PublicRooms({
@@ -90,7 +64,7 @@ export default function PublicRooms({
   const rooms = arenaRooms
 
   useEffect(() => {
-    const socket = io(getMultiplayerUrl(), { reconnection: true, reconnectionAttempts: 8, timeout: 8000 })
+    const socket = io(getMultiplayerUrl(), { reconnection: true, reconnectionAttempts: 8, timeout: 8000, withCredentials: true })
     socket.on('connect', () => {
       setConnected(true)
       socket.emit('arena:public-rooms:request')

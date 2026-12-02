@@ -1,0 +1,1367 @@
+body[data-appearance-theme="casino-teal"] {
+  color-scheme: dark;
+  --app-bg: #040608 !important;
+  --app-panel: #090d10 !important;
+  --app-primary: #25e3df !important;
+  --app-secondary: #8756eb !important;
+  --app-line: rgb(37 227 223 / 0.16) !important;
+  --app-text: #edf6f7 !important;
+  --app-muted: #a3b2b6 !important;
+  --appearance-bg: #040608;
+  --appearance-surface: #090d10;
+  --appearance-surface-raised: #101519;
+  --appearance-border: #1b2a30;
+  --appearance-text: #edf6f7;
+  --appearance-muted: #a3b2b6;
+  --appearance-cyan: #25e3df;
+  --appearance-cyan-bright: #7af7f1;
+  --appearance-on-cyan: #042327;
+  --appearance-purple: #8756eb;
+  --appearance-lime: #9bea57;
+  --cb-bg: #040608;
+  --cb-panel: #090d10;
+  --cb-card: #0c1115;
+  --cb-line: rgb(37 227 223 / 0.12);
+  --cb-violet: #8756eb;
+  --cb-violet-soft: #b7a0ff;
+  --cb-lime: #25e3df;
+  --cb-text: #edf6f7;
+  --cb-muted: #93b4bd;
+  background: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-app-shell.is-caveboy-app {
+  --cave-sky: var(--appearance-bg);
+  --cave-panel: var(--appearance-surface);
+  --cave-panel-raised: var(--appearance-surface-raised);
+  --cave-panel-shadow: #031016;
+  --cave-line: var(--appearance-border);
+  --cave-ink: var(--appearance-text);
+  --cave-muted: var(--appearance-muted);
+  --cave-green: var(--appearance-cyan);
+  --cave-green-dark: #0c6972;
+  --cave-gold: var(--appearance-purple);
+  background-color: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-app-shell,
+body[data-appearance-theme="casino-teal"] .desktop-content-shell,
+body[data-appearance-theme="casino-teal"] .desktop-page-content,
+body[data-appearance-theme="casino-teal"] .desktop-page,
+body[data-appearance-theme="casino-teal"] .cb-home,
+body[data-appearance-theme="casino-teal"] .account-home-dashboard-page,
+body[data-appearance-theme="casino-teal"] .wallet-account-page,
+body[data-appearance-theme="casino-teal"] .bonus-page,
+body[data-appearance-theme="casino-teal"] .invite-page,
+body[data-appearance-theme="casino-teal"] .performance-page {
+  background-color: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-app-shell {
+  background-image:
+    radial-gradient(ellipse at 82% 0%, rgb(37 227 223 / 0.045), transparent 42rem),
+    radial-gradient(ellipse at 12% 48%, rgb(135 86 235 / 0.025), transparent 34rem) !important;
+}
+
+body[data-appearance-theme="casino-teal"] :is(
+  .desktop-sidebar,
+  .desktop-main-header,
+  .desktop-sidebar-promo,
+  .desktop-search-box,
+  .arcade-global-nav,
+  .arcade-utility-menu,
+  .desktop-search-results,
+  .arcade-home-search-panel,
+  .arcade-home-search-results,
+  .cb-topbar,
+  .cb-tabs
+) {
+  border-color: var(--appearance-border) !important;
+  background-color: rgb(5 9 12 / 0.97) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.32);
+}
+
+body[data-appearance-theme="casino-teal"] :is(
+  .desktop-sidebar-link,
+  .desktop-sidebar-toggle,
+  .arcade-global-nav > button,
+  .desktop-main-header button,
+  .cb-tab,
+  .cb-icon-btn
+) {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="casino-teal"] :is(
+  .desktop-sidebar-link.is-active,
+  .arcade-global-nav > button[aria-current="page"],
+  .cb-tab.is-active
+) {
+  border-color: var(--appearance-cyan) !important;
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-tabs .cb-tab.is-active,
+body[data-appearance-theme="casino-teal"] .cb-categories .cb-category.is-active,
+body[data-appearance-theme="casino-teal"] .cb-chips button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+  box-shadow: 0 8px 22px rgb(37 227 223 / 0.18) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-sidebar-link.is-active {
+  background: rgb(37 227 223 / 0.1) !important;
+  box-shadow: inset 3px 0 var(--appearance-cyan);
+}
+
+body[data-appearance-theme="casino-teal"] .arcade-global-nav > button[aria-current="page"] {
+  border-radius: 999px;
+  background: rgb(37 227 223 / 0.13) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .arcade-global-nav > button:not(.arcade-global-invite-button) :is(svg, span) {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .arcade-global-nav > button[aria-current="page"] :is(svg, span) {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .arcade-global-invite-button :is(svg, span) {
+  color: var(--appearance-on-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"] :is(
+  .cb-banner-inner,
+  .cb-category,
+  .cb-search,
+  .cb-chips button,
+  .cb-tile,
+  .cb-tv-card,
+  .login-card,
+  .login-form,
+  .account-settings,
+  .account-profile,
+  .account-balance-card,
+  .account-wallet-card,
+  .wallet-account-section,
+  .invite-panel,
+  .invite-row,
+  .fortune-wheel-section,
+  .fortune-wheel,
+  .performance-panel,
+  .performance-stat-card,
+  .bonus-card,
+  .desktop-games-grid > button,
+  .desktop-match-grid > button,
+  .account-reference-card,
+  .account-reference-settings,
+  .wallet-transfer-panel,
+  .support-panel,
+  .notification-panel
+) {
+  border-color: var(--appearance-border) !important;
+  background-color: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.28) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-banner-inner {
+  border-color: transparent !important;
+  background:
+    radial-gradient(ellipse at 78% 50%, rgb(37 227 223 / 0.1), transparent 38%),
+    linear-gradient(110deg, #080e12 0%, #090b11 54%, #100c18 100%) padding-box,
+    linear-gradient(125deg, #25e3df, #503a9c 58%, #b34fe8) border-box !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-banner-copy :is(h1, h2) {
+  color: #f0fbfc !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-banner-copy > small,
+body[data-appearance-theme="casino-teal"] .cb-banner-art small,
+body[data-appearance-theme="casino-teal"] .cb-tile-brand {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-banner-copy p {
+  color: #b4cbd0 !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-banner-art {
+  background:
+    radial-gradient(circle at 50% 45%, rgb(135 86 235 / 0.48), transparent 48%),
+    radial-gradient(circle at 50% 72%, rgb(37 227 223 / 0.18), transparent 70%) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-banner-art strong {
+  color: #8afaf3 !important;
+  text-shadow: 0 3px 0 #12646a, 0 0 26px rgb(37 227 223 / 0.45) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-banner-spark,
+body[data-appearance-theme="casino-teal"] .cb-home .cb-section-title {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-topbar .cb-icon-btn,
+body[data-appearance-theme="casino-teal"] .cb-topbar .cb-icon-btn svg,
+body[data-appearance-theme="casino-teal"] .cb-tabs .cb-tab-icon,
+body[data-appearance-theme="casino-teal"] .cb-tabs .cb-tab-icon svg {
+  border-color: var(--appearance-border) !important;
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-signin {
+  border: 1px solid var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-topbar .cb-join,
+body[data-appearance-theme="casino-teal"] .cb-banner-copy button,
+body[data-appearance-theme="casino-teal"] .cb-chips button[aria-pressed="true"],
+body[data-appearance-theme="casino-teal"] .cb-category.is-active,
+body[data-appearance-theme="casino-teal"] .arcade-global-invite-button,
+body[data-appearance-theme="casino-teal"] .desktop-page button[class*="primary"],
+body[data-appearance-theme="casino-teal"] .login-submit,
+body[data-appearance-theme="casino-teal"] .arcade-primary-button,
+body[data-appearance-theme="casino-teal"] .wallet-account-actions button:first-child,
+body[data-appearance-theme="casino-teal"] .wallet-transfer-confirm,
+body[data-appearance-theme="casino-teal"] .account-home-action-primary,
+body[data-appearance-theme="casino-teal"] .fortune-wheel-spin,
+body[data-appearance-theme="casino-teal"] .invite-submit,
+body[data-appearance-theme="casino-teal"] .support-submit {
+  border-color: var(--appearance-cyan) !important;
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+  box-shadow: 0 8px 24px rgb(37 227 223 / 0.2) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-topbar .cb-join:hover,
+body[data-appearance-theme="casino-teal"] .cb-banner-copy button:hover,
+body[data-appearance-theme="casino-teal"] .desktop-page button[class*="primary"]:hover {
+  filter: brightness(1.06);
+}
+
+body[data-appearance-theme="casino-teal"] .cb-category:not(.is-active),
+body[data-appearance-theme="casino-teal"] .cb-chips button:not([aria-pressed="true"]),
+body[data-appearance-theme="casino-teal"] .cb-search,
+body[data-appearance-theme="casino-teal"] .cb-search-filter {
+  border-color: var(--appearance-border) !important;
+  background: #0c2632 !important;
+  color: #d7e8eb !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-category:not(.is-active) svg {
+  color: var(--appearance-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-tile::after {
+  background: linear-gradient(180deg, rgb(2 10 16 / 0.02) 24%, rgb(3 14 22 / 0.88)) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-tile-badge {
+  background: var(--appearance-lime) !important;
+  color: #10220e !important;
+}
+
+body[data-appearance-theme="casino-teal"] .cb-tv-card {
+  --tv-accent: var(--appearance-cyan-bright) !important;
+  border-color: #1b3a40 !important;
+  background: linear-gradient(145deg, #0b1115, #070a0d) !important;
+}
+
+body[data-appearance-theme="casino-teal"] :is(.cb-search input, .cb-search select, input, select, textarea) {
+  border-color: var(--appearance-border) !important;
+  background-color: #090e12 !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="casino-teal"] :is(.cb-search input, input, textarea)::placeholder {
+  color: #8eafb8 !important;
+  opacity: 1;
+}
+
+body[data-appearance-theme="casino-teal"] :is(
+  .wallet-account-page,
+  .bonus-page,
+  .invite-page,
+  .performance-page,
+  .desktop-games-page
+) {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(37 227 223 / 0.035), transparent 38rem),
+    var(--appearance-bg) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .bonus-page .fortune-wheel-section {
+  border-color: #1b353b !important;
+  background:
+    radial-gradient(circle at 50% 52%, rgb(37 227 223 / 0.07), transparent 47%),
+    linear-gradient(145deg, #0a1014, #070b0e 64%, #080a0c) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .fortune-wheel-shell {
+  border: 1px solid #277e89 !important;
+  background: linear-gradient(145deg, #156e7c, #183858) !important;
+  box-shadow: 0 14px 35px rgb(0 0 0 / 0.42), inset 0 0 0 5px #1ddbd7, inset 0 0 0 9px #102e3a !important;
+}
+
+body[data-appearance-theme="casino-teal"] .fortune-wheel-pointer {
+  background: linear-gradient(145deg, #a5fff6, #28dbd6, #137b92) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .fortune-wheel {
+  border-color: #62f4eb !important;
+  background: conic-gradient(
+    #073b49 0 45deg,
+    #6234a1 45deg 90deg,
+    #0c6671 90deg 135deg,
+    #29194c 135deg 180deg,
+    #0b4555 180deg 225deg,
+    #7538aa 225deg 270deg,
+    #0c6571 270deg 315deg,
+    #312054 315deg 360deg
+  ) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .fortune-wheel::before {
+  border-color: rgb(122 247 241 / 0.7) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .fortune-wheel-label {
+  color: #f3ffff !important;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.78) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .fortune-wheel-center {
+  border-color: #c9fffb !important;
+  background: radial-gradient(circle at 35% 30%, #bafff8, #28d9d4 52%, #13728a) !important;
+  color: #06242a !important;
+}
+
+body[data-appearance-theme="casino-teal"] .fortune-wheel-center svg {
+  color: #06242a !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-frame {
+  background: var(--appearance-bg) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-online {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgb(37 227 223 / 0.08), transparent 55%),
+    var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-online-header {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] :is(.quiz-arena-back, .quiz-arena-mode-mark) {
+  border: 1px solid var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-question-count {
+  border: 1px solid #22606c !important;
+  background: #0c1317 !important;
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-online-card {
+  border: 1px solid #1b3a40 !important;
+  background: linear-gradient(145deg, #0b1115, #070a0d 72%) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.38) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-online-meta {
+  color: #a7c7ce !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-progress {
+  background: #12333d !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-progress span {
+  background: linear-gradient(90deg, #16c9d0, #7af7f1) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-timer {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-question-box {
+  border: 1px solid #1b353b !important;
+  background: linear-gradient(145deg, #101519, #090d10) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.05), 0 5px 16px rgb(0 0 0 / 0.24) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-options button {
+  border: 1px solid var(--appearance-border) !important;
+  background: linear-gradient(145deg, #101519, #090d10) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 5px 12px rgb(0 0 0 / 0.22) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-options button > b {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-options button.is-selected,
+body[data-appearance-theme="casino-teal"] .quiz-arena-joker {
+  border-color: #8afaf3 !important;
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-vs .is-you {
+  border-color: #22606c !important;
+  background: #103842 !important;
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-vs .is-opponent {
+  border-color: #553b8a !important;
+  background: #271d41 !important;
+  color: #d3c5ff !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-vs b {
+  background: #090e12 !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-options button.is-correct {
+  border-color: #59c873 !important;
+  background: #145336 !important;
+}
+
+body[data-appearance-theme="casino-teal"] .quiz-arena-options button.is-wrong {
+  border-color: #e76880 !important;
+  background: #69263a !important;
+}
+
+body[data-appearance-theme="casino-teal"] :is(.quiz-arena-back, .quiz-arena-options button, .quiz-arena-joker):focus-visible {
+  outline: 3px solid var(--appearance-cyan-bright) !important;
+  outline-offset: 3px;
+}
+
+body[data-appearance-theme="casino-teal"] .account-home-card-face {
+  border: 1px solid #287681 !important;
+  background: linear-gradient(145deg, #12424e, #0a2531 70%) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.42), inset 0 1px rgb(255 255 255 / 0.08) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .account-home-card:nth-child(1) .account-home-card-face {
+  border-color: #935be8 !important;
+}
+
+body[data-appearance-theme="casino-teal"] .account-home-card:nth-child(2) .account-home-card-face {
+  border-color: #25e3df !important;
+}
+
+body[data-appearance-theme="casino-teal"] .account-home-card:nth-child(3) .account-home-card-face {
+  border-color: #82d95a !important;
+}
+
+body[data-appearance-theme="casino-teal"] .account-home-card-title,
+body[data-appearance-theme="casino-teal"] .account-home-card-value {
+  color: #f2ffff !important;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.38);
+}
+
+body[data-appearance-theme="casino-teal"] .account-home-action-secondary,
+body[data-appearance-theme="casino-teal"] .account-home-settings-button {
+  border: 1px solid var(--appearance-border) !important;
+  background: #0b2632 !important;
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-screen {
+  color: var(--appearance-text) !important;
+  background:
+    radial-gradient(ellipse at 50% 110%, rgb(37 227 223 / 0.15), transparent 45%),
+    radial-gradient(ellipse at 92% 10%, rgb(135 86 235 / 0.12), transparent 38%),
+    linear-gradient(145deg, #05141d, #092430 58%, #07151e) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-glow-left {
+  background: #18d6d5 !important;
+  opacity: 0.2 !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-glow-right {
+  background: #8756eb !important;
+  opacity: 0.18 !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-card {
+  border-color: rgb(37 227 223 / 0.25) !important;
+  background: linear-gradient(155deg, rgb(12 38 50 / 0.98), rgb(5 22 31 / 0.98) 66%) !important;
+  box-shadow: 0 28px 90px rgb(0 0 0 / 0.58), inset 0 1px rgb(255 255 255 / 0.05) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-brand span {
+  border-color: rgb(122 247 241 / 0.5) !important;
+  color: #042327 !important;
+  background: linear-gradient(145deg, #9afff7, #23cbd2) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-brand small,
+body[data-appearance-theme="casino-teal"] .login-demo span,
+body[data-appearance-theme="casino-teal"] .login-password button {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-tabs {
+  border-color: rgb(37 227 223 / 0.15) !important;
+  background: #061b25 !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-tabs button {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-tabs button.is-active {
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-card h1 {
+  color: #effbfc !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-card > p,
+body[data-appearance-theme="casino-teal"] .login-demo {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-form label {
+  color: #d8eaed !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-form input {
+  border-color: var(--appearance-border) !important;
+  background: #090e12 !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-form input:focus {
+  border-color: var(--appearance-cyan) !important;
+  box-shadow: 0 0 0 3px rgb(37 227 223 / 0.18) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .login-demo {
+  border-top-color: rgb(37 227 223 / 0.16) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .appearance-theme-option.is-selected {
+  border-color: var(--appearance-cyan) !important;
+  background: #0c1115 !important;
+}
+
+body[data-appearance-theme="casino-teal"] .appearance-theme-current,
+body[data-appearance-theme="casino-teal"] .appearance-theme-selection {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .appearance-theme-preview {
+  background: var(--appearance-bg) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .appearance-theme-preview-topbar,
+body[data-appearance-theme="casino-teal"] .appearance-theme-preview-nav {
+  background: var(--appearance-surface) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .appearance-theme-preview-heading,
+body[data-appearance-theme="casino-teal"] .appearance-theme-preview-actions i:first-child {
+  background: var(--appearance-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .appearance-theme-preview-card {
+  background: var(--appearance-surface-raised) !important;
+}
+
+body[data-appearance-theme="casino-teal"] :is(
+  .desktop-app-shell,
+  .desktop-page,
+  .cb-home
+) :focus-visible {
+  outline-color: var(--appearance-cyan-bright) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-appearance-theme="casino-teal"] .account-home-card {
+    transition: none !important;
+  }
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] {
+  --cb-lime: #25e3df !important;
+  --chicago-chrome-1: #d9fffd !important;
+  --chicago-chrome-2: #47d9d4 !important;
+  --chicago-chrome-3: #e8ffff !important;
+  --chicago-chrome-4: #0f7d8b !important;
+  --chicago-chrome-5: #a2f8f3 !important;
+  --chicago-chrome-6: #0b414d !important;
+  --chicago-chrome-7: #c7ffff !important;
+  --chicago-chrome-8: #35a9b5 !important;
+  --chicago-chrome-9: #062d3a !important;
+  --chicago-wordmark-stroke: #042327 !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-cloudbet-home .cb-logo {
+  --chicago-chrome-1: #d9fffd;
+  --chicago-chrome-2: #47d9d4;
+  --chicago-chrome-3: #e8ffff;
+  --chicago-chrome-4: #0f7d8b;
+  --chicago-chrome-5: #a2f8f3;
+  --chicago-chrome-6: #0b414d;
+  --chicago-chrome-7: #c7ffff;
+  --chicago-chrome-8: #35a9b5;
+  --chicago-chrome-9: #062d3a;
+  --chicago-wordmark-stroke: #042327;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell .account-home-dashboard-page {
+  color: var(--appearance-text) !important;
+  background:
+    radial-gradient(ellipse at 50% 10%, rgb(37 227 223 / 0.045), transparent 35rem),
+    var(--appearance-bg) !important;
+  background-image:
+    radial-gradient(ellipse at 50% 10%, rgb(37 227 223 / 0.045), transparent 35rem) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-cloudbet-home .cb-topbar .cb-signin {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"] .auth-screen {
+  color-scheme: dark;
+  color: var(--appearance-text);
+  background: var(--appearance-bg);
+}
+
+body[data-appearance-theme="casino-teal"] .auth-brand-panel {
+  background: var(--appearance-bg);
+}
+
+body[data-appearance-theme="casino-teal"] .auth-brand-mark .chicago-monogram-art {
+  filter: brightness(0) invert(1);
+}
+
+body[data-appearance-theme="casino-teal"] .auth-panel {
+  background: var(--appearance-surface);
+}
+
+body[data-appearance-theme="casino-teal"] .auth-mode-switch {
+  background: #192125;
+}
+
+body[data-appearance-theme="casino-teal"] .auth-mode-switch button.is-active {
+  color: var(--appearance-text);
+  background: #303a3e;
+}
+
+body[data-appearance-theme="casino-teal"] .auth-field input {
+  border-bottom-color: var(--appearance-border) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .auth-field input:focus {
+  border-bottom-color: var(--appearance-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .auth-submit {
+  color: var(--appearance-on-cyan);
+  background: linear-gradient(135deg, #66f4ed, #16c9d0);
+}
+
+.desktop-app-shell.is-caveboy-app > .desktop-sidebar {
+  display: none !important;
+}
+
+.desktop-app-shell.is-caveboy-app > .desktop-content-shell {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 !important;
+  padding: 0 0 0 !important;
+  box-shadow: none !important;
+}
+
+.desktop-app-shell.is-caveboy-app:not(.is-cloudbet-home) .desktop-main-header {
+  position: sticky !important;
+  z-index: 70;
+  top: 0;
+  display: flex !important;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--appearance-border, rgb(255 255 255 / 0.1));
+  background: rgb(4 6 8 / 0.97);
+  box-shadow: none !important;
+  padding: 10px clamp(14px, 3vw, 40px) !important;
+  backdrop-filter: blur(14px);
+}
+
+.desktop-app-shell.is-caveboy-app:not(.is-cloudbet-home) .desktop-main-header .chicago-header-wordmark {
+  display: block;
+  width: min(28vw, 112px) !important;
+  height: min(14vw, 56px) !important;
+  flex: 0 0 auto;
+}
+
+.desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-main-header {
+  display: none !important;
+}
+
+.desktop-app-shell.is-caveboy-app .arcade-global-nav {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  width: 100% !important;
+  max-width: 1280px;
+  grid-template-columns: none !important;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto;
+  overflow-x: auto;
+  border: 0 !important;
+  border-bottom: 1px solid var(--appearance-border, rgb(255 255 255 / 0.1)) !important;
+  border-radius: 0 !important;
+  background: rgb(4 6 8 / 0.97) !important;
+  box-shadow: none !important;
+  padding: 8px clamp(12px, 3vw, 40px) !important;
+  scrollbar-width: none;
+}
+
+.desktop-app-shell.is-caveboy-app .arcade-global-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+  display: inline-flex !important;
+  width: auto !important;
+  min-width: 0;
+  min-height: 44px;
+  height: auto !important;
+  flex: 1 0 auto;
+  flex-direction: row;
+  gap: 8px;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--appearance-muted, #a3b2b6) !important;
+  padding: 0 12px !important;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"] {
+  border-color: var(--appearance-border, rgb(255 255 255 / 0.1)) !important;
+  background: var(--appearance-surface-raised, #101519) !important;
+  color: var(--appearance-cyan-bright, #7af7f1) !important;
+}
+
+.desktop-app-shell.is-caveboy-app .arcade-global-nav > .arcade-global-invite-button {
+  align-self: auto;
+  justify-self: auto;
+  width: auto !important;
+  height: auto !important;
+  min-height: 44px;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 13px;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page-content {
+  display: block !important;
+  width: 100%;
+  max-width: none;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 48px) 48px !important;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-page-content {
+  padding: 0 !important;
+}
+
+.desktop-app-shell.is-caveboy-app.is-cloudbet-home .cb-home {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-bottom: 36px;
+}
+
+.desktop-app-shell.is-caveboy-app.is-cloudbet-home .cb-tabs {
+  position: sticky;
+  z-index: 50;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  background: rgb(4 6 8 / 0.97);
+  backdrop-filter: blur(14px);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-bottom-nav {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  .desktop-app-shell.is-caveboy-app:not(.is-cloudbet-home) .desktop-main-header {
+    min-height: 58px;
+    gap: 8px;
+  }
+
+  .desktop-app-shell.is-caveboy-app:not(.is-cloudbet-home) .desktop-main-header .desktop-avatar,
+  .desktop-app-shell.is-caveboy-app:not(.is-cloudbet-home) .desktop-main-header .desktop-wordmark > span {
+    display: none !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app:not(.is-cloudbet-home) .desktop-main-header .desktop-wordmark {
+    width: auto !important;
+    margin: 0 auto 0 0 !important;
+    padding: 0 !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app:not(.is-cloudbet-home) .desktop-main-header .chicago-header-wordmark {
+    width: min(28vw, 112px) !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+    justify-content: flex-start;
+    gap: 4px;
+    padding-right: 10px !important;
+    padding-left: 10px !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+    flex: 1 0 auto;
+    gap: 5px;
+    padding: 0 8px !important;
+    font-size: 11px;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-page-content {
+    padding: 18px 12px 40px !important;
+  }
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] :is(
+  .cb-join,
+  .cb-banner-copy button,
+  .cb-category.is-active,
+  .arcade-global-invite-button,
+  .arcade-primary-button,
+  .fortune-wheel-spin,
+  .login-submit,
+  .wallet-account-actions button,
+  .invite-submit
+) {
+  border-color: var(--appearance-cyan) !important;
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+  box-shadow: 0 8px 24px rgb(37 227 223 / 0.2) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-cloudbet-home .cb-banner-copy :is(h1, h2),
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-cloudbet-home .cb-home .cb-section-title,
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-cloudbet-home .cb-tile-brand {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-cloudbet-home .cb-categories .cb-category.is-active {
+  border-color: var(--appearance-cyan) !important;
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .arcade-global-nav > .arcade-global-invite-button {
+  border-color: var(--appearance-cyan) !important;
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-wallet-account .arcade-global-nav {
+  border-color: var(--appearance-border) !important;
+  background: rgb(7 28 38 / 0.97) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.32) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-wallet-account .arcade-global-nav > button {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-wallet-account .arcade-global-nav > button[aria-current="page"] {
+  border-color: var(--appearance-cyan) !important;
+  background: rgb(37 227 223 / 0.13) !important;
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-wallet-account .arcade-global-nav > button:not(.arcade-global-invite-button) :is(svg, span) {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-wallet-account .arcade-global-nav > button[aria-current="page"] :is(svg, span) {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-wallet-account .arcade-global-nav > .arcade-global-invite-button {
+  border-color: var(--appearance-cyan) !important;
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-wallet-account .arcade-global-nav > .arcade-global-invite-button :is(svg, span) {
+  color: var(--appearance-on-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-app-shell.is-caveboy-app .desktop-header-actions > button.account-entry-button {
+  border: 1px solid var(--appearance-cyan) !important;
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+  box-shadow: 0 8px 24px rgb(37 227 223 / 0.2) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-app-shell.is-caveboy-app .desktop-header-actions > button:not(.account-entry-button):not(.desktop-profile-button) {
+  border: 1px solid var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-app-shell.is-caveboy-app .desktop-header-actions > button:not(.account-entry-button):not(.desktop-profile-button) > div:first-child {
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-app-shell.is-caveboy-app .desktop-header-actions > button:not(.account-entry-button):not(.desktop-profile-button) > span[class*="rounded-md"] {
+  background: var(--appearance-cyan) !important;
+  color: var(--appearance-on-cyan) !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-app-shell.is-caveboy-app .desktop-header-actions > .desktop-profile-button {
+  border: 1px solid var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-page.invite-page :is(.invite-panel, .invite-row) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  background-image: none !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.28) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-page.invite-page :is(h1, h2, h3, p, label, small, strong, span, a) {
+  color: var(--appearance-text) !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-page.invite-page :is(input, select, textarea) {
+  border-color: var(--appearance-border) !important;
+  background: #090e12 !important;
+  background-image: none !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-page.invite-page form.invite-panel button[type="submit"] {
+  border-color: var(--appearance-cyan) !important;
+  background: linear-gradient(135deg, #66f4ed, #16c9d0) !important;
+  color: var(--appearance-on-cyan) !important;
+  box-shadow: 0 8px 24px rgb(37 227 223 / 0.2) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-page.invite-page .invite-row button:first-child {
+  border-color: #1c786f !important;
+  background: #0c403f !important;
+  color: #a4fff7 !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-page.invite-page .invite-row button + button {
+  border-color: #61459b !important;
+  background: #2a1b40 !important;
+  color: #d7c6ff !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-games-page > div:first-child button {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-cyan-bright) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-games-page :is(h1, h2, h3) {
+  color: var(--appearance-cyan-bright) !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-games-page .game-category-tile {
+  border: 1px solid var(--appearance-border) !important;
+  background: linear-gradient(145deg, #101519, #090d10) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.34) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-games-page .sports-category-status {
+  color: var(--appearance-cyan-bright) !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-caveboy-app .desktop-games-page :is(.arcade-lobby-card, .home-games-row, .desktop-games-catalog) {
+  border-color: var(--appearance-border) !important;
+  background-color: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+.chicago-monogram {
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chicago-monogram-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  clip-path: inset(0 100% 0 0);
+  animation: chicagoMonogramDraw 1.8s cubic-bezier(.22, .72, .18, 1) both;
+  pointer-events: none;
+  user-select: none;
+}
+
+.chicago-monogram::after {
+  position: absolute;
+  z-index: 1;
+  top: 8%;
+  bottom: 8%;
+  left: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, #66f4ed 20%, #f5ffff 50%, #66f4ed 80%, transparent);
+  box-shadow: 0 0 9px rgb(102 244 237 / 0.8);
+  content: "";
+  pointer-events: none;
+  animation: chicagoMonogramSweep 1.8s cubic-bezier(.22, .72, .18, 1) both;
+}
+
+.cb-logo-mark {
+  width: 52px !important;
+  height: 30px !important;
+  max-width: none !important;
+}
+
+.desktop-brand-mark {
+  width: 4rem !important;
+  height: 2rem !important;
+}
+
+.chicago-header-wordmark {
+  width: min(28vw, 6rem) !important;
+  height: auto !important;
+  aspect-ratio: 672 / 337;
+}
+
+@keyframes chicagoMonogramDraw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes chicagoMonogramSweep {
+  0% {
+    opacity: 0;
+    left: 0;
+  }
+  8% {
+    left: 0;
+    opacity: 1;
+  }
+  86% {
+    left: calc(100% - 2px);
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chicago-monogram-art {
+    clip-path: none;
+    animation: none;
+  }
+
+  .chicago-monogram::after {
+    display: none;
+    animation: none;
+  }
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-home {
+  --cb-bg: #050705;
+  --cb-panel: #0c100c;
+  --cb-card: #131813;
+  --cb-line: rgb(218 253 78 / 0.18);
+  --cb-lime: #dafd4e;
+  --cb-text: #f5f7f1;
+  --cb-muted: #a0a99b;
+  background: #050705 !important;
+  color: var(--cb-text) !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-topbar,
+.desktop-app-shell.is-cloudbet-home .cb-tabs {
+  border-color: var(--cb-line) !important;
+  background: #050705 !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-logo {
+  --chicago-chrome-1: #f4ffc5;
+  --chicago-chrome-2: #c6ec37;
+  --chicago-chrome-3: #edff9a;
+  --chicago-chrome-4: #6f8b13;
+  --chicago-chrome-5: #d7f45a;
+  --chicago-chrome-6: #304000;
+  --chicago-chrome-7: #f4ffc5;
+  --chicago-chrome-8: #a6cc25;
+  --chicago-chrome-9: #263500;
+  --chicago-drip-1: #edff9a;
+  --chicago-drip-2: #445a00;
+  --chicago-drip-3: #d7f45a;
+  --chicago-drip-4: #374900;
+  --chicago-drip-5: #a6cc25;
+  --chicago-wordmark-stroke: #101500;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-logo-mark {
+  filter: drop-shadow(0 0 6px rgb(218 253 78 / 0.22));
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-icon-btn,
+.desktop-app-shell.is-cloudbet-home .cb-signin {
+  border: 1px solid var(--cb-line);
+  background: #111611 !important;
+  color: var(--cb-text) !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-join,
+.desktop-app-shell.is-cloudbet-home .cb-tab.is-active {
+  border: 1px solid #dafd4e !important;
+  background: #dafd4e !important;
+  color: #080a04 !important;
+  box-shadow: 0 0 18px rgb(218 253 78 / 0.16) !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-banner-inner {
+  border: 1px solid rgb(218 253 78 / 0.24) !important;
+  background:
+    radial-gradient(ellipse at 82% 50%, rgb(218 253 78 / 0.12), transparent 40%),
+    linear-gradient(110deg, #121710, #080a08 72%) !important;
+  box-shadow: 0 16px 38px rgb(0 0 0 / 0.38) !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-banner-copy > small,
+.desktop-app-shell.is-cloudbet-home .cb-banner-art-stamp,
+.desktop-app-shell.is-cloudbet-home .cb-tile-brand {
+  color: #dafd4e !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-banner-copy h1,
+.desktop-app-shell.is-cloudbet-home .cb-home .cb-section-title {
+  color: #f5f7f1 !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-banner-copy p,
+.desktop-app-shell.is-cloudbet-home .cb-game-count {
+  color: #a0a99b !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-banner-copy button,
+.desktop-app-shell.is-cloudbet-home .cb-category.is-active {
+  border: 1px solid #dafd4e !important;
+  background: #dafd4e !important;
+  color: #080a04 !important;
+  box-shadow: none !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-banner-art {
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, rgb(218 253 78 / 0.16), transparent 68%);
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-banner-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.65));
+  opacity: 0.92;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-banner-art-stamp {
+  position: absolute;
+  right: 4px;
+  bottom: 8px;
+  border: 1px solid rgb(218 253 78 / 0.45);
+  border-radius: 8px;
+  background: rgb(5 7 5 / 0.82);
+  padding: 5px 8px;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-category,
+.desktop-app-shell.is-cloudbet-home .cb-search,
+.desktop-app-shell.is-cloudbet-home .cb-chips button,
+.desktop-app-shell.is-cloudbet-home .cb-empty {
+  border-color: var(--cb-line) !important;
+  background: #101410 !important;
+  color: #e7ebdf !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-category.is-active {
+  border-color: #dafd4e !important;
+  background: #dafd4e !important;
+  color: #080a04 !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-search {
+  background: #0f130f !important;
+  color: #dafd4e !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-search input {
+  color: #f5f7f1 !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-search input::placeholder {
+  color: #a0a99b !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-search select {
+  background: #1a2117 !important;
+  color: #dafd4e !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-chips button[aria-pressed="true"] {
+  border-color: #dafd4e !important;
+  background: #dafd4e !important;
+  color: #080a04 !important;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-tile {
+  border: 1px solid rgb(218 253 78 / 0.12);
+  background-color: #111511;
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-tile::after {
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.04) 30%, rgb(5 7 5 / 0.9));
+}
+
+.desktop-app-shell.is-cloudbet-home .cb-tile-badge {
+  background: #dafd4e;
+  color: #080a04;
+}
+
+body:is([data-theme^="theme-"]) .desktop-app-shell.is-cloudbet-home .cb-tabs .cb-tab.is-active {
+  border-color: #dafd4e !important;
+  background: #dafd4e !important;
+  color: #080a04 !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-shell.is-cloudbet-home .cb-categories .cb-category.is-active {
+  border-color: #dafd4e !important;
+  background: #dafd4e !important;
+  color: #080a04 !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="casino-teal"] .desktop-app-shell.is-cloudbet-home .cb-chips button[aria-pressed="true"] {
+  border-color: #dafd4e !important;
+  background: #dafd4e !important;
+  color: #080a04 !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+    position: fixed !important;
+    z-index: 120 !important;
+    top: auto !important;
+    right: max(0.75rem, env(safe-area-inset-right, 0px)) !important;
+    bottom: 0 !important;
+    left: max(0.75rem, env(safe-area-inset-left, 0px)) !important;
+    display: grid !important;
+    width: calc(100% - 1.5rem) !important;
+    max-width: 36rem !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 0.15rem !important;
+    margin: 0 auto !important;
+    border: 1px solid var(--appearance-border, rgb(255 255 255 / 0.12)) !important;
+    border-radius: 1rem 1rem 0 0 !important;
+    background: rgb(4 6 8 / 0.97) !important;
+    box-shadow: 0 10px 34px rgb(0 0 0 / 0.48) !important;
+    padding: 0.3rem 0.3rem max(0.3rem, min(env(safe-area-inset-bottom, 0px), 1rem)) !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+    width: 100% !important;
+    min-height: 3.25rem;
+    flex-direction: column !important;
+    justify-content: center;
+    gap: 0.15rem !important;
+    padding: 0.25rem 0 !important;
+    font-size: clamp(0.55rem, 2.4vw, 0.68rem) !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app.is-caveboy-home .cb-home {
+    padding-bottom: calc(6.5rem + min(env(safe-area-inset-bottom, 0px), 1rem)) !important;
+  }
+}

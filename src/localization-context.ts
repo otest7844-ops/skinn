@@ -10,6 +10,7 @@ export type LocalizationValue = {
   t: (key: MessageKey) => string
   gameTitle: (gameId: string, fallback: string) => string
   formatAmount: (amountInXof: number) => string
+  formatAccountAmount: (amountInXof: number) => string
 }
 
 export const LocalizationContext = createContext<LocalizationValue | null>(null)

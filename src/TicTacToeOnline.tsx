@@ -116,7 +116,7 @@ export default function TicTacToeOnline({
   }, [])
 
   useEffect(() => {
-    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000 })
+    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000, withCredentials: true })
     socketRef.current = socket
     socket.on('connect', () => {
       setConnected(true)
@@ -305,6 +305,7 @@ export default function TicTacToeOnline({
           <span>{connected ? 'En ligne' : 'Hors ligne'}</span>
         </span>
       </header>
+      <p className="game-safety-note">Pièces virtuelles, sans argent réel · 18+</p>
 
       {['menu', 'join', 'waiting'].includes(view) && (
         <section className="mosswing-lobby" aria-label="Salon Tic-Tac-Toe">

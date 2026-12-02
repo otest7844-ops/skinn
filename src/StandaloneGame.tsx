@@ -1,7 +1,15 @@
 import { ArrowLeft } from 'lucide-react'
 import './StandaloneGame.css'
 
-export type StandaloneGameId = 'piaf-plume' | 'lave-montante' | 'mirror-run'
+export type StandaloneGameId =
+  | 'piaf-plume'
+  | 'lave-montante'
+  | 'mirror-run'
+  | 'click-color'
+  | 'tic-tac-toe-cahier'
+  | 'word-search-cahier'
+  | 'chess-cahier'
+  | 'memo-5x5-cahier'
 
 type StandaloneGameProps = {
   game: StandaloneGameId
@@ -26,6 +34,7 @@ export default function StandaloneGame({ game, title, onClose }: StandaloneGameP
         <strong>{title}</strong>
         <span>Solo</span>
       </header>
+      <p className="game-safety-note">Pièces virtuelles, sans argent réel · 18+</p>
     </main>
   )
 }

@@ -14,7 +14,7 @@ import {
   quizArenaPlayerSnapshot,
   submitQuizArenaAnswer,
   tickQuizArenaMatch,
-  useQuizArenaJoker,
+  activateQuizArenaJoker,
 } from './quiz-arena.mjs'
 import {
   createLogoQuizMatch,
@@ -64,12 +64,13 @@ import {
 import {
   createSuppliedRunMatch,
   isPublicSuppliedRunGame,
+  isPublicFreeGame,
   isSuppliedRunGame,
   tickSuppliedRunMatch,
   updateSuppliedRunMatch,
 } from './supplied-run-games.mjs'
 
-const GAME_IDS = new Set(['tic-tac-toe', 'ping-pong', 'basketball-stars', 'cannon-duel', 'ball-rush', 'football-19', 'head-football', 'striker-3d', 'tap-tape-arena', 'memo-5x5', 'word-search', 'dictation-duel', 'quiz-arena', 'logo-quiz', 'forest-bridge', 'damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade', 'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'ghasaq', 'counter-siege', 'dashbot', 'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono'])
+const GAME_IDS = new Set(['tic-tac-toe', 'ping-pong', 'basketball-stars', 'cannon-duel', 'ball-rush', 'football-19', 'head-football', 'striker-3d', 'tap-tape-arena', 'memo-5x5', 'word-search', 'dictation-duel', 'quiz-arena', 'logo-quiz', 'forest-bridge', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'duel-de-troncs', 'chess-3d', 'embuscade', 'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'ghasaq', 'counter-siege', 'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono', 'dino-duel', 'kiko-quest', 'snake-ia'])
 const GHASAQ_WEAPONS = {
   rifle: { damage: 34, rpm: 640 },
   smg: { damage: 29, rpm: 880 },
@@ -230,6 +231,7 @@ export function attachArenaManager(io, {
   mazeEmptyMs = 5 * 60_000,
   mazeDisconnectMs = 60_000,
   mazeFinishedMs = 2 * 60_000,
+  recordNetGain,
 } = {}) {
   const rooms = new Map()
   const socketPlayers = new Map()
@@ -465,8 +467,34 @@ export function attachArenaManager(io, {
 
   function settleDemoPot(room) {
     if (room.phase !== 'finished' || room.settled) return
+    const winnerSlot = finishedWinner(room)
+    if (room.stake > 0 && winnerSlot !== null && room.roundSettlementId) {
+      try {
+        room.players.forEach((player, slot) => {
+          if (!player.accountId) return
+          recordNetGain(
+            player.accountId,
+            `${room.roundSettlementId}:${slot}`,
+            slot === winnerSlot ? room.stake : -room.stake,
+          )
+        })
+      } catch (error) {
+        console.error('Unable to record Chicago game settlement:', error)
+        if (!room.settlementErrorSent) {
+          room.players.forEach((player) => {
+            if (player.connected && player.socketId) {
+              io.to(player.socketId).emit('arena:settlement-error', {
+                message: 'Le résultat est enregistré, mais la progression du compte est temporairement indisponible.',
+              })
+            }
+          })
+          room.settlementErrorSent = true
+        }
+        return
+      }
+    }
     room.settled = true
-    room.winnerSlot = finishedWinner(room)
+    room.winnerSlot = winnerSlot
     room.payout = room.winnerSlot === null ? 0 : room.stake * 2
     if (room.winnerSlot === null) {
       room.players.forEach((player, slot) => {
@@ -565,7 +593,6 @@ export function attachArenaManager(io, {
       winnerSlot: room.winnerSlot,
       phase: room.phase,
       round: room.round,
-      seed: room.seed,
       countdownEndsAt: room.countdownEndsAt,
       countdownRemainingMs: room.countdownEndsAt === null ? null : Math.max(0, room.countdownEndsAt - Date.now()),
       players: room.players.map((player, slot) => ({
@@ -577,6 +604,7 @@ export function attachArenaManager(io, {
       })),
       gameState,
       yourSlot: room.players.findIndex((player) => player.token === recipientToken),
+      ...(room.game === 'quiz-arena' ? {} : { seed: room.seed }),
     }
   }
 
@@ -753,6 +781,8 @@ export function attachArenaManager(io, {
       payout: 0,
       phase: 'waiting',
       round: 0,
+      roundSettlementId: null,
+      settlementErrorSent: false,
       seed: null,
       countdownEndsAt: null,
       countdownTimer: null,
@@ -800,12 +830,16 @@ export function attachArenaManager(io, {
   }
 
   function createPlayer(socket, slot, name, walletValue) {
-    const walletId = typeof walletValue === 'string' && /^[a-z0-9-]{8,64}$/i.test(walletValue)
-      ? walletValue
-      : randomUUID()
+    const accountId = typeof socket.data?.accountId === 'string' ? socket.data.accountId : null
+    const walletId = accountId
+      ? `account-${accountId}`
+      : typeof walletValue === 'string' && /^[a-z0-9-]{8,64}$/i.test(walletValue)
+        ? walletValue
+        : randomUUID()
     return {
       token: randomUUID(),
       walletId,
+      accountId,
       socketId: socket.id,
       name: playerName(name, slot),
       connected: true,
@@ -827,6 +861,8 @@ export function attachArenaManager(io, {
       return
     }
     room.round += 1
+    room.roundSettlementId = randomUUID()
+    room.settlementErrorSent = false
     clearForestTimer(room, 'waitingTimer')
     clearForestTimer(room, 'emptyTimer')
     clearForestTimer(room, 'finishedTimer')
@@ -989,7 +1025,7 @@ export function attachArenaManager(io, {
       if (payload?.game === 'striker-3d' && stake !== 0) {
         return callback?.({ ok: false, error: 'Les duels Striker 3D sont gratuits : aucune mise n’est autorisée.' })
       }
-      if (payload?.isPublic === true && stake < 1 && !isPublicSuppliedRunGame(payload?.game)
+      if (payload?.isPublic === true && stake < 1 && !isPublicFreeGame(payload?.game)
         && payload?.game !== 'striker-3d') {
         return callback?.({ ok: false, error: 'Un salon public doit avoir une mise de démonstration positive.' })
       }
@@ -1293,7 +1329,7 @@ export function attachArenaManager(io, {
         const result = submitQuizArenaAnswer(room.gameState, player.slot, payload.answer)
         if (!result.ok) return callback?.(result)
       } else if (room.game === 'quiz-arena' && payload?.type === 'quiz:joker') {
-        const result = useQuizArenaJoker(room.gameState, player.slot)
+        const result = activateQuizArenaJoker(room.gameState, player.slot)
         if (!result.ok) return callback?.(result)
       } else if (room.game === 'logo-quiz' && payload?.type === 'logo-quiz:answer') {
         const result = submitLogoQuizAnswer(room.gameState, player.slot, payload.answer)

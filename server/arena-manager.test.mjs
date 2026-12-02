@@ -56,6 +56,7 @@ test('creates and joins rooms for every supported arena game, including public C
     sockets.forEach((socket) => socket.disconnect())
     await server.stop()
   })
+
   async function connect() {
     const socket = createSocket(`http://127.0.0.1:${address.port}`, { transports: ['websocket'], reconnection: false })
     sockets.push(socket)
@@ -68,7 +69,7 @@ test('creates and joins rooms for every supported arena game, including public C
     'football-19', 'head-football', 'striker-3d', 'tap-tape-arena', 'memo-5x5', 'word-search', 'dictation-duel', 'quiz-arena', 'logo-quiz', 'forest-bridge', 'damned-maze', 'princess-race',
     'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade',
     'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'ghasaq', 'counter-siege', 'dashbot',
-    'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono',
+    'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono', 'dino-duel', 'kiko-quest',
   ]
   for (const game of games) {
     const host = await connect()
@@ -513,7 +514,7 @@ test('runs Cube 2×2 Chrono in a free online room and synchronizes both move his
   assert.equal(secondRoom.game, 'cube-2x2-chrono')
 })
 
-test('lists free Lave Montante, Mirror Run, and Cube 2×2 Chrono rooms for public matchmaking', async (context) => {
+test('lists free race and Snake rooms for public matchmaking', async (context) => {
   const server = createMosswingServer({ port: 0 })
   const address = await server.start()
   const sockets = []
@@ -528,7 +529,7 @@ test('lists free Lave Montante, Mirror Run, and Cube 2×2 Chrono rooms for publi
     return socket
   }
 
-  for (const game of ['lave-montante', 'mirror-run', 'cube-2x2-chrono']) {
+  for (const game of ['lave-montante', 'mirror-run', 'cube-2x2-chrono', 'snake-ia']) {
     const host = await connect()
     const guest = await connect()
     if (game === 'lave-montante') {
@@ -1788,4 +1789,55 @@ test('shares DashBot host snapshots, finishes with the reported winner, and star
   assert.equal((await emitAck(second, 'arena:room:rematch')).ok, true)
   const restarted = await nextRound
   assert.equal(restarted.gameState, null)
+})
+
+test('plays Dino Duel and Kiko Quest over online rooms and records server-side race results', async (context) => {
+  const kiko = await setup(context, 'kiko-quest', 20)
+  const kikoRunning = waitFor(kiko.first, 'arena:state', (state) => state.phase === 'running')
+  await Promise.all([
+    emitAck(kiko.first, 'arena:room:ready', { ready: true }),
+    emitAck(kiko.second, 'arena:room:ready', { ready: true }),
+  ])
+  await kikoRunning
+  const kikoFinished = waitFor(kiko.first, 'arena:state', (state) => state.phase === 'finished')
+  const kikoFinish = await emitAck(kiko.second, 'arena:input', {
+    input: {
+      progress: 100,
+      score: 10_000,
+      finished: true,
+      position: { x: 420, y: 12, z: 1, done: true },
+    },
+  })
+  const kikoResult = await kikoFinished
+  assert.equal(kikoFinish.ok, true)
+  assert.equal(kikoResult.winnerSlot, 1)
+
+  const dino = await setup(context, 'dino-duel', 20)
+  const dinoRunning = waitFor(dino.first, 'arena:state', (state) => state.phase === 'running')
+  await Promise.all([
+    emitAck(dino.first, 'arena:room:ready', { ready: true }),
+    emitAck(dino.second, 'arena:room:ready', { ready: true }),
+  ])
+  await dinoRunning
+  const firstFinish = await emitAck(dino.first, 'arena:input', {
+    input: {
+      progress: 10,
+      score: 100,
+      finished: true,
+      position: { x: 1, y: 0, z: 0, alive: false, done: true },
+    },
+  })
+  assert.equal(firstFinish.ok, true, JSON.stringify(firstFinish))
+  const dinoFinished = waitFor(dino.first, 'arena:state', (state) => state.phase === 'finished')
+  const secondFinish = await emitAck(dino.second, 'arena:input', {
+    input: {
+      progress: 15,
+      score: 150,
+      finished: true,
+      position: { x: 2, y: 0, z: 0, alive: false, done: true },
+    },
+  })
+  const dinoResult = await dinoFinished
+  assert.equal(secondFinish.ok, true, JSON.stringify(secondFinish))
+  assert.equal(dinoResult.winnerSlot, 1)
 })

@@ -44,6 +44,32 @@
   animation: desktopPageEnter 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+.site-scroll-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 520ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    transform 620ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition-delay: calc(var(--reveal-index, 0) * 55ms);
+  will-change: opacity, transform;
+}
+
+.site-scroll-reveal.is-scroll-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.desktop-page-content,
+.arcade-home-page,
+.wallet-account-page,
+.bonus-page,
+.invite-page,
+.performance-page {
+  scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 .desktop-performer-grid,
 .desktop-games-grid,
 .desktop-match-grid,
@@ -4211,7 +4237,10 @@ body[data-theme="neon"] .desktop-app-shell:has(.desktop-popular-page) .desktop-s
   overflow-x: clip;
 }
 
-.desktop-content-shell,
+.desktop-content-shell {
+  width: auto;
+}
+
 .desktop-page-content {
   width: 100%;
 }
@@ -4399,7 +4428,7 @@ body[data-theme="neon"] .desktop-app-shell:has(.desktop-popular-page) .desktop-s
 
 .desktop-app-shell.is-caveboy-home .desktop-main-header,
 .desktop-app-shell.is-caveboy-home .desktop-sidebar,
-.desktop-app-shell.is-caveboy-home .desktop-page-content > :not(.caveboy-home-page),
+.desktop-app-shell.is-caveboy-home .desktop-page-content > :not(.caveboy-home-page):not(.cb-home),
 .desktop-app-shell.is-caveboy-home .desktop-bottom-nav {
   display: none !important;
 }
@@ -5378,10 +5407,6 @@ body[data-theme="neon"] .desktop-app-shell:has(.desktop-popular-page) .desktop-s
   color: #44351f;
 }
 
-.chrome-intro .chicago-ink-scene {
-  filter: drop-shadow(0 6px 0 rgb(83 55 27 / 0.24));
-}
-
 .chrome-intro .chrome-intro-caption {
   color: #59472f;
   font-family: 'Trebuchet MS', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
@@ -5516,5 +5541,26 @@ body[data-theme="neon"] .desktop-app-shell:has(.desktop-popular-page) .desktop-s
   .desktop-app-shell.is-caveboy-app .fixed.inset-0 > div {
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
+  }
+}
+
+.desktop-games-catalog .home-games-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  overflow: visible;
+  padding: 0 0 0.5rem;
+}
+
+.desktop-games-catalog .home-games-row > .game-category-tile {
+  width: 100%;
+  min-width: 0;
+  flex: none;
+}
+
+@media (max-width: 767px) {
+  .desktop-games-catalog .home-games-row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
   }
 }

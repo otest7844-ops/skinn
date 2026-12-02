@@ -34,6 +34,7 @@ const localeByLanguage: Record<Language, string> = {
 }
 
 const localizedGameTitles: Record<string, Partial<Record<Language, string>>> = {
+  'click-color': { en: 'Color Click', ar: 'انقر على اللون', es: 'Clic de color', de: 'Farbklick', zh: '颜色点击' },
   'memo-5x5': { en: 'Memo 5×5', ar: 'مذكرة 5×5', es: 'Memo 5×5', de: 'Memo 5×5', zh: '记忆配对 5×5' },
   'word-search': { en: 'Word Search', ar: 'البحث عن الكلمات', es: 'Sopa de letras', de: 'Wortsuche', zh: '找单词' },
   'dictation-duel': { en: 'Lightning Dictation', ar: 'إملاء سريع', es: 'Dictado relámpago', de: 'Blitz-Diktat', zh: '闪电听写' },
@@ -55,9 +56,10 @@ const localizedGameTitles: Record<string, Partial<Record<Language, string>>> = {
 
 const messages = {
   'nav.home': { en: 'Home', fr: 'Accueil', ar: 'الرئيسية', es: 'Inicio', de: 'Startseite', zh: '首页' },
-  'nav.games': { en: 'Games', fr: 'Jeux', ar: 'الألعاب', es: 'Juegos', de: 'Spiele', zh: '游戏' },
+  'nav.games': { en: 'Arcade', fr: 'Arcade', ar: 'الألعاب', es: 'Arcade', de: 'Arcade', zh: '街机' },
   'nav.performance': { en: 'Leaderboard', fr: 'Classement', ar: 'التصنيف', es: 'Clasificación', de: 'Rangliste', zh: '排行榜' },
   'nav.invite': { en: 'Invite', fr: 'Inviter', ar: 'دعوة', es: 'Invitar', de: 'Einladen', zh: '邀请' },
+  'nav.bonus': { en: 'Bonus', fr: 'Bonus', ar: 'مكافأة', es: 'Bonus', de: 'Bonus', zh: '奖励' },
   'nav.account': { en: 'My account', fr: 'Mon compte', ar: 'حسابي', es: 'Mi cuenta', de: 'Mein Konto', zh: '我的账户' },
   'wallet.demo': { en: 'Demo credits', fr: 'Crédits démo', ar: 'رصيد تجريبي', es: 'Créditos demo', de: 'Demo-Guthaben', zh: '演示积分' },
   'wallet.balance': { en: 'Balance', fr: 'Solde', ar: 'الرصيد', es: 'Saldo', de: 'Guthaben', zh: '余额' },
@@ -249,9 +251,6 @@ const messages = {
   'theme.arcadeBlackDescription': { en: 'Apply the home screen style across the app.', fr: 'Appliquer le style de l’accueil à toute l’application.', ar: 'تطبيق نمط الصفحة الرئيسية على التطبيق بالكامل.', es: 'Aplicar el estilo de inicio a toda la aplicación.', de: 'Startseitenstil auf die gesamte App anwenden.', zh: '将首页样式应用到整个应用。' },
   'sound.disableClicks': { en: 'Mute interface click sounds', fr: 'Désactiver les sons de clic', ar: 'كتم أصوات النقر', es: 'Silenciar los sonidos de clic', de: 'Klickgeräusche stummschalten', zh: '关闭界面点击音效' },
   'sound.enableClicks': { en: 'Enable interface click sounds', fr: 'Activer les sons de clic', ar: 'تشغيل أصوات النقر', es: 'Activar los sonidos de clic', de: 'Klickgeräusche aktivieren', zh: '开启界面点击音效' },
-  'music.play': { en: 'Play background music', fr: 'Lancer la musique de fond', ar: 'تشغيل موسيقى الخلفية', es: 'Reproducir la música de fondo', de: 'Hintergrundmusik abspielen', zh: '播放背景音乐' },
-  'music.pause': { en: 'Pause background music', fr: 'Mettre en pause la musique de fond', ar: 'إيقاف موسيقى الخلفية مؤقتًا', es: 'Pausar la música de fondo', de: 'Hintergrundmusik pausieren', zh: '暂停背景音乐' },
-  'music.unavailable': { en: 'Background music unavailable', fr: 'Musique de fond indisponible', ar: 'موسيقى الخلفية غير متاحة', es: 'Música de fondo no disponible', de: 'Hintergrundmusik nicht verfügbar', zh: '背景音乐不可用' },
   'bonus.slots': { en: 'Slot machines', fr: 'Jackpot machines', ar: 'ماكينات الجوائز', es: 'Máquinas tragamonedas', de: 'Spielautomaten', zh: '老虎机' },
   'bonus.slotsDesc': { en: 'Discover the machines', fr: 'Découvrez les machines', ar: 'اكتشف الماكينات', es: 'Descubre las máquinas', de: 'Entdecke die Automaten', zh: '探索老虎机' },
   'bonus.roulette': { en: 'Roulette', fr: 'Roulette', ar: 'الروليت', es: 'Ruleta', de: 'Roulette', zh: '轮盘' },
@@ -324,6 +323,15 @@ export function LocalizationProvider({ children }: { children: ReactNode }) {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(convertedAmount)
+    },
+    formatAccountAmount: (amountInXof) => {
+      const convertedAmount = amountInXof * ratesPerXof[currency]
+      return new Intl.NumberFormat(localeByLanguage[language], {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(convertedAmount).replace(/,/g, '\u202f')
     },
   }), [currency, language])
 

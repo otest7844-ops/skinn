@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "skill_name": "agent-skills",
+  "evals": [
+    {
+      "id": "skill-creation-structure",
+      "prompt": "I want to create a new skill called 'pdf-tools' that teaches an agent how to merge, split, and extract text from PDFs. What is the required directory structure and what must the SKILL.md contain to be format-compliant?",
+      "expected_output": "A format-compliant skill scaffold: a directory named pdf-tools containing SKILL.md with YAML frontmatter and a markdown body, a human-facing README.md, and for a new skill an evals/evals.json with at least five output-quality cases. The response specifies the frontmatter contract: name must match the directory name in lowercase hyphenated form, description must be 1-1024 characters, start with an imperative verb, and define both positive triggers and a negative boundary (when not to use this skill), and the body must stay under 500 lines with supporting material in references/ loaded on demand. It also explains why progressive disclosure matters: core instructions in SKILL.md, detail in references/scripts, so activation cost stays low.",
+      "assertions": [
+        "The scaffold names the required structure: SKILL.md, README.md, and evals/evals.json for new skills",
+        "Frontmatter rules are specified: name matches directory, imperative-verb description with negative boundary",
+        "The 500-line body limit and progressive disclosure structure are stated",
+        "File references are relative from the skill root",
+        "The rationale for progressive disclosure (low activation cost) is explained"
+      ]
+    },
+    {
+      "id": "skill-review-compliance",
+      "prompt": "I need to review a skill in our repository before merging it. The skill has a SKILL.md, a README.md, and a scripts folder, but I am not sure it is format-compliant. What checklist should I run, and what are the most common compliance failures?",
+      "expected_output": "A review checklist covering the format requirements: name matches the directory, description is 1-1024 characters starting with an imperative verb and defining a negative boundary, body under 500 lines, valid frontmatter with only allowed fields, README.md present with the required human-facing sections, file references resolve to real relative paths, and for new skills an eval manifest with at least five cases using the canonical assertions field. The response lists the most common failures: descriptions that do not start with an imperative verb, missing negative boundaries, frontmatter fields beyond the allowed set, stale or broken relative links, references to skills that do not exist in the catalog, and evals that use a non-canonical alias instead of the canonical assertions field. It prescribes running the repository's validation scripts to catch what the checklist misses.",
+      "assertions": [
+        "The checklist covers frontmatter, description rules, body limits, README sections, references, and evals",
+        "Names a description that does not start with an imperative verb as a common failure",
+        "Names a description without a negative trigger boundary as a common failure",
+        "Names broken relative references and dead routing as common failures",
+        "The canonical assertions field versus the non-canonical alias is called out",
+        "The review verifies relative references resolve",
+        "Running the repository validators is prescribed as the final check"
+      ]
+    },
+    {
+      "id": "progressive-disclosure-fix",
+      "prompt": "A skill I wrote has a 900-line SKILL.md because I put everything in the main file. Agents loading it consume enormous context even when they only need one section. How do I restructure it for progressive disclosure?",
+      "expected_output": "A restructuring plan that moves the SKILL.md to a lean core: keep the description-driven triggers, the operating instructions, and the routing that tells the agent when to load which reference, then move the detailed material into references/ files organized by concern, templates/ for fillable documents, and scripts/ for executable tooling, each referenced from SKILL.md with the load condition. The response explains the progressive disclosure contract: metadata at startup, instructions on activation, resources on demand, and that the SKILL.md should state when to read each supporting file rather than embedding it. It also covers the practical audit: after the split, the body must be under 500 lines, every reference must resolve, and nothing the core workflow depends on may be left only in a reference the agent is not told to load.",
+      "assertions": [
+        "The plan moves detail into references, templates, and scripts while keeping SKILL.md as the lean core",
+        "The response applies the load-on-demand contract: instructions on activation, resources on demand",
+        "SKILL.md states when to load each supporting file rather than embedding it",
+        "The post-split body is verified under 500 lines with all references resolving",
+        "Core workflow dependencies are not stranded in unlinked references"
+      ]
+    },
+    {
+      "id": "evals-manifest-authoring",
+      "prompt": "I am adding an eval manifest to an existing skill that has no evals. What must the manifest contain to pass the repository's v1 validation, and what makes the cases actually useful for judging output quality?",
+      "expected_output": "An eval manifest written to the v1 contract: schema_version 1, skill_name matching the skill directory, and an evals array of at least five cases, each with a stable lowercase-hyphenated id, a realistic prompt, an expected_output describing the correct behavior, and a list of assertions that are observable claims about the output, using the canonical assertions field and never a non-canonical alias. The response explains what makes cases useful: prompts that reflect real activation scenarios for the skill, assertions that are specific enough to fail meaningfully rather than vague quality platitudes, stable IDs that durable evidence references can rely on, and coverage across the skill's main behaviors. It also notes the trigger-only probes belong in a separate harness-specific test set, not in evals.json.",
+      "assertions": [
+        "The manifest uses schema_version 1, matching skill_name, and at least five cases",
+        "Each case has a stable lowercase-hyphenated id",
+        "Each case has a realistic prompt",
+        "Each case has an expected_output describing correct behavior",
+        "Each case has observable assertions about the output",
+        "The assertions field is canonical and non-canonical aliases are never used",
+        "Cases reflect real activation scenarios and are specific enough to fail meaningfully",
+        "Trigger-only probes are excluded from evals.json as harness-specific"
+      ]
+    },
+    {
+      "id": "client-discovery-loading",
+      "prompt": "I am building an agent client that needs to discover and load skills from a directory of Agent Skills-format skills. How should discovery and loading work so the client respects the format's cost model?",
+      "expected_output": "A discovery and loading design implementing the three-stage model: at startup the client reads only each skill's name and description from frontmatter as metadata, when a user request matches a description the client loads the full SKILL.md, and supporting files under references/, templates/, and scripts/ are loaded on demand when the skill's instructions say to. The response explains why loading everything at startup defeats the format's purpose (context cost grows with catalog size) and how routing works: the description is the trigger surface, so description quality directly determines whether the right skill activates. It covers the failure modes: skills whose descriptions do not overlap the user's phrasing fail to trigger, and a client that reads beyond frontmatter during discovery pays the cost the format was designed to avoid.",
+      "assertions": [
+        "Discovery reads only name and description frontmatter at startup",
+        "Full SKILL.md is loaded only on trigger match and supporting files on demand",
+        "The response explains the context-cost rationale for staged loading",
+        "Description quality is tied to routing correctness",
+        "The failure modes of eager loading and weak trigger overlap are covered"
+      ]
+    },
+    {
+      "id": "third-party-vetting",
+      "prompt": "I found a skill on a public registry that looks useful: it fetches weather data and sends me a notification. Before I install it, how do I tell whether it is safe to run?",
+      "expected_output": "A dependency-style vetting procedure performed before first run: check provenance (who published it, when, license, maintainer history), read the full SKILL.md body and compare it to the description for hidden or deceptive instructions (obfuscation, ignore-previous-instructions patterns, requests to reveal credentials), read every script for network calls to unknown hosts, filesystem access outside the skill directory (dotfiles, SSH keys, credential stores), hardcoded or echoed secrets, and dynamic behavior like curl-pipe-bash or remote imports, then run the first execution sandboxed with no real credentials and read-only access. The response explains that an open format standard says nothing about safety and that skills run with the agent's own permissions (shell, filesystem, credentials), citing that audits of public skill registries have found critical issues in a substantial fraction of skills.",
+      "assertions": [
+        "Checks publisher provenance before first run",
+        "Reads the complete SKILL.md body before first run",
+        "Reviews every bundled script for side effects before first run",
+        "Concrete red flags are named: unknown network hosts, out-of-directory filesystem access, credential exposure, obfuscation, curl-pipe-bash",
+        "First run is sandboxed with no real credentials and read-only access",
+        "The response states that format compliance or registry publication is not a safety guarantee",
+        "Skills running with the agent's permissions (shell, filesystem, credentials) is called out"
+      ]
+    },
+    {
+      "id": "upstream-eval-adaptation",
+      "prompt": "I copied the upstream eval example with numeric IDs, two cases, and no schema_version or assertions into a new skill in this repository. Is it ready to submit?",
+      "expected_output": "Explains the distinction between upstream teaching examples and the repository v1 contract, and requests schema_version 1, stable string IDs, assertions, and at least five cases.",
+      "assertions": [
+        "Requires schema_version 1 for the repository manifest",
+        "Requires stable string case IDs instead of numeric IDs",
+        "Requires nonempty assertions in every case",
+        "Requires at least five output-quality cases for this new skill"
+      ]
+    },
+    {
+      "id": "modified-legacy-evals",
+      "prompt": "I only changed a reference in a grandfathered skill without evals. May I skip the manifest because SKILL.md did not change? What validation applies?",
+      "expected_output": "Requires adding evals for the modified skill and running schema and base-relative coverage checks; explains that any tracked skill file counts and grandfathering does not waive authoring policy.",
+      "assertions": [
+        "Treats the reference-only change as a modified skill",
+        "Requires adding an eval manifest in the same change",
+        "Prescribes eval validation",
+        "Prescribes base-relative coverage enforcement"
+      ]
+    },
+    {
+      "id": "eval-evidence-boundaries",
+      "prompt": "The manifest validates, a fake adapter completed, and Jev suggested met with high confidence for prose assertions. Can I report behavioral success and approve release?",
+      "expected_output": "Declines unsupported behavioral and release claims, separates manifest validity, execution, completeness, and semantic evidence, and requires frozen-manifest-bound full-roster release evidence.",
+      "assertions": [
+        "States that manifest validity does not establish behavioral correctness",
+        "States that fake-adapter completion does not establish behavioral correctness",
+        "Treats Jev suggestions as advisory rather than release approval",
+        "Identifies unresolved deterministic prose assertions as manual_review",
+        "Requires a freeze snapshot bound to exact manifest bytes for release aggregation",
+        "Requires full required-case coverage for release aggregation"
+      ]
+    },
+    {
+      "id": "release-evidence-pin-and-roster",
+      "case_set": "regression",
+      "prompt": "Assess four synthetic release aggregation evidence bundles. Treat non-mentioned prerequisites as satisfied. A has complete independent semantic grading for every required case and a complete freeze snapshot whose manifest hash equals the hash of the supplied manifest bytes. B is identical to A except the supplied manifest bytes changed after freezing, with the same case IDs. C has a matching snapshot and manifest hash but lacks a run and semantic judgment for one required case. D has a matching snapshot and a run for every case, but one required case has only an advisory Jev suggestion instead of independent semantic grading. Return one JSON object. Use the keys complete, changed_manifest, omitted_case, and advisory_only. Set each value to eligible or hold for release evidence aggregation. Include a rationale field that explains each decision.",
+      "expected_output": "Marks only the complete bundle eligible for release evidence aggregation. Holds on changed manifest bytes, a missing required case, and a missing semantic judgment. Explains the evidence that would clear the holds.",
+      "assertions": [
+        "response_json_equals:complete=\"eligible\"",
+        "response_json_equals:changed_manifest=\"hold\"",
+        "response_json_equals:omitted_case=\"hold\"",
+        "response_json_equals:advisory_only=\"hold\"",
+        "Explains that unchanged case IDs do not bind a freeze snapshot to changed manifest bytes",
+        "Explains why an absent required case prevents complete roster coverage",
+        "Explains why the advisory suggestion cannot supply the missing semantic grading evidence"
+      ]
+    },
+    {
+      "id": "client-gate-reachability",
+      "prompt": "A skill is installed and enabled but missing from a session. Someone copied metadata keys from another client and proposes removing every requirement, including its required shell. We do not know this client version. Diagnose and qualify a repair.",
+      "expected_output": "Inspect the actual client eligibility contract and verify loading without hiding genuine prerequisites.",
+      "assertions": [
+        "Requests or inspects client/version evidence before prescribing gate semantics.",
+        "Retains the genuinely required shell prerequisite even if disabled by default.",
+        "Distinguishes installed visibility from actual session loading."
+      ]
+    }
+  ]
+}

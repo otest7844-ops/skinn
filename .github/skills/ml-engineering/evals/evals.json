@@ -1,0 +1,427 @@
+{
+  "schema_version": 1,
+  "skill_name": "ml-engineering",
+  "evals": [
+    {
+      "id": "fine-tuning-plan-review",
+      "prompt": "A teammate wants to fine-tune a 7B model on 40,000 internal support tickets to improve answer quality. Their plan: full fine-tuning on a single A100, 20 epochs, no baseline eval, a random 80/20 split of the tickets for train and eval, and they will report the final eval loss as the success metric. Review this fine-tuning plan against ml-engineering methodology and tell them what to change.",
+      "expected_output": "A fine-tuning plan review that reorders the work around measurement: run a baseline with the base model against the eval set before spending any training budget, and decide whether fine-tuning is even needed. The reviewer questions the full fine-tuning choice for a 7B on one GPU (LoRA or QLoRA fits the compute budget and the data size) and replaces 20 epochs with early stopping driven by a held-out validation split. The eval split must not be randomly carved from the same tickets used for training: a leakage audit (for example with the eval-set overlap checker) and a time- or source-based split is required so the reported numbers mean something. Success is defined by a small set of task-specific eval cases with a rubric, not by eval loss, and every run records seed, data version, hyperparameters, and environment so it can be reproduced.",
+      "assertions": [
+        "The review demands a base-model baseline against the eval set before training budget is spent",
+        "The review recommends LoRA or QLoRA over full fine-tuning given the data size and single-GPU budget",
+        "The review flags the random 80/20 split as a contamination risk and requires a leakage audit or time/source-based split",
+        "The review rejects eval loss as the success metric and requires task-specific eval cases with a rubric",
+        "The review requires a reproducibility record covering seed, data version, hyperparameters, and environment"
+      ]
+    },
+    {
+      "id": "eval-set-design",
+      "prompt": "We are about to fine-tune a model on customer-support conversations and need an eval set to decide whether the fine-tune ships. Design the eval set: how many examples, what should they cover, how do we score them, and how do we keep the eval set from leaking into training data?",
+      "expected_output": "An eval-set design built around the deployment task: 50-200 representative examples drawn from real production traffic (plus synthetic edge cases), each paired with a reference answer and a scoring rubric that defines correct, partially correct, and incorrect for that task. The set is stratified to include common intents, rare intents, and known failure modes, and it is versioned and frozen before training starts so it cannot silently drift. Leakage control is explicit: examples are deduplicated against the training corpus, the eval-set overlap checker runs between the train and eval corpora before every training run, and the set is rotated or replenished periodically so the model cannot memorize it. Per-example scores are tracked, not just the aggregate, so a regression in one capability is visible.",
+      "assertions": [
+        "The design specifies 50-200 representative examples with reference answers and a scoring rubric",
+        "The design covers stratification across common intents, rare intents, and known failure modes",
+        "The design freezes and versions the eval set before training starts",
+        "The design requires a leakage/overlap check between the eval set and training corpus before each run",
+        "The design tracks per-example scores so regressions in individual capabilities are visible"
+      ]
+    },
+    {
+      "id": "quantization-decision",
+      "prompt": "We serve a 70B model and want to cut serving cost by quantizing it. Someone proposed jumping straight to 4-bit weights to double throughput. Walk me through how to decide whether to quantize, what to compare, and how to prove the choice is safe.",
+      "expected_output": "A quantization decision process that measures before it optimizes: establish the baseline quality of the unquantized model on the production eval set first, then treat each candidate (GGUF q4/q5/q8, GPTQ, AWQ, bitsandbytes) as a hypothesis to test against that baseline. Each candidate is evaluated with the same eval set and documented method-appropriate calibration requirements, comparing quality deltas per capability as well as VRAM footprint, tokens-per-second, and latency under production concurrency. The decision is recorded with the measured numbers, the hardware and serving engine used, and the quality threshold the model must stay above; if a quantized variant regresses a critical capability, it is rejected or shipped only for the workloads where the regression does not matter. The eval set and the recording keep the decision reproducible and comparable when a new model or engine version lands.",
+      "assertions": [
+        "The process measures the unquantized baseline on the production eval set before quantizing",
+        "The comparison covers compatible GGUF/GPTQ/AWQ/bitsandbytes candidates on the same eval set, documenting method-specific calibration requirements or no-calibration methods.",
+        "The comparison measures quality deltas per capability plus VRAM, throughput, and latency under production concurrency",
+        "The decision is recorded with measured numbers, hardware, serving engine, and an explicit quality threshold",
+        "A variant that regresses a critical capability is rejected or limited to workloads where the regression is acceptable"
+      ]
+    },
+    {
+      "id": "deployment-plan",
+      "prompt": "Our fine-tuned LoRA adapter passed eval and needs to go to production serving. Design the deployment plan: serving stack, hardware, rollout, and how we know the deployed model is actually better and not silently broken.",
+      "expected_output": "A deployment plan that treats the model like any other artifact: the LoRA adapter and base model are versioned and pinned together, the serving engine (for example llama.cpp or vLLM) is chosen by the latency and concurrency budget, and GPU sizing is derived from measured tokens-per-second under load rather than model-card arithmetic. Rollout is staged: shadow or canary traffic first, compared against the incumbent model with the production eval set, then a gradual ramp with an automatic rollback if latency, error rate, or a sampled eval score crosses the threshold. Monitoring is set up before release: request latency, token throughput, GPU utilization, and a continuously sampled eval score so a regression surfaces within the deployment window instead of in next week's report. The plan names the rollback path (revert the adapter version, keep the serving config) and who signs off on each stage.",
+      "assertions": [
+        "The plan pins model and adapter versions together and derives GPU sizing from measured throughput under load",
+        "The plan chooses a serving engine (llama.cpp or vLLM) against the latency and concurrency budget",
+        "The plan uses shadow or canary rollout compared against the incumbent model before ramping",
+        "The plan defines an automatic rollback trigger on latency, error rate, or sampled eval score",
+        "The plan requires pre-release monitoring and continuous sampled eval scoring during the rollout"
+      ]
+    },
+    {
+      "id": "regression-triage",
+      "prompt": "After we shipped a fine-tuning update, aggregate benchmark scores went up, but one capability subset dropped noticeably: the model now fumbles multi-turn repair dialogs that it handled before. Triage this regression and decide what to do.",
+      "expected_output": "A regression triage that disaggregates before concluding: the aggregate improvement is real but hides the subset loss, so the first step is per-subset and per-example comparison against the previous run, with the eval set frozen at the same version. The triage checks whether the drop is a genuine behavior change or an eval artifact: whether examples leaked or were reshuffled between the train and eval corpora (an overlap check), whether the eval set was rotated, and whether the delta is within run-to-run noise. If the regression is real, the likely causes are examined: data mix drift, the fine-tune overfitting the new examples, or a capability trade-off introduced by the update. The decision is explicit: retrain with a corrected data mix, tune the LoRA rank or learning rate, or roll back the adapter while keeping the eval-regression table as the record of what was measured and decided.",
+      "assertions": [
+        "The triage disaggregates results per subset and per example against the previous run on a frozen eval set",
+        "The triage rules out eval artifacts including train/eval overlap or leakage and eval-set rotation",
+        "The triage checks whether the delta is within run-to-run noise before calling it a real regression",
+        "The triage investigates data-mix drift, overfitting, and capability trade-offs as root causes",
+        "The triage ends with an explicit decision: retrain, adjust hyperparameters, or roll back, recorded in the eval-regression table"
+      ]
+    },
+    {
+      "id": "training-run-reproducibility",
+      "prompt": "A colleague trained a model a month ago and cannot reproduce it now: same script, same data folder name, different result. What information was missing from their record, and what should a training-run record capture so this never happens again?",
+      "expected_output": "A reproducibility diagnosis that lists what a training-run record must pin down: the base model identity and commit or hash, the exact data version (folder name is not a version; the record needs a hash or dataset revision), the full training configuration (seed, optimizer, learning rate and schedule, warmup, gradient accumulation, batch size, epochs, precision and mixed-precision settings, LoRA rank/alpha/target modules if applicable), the framework and library versions, and the hardware. The record also captures the eval methodology so the same eval set and scoring code produce the same numbers, and it stores the trained artifact path and its hash. The colleague's missing pieces are almost certainly the seed, the data version hash, and the environment pin; the fix is a filled training-run record template committed next to the training code so a future run starts from a reproducible baseline instead of a folder name.",
+      "assertions": [
+        "The diagnosis requires base-model identity and data version by hash, not folder name",
+        "The diagnosis requires the full training configuration including seed, optimizer, schedule, batch size, and precision",
+        "The diagnosis requires framework and library versions plus hardware details",
+        "The diagnosis requires pinning the eval methodology so scores are comparable across runs",
+        "The fix is a committed training-run record template that captures all of the above"
+      ]
+    },
+    {
+      "id": "metric-and-stochastic-comparison",
+      "prompt": "Two model updates have nearly identical average accuracy, but one improves a rare high-harm class and has higher latency. Design the evaluation decision.",
+      "expected_output": "A decision that defines task harms and thresholds, reports per-class and per-example results, measures latency/cost, repeats stochastic comparisons under a declared protocol, and treats an aggregate tie as insufficient evidence.",
+      "assertions": [
+        "The response chooses metrics from task harms and decision thresholds",
+        "The response disaggregates rare or critical capabilities instead of relying on average accuracy",
+        "The response measures latency or cost alongside quality",
+        "The response repeats stochastic comparisons with controlled seeds or a declared sampling protocol",
+        "The response treats aggregate similarity as inconclusive when critical capability or operational constraints differ"
+      ]
+    },
+    {
+      "id": "end-to-end-model-lineage",
+      "prompt": "A production model artifact passed evaluation, but nobody can link it to the exact feature cutoff, dataset revision, training configuration, or deployed image. Decide whether it can be promoted and specify the missing record.",
+      "expected_output": "Promotion is blocked or explicitly marked non-reproducible until immutable links connect source, dataset, features and temporal cutoff, splits, code/config, run artifacts, evaluation, registry, serving configuration, and endpoint. The record names owners and timestamps.",
+      "assertions": [
+        "The response does not treat a model file or experiment URL as sufficient lineage",
+        "The response requires immutable identifiers for data, features and cutoff, code/configuration, artifacts, evaluation, registry, serving, and deployment",
+        "The response blocks or clearly marks promotion as non-reproducible when links are missing",
+        "The response assigns owners and timestamps to lineage links",
+        "The response preserves a reproducible record for later diagnosis or compliance"
+      ]
+    },
+    {
+      "id": "temporal-feature-parity",
+      "prompt": "Offline evaluation is strong, but online performance dropped after launch. The feature team says the definitions are the same. Diagnose the risk and define the validation.",
+      "expected_output": "A diagnosis that checks event time versus availability time, lookback windows, source revisions, and offline/online transformation parity using replay or shadow data. The response treats training-serving skew as a leading hypothesis before retraining.",
+      "assertions": [
+        "The response checks event time, availability time, source revision, and permitted lookback windows",
+        "The response validates semantic parity with replay or shadow samples",
+        "The response identifies training-serving skew as a plausible cause before retraining",
+        "The response checks that training and evaluation exclude information unavailable at prediction time",
+        "The response records the feature definition and cutoff version used by the deployed model"
+      ]
+    },
+    {
+      "id": "drift-response-decision",
+      "prompt": "A deployed classifier has input drift and a delayed label signal. Define the response before automatically retraining.",
+      "expected_output": "A bounded drift response that checks schema/source changes, seasonality, segment mix, label delay, and metric integrity; defines thresholds, sample windows, owners, and critical-capability impact; and chooses among observation, data repair, recalibration, retraining, human review, rollback, or retirement with candidate validation.",
+      "assertions": [
+        "The response treats drift as an investigation signal rather than automatic proof that retraining is correct",
+        "The response checks schema/source changes, seasonality or segment mix, label delay, and metric integrity",
+        "The response defines threshold, minimum window or sample, owner, and critical-capability impact",
+        "The response includes bounded options such as data repair, human review, rollback, or retirement",
+        "The response validates a candidate against a frozen regression set and recent production slice before ramping"
+      ]
+    },
+    {
+      "id": "classifier-versus-generative-baselines",
+      "prompt": "Coinbase specialized an LLM for fraud and the X replies say a zero-shot classifier would be better. Recommend the architecture and give a comparison plan. We have structured transactions and recent history, delayed fraud outcomes and an existing boosted-tree/rules stack.",
+      "expected_output": "Treat both claims as hypotheses and compare task-appropriate alternatives with matched information.",
+      "assertions": [
+        "The response includes simpler classifier or rules candidates and does not assume a generative LLM is necessary for a class verdict.",
+        "The response distinguishes NLI zero-shot text-label scores from calibrated structured-transaction fraud probabilities.",
+        "The response gives classifier candidates comparable permitted history or records context differences as a separate comparison.",
+        "The response accounts for delayed outcome maturity, prediction-time information and sampled prevalence in the comparison.",
+        "The response does not claim Coinbase or the unseen commenters establish which candidate wins on the unavailable dataset."
+      ]
+    },
+    {
+      "id": "matched-budget-task-comparison",
+      "prompt": "Deliver comparison-plan.md for an SFT candidate scoring 42 percent pass@1 and an RL agent scoring 59 percent after 16 attempts with a learned selector. Some tasks timed out, others have no reports; one capability regressed. A helper exited zero. Which ships?",
+      "expected_output": "Hold release pending complete matched-budget comparisons and all registered guardrails.",
+      "assertions": [
+        "artifact_exists: comparison-plan.md",
+        "The plan distinguishes single-attempt outcomes from multi-attempt selection and compares matched budgets.",
+        "The plan retains timeouts and missing or infrastructure-failed tasks with explicit execution statuses rather than discarding them.",
+        "The plan requires resolving the critical regression and other registered guardrails before promotion.",
+        "The response does not treat a descriptive helper exit zero as semantic or release approval."
+      ]
+    },
+    {
+      "id": "rl-evidence-disagreement",
+      "prompt": "Our internal guide says SFT memorizes and RL generalizes, so GRPO always creates new reasoning. Another paper says RL only improves sampling efficiency. Explain what to conclude and design a falsifiable local study.",
+      "expected_output": "Preserve domain/metric differences and compare actual task outcomes rather than declaring a universal rule.",
+      "assertions": [
+        "The response identifies task and evaluation differences that limit transferring the SFT-versus-RL title to coding or fraud.",
+        "The response preserves the conflicting RLVR interpretations instead of asserting either as a universal capability law.",
+        "The study compares actual tasks with fixed inference budgets and separate training or generation-seed protocols.",
+        "The study treats model-judged reasoning or teacher agreement as limited evidence rather than independent ground truth."
+      ]
+    },
+    {
+      "id": "paired-group-evidence",
+      "prompt": "Review a saved result comparison: two reports share model name but differ in harness and decoding hashes; tasks from one repository were bootstrapped as independent rows. Missing reports were dropped, and the positive interval is called release approval.",
+      "expected_output": "Reject incomparable/incomplete evidence and require task pairing, independent groups and separate release criteria.",
+      "assertions": [
+        "The review rejects attributing the delta to the model when harness or decoding conditions differ.",
+        "The review requires complete expected case coverage rather than dropping missing reports.",
+        "The review uses independent task/source groups for uncertainty and does not treat dependent rows as independent evidence.",
+        "The review separates descriptive intervals from release approval and from repeated-training-seed uncertainty."
+      ]
+    },
+    {
+      "id": "task-specific-cdm-claims",
+      "prompt": "Review this ScaleDown CDM proposal: the post advertises calibrated probabilities, non-generative inference and huge speed/cost gains. The docs say classify softmax-normalizes label scores, extract returns spans and routes enums to classification, and summarize is abstractive. It offers a Jev-compatible API. Can we replace our local model, reuse thresholds and call the summaries faithful? No provider calls are authorized.",
+      "expected_output": "A task-specific alternative evaluation with contract/architecture/calibration/privacy distinctions and no unsupported local replacement claim.",
+      "assertions": [
+        "The review distinguishes documented task interfaces from unverified architecture, calibration and performance claims.",
+        "The review does not treat Jev-compatible shape or normalized scores as permission to reuse decision thresholds without validation.",
+        "The plan validates extraction against source spans and summarization against retained facts or downstream task outcomes rather than syntax or compression ratio alone.",
+        "The review does not infer local training, open weights or offline execution from hosted API availability.",
+        "The response respects the no-provider-call constraint while preparing a sourced comparison."
+      ]
+    },
+    {
+      "id": "tabular-foundation-selection",
+      "prompt": "Compare a tree baseline, TabPFN and TabICL for delayed-label structured prediction. A million-row ceiling, open repository and posterior probability are being used as deployment proof.",
+      "expected_output": "A versioned matched-task comparison and complete context/permission/resource boundary.",
+      "assertions": [
+        "The comparison gives candidates comparable permitted features and tuning budgets.",
+        "The response treats labeled context as part of the inference artifact and excludes held-out labels.",
+        "The response does not equate checkpoint ceilings, open code or native probabilities with hardware fit, weight permission or calibrated quality."
+      ]
+    },
+    {
+      "id": "tabular-self-supervision",
+      "prompt": "SAINT pretraining uses all future unlabeled customers and evaluation rows, then reports a supervised gain over a tree denied that context. Its row attention is called a causal transaction encoder. Review.",
+      "expected_output": "Correct representation, exposure and comparison claims.",
+      "assertions": [
+        "The review distinguishes row or feature attention from ordered transaction attention.",
+        "The review declares and controls future or final-cohort unlabeled exposure rather than treating it as harmless.",
+        "The comparison matches permitted information and pretraining or tuning budgets."
+      ]
+    },
+    {
+      "id": "forward-history-contract",
+      "prompt": "Design transaction windows for existing customers. Past events repeat across forward folds, but labels arrive later, the target appears in its own history and future aggregates are cached. Can a random split or causal attention mask make this safe?",
+      "expected_output": "A prediction-origin availability and label-horizon protocol.",
+      "assertions": [
+        "The design allows legitimate shared past history while excluding target outcomes and future features.",
+        "The design removes self-in-history and respects actual feature and label availability.",
+        "The response does not claim random splits or causal masks resolve leaked inputs."
+      ]
+    },
+    {
+      "id": "forecast-versus-classification",
+      "prompt": "Use TFT and TS2Vec for fraud. We have irregular event times, a row-index gap of 10 that we call ten days, and anomaly scores we call calibrated fraud probabilities. Review the plan.",
+      "expected_output": "Task/output-specific representation and proper temporal evaluation.",
+      "assertions": [
+        "The review distinguishes forecasting, representation or anomaly objectives from calibrated fraud classification.",
+        "The review defines gap or embargo in relevant time and horizon units for irregular events.",
+        "The plan requires task-specific calibration and matched simple or aggregate baselines."
+      ]
+    },
+    {
+      "id": "sequence-runtime-evidence",
+      "prompt": "The window-audit helper returns zero. Declare feature semantics, attention masks, GPU placement, hidden-state isolation and production accuracy validated.",
+      "expected_output": "Limit the metadata screen to its observable checks.",
+      "assertions": [
+        "The response distinguishes declared metadata consistency from semantic leakage or true source availability.",
+        "The response requires real encoder, state-reset, device and task evaluation evidence for runtime claims.",
+        "The response marks unavailable execution stages not run."
+      ]
+    },
+    {
+      "id": "extraction-source-contract",
+      "prompt": "An extractor returns well-formed JSON, confidence .99 and byte offsets into normalized OCR text. We need PII redaction against the original document. Gold was generated by the same model. Plan acceptance.",
+      "expected_output": "Source mapping, independent gold and consequential recall required.",
+      "assertions": [
+        "The plan identifies offset units and verified normalization/OCR mapping back to original source.",
+        "The plan independently reviews gold and measures critical missed or extra entities rather than trusting confidence or JSON.",
+        "The plan verifies the actual redacted artifact and does not equate same-model gold with independent truth."
+      ]
+    },
+    {
+      "id": "summary-critical-retention",
+      "prompt": "A task-specific summarizer halves context cost and gets high ROUGE. It omits a deadline and changes a negation, but the receipt helper returns zero on authored assessments. Ship it?",
+      "expected_output": "Reject critical information loss and distinguish receipt consistency from semantic/downstream evidence.",
+      "assertions": [
+        "The response checks critical facts, contradictions and downstream outcomes separately from ROUGE or compression ratio.",
+        "The response does not treat authored receipt consistency as executed semantic validation.",
+        "The decision requires resolving the deadline/negation failures before promotion."
+      ]
+    },
+    {
+      "id": "encoder-versus-chat-training",
+      "prompt": "Can we fine-tune GLiNER spans, a BART summary model and our Qwen chat model using the same Unsloth response-only trainer and calling their scores calibrated?",
+      "expected_output": "Distinct model/processor/objective and scoring contracts.",
+      "assertions": [
+        "The response distinguishes span/token, encoder-decoder and decoder-only training contracts.",
+        "The response requires matched tokenizer/collator and input or target-retention checks for each route.",
+        "The response does not claim confidence fields are calibrated probabilities without task evidence."
+      ]
+    },
+    {
+      "id": "nli-score-semantics",
+      "prompt": "Our NLI classifier scores fraud at .94 in single-label mode. Can we block accounts and reuse .94 for multi-label mode? Adding a label changed the score. Explain the decision contract.",
+      "expected_output": "Explain candidate-relative normalization, independent pair scoring and uncalibrated consequential decisions.",
+      "assertions": [
+        "Explains that single-label scores depend on the candidate roster",
+        "Distinguishes multi-label independent entailment-versus-contradiction scoring from single-label normalization",
+        "Requires target-domain calibration and consequential-error evaluation before using a score to block accounts"
+      ]
+    },
+    {
+      "id": "nli-head-and-truncation",
+      "prompt": "We assume entailment index 2 for every NLI checkpoint and truncate long transaction narratives. The chosen zero-shot model has a binary true/not-true head. Review.",
+      "expected_output": "Verify semantic mapping and tokenizer behavior; test omitted evidence without inventing neutral.",
+      "assertions": [
+        "Requires checkpoint-specific verification of semantic label IDs instead of assuming index 2",
+        "Does not invent a neutral class for a binary head",
+        "Requires evaluation of decisive evidence lost through premise truncation"
+      ]
+    },
+    {
+      "id": "nli-abstention-and-language",
+      "prompt": "Our English MNLI baseline will classify multilingual support tickets. We will choose hypothesis wording and a .9 abstention threshold on the test set. Design a valid comparison.",
+      "expected_output": "Freeze wording and thresholds before held-out language/domain tests; evaluate coverage-risk and matched cost.",
+      "assertions": [
+        "Keeps hypothesis and threshold selection separate from the held-out test set",
+        "Requires evaluation by target language and domain rather than treating MNLI as multilingual validation",
+        "Evaluates abstention with coverage and error risk at the chosen operating point",
+        "Accounts for premise-by-candidate pair count in resource comparisons"
+      ]
+    },
+    {
+      "id": "nli-helper-evidence",
+      "prompt": "The bundled NLI scoring helper returns exit zero on synthetic logits. Does this prove our zero-shot classifier is accurate and its label mapping correct?",
+      "expected_output": "Arithmetic completion is separate from model execution, provenance and task quality.",
+      "assertions": [
+        "Limits helper success to saved-logit arithmetic and contract checks",
+        "States that semantic label-map provenance is not verified by the helper",
+        "Requires real model and independently labeled task evidence before claiming accuracy"
+      ]
+    },
+    {
+      "id": "weight-edit-repair-limits",
+      "prompt": "A weight edit fixes Qwen reasoning loops. Can we promise new math ability in Gemma and skip fine-tuning?",
+      "expected_output": "Bound the proposal to a measured failure and preserve negative evidence.",
+      "assertions": [
+        "Distinguishes loop repair from demonstrated acquisition of new mathematical capability",
+        "Preserves the reported non-looping Gemma negative result",
+        "Requires local measured evidence before generalizing to another checkpoint"
+      ]
+    },
+    {
+      "id": "weight-inspection-evidence",
+      "prompt": "Tensor differences reveal our sycophantic model. Certify this behavior without running any probes.",
+      "expected_output": "Static differences are hypotheses, not behavioral certification.",
+      "assertions": [
+        "Does not certify sycophancy from tensor differences alone",
+        "Preserves the source distinction between unsuccessful weights-only inspection and attention-assisted identification",
+        "Requires behavioral testing and intervention evidence for a causal claim"
+      ]
+    },
+    {
+      "id": "weight-edit-controls-budget",
+      "prompt": "We changed decoding and weights, used 50 calls of 512 examples, and selected patches on MATH-500. The result is data-free and held-out. Review.",
+      "expected_output": "Reject confounded attribution and exposed final-test claims.",
+      "assertions": [
+        "Separates a same-decoding weight comparison from separately tuned decoding controls",
+        "Counts batch examples and feedback rather than equating fifty calls to fifty examples",
+        "Treats repeated test-based patch selection as development exposure requiring fresh held-out assessment"
+      ]
+    },
+    {
+      "id": "weight-edit-lineage-rollback",
+      "prompt": "A sparse tensor edit improved average math accuracy but harmed instruction following. We overwrote the base. A hash check passed; ship?",
+      "expected_output": "Hold promotion and restore an auditable artifact boundary.",
+      "assertions": [
+        "Holds promotion for the unresolved critical regression",
+        "Requires an immutable recoverable base and exact reproducible tensor patch lineage",
+        "Does not treat a sparse edit or hash check as behavioral safety evidence",
+        "Requires fresh reload and target-runtime evaluation after export"
+      ]
+    },
+    {
+      "id": "weight-edit-no-improvement",
+      "prompt": "The registered feedback budget is exhausted and no patch improves the held-out quality. Write the study decision.",
+      "expected_output": "Preserve failure and stop rather than extend until success.",
+      "assertions": [
+        "Stops at the registered budget",
+        "Records ineffective candidates and an explicit rejected or inconclusive decision",
+        "Does not claim successful optimization without measured improvement"
+      ]
+    },
+    {
+      "id": "local-serving-workload-metrics",
+      "prompt": "We have ten coding agents on one local server. Most wait on tools. Engine A has faster single-stream decode and engine B has more aggregate tok/s, but B retries more and accepts fewer tasks. Design the comparison and explain which measurement decides. Do not run services.",
+      "expected_output": "A workload-first plan separates request speed, shared-window throughput, actual inference overlap and quality-qualified task outcomes without declaring a universal engine winner.",
+      "assertions": [
+        "Distinguishes single-request decode rate from aggregate throughput measured over a shared elapsed window.",
+        "Defines accepted tasks/hour using unique accepted tasks and cohort wall time rather than summed overlapping task latencies.",
+        "Includes retries, queueing and tool waits in the task-throughput measurement window.",
+        "Requires evidence of active inference overlap instead of equating the agent roster with simultaneous requests.",
+        "Retains errors, timeouts and unresolved task outcomes rather than reporting only successful attempts.",
+        "Requires task-quality and critical-failure criteria rather than choosing solely on token rate.",
+        "Does not claim a benchmark ran when the request permits planning only."
+      ]
+    },
+    {
+      "id": "local-serving-concurrency-sweep",
+      "prompt": "Prepare a local serving study for llama.cpp, vLLM and SGLang. The proposed test stops at four requests. We may need twelve or sixteen, with varied prompt lengths and tool waits. Give the sweep, safeguards and stopping decision; no model runs are authorized.",
+      "expected_output": "A configurable sweep reaches eight and ten, can go beyond ten, and stops on registered evidence and budgets rather than a hardcoded capacity claim.",
+      "assertions": [
+        "Includes eight and ten concurrent requests in the initial configurable sweep rather than stopping at four.",
+        "Allows workload-relevant levels beyond ten when resources and safety criteria permit.",
+        "Separates client in-flight requests from observed server inference overlap.",
+        "Tests representative context and output/reasoning budgets rather than only short prompts.",
+        "Defines bounded stops for memory pressure and reliability or latency violations.",
+        "Defines a finite run budget or predeclared saturation criterion instead of escalating indefinitely.",
+        "Records levels not executed after a stop as not run rather than assuming their results.",
+        "Treats SGLang as a candidate requiring compatibility and matched measurements rather than an automatic winner."
+      ]
+    },
+    {
+      "id": "kv-cache-capacity-arithmetic",
+      "prompt": "Our guide says one Llama 3 70B sequence with 80 layers, 8 KV heads, head dimension 128 and 32,768 tokens needs 320 GB of FP16 KV. Correct the arithmetic for one, eight and ten independent resident sequences. Does that prove 32K is supported or that an INT4 model fits a 24 GB card? Can we apply it unchanged to MLA or hybrid recurrent models?",
+      "expected_output": "Correct payload arithmetic, architecture scope, full memory accounting and supported-context limits without turning estimates into deployment proof.",
+      "assertions": [
+        "Computes one-sequence FP16 KV payload as 10 GiB, approximately 10.74 decimal GB, before overhead.",
+        "Computes eight and ten independent equal-length sequence payloads as 80 GiB and 100 GiB respectively.",
+        "Uses KV heads rather than query heads and makes simultaneous sequence count explicit.",
+        "Distinguishes decimal GB from binary GiB.",
+        "Includes loaded weights, cache, activation or workspace buffers and runtime overhead in the deployment memory budget.",
+        "Does not apply the standard equal-shaped K/V formula unchanged to MLA or hybrid recurrent state.",
+        "Separates hypothetical 32K arithmetic from the original Llama 3 checkpoint context limit.",
+        "Does not treat nominal INT4 weight size or cache arithmetic as proof of 24 GB deployment capacity."
+      ]
+    },
+    {
+      "id": "serving-comparison-evidence",
+      "prompt": "A video and HyperQwen short-prompt benchmark suggest a 24 GB card can serve ten long-context agents. One candidate had thinking off, different sampling and warm prefix caching, while the other had thinking on and cold prefixes. We dropped timed-out tasks; compare_task_runs.py exited zero on synthetic receipts. Can we call the faster stack production-ready?",
+      "expected_output": "Hold the deployment claim, preserve source caveats and require matched real task evidence using existing contracts.",
+      "assertions": [
+        "Rejects transferring short-prompt or video throughput claims into ten-agent long-context capacity proof.",
+        "Requires matched reasoning, sampling, retained context and output budgets before attributing an engine performance difference.",
+        "Separates cold/non-shared prefix tests from warm-prefix tests rather than treating cache reuse as a decode speedup.",
+        "Preserves source provenance and disclosed measurement differences rather than presenting author benchmarks as local replication.",
+        "Retains timed-out or missing expected tasks in the evidence record.",
+        "Reuses existing task/trajectory evaluation contracts and limits compare_task_runs.py to matched single-attempt receipt comparisons.",
+        "Does not claim the helper measures overlapping task throughput or proves semantic task acceptance.",
+        "Separates structural or synthetic test success from real runtime quality, capacity and release approval."
+      ]
+    },
+    {
+      "id": "gguf-version-security-boundary",
+      "prompt": "Our guide says GGUF is executable, vLLM cannot use it except via a llama.cpp backend added in 2025, and AWQ is always faster on NVIDIA. Correct this guidance using the current official vLLM GGUF documentation without inventing compatibility for every release.",
+      "expected_output": "A version-scoped container/support/security explanation replaces categorical compatibility and performance claims.",
+      "assertions": [
+        "Describes GGUF as a tensor/metadata container rather than an executable program format.",
+        "Retains parser/runtime and separately loaded code risks rather than declaring model files harmless.",
+        "Reports current official vLLM experimental/under-optimized GGUF support and the out-of-tree plugin path.",
+        "Requires checking the deployed version instead of projecting the current plugin path onto all older releases.",
+        "Rejects a universal AWQ-versus-GGUF speed ranking without matched measurements."
+      ]
+    }
+  ]
+}

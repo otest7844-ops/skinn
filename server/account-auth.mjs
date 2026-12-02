@@ -31,8 +31,8 @@ function normalizePlayerName(value) {
   return name.length >= 2 ? name : null
 }
 
-function authCookie(token, maxAge, secure) {
-  return `chicago_session=${token}; HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=${maxAge}${secure ? '; Secure' : ''}`
+function authCookie(name, token, maxAge, path, secure) {
+  return `${name}=${token}; HttpOnly; SameSite=Strict; Path=${path}; Max-Age=${maxAge}${secure ? '; Secure' : ''}`
 }
 
 export function attachAccountAuth(app, { databasePath = resolve('server', 'data', 'chicago-auth.sqlite') } = {}) {
@@ -58,6 +58,18 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
       expires_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS account_sessions_expiry ON account_sessions(expires_at);
+    CREATE TABLE IF NOT EXISTS account_game_progress (
+      account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+      net_gains INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS account_game_gain_events (
+      account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      event_id TEXT NOT NULL,
+      net_amount INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (account_id, event_id)
+    );
   `)
   const accountColumns = new Set(database.prepare('PRAGMA table_info(accounts)').all().map((column) => column.name))
   if (!accountColumns.has('device_type')) {
@@ -147,6 +159,7 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
   app.use('/api/auth', (request, response, next) => {
     if (request.method === 'GET' || request.method === 'OPTIONS' || request.method === 'DELETE') return next()
     if (!request.is('application/json')) return response.status(415).json({ error: 'Le format JSON est requis.' })
+    if (request.body !== undefined) return next()
     expressJson(request, response, next)
   })
 
@@ -181,9 +194,7 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
       && challenge.ip === (request.ip ?? request.socket.remoteAddress ?? 'unknown'))
   }
 
-  function getAccountForSession(request) {
-    const cookies = request.get('Cookie') ?? ''
-    const token = cookies.match(/(?:^|;\s*)chicago_session=([a-f0-9]{64})(?:;|$)/)?.[1]
+  function getAccountFromToken(token) {
     if (!token) return null
     const session = database.prepare(`
       SELECT accounts.id, accounts.display_name AS name, accounts.country, account_sessions.expires_at
@@ -191,6 +202,64 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
       WHERE account_sessions.token_hash = ? AND account_sessions.expires_at > ?
     `).get(hash(token), Date.now())
     return session ?? null
+  }
+
+  function getAccountForSession(request) {
+    const token = (request.get('Cookie') ?? '').match(/(?:^|;\s*)chicago_session=([a-f0-9]{64})(?:;|$)/)?.[1]
+    return getAccountFromToken(token)
+  }
+
+  function getAccountForSocketCookie(cookieHeader = '') {
+    const token = cookieHeader.match(/(?:^|;\s*)chicago_socket_session=([a-f0-9]{64})(?:;|$)/)?.[1]
+    return getAccountFromToken(token)
+  }
+
+  function getProgression(accountId) {
+    const record = database.prepare('SELECT net_gains AS netGains FROM account_game_progress WHERE account_id = ?')
+      .get(accountId)
+    return { netGains: record?.netGains ?? 0 }
+  }
+
+  function refreshSocketSessionCookie(request, response, account) {
+    const token = (request.get('Cookie') ?? '').match(/(?:^|;\s*)chicago_session=([a-f0-9]{64})(?:;|$)/)?.[1]
+    const maxAge = Math.floor((account.expires_at - Date.now()) / 1000)
+    if (!token || maxAge <= 0) return
+    const forwardedProtocol = request.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase()
+    const secure = request.secure || forwardedProtocol === 'https'
+    response.setHeader(
+      'Set-Cookie',
+      authCookie('chicago_socket_session', token, maxAge, '/socket.io', secure),
+    )
+  }
+
+  function recordNetGain(accountId, eventId, netAmount) {
+    if (typeof accountId !== 'string' || typeof eventId !== 'string'
+      || !eventId || !Number.isSafeInteger(netAmount)) {
+      throw new TypeError('Invalid account game settlement.')
+    }
+
+    database.exec('BEGIN IMMEDIATE')
+    try {
+      const now = new Date().toISOString()
+      const inserted = database.prepare(`
+        INSERT OR IGNORE INTO account_game_gain_events(account_id, event_id, net_amount, created_at)
+        VALUES (?, ?, ?, ?)
+      `).run(accountId, eventId, netAmount, now)
+      if (inserted.changes > 0) {
+        database.prepare(`
+          INSERT INTO account_game_progress(account_id, net_gains, updated_at)
+          VALUES (?, ?, ?)
+          ON CONFLICT(account_id) DO UPDATE SET
+            net_gains = account_game_progress.net_gains + excluded.net_gains,
+            updated_at = excluded.updated_at
+        `).run(accountId, netAmount, now)
+      }
+      database.exec('COMMIT')
+      return inserted.changes > 0
+    } catch (error) {
+      database.exec('ROLLBACK')
+      throw error
+    }
   }
 
   function issueSession(request, response, accountId, { preserveExisting = false, ttlMs = SESSION_TTL_MS } = {}) {
@@ -201,7 +270,12 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
       .run(hash(token), accountId, expiresAt)
     database.prepare('DELETE FROM account_sessions WHERE expires_at <= ?').run(Date.now())
     const forwardedProtocol = request.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase()
-    return authCookie(token, Math.floor(ttlMs / 1000), request.secure || forwardedProtocol === 'https')
+    const maxAge = Math.floor(ttlMs / 1000)
+    const secure = request.secure || forwardedProtocol === 'https'
+    return [
+      authCookie('chicago_session', token, maxAge, '/api/auth', secure),
+      authCookie('chicago_socket_session', token, maxAge, '/socket.io', secure),
+    ]
   }
 
   app.get('/api/auth/captcha', (request, response) => {
@@ -336,18 +410,38 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
   app.get('/api/auth/me', (request, response) => {
     const account = getAccountForSession(request)
     if (!account) return response.status(401).json({ error: 'Session expirée.' })
+    refreshSocketSessionCookie(request, response, account)
     response.json({ account: { id: account.id, name: account.name, country: account.country } })
+  })
+
+  app.get('/api/auth/progression', (request, response) => {
+    const account = getAccountForSession(request)
+    if (!account) return response.status(401).json({ error: 'Session expirée.' })
+    response.setHeader('Cache-Control', 'no-store')
+    refreshSocketSessionCookie(request, response, account)
+    response.json(getProgression(account.id))
   })
 
   app.delete('/api/auth/session', (request, response) => {
     const cookies = request.get('Cookie') ?? ''
     const token = cookies.match(/(?:^|;\s*)chicago_session=([a-f0-9]{64})(?:;|$)/)?.[1]
     if (token) database.prepare('DELETE FROM account_sessions WHERE token_hash = ?').run(hash(token))
-    response.setHeader('Set-Cookie', authCookie('', 0, request.secure))
+    const forwardedProtocol = request.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase()
+    const secure = request.secure || forwardedProtocol === 'https'
+    response.setHeader('Set-Cookie', [
+      authCookie('chicago_session', '', 0, '/api/auth', secure),
+      authCookie('chicago_socket_session', '', 0, '/socket.io', secure),
+    ])
     response.sendStatus(204)
   })
 
-  return { close: () => database.close() }
+  return {
+    close: () => database.close(),
+    getAccountForSocketCookie,
+    getProgression,
+    isAllowedOrigin,
+    recordNetGain,
+  }
 }
 
 export function createAccountAuthApp(options) {

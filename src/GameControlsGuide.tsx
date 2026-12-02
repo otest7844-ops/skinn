@@ -61,6 +61,14 @@ const controls: Record<string, { keyboard: string[]; touch: string }> = {
     keyboard: ['Glissez sur une face pour la tourner, ou à côté pour orienter la vue.', 'Les mouvements et l’orientation sont partagés en direct.'],
     touch: 'Glissez sur une face pour la tourner, ou à côté du cube pour orienter la vue; l’adversaire voit vos changements en direct.',
   },
+  'dino-duel': {
+    keyboard: ['J1 : Z ou W pour sauter', 'J2 : ↑ ou M pour sauter'],
+    touch: 'Touchez votre piste pour sauter; votre adversaire joue depuis son appareil.',
+  },
+  'kiko-quest': {
+    keyboard: ['J1 : ←/→ pour courir, ↑ pour sauter', 'J2 : Q/D pour courir, Z pour sauter'],
+    touch: 'Utilisez les commandes du jeu pour courir et sauter; chaque joueur joue depuis son appareil.',
+  },
   'chess-3d': {
     keyboard: ['Touchez ou cliquez une pièce puis sa case de destination.', 'Rouges jouent les premiers; les tours alternent.'],
     touch: 'Touchez une pièce puis sa case de destination pour la déplacer.',

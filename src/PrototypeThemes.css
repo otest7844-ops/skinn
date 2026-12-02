@@ -1,0 +1,1313 @@
+.prototype-theme-backdrop {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(2 2 8 / 0.82);
+  backdrop-filter: none;
+}
+
+.prototype-theme-panel {
+  width: min(980px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 24px;
+  background: #0b0b10;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.55);
+  color: white;
+  padding: 1.1rem;
+}
+
+.prototype-theme-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding: 0.2rem 0.2rem 0.8rem;
+}
+
+.prototype-theme-panel > header span {
+  color: #a9a9b3;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.prototype-theme-panel > header h2 {
+  margin: 0.15rem 0 0;
+  font-size: clamp(1.15rem, 3vw, 1.8rem);
+}
+
+.prototype-theme-panel > header button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  color: white;
+}
+
+.prototype-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.prototype-theme-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  background: #15151c;
+  color: white;
+  padding: 0.55rem;
+  text-align: left;
+}
+
+.prototype-theme-card[aria-pressed="true"] {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 2px rgb(167 139 250 / 0.24);
+}
+
+.prototype-card-number {
+  position: absolute;
+  z-index: 2;
+  top: 0.75rem;
+  right: 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 950;
+  opacity: 0.7;
+}
+
+.prototype-card-preview {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  grid-template-rows: 58px 40px;
+  gap: 5px;
+  height: 110px;
+  margin-bottom: 0.65rem;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--preview-bg);
+  padding: 7px;
+}
+
+.prototype-card-preview i {
+  display: block;
+  border: 1px solid var(--preview-line);
+  border-radius: 7px;
+  background: var(--preview-card);
+}
+
+.prototype-card-preview i:first-child {
+  grid-row: 1 / 3;
+  background: var(--preview-main);
+}
+
+.prototype-card-preview i:last-child {
+  background: var(--preview-accent);
+}
+
+.prototype-theme-card strong,
+.prototype-theme-card small {
+  display: block;
+  padding-inline: 0.15rem;
+}
+
+.prototype-theme-card strong {
+  font-size: 0.82rem;
+  margin-bottom: 0.15rem;
+}
+
+.prototype-theme-card small {
+  color: #aaaab5;
+  font-size: 0.65rem;
+}
+
+.prototype-card-01 { --preview-bg:#080611; --preview-card:#171329; --preview-main:#8b5cf6; --preview-accent:#22d3ee; --preview-line:#6d28d9; }
+.prototype-card-02 { --preview-bg:#07130f; --preview-card:#10231c; --preview-main:#0b7d50; --preview-accent:#eab308; --preview-line:#2dd4bf; }
+.prototype-card-03 { --preview-bg:#09091b; --preview-card:#17172d; --preview-main:#6046ff; --preview-accent:#32b7ff; --preview-line:#a78bfa; }
+.prototype-card-04 { --preview-bg:#100d0d; --preview-card:#211919; --preview-main:#e11d48; --preview-accent:#f4f4f5; --preview-line:#52525b; }
+.prototype-card-05 { --preview-bg:#07111f; --preview-card:#10243a; --preview-main:#0ea5e9; --preview-accent:#ef4444; --preview-line:#38bdf8; }
+.prototype-card-06 { --preview-bg:#2a1608; --preview-card:#6b3d12; --preview-main:#fb923c; --preview-accent:#fde047; --preview-line:#fed7aa; }
+.prototype-card-07 { --preview-bg:#090a10; --preview-card:#20232d; --preview-main:#d8b4fe; --preview-accent:#67e8f9; --preview-line:#ffffff55; }
+.prototype-card-08 { --preview-bg:#12070a; --preview-card:#251116; --preview-main:#dc2626; --preview-accent:#fbbf24; --preview-line:#f87171; }
+.prototype-card-09 { --preview-bg:#07101c; --preview-card:#101d30; --preview-main:#2563eb; --preview-accent:#ef4444; --preview-line:#60a5fa; }
+.prototype-card-10 { --preview-bg:#f4f4f5; --preview-card:#ffffff; --preview-main:#18181b; --preview-accent:#a1a1aa; --preview-line:#d4d4d8; }
+.prototype-card-11 { --preview-bg:#ffffff; --preview-card:rgb(255 255 255 / 0.92); --preview-main:#ff7a1a; --preview-accent:#fff7f0; --preview-line:#ffd0aa; }
+
+body:is([data-theme^="prototype-"]) .desktop-app-shell.is-caveboy-app {
+  --prototype-accent: #8b5cf6;
+  --prototype-accent-2: #22d3ee;
+  --prototype-bg: #090713;
+  --prototype-surface: rgb(22 19 38 / 0.94);
+  --prototype-text: #f8fafc;
+  background: var(--prototype-bg) !important;
+  color: var(--prototype-text) !important;
+  font-family: Inter, 'Segoe UI', sans-serif;
+}
+
+body[data-theme="prototype-1"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#8b5cf6; --prototype-accent-2:#22d3ee; --prototype-bg:#080611; --prototype-surface:#171329; background:radial-gradient(circle at 75% 10%,#24143d,#080611 48%) !important; }
+body[data-theme="prototype-2"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#eab308; --prototype-accent-2:#10b981; --prototype-bg:#07130f; --prototype-surface:#10231c; background:radial-gradient(circle at 20% 0%,#123728,#07130f 55%) !important; }
+body[data-theme="prototype-3"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#6046ff; --prototype-accent-2:#32b7ff; --prototype-bg:#09091b; --prototype-surface:#17172d; background:linear-gradient(145deg,#09091b,#17153c)!important; }
+body[data-theme="prototype-4"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#e11d48; --prototype-accent-2:#f4f4f5; --prototype-bg:#100d0d; --prototype-surface:#211919; background:linear-gradient(135deg,#1a1012,#100d0d)!important; }
+body[data-theme="prototype-5"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#0ea5e9; --prototype-accent-2:#ef4444; --prototype-bg:#07111f; --prototype-surface:#10243a; background:radial-gradient(circle at 80% 20%,#12385a,#07111f 55%)!important; }
+body[data-theme="prototype-6"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#fb923c; --prototype-accent-2:#fde047; --prototype-bg:#2a1608; --prototype-surface:#513013; background:linear-gradient(160deg,#59351d,#241204)!important; }
+body[data-theme="prototype-7"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#d8b4fe; --prototype-accent-2:#67e8f9; --prototype-bg:#090a10; --prototype-surface:#20232d; background:linear-gradient(145deg,#11151d,#090a10)!important; }
+body[data-theme="prototype-8"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#dc2626; --prototype-accent-2:#fbbf24; --prototype-bg:#12070a; --prototype-surface:#251116; background:radial-gradient(circle at 50% 25%,#4a171c,#12070a 55%)!important; }
+body[data-theme="prototype-9"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#2563eb; --prototype-accent-2:#ef4444; --prototype-bg:#07101c; --prototype-surface:#101d30; background:linear-gradient(135deg,#07101c,#152238)!important; }
+body[data-theme="prototype-10"] .desktop-app-shell.is-caveboy-app { --prototype-accent:#18181b; --prototype-accent-2:#71717a; --prototype-bg:#f4f4f5; --prototype-surface:#ffffff; --prototype-text:#18181b; background:#f4f4f5!important; }
+body[data-theme="white-glass"] .desktop-app-shell.is-caveboy-app {
+  --prototype-accent:#ff7a1a;
+  --prototype-accent-2:#fff7ef;
+  --prototype-bg:#ffffff;
+  --prototype-surface:rgb(255 255 255 / 0.78);
+  --prototype-text:#30251c;
+  background:
+    radial-gradient(circle at 12% 8%, rgb(255 177 92 / 0.18), transparent 18rem),
+    radial-gradient(circle at 88% 32%, rgb(255 122 26 / 0.10), transparent 22rem),
+    #ffffff !important;
+}
+body[data-theme="orange-glass"] .desktop-app-shell.is-caveboy-app {
+  --prototype-accent:#ff7a1a;
+  --prototype-accent-2:#fff0df;
+  --prototype-bg:#f8f4ee;
+  --prototype-surface:rgb(255 255 255 / 0.68);
+  --prototype-text:#3a281b;
+  background:
+    radial-gradient(circle at 8% 12%, rgb(255 177 92 / 0.42), transparent 20rem),
+    radial-gradient(circle at 92% 35%, rgb(255 122 26 / 0.22), transparent 24rem),
+    linear-gradient(145deg, #fffaf4 0%, #f5ede3 100%) !important;
+}
+
+body:is([data-theme^="prototype-"]) .desktop-app-shell.is-caveboy-app :is(.desktop-main-header,.desktop-sidebar,.arcade-global-nav,.arcade-utility-menu,.arcade-home-game-tile,.game-category-tile,.prototype-theme-panel) {
+  border-color: color-mix(in srgb, var(--prototype-accent) 28%, transparent) !important;
+  background: var(--prototype-surface) !important;
+  color: var(--prototype-text) !important;
+}
+
+body:is([data-theme^="prototype-"]) .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.desktop-sidebar-link.is-active) {
+  border-color: var(--prototype-accent) !important;
+  background: var(--prototype-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--prototype-accent) 38%, transparent) !important;
+}
+
+body:is([data-theme^="prototype-"]) .desktop-app-shell.is-caveboy-app .arcade-home-content {
+  background: transparent;
+}
+
+body[data-theme="orange-glass"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header,.desktop-sidebar,.arcade-global-nav,.arcade-utility-menu,.prototype-theme-panel,.arcade-home-top-actions > button,.arcade-home-game-tile,.game-category-tile),
+body[data-theme="white-glass"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header,.desktop-sidebar,.arcade-global-nav,.arcade-utility-menu,.prototype-theme-panel,.arcade-home-top-actions > button,.arcade-home-game-tile,.game-category-tile) {
+  border: 1px solid rgb(255 255 255 / 0.88) !important;
+  background: #fff !important;
+  box-shadow: 0 12px 34px rgb(157 96 39 / 0.12) !important;
+  color: #3a281b !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body[data-theme="orange-glass"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav button,.arcade-utility-menu button,.desktop-sidebar-link) {
+  border: 1px solid transparent;
+  color: #5b3e29;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+body[data-theme="orange-glass"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav button,.arcade-utility-menu button,.desktop-sidebar-link):active {
+  transform: scale(0.94);
+}
+
+body[data-theme="orange-glass"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.arcade-global-nav button[aria-current="page"],.desktop-sidebar-link.is-active) {
+  border-color: rgb(255 255 255 / 0.82) !important;
+  background: linear-gradient(145deg, #ff9a48, #ff7115) !important;
+  color: #fff !important;
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.75),
+    0 9px 24px rgb(255 112 21 / 0.30) !important;
+}
+
+body[data-theme="orange-glass"] .desktop-app-shell.is-caveboy-app :is(.arcade-utility-trigger,.desktop-profile-button,.desktop-main-header button) {
+  border: 1px solid rgb(255 255 255 / 0.86) !important;
+  background: #fff !important;
+  color: #b84d09 !important;
+  box-shadow: 0 8px 22px rgb(149 93 43 / 0.12) !important;
+  backdrop-filter: none;
+}
+
+body[data-theme="orange-glass"] .desktop-app-shell.is-caveboy-app :is(h1,h2,h3,.arcade-home-brand) {
+  color: #4b321f !important;
+}
+
+body[data-theme="orange-glass"] .desktop-app-shell.is-caveboy-app .arcade-home-page {
+  background:
+    radial-gradient(circle at 50% -10%, rgb(255 255 255 / 0.95), transparent 24rem),
+    linear-gradient(160deg, #fffaf4, #f2e7da) !important;
+}
+
+body[data-theme="white-glass"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav button,.arcade-utility-menu button,.desktop-sidebar-link) {
+  border: 1px solid transparent;
+  color: #5f4a39;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+body[data-theme="white-glass"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav button,.arcade-utility-menu button,.desktop-sidebar-link):active {
+  transform: scale(0.94);
+}
+
+body[data-theme="white-glass"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.arcade-global-nav button[aria-current="page"],.desktop-sidebar-link.is-active) {
+  border-color: rgb(255 255 255 / 0.94) !important;
+  background: linear-gradient(145deg, #ff9a48, #ff7115) !important;
+  color: #fff !important;
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.82),
+    0 9px 24px rgb(255 112 21 / 0.26) !important;
+}
+
+body[data-theme="white-glass"] .desktop-app-shell.is-caveboy-app :is(.arcade-utility-trigger,.desktop-profile-button,.desktop-main-header button) {
+  border: 1px solid rgb(226 218 208) !important;
+  background: #fff !important;
+  color: #c45b12 !important;
+  box-shadow: 0 8px 22px rgb(87 67 47 / 0.08) !important;
+  backdrop-filter: none;
+}
+
+body[data-theme="white-glass"] .desktop-app-shell.is-caveboy-app :is(h1,h2,h3,.arcade-home-brand) {
+  color: #3a3027 !important;
+}
+
+body[data-theme="white-glass"] .desktop-app-shell.is-caveboy-app .arcade-home-page {
+  background:
+    radial-gradient(circle at 50% -10%, rgb(255 255 255 / 1), transparent 24rem),
+    #ffffff !important;
+}
+
+@media (max-width: 700px) {
+  .prototype-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prototype-theme-panel { max-height: calc(100dvh - 1rem); }
+  .prototype-card-preview { height: 92px; }
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app {
+  min-height: 100dvh;
+  background: #fff !important;
+  color: #252b36 !important;
+  --theme-accent: #f97316;
+  --theme-accent-dark: #c2410c;
+  --theme-soft: #fff3e8;
+  --theme-border: rgb(226 232 240 / 0.92);
+  --theme-surface: rgb(255 255 255 / 0.82);
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app {
+  --theme-accent: #991b1b;
+  --theme-accent-dark: #7f1d1d;
+  --theme-soft: #fef2f2;
+  --theme-border: rgb(254 202 202 / 0.78);
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app.is-caveboy-home,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app.is-caveboy-home,
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-page,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-page {
+  background:
+    radial-gradient(circle at 12% 8%, var(--theme-soft), transparent 22rem),
+    #fff !important;
+  color: #252b36 !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header,.desktop-sidebar,.arcade-global-nav,.arcade-utility-menu,.arcade-home-top-actions > button,.arcade-home-game-tile,.game-category-tile),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header,.desktop-sidebar,.arcade-global-nav,.arcade-utility-menu,.arcade-home-top-actions > button,.arcade-home-game-tile,.game-category-tile) {
+  border: 1px solid var(--theme-border) !important;
+  background: var(--theme-surface) !important;
+  color: #252b36 !important;
+  box-shadow: inset 0 1px 0 #fff, 0 10px 28px rgb(71 85 105 / 0.08) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.arcade-global-nav button[aria-current="page"],.desktop-sidebar-link.is-active),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.arcade-global-nav button[aria-current="page"],.desktop-sidebar-link.is-active) {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--theme-accent) 24%, transparent) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav button,.arcade-utility-menu button,.desktop-sidebar-link),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav button,.arcade-utility-menu button,.desktop-sidebar-link) {
+  transition: transform 150ms ease, background 150ms ease;
+  touch-action: manipulation;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav button,.arcade-utility-menu button,.desktop-sidebar-link):active,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav button,.arcade-utility-menu button,.desktop-sidebar-link):active {
+  transform: scale(0.94);
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(h1,h2,h3),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(h1,h2,h3) {
+  color: #252b36 !important;
+}
+
+/* Professional fintech / gamification identity */
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app {
+  --brand-orange: #FF7518;
+  --brand-orange-light: #FF9F43;
+  --brand-surface: #FFF8F2;
+  --brand-ink: #242424;
+  --brand-green: #22C55E;
+  --brand-yellow: #FACC15;
+  --brand-red: #EF4444;
+  background: #FFF8F2 !important;
+  color: var(--brand-ink) !important;
+  font-synthesis: none;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app {
+  --brand-orange: #991b1b;
+  --brand-orange-light: #ef4444;
+  --brand-surface: #fffaf9;
+  --brand-red: #991b1b;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.desktop-app-shell,.arcade-home-page,.desktop-page-content),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.desktop-app-shell,.arcade-home-page,.desktop-page-content) {
+  background: #FFF8F2 !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header,.arcade-home-topbar),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header,.arcade-home-topbar) {
+  border: 0 !important;
+  background: rgb(255 255 255 / 0.88) !important;
+  box-shadow: 0 8px 30px rgb(36 36 36 / 0.05) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav,.arcade-utility-menu,.desktop-sidebar),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav,.arcade-utility-menu,.desktop-sidebar) {
+  border: 1px solid rgb(255 117 24 / 0.10) !important;
+  border-radius: 22px !important;
+  background: rgb(255 255 255 / 0.92) !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 14px 38px rgb(36 36 36 / 0.12) !important;
+  backdrop-filter: blur(24px) saturate(125%);
+  -webkit-backdrop-filter: blur(24px) saturate(125%);
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-nav,.arcade-utility-menu,.desktop-sidebar) {
+  border-color: rgb(153 27 27 / 0.12) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-home-game-tile,.game-category-tile,.wallet-account-section,.admin-panel,.admin-stat,.account-settings,.account-balance-card),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-home-game-tile,.game-category-tile,.wallet-account-section,.admin-panel,.admin-stat,.account-settings,.account-balance-card) {
+  border: 1px solid rgb(255 117 24 / 0.10) !important;
+  border-radius: 20px !important;
+  background: rgb(255 255 255 / 0.94) !important;
+  box-shadow: 0 10px 28px rgb(36 36 36 / 0.07) !important;
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease, border-color 180ms ease;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-home-game-tile,.game-category-tile,.wallet-account-section,.admin-panel,.admin-stat,.account-settings,.account-balance-card) {
+  border-color: rgb(153 27 27 / 0.10) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-home-game-tile,.game-category-tile):hover,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-home-game-tile,.game-category-tile):hover {
+  transform: translateY(-5px) scale(1.01);
+  box-shadow: 0 16px 36px rgb(36 36 36 / 0.12) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.arcade-primary-button,.fortune-wheel-spin),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.arcade-primary-button,.fortune-wheel-spin) {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, var(--brand-orange), var(--brand-orange-light)) !important;
+  color: #fff !important;
+  box-shadow: 0 9px 22px rgb(255 117 24 / 0.24) !important;
+  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.arcade-primary-button,.fortune-wheel-spin) {
+  background: linear-gradient(135deg, #991b1b, #ef4444) !important;
+  box-shadow: 0 9px 22px rgb(153 27 27 / 0.20) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.arcade-primary-button,.fortune-wheel-spin):active,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-global-invite-button,.arcade-primary-button,.fortune-wheel-spin):active {
+  transform: scale(0.94);
+  filter: brightness(1.05);
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.admin-maintenance i.is-on,.admin-liquid i),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.admin-maintenance i.is-on,.admin-liquid i) {
+  background: linear-gradient(90deg, var(--brand-orange), var(--brand-orange-light), var(--brand-green)) !important;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.admin-maintenance i.is-on,.admin-liquid i) {
+  background: linear-gradient(90deg, #991b1b, #ef4444, #22c55e) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-utility-trigger,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-utility-trigger {
+  border: 1px solid rgb(255 255 255 / 0.9) !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, var(--brand-orange), var(--brand-orange-light)) !important;
+  color: #fff !important;
+  box-shadow: 0 12px 28px rgb(255 117 24 / 0.28) !important;
+  animation: brandFloat 3.2s ease-in-out infinite;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-utility-trigger {
+  background: linear-gradient(135deg, #991b1b, #ef4444) !important;
+  box-shadow: 0 12px 28px rgb(153 27 27 / 0.24) !important;
+}
+
+@keyframes brandFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.demo-balance-pulse,.arcade-home-notification-dot,.admin-ticket em),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.demo-balance-pulse,.arcade-home-notification-dot,.admin-ticket em) {
+  animation: brandPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes brandPulse {
+  50% { transform: scale(1.08); box-shadow: 0 0 0 7px rgb(255 117 24 / 0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app *,
+  body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Reference-match: warm productivity dashboard, rounded peach cards and floating dock */
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app.is-caveboy-home,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app.is-caveboy-home {
+  background: #fff8f2 !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-page,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-page {
+  overflow-x: hidden;
+  background: #fff8f2 !important;
+  color: #242424 !important;
+  padding-inline: 0.65rem;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-hero,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-hero {
+  min-height: 12.5rem;
+  margin: 0.35rem 0 0.8rem;
+  border: 0;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 92% 18%, rgb(255 255 255 / 0.82) 0 8px, transparent 9px),
+    radial-gradient(circle at 78% 85%, rgb(255 255 255 / 0.58) 0 28px, transparent 29px),
+    linear-gradient(135deg, #ffd95a 0%, #ffad3d 48%, #ff7a1a 100%) !important;
+  box-shadow: 0 16px 38px rgb(255 122 26 / 0.18);
+  overflow: hidden;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-hero {
+  background: linear-gradient(135deg, #fca5a5 0%, #ef4444 56%, #991b1b 100%) !important;
+  box-shadow: 0 16px 38px rgb(153 27 27 / 0.16);
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-topbar,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-topbar {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-topbar h1,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-topbar h1 {
+  color: #242424 !important;
+  font-size: 1.05rem !important;
+  letter-spacing: -0.04em !important;
+  text-transform: uppercase !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-top-actions > button,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-top-actions > button {
+  border: 1px solid rgb(255 255 255 / 0.72) !important;
+  background: rgb(255 255 255 / 0.72) !important;
+  color: #242424 !important;
+  box-shadow: 0 8px 18px rgb(36 36 36 / 0.10) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-content,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-content {
+  display: grid;
+  gap: 0.75rem;
+  background: transparent !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-section,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-section {
+  border: 0;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.86) !important;
+  box-shadow: 0 10px 30px rgb(36 36 36 / 0.06);
+  padding: 0.85rem;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-section h2,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-section h2 {
+  color: #242424 !important;
+  font-size: 1.15rem !important;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.7rem;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-game-grid,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-game-grid {
+  gap: 0.65rem;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-game-tile,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-game-tile {
+  min-height: 7.2rem;
+  border: 1px solid rgb(255 117 24 / 0.08) !important;
+  border-radius: 19px !important;
+  background: linear-gradient(145deg, #fff 40%, #fff1df) !important;
+  color: #242424 !important;
+  box-shadow: 0 8px 22px rgb(36 36 36 / 0.07) !important;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-game-tile {
+  border-color: rgb(153 27 27 / 0.08) !important;
+  background: linear-gradient(145deg, #fff 40%, #fee2e2) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border-radius: 999px !important;
+  background: #242424 !important;
+  color: #fff !important;
+  box-shadow: 0 14px 34px rgb(36 36 36 / 0.28) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+  border: 0 !important;
+  background: transparent !important;
+  color: rgb(255 255 255 / 0.78) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"],
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"] {
+  border: 0 !important;
+  background: #ff7518 !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px rgb(255 117 24 / 0.32) !important;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"] {
+  background: #991b1b !important;
+  box-shadow: 0 8px 20px rgb(153 27 27 / 0.32) !important;
+}
+
+@media (max-width: 767px) {
+  body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-hero,
+  body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-hero {
+    min-height: 10.5rem;
+    border-radius: 22px;
+  }
+
+  body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav,
+  body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+    width: calc(100% - 1.1rem);
+  }
+}
+
+/* White app surfaces with orange controls */
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app,
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app.is-caveboy-home,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app.is-caveboy-home,
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-page,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-home-page,
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .desktop-page-content,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .desktop-page-content {
+  background: #fff !important;
+  color: #242424 !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+  border: 1px solid rgb(255 117 24 / 0.16) !important;
+  background: rgb(255 255 255 / 0.94) !important;
+  color: #242424 !important;
+  box-shadow: 0 12px 34px rgb(36 36 36 / 0.14) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+  border: 0 !important;
+  background: transparent !important;
+  color: #77716b !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"],
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-invite-button,
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"],
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-invite-button {
+  border: 0 !important;
+  background: linear-gradient(135deg, #ff7518, #ff9f43) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px rgb(255 117 24 / 0.28) !important;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"],
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app .arcade-global-invite-button {
+  background: linear-gradient(135deg, #991b1b, #ef4444) !important;
+  box-shadow: 0 8px 20px rgb(153 27 27 / 0.24) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-primary-button,.fortune-wheel-spin,.arcade-utility-trigger,.admin-mobile-logout,.admin-mobile-maintenance),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-primary-button,.fortune-wheel-spin,.arcade-utility-trigger,.admin-mobile-logout,.admin-mobile-maintenance) {
+  border: 0 !important;
+  background: linear-gradient(135deg, #ff7518, #ff9f43) !important;
+  color: #fff !important;
+  box-shadow: 0 9px 22px rgb(255 117 24 / 0.24) !important;
+}
+
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.arcade-primary-button,.fortune-wheel-spin,.arcade-utility-trigger,.admin-mobile-logout,.admin-mobile-maintenance) {
+  background: linear-gradient(135deg, #991b1b, #ef4444) !important;
+  box-shadow: 0 9px 22px rgb(153 27 27 / 0.22) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header,.arcade-home-topbar),
+body[data-theme="white-red"] .desktop-app-shell.is-caveboy-app :is(.desktop-main-header,.arcade-home-topbar) {
+  border: 0 !important;
+  background: rgb(255 255 255 / 0.92) !important;
+  box-shadow: 0 8px 24px rgb(36 36 36 / 0.06) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home .cb-home {
+  --cb-bg: #fff;
+  --cb-panel: #fff;
+  --cb-card: #fff7f0;
+  --cb-line: rgb(255 117 24 / 0.18);
+  --cb-lime: #ff7518;
+  --cb-text: #242424;
+  --cb-muted: #766b62;
+  background: #fff !important;
+  color: #242424 !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home :is(.cb-topbar,.cb-tabs) {
+  border-color: rgb(255 117 24 / 0.16) !important;
+  background: rgb(255 255 255 / 0.96) !important;
+  color: #242424 !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home .cb-section-title {
+  color: #242424 !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home .cb-game-count {
+  color: #766b62 !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home :is(.cb-icon-btn,.cb-signin,.cb-chips button) {
+  border: 1px solid rgb(255 117 24 / 0.18) !important;
+  background: #fff7f0 !important;
+  color: #7a3510 !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home :is(.cb-join,.cb-tab.is-active,.cb-chips button[aria-pressed="true"]) {
+  border-color: #ff7518 !important;
+  background: #ff7518 !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px rgb(255 117 24 / 0.2) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home .cb-tile {
+  border: 1px solid rgb(255 117 24 / 0.3) !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home .cb-tile-badge {
+  background: #ff7518 !important;
+  color: #fff !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home .cb-tile-brand {
+  color: #ffb36b !important;
+}
+
+body[data-theme="white-orange"] .desktop-app-shell.is-cloudbet-home .cb-empty {
+  background: #fff7f0 !important;
+  color: #766b62 !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page {
+  display: block;
+  min-height: 100dvh;
+  padding: clamp(1.25rem, 5vw, 2.5rem) 1rem calc(6rem + env(safe-area-inset-bottom));
+  overflow: visible !important;
+  color: var(--appearance-ui-text) !important;
+  background:
+    radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--appearance-ui-accent) 9%, transparent), transparent 34rem),
+    radial-gradient(ellipse at 5% 55%, color-mix(in srgb, var(--appearance-ui-accent-strong) 6%, transparent), transparent 30rem),
+    var(--appearance-ui-bg) !important;
+}
+
+.account-home-dashboard-content {
+  display: grid;
+  width: min(100%, 36rem);
+  gap: 1rem;
+  margin: 0 auto;
+  color: var(--appearance-ui-text);
+}
+
+.account-home-dashboard-header,
+.account-home-section-heading,
+.account-home-panel-label,
+.account-home-bonus-line,
+.account-home-progress-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.account-home-dashboard-header {
+  padding: 0.15rem 0.1rem 0.35rem;
+}
+
+.account-home-dashboard-header h1,
+.account-home-section-heading h2 {
+  margin: 0;
+  color: var(--appearance-ui-text) !important;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.account-home-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--appearance-ui-muted) !important;
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+
+body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .account-home-settings-button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--appearance-ui-border) !important;
+  border-radius: 0.95rem;
+  background: var(--appearance-ui-surface-glass-raised) !important;
+  color: var(--appearance-ui-accent) !important;
+  cursor: pointer;
+}
+
+.account-home-balance-panel,
+.account-home-progress-panel,
+.account-home-trophies-panel {
+  border: 1px solid var(--appearance-ui-border);
+  border-radius: 1.35rem;
+  background: var(--appearance-ui-surface-glass);
+  box-shadow: var(--appearance-ui-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.account-home-balance-panel {
+  padding: 1.25rem;
+  background: var(--appearance-ui-surface-glass);
+}
+
+.account-home-panel-label {
+  color: var(--appearance-ui-muted);
+  font-size: 0.78rem;
+}
+
+.account-home-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--appearance-ui-success) 22%, transparent);
+  border-radius: 999px;
+  background: var(--appearance-ui-success-bg);
+  color: var(--appearance-ui-success);
+  font-size: 0.65rem;
+}
+
+.account-home-live-indicator i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--appearance-ui-success);
+  box-shadow: 0 0 0.55rem color-mix(in srgb, var(--appearance-ui-success) 80%, transparent);
+}
+
+.account-home-balance-value {
+  margin: 1.15rem 0 1.35rem;
+  color: var(--appearance-ui-text) !important;
+  font-size: clamp(2rem, 10vw, 3rem);
+  font-weight: 780;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.account-home-balance-value span {
+  color: var(--appearance-ui-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.account-home-bonus-line {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--appearance-ui-border);
+  color: var(--appearance-ui-muted);
+  font-size: 0.76rem;
+}
+
+.account-home-bonus-line strong {
+  color: var(--appearance-ui-text);
+  font-weight: 650;
+}
+
+body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .account-home-actions {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .account-home-actions button {
+  min-height: 2.8rem;
+  border-radius: 0.9rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .account-home-action-primary {
+  border: 1px solid var(--appearance-ui-accent) !important;
+  background: var(--appearance-ui-accent) !important;
+  color: var(--appearance-ui-on-accent) !important;
+  box-shadow: 0 0.5rem 1.1rem color-mix(in srgb, var(--appearance-ui-accent) 18%, transparent);
+}
+
+body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .account-home-action-secondary {
+  border: 1px solid var(--appearance-ui-border) !important;
+  background: var(--appearance-ui-surface-glass-raised) !important;
+  color: var(--appearance-ui-text) !important;
+}
+
+.account-home-progress-panel,
+.account-home-trophies-panel {
+  padding: 1.2rem;
+}
+
+.account-home-section-heading {
+  align-items: flex-start;
+}
+
+.account-home-current-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--appearance-ui-border);
+  border-radius: 999px;
+  background: var(--appearance-ui-surface-glass-raised);
+  color: #f0c88c;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.account-level-bronze { color: #d99a68 !important; }
+.account-level-argent { color: #d4dde7 !important; }
+.account-level-or { color: #f4ca67 !important; }
+.account-level-diamant { color: #89d9e8 !important; }
+
+.account-home-total-label {
+  margin: 1.45rem 0 0.3rem;
+  color: var(--appearance-ui-muted);
+  font-size: 0.75rem;
+}
+
+.account-home-total-value {
+  margin: 0;
+  color: var(--appearance-ui-text);
+  font-size: clamp(1.75rem, 8vw, 2.4rem);
+  font-weight: 760;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.account-home-total-value span {
+  color: var(--appearance-ui-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.account-home-total-placeholder {
+  min-height: 2.5rem;
+  margin: 0.2rem 0 0;
+  color: var(--appearance-ui-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.account-home-total-error {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: var(--appearance-ui-error);
+  font-size: 0.78rem;
+}
+
+.account-home-total-error button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--appearance-ui-error) 28%, var(--appearance-ui-border));
+  border-radius: 0.7rem;
+  background: var(--appearance-ui-surface-glass-raised);
+  color: var(--appearance-ui-error);
+  font: inherit;
+  cursor: pointer;
+}
+
+.account-home-level-progress {
+  margin-top: 1.25rem;
+}
+
+.account-home-progress-track {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--appearance-ui-border);
+}
+
+.account-home-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--appearance-ui-accent), var(--appearance-ui-accent-strong));
+  box-shadow: 0 0 0.8rem color-mix(in srgb, var(--appearance-ui-accent) 35%, transparent);
+  transition: width 350ms ease;
+}
+
+.account-home-progress-caption {
+  align-items: flex-start;
+  margin-top: 0.55rem;
+  color: var(--appearance-ui-muted);
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+
+.account-home-progress-caption span:last-child {
+  text-align: right;
+}
+
+.account-home-trophies-heading {
+  align-items: center;
+}
+
+.account-home-trophy-count {
+  color: var(--appearance-ui-muted);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.account-home-trophy-list {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.account-home-trophy-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem;
+  border: 1px solid var(--appearance-ui-border);
+  border-radius: 1rem;
+  background: var(--appearance-ui-surface-glass-raised);
+  opacity: 0.58;
+}
+
+.account-home-trophy-card.is-unlocked {
+  border-color: rgb(121 207 194 / 0.2);
+  background: linear-gradient(100deg, rgb(95 179 168 / 0.1), rgb(255 255 255 / 0.025));
+  opacity: 1;
+}
+
+.account-home-trophy-card.is-current {
+  box-shadow: inset 0 0 0 1px rgb(120 212 199 / 0.1);
+}
+
+.account-home-trophy-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--appearance-ui-border);
+  border-radius: 0.8rem;
+  background: var(--appearance-ui-surface-glass-raised);
+}
+
+.account-home-trophy-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.15rem;
+}
+
+.account-home-trophy-copy strong {
+  color: var(--appearance-ui-text);
+  font-size: 0.82rem;
+}
+
+.account-home-trophy-copy small {
+  overflow: hidden;
+  color: var(--appearance-ui-muted);
+  font-size: 0.67rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-home-trophy-status {
+  flex: 0 0 auto;
+  color: var(--appearance-ui-muted);
+  font-size: 0.65rem;
+  font-weight: 650;
+}
+
+.account-home-trophy-card.is-unlocked .account-home-trophy-status {
+  color: var(--appearance-ui-success);
+}
+
+.account-home-trophy-note {
+  margin: 0.85rem 0 0;
+  color: var(--appearance-ui-muted);
+  font-size: 0.66rem;
+  line-height: 1.5;
+}
+
+.account-home-dashboard-page :is(button):focus-visible {
+  outline: 2px solid var(--appearance-ui-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 360px) {
+  .account-home-progress-panel,
+  .account-home-trophies-panel,
+  .account-home-balance-panel {
+    padding: 1rem;
+  }
+
+  .account-home-progress-caption {
+    flex-direction: column;
+  }
+
+  .account-home-progress-caption span:last-child {
+    text-align: left;
+  }
+}
+
+body[data-appearance-theme="classic"] {
+  --appearance-ui-bg: var(--app-bg);
+  --appearance-ui-surface: var(--app-panel);
+  --appearance-ui-surface-raised: color-mix(in srgb, var(--app-panel) 88%, white);
+  --appearance-ui-surface-glass: var(--app-panel);
+  --appearance-ui-surface-glass-raised: var(--appearance-ui-surface-raised);
+  --appearance-ui-border: var(--app-line);
+  --appearance-ui-text: var(--app-text);
+  --appearance-ui-muted: var(--app-muted);
+  --appearance-ui-accent: var(--app-primary);
+  --appearance-ui-accent-strong: var(--app-secondary);
+  --appearance-ui-on-accent: #111;
+  --appearance-ui-success: #8de0bc;
+  --appearance-ui-success-bg: rgb(89 214 167 / 0.08);
+  --appearance-ui-error: #f0b5ac;
+  --appearance-ui-shadow: 0 1.1rem 2.7rem rgb(0 0 0 / 0.28);
+  --auth-logo-filter: brightness(0) invert(1);
+}
+
+body[data-appearance-theme="casino-teal"] {
+  --appearance-ui-bg: var(--appearance-bg);
+  --appearance-ui-surface: var(--appearance-surface);
+  --appearance-ui-surface-raised: var(--appearance-surface-raised);
+  --appearance-ui-surface-glass: var(--appearance-surface);
+  --appearance-ui-surface-glass-raised: var(--appearance-surface-raised);
+  --appearance-ui-border: var(--appearance-border);
+  --appearance-ui-text: var(--appearance-text);
+  --appearance-ui-muted: var(--appearance-muted);
+  --appearance-ui-accent: var(--appearance-cyan);
+  --appearance-ui-accent-strong: var(--appearance-cyan-bright);
+  --appearance-ui-on-accent: var(--appearance-on-cyan);
+  --appearance-ui-success: #8de0bc;
+  --appearance-ui-success-bg: rgb(89 214 167 / 0.08);
+  --appearance-ui-error: #f0b5ac;
+  --appearance-ui-shadow: 0 1.1rem 2.7rem rgb(0 0 0 / 0.3);
+  --auth-logo-filter: brightness(0) invert(1);
+}
+
+body[data-appearance-theme="white-orange"] {
+  color-scheme: light;
+  --appearance-ui-bg: #fff8f2;
+  --appearance-ui-surface: #fff;
+  --appearance-ui-surface-raised: #fff2e7;
+  --appearance-ui-surface-glass: #fff;
+  --appearance-ui-surface-glass-raised: #fff2e7;
+  --appearance-ui-border: rgb(255 117 24 / 0.2);
+  --appearance-ui-text: #242424;
+  --appearance-ui-muted: #766b62;
+  --appearance-ui-accent: #ff7518;
+  --appearance-ui-accent-strong: #ff9f43;
+  --appearance-ui-on-accent: #fff;
+  --appearance-ui-success: #167a48;
+  --appearance-ui-success-bg: #e7f7ee;
+  --appearance-ui-error: #b42318;
+  --appearance-ui-shadow: 0 1.1rem 2.7rem rgb(117 66 27 / 0.1);
+  --auth-logo-filter: brightness(0.18) grayscale(1);
+}
+
+body[data-appearance-theme] .auth-screen {
+  color: var(--appearance-ui-text);
+  background: var(--appearance-ui-bg);
+}
+
+body[data-appearance-theme] .auth-brand-panel {
+  background: var(--appearance-ui-bg);
+}
+
+body[data-appearance-theme] .auth-panel {
+  border-color: var(--appearance-ui-border);
+  background: var(--appearance-ui-surface);
+}
+
+body[data-appearance-theme] .auth-mode-switch {
+  background: var(--appearance-ui-surface-raised);
+}
+
+body[data-appearance-theme] .auth-mode-switch button {
+  color: var(--appearance-ui-muted);
+}
+
+body[data-appearance-theme] .auth-mode-switch button.is-active,
+body[data-appearance-theme] .auth-submit {
+  color: var(--appearance-ui-on-accent);
+  background: var(--appearance-ui-accent);
+}
+
+body[data-appearance-theme] .auth-field,
+body[data-appearance-theme] .auth-field input {
+  color: var(--appearance-ui-text);
+}
+
+body[data-appearance-theme] .auth-field input {
+  border: 0 !important;
+  border-bottom: 1px solid var(--appearance-ui-border) !important;
+  background: transparent !important;
+  color: var(--appearance-ui-text) !important;
+}
+
+body[data-appearance-theme] .auth-field input:focus {
+  border-bottom-color: var(--appearance-ui-accent);
+}
+
+body[data-appearance-theme] .auth-visibility {
+  color: var(--appearance-ui-muted);
+}
+
+body[data-appearance-theme] :is(.auth-mode-switch button, .auth-submit, .auth-visibility):focus-visible {
+  outline-color: var(--appearance-ui-accent);
+}
+
+body[data-appearance-theme] .desktop-app-shell :is(
+  [class*="modal"],
+  [class*="dialog"],
+  [class*="popover"],
+  [class*="drawer"],
+  [role="dialog"]
+) {
+  border-color: var(--appearance-ui-border) !important;
+  background: var(--appearance-ui-surface) !important;
+  color: var(--appearance-ui-text) !important;
+}
+
+body[data-appearance-theme] .desktop-app-shell :is(input, select, textarea) {
+  border-color: var(--appearance-ui-border);
+  background-color: var(--appearance-ui-surface-raised);
+  color: var(--appearance-ui-text);
+}
+
+body[data-appearance-theme] .desktop-app-shell :is(input, select, textarea):focus-visible {
+  outline-color: var(--appearance-ui-accent);
+}
+
+body[data-appearance-theme="white-orange"] .account-home-dashboard-page :is(.account-level-bronze, .account-level-argent, .account-level-or, .account-level-diamant) {
+  color: #765025 !important;
+}
+
+body[data-appearance-theme="white-orange"] .account-home-dashboard-page .account-level-argent {
+  color: #536273 !important;
+}
+
+body[data-appearance-theme="white-orange"] .account-home-dashboard-page .account-level-or {
+  color: #8a5a00 !important;
+}
+
+body[data-appearance-theme="white-orange"] .account-home-dashboard-page .account-level-diamant {
+  color: #08718b !important;
+}
+
+body[data-appearance-theme="white-orange"] .account-home-dashboard-page .account-home-trophy-card.is-unlocked {
+  border-color: #b8e4ca;
+  background: linear-gradient(100deg, rgb(234 248 239 / 0.88), rgb(255 255 255 / 0.72));
+}
+
+body[data-appearance-theme="white-orange"] .auth-error {
+  border-color: #f2b8b5;
+  color: #b42318;
+  background: #fef2f2;
+}
+
+body[data-appearance-theme="white-orange"] .desktop-app-shell .support-modal :is(h1, h2, h3, p, label) {
+  color: var(--appearance-ui-text) !important;
+}
+
+body[data-appearance-theme="white-orange"] .desktop-app-shell .notification-modal :is(h1, h2, h3, p, [class*="text-slate"], [class*="text-white"]) {
+  color: var(--appearance-ui-text) !important;
+}

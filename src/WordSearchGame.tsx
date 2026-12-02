@@ -98,7 +98,7 @@ export default function WordSearchGame({
   const [localTurn, setLocalTurn] = useState(0)
   const [toast, setToast] = useState('')
   const [toastIsError, setToastIsError] = useState(false)
-  const [soundOn, setSoundOn] = useState(true)
+  const [soundOn, setSoundOn] = useState(false)
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory)
   const gridRef = useRef<HTMLDivElement>(null)
   const dragStartRef = useRef<number | null>(null)
@@ -124,6 +124,25 @@ export default function WordSearchGame({
     setToastIsError(isError)
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
     toastTimerRef.current = window.setTimeout(() => setToast(''), 1500)
+  }
+
+  function playFeedback(success: boolean) {
+    try {
+      const context = new AudioContext()
+      const oscillator = context.createOscillator()
+      const gain = context.createGain()
+      oscillator.type = success ? 'sine' : 'square'
+      oscillator.frequency.value = success ? 880 : 180
+      gain.gain.setValueAtTime(success ? 0.08 : 0.12, context.currentTime)
+      gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + (success ? 0.18 : 0.24))
+      oscillator.connect(gain)
+      gain.connect(context.destination)
+      oscillator.start()
+      oscillator.stop(context.currentTime + (success ? 0.18 : 0.24))
+      if ('vibrate' in navigator) navigator.vibrate(success ? 35 : [35, 40, 35])
+    } catch {
+      if ('vibrate' in navigator) navigator.vibrate(success ? 35 : [35, 40, 35])
+    }
   }
 
   function startGame(nextMode: GameMode) {
@@ -178,6 +197,7 @@ export default function WordSearchGame({
       if (wrongSelectionTimerRef.current !== null) window.clearTimeout(wrongSelectionTimerRef.current)
       wrongSelectionTimerRef.current = window.setTimeout(() => setWrongSelection([]), 700)
       showToast(alreadyFound ? 'Déjà trouvé !' : 'Mot incorrect !', true)
+      playFeedback(false)
       return
     }
 
@@ -208,6 +228,7 @@ export default function WordSearchGame({
     setSoloMatch(next)
     if (mode === 'local') setLocalTurn((currentTurn) => 1 - currentTurn)
     showToast(`+${result.points} · ${result.word}`)
+    playFeedback(true)
     speak(`Bravo ! ${result.word} trouvé !`, soundOn)
   }
 

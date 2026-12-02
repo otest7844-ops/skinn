@@ -298,7 +298,7 @@ export default function MosswingOnline({
   }, [])
 
   useEffect(() => {
-    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000 })
+    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000, withCredentials: true })
     socketRef.current = socket
 
     socket.on('connect', () => {

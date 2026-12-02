@@ -1,0 +1,1619 @@
+body[data-appearance-theme="dark-gold"] {
+  color-scheme: dark;
+  --app-bg: #0e0c09 !important;
+  --app-panel: #18140f !important;
+  --app-primary: #f0bb62 !important;
+  --app-secondary: #9c6a24 !important;
+  --app-line: rgb(240 187 98 / 0.22) !important;
+  --app-text: #f8f2e8 !important;
+  --app-muted: #b7aa96 !important;
+  --appearance-bg: #0e0c09;
+  --appearance-surface: #18140f;
+  --appearance-surface-raised: #211a12;
+  --appearance-border: #4a3922;
+  --appearance-text: #f8f2e8;
+  --appearance-muted: #b7aa96;
+  --appearance-gold: #f0bb62;
+  --appearance-gold-bright: #ffd889;
+  --appearance-on-gold: #211507;
+  background: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .invite-page form.invite-panel button[type="submit"] :is(span, svg) {
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell,
+body[data-appearance-theme="dark-gold"] .desktop-content-shell,
+body[data-appearance-theme="dark-gold"] .desktop-page-content,
+body[data-appearance-theme="dark-gold"] .desktop-page,
+body[data-appearance-theme="dark-gold"] .cb-home,
+body[data-appearance-theme="dark-gold"] .wallet-account-page,
+body[data-appearance-theme="dark-gold"] .bonus-page,
+body[data-appearance-theme="dark-gold"] .invite-page,
+body[data-appearance-theme="dark-gold"] .performance-page {
+  background-color: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell {
+  background-image:
+    radial-gradient(ellipse at 82% 0%, rgb(240 187 98 / 0.06), transparent 42rem),
+    radial-gradient(ellipse at 12% 48%, rgb(156 106 36 / 0.035), transparent 30rem) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .login-screen {
+  background:
+    radial-gradient(ellipse at 50% 110%, rgb(240 187 98 / 0.12), transparent 44%),
+    radial-gradient(ellipse at 50% -20%, rgb(123 88 39 / 0.14), transparent 40%),
+    linear-gradient(145deg, #090806 0%, #100d09 56%, #080706 100%) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-inner {
+  border-color: transparent !important;
+  background:
+    linear-gradient(145deg, #1d1811, #100e0b 72%) padding-box,
+    linear-gradient(135deg, #d8a34e, #4a3922 58%, #ffd889) border-box !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-art {
+  background: radial-gradient(circle at 50% 40%, rgb(240 187 98 / 0.22), transparent 68%) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-art strong {
+  color: #ffd889 !important;
+  text-shadow: 0 3px 0 #5d411e, 0 0 24px rgb(240 187 98 / 0.32) !important;
+}
+
+body[data-appearance-theme="dark-gold"] :is(
+  .cb-banner-copy > small,
+  .cb-banner-copy h1,
+  .cb-banner-copy h2,
+  .cb-banner-art small,
+  .cb-banner-spark,
+  .cb-tile-brand
+) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-copy button {
+  border: 1px solid var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-dots button.is-active {
+  background: var(--appearance-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .chicago-ambient,
+body[data-appearance-theme="dark-gold"] .chicago-world::before,
+body[data-appearance-theme="dark-gold"] .chicago-world::after {
+  display: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] :is(
+  .desktop-sidebar,
+  .desktop-main-header,
+  .desktop-sidebar-promo,
+  .desktop-search-box,
+  .arcade-global-nav,
+  .arcade-utility-menu,
+  .desktop-search-results,
+  .arcade-home-search-panel,
+  .arcade-home-search-results,
+  .cb-topbar
+) {
+  border-color: var(--appearance-border) !important;
+  background-color: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
+}
+
+body[data-appearance-theme="dark-gold"] :is(
+  .desktop-sidebar-link,
+  .desktop-sidebar-toggle,
+  .arcade-global-nav > button,
+  .desktop-main-header button,
+  .cb-tab,
+  .cb-icon-btn
+) {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] :is(
+  .desktop-sidebar-link.is-active,
+  .arcade-global-nav > button[aria-current="page"],
+  .cb-tab.is-active
+) {
+  border-color: var(--appearance-gold) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-sidebar-link.is-active {
+  background: rgb(240 187 98 / 0.1) !important;
+}
+
+body[data-appearance-theme="dark-gold"] :is(
+  .desktop-sidebar-link.is-active::before,
+  .desktop-sidebar-promo button,
+  .arcade-global-invite-button,
+  .arcade-utility-trigger,
+  .cb-join,
+  .cb-chips button[aria-pressed="true"],
+  .cb-category.is-active,
+  .desktop-page button[class*="primary"],
+  .login-submit,
+  .arcade-primary-button,
+  .wallet-account-actions button,
+  .wallet-transfer-confirm,
+  .account-home-action-primary,
+  .fortune-wheel-spin
+) {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+  box-shadow: 0 8px 22px rgb(240 187 98 / 0.18) !important;
+}
+
+body[data-appearance-theme="dark-gold"] :is(
+  .cb-banner-inner,
+  .cb-category,
+  .cb-search,
+  .cb-chips button,
+  .cb-tile,
+  .cb-tv-card,
+  .cb-video-card,
+  .login-card,
+  .login-form,
+  .account-settings,
+  .account-profile,
+  .account-balance-card,
+  .account-wallet-card,
+  .wallet-account-section,
+  .invite-panel,
+  .invite-row,
+  .fortune-wheel-section,
+  .fortune-wheel,
+  .performance-panel,
+  .performance-stat-card,
+  .bonus-card,
+  .desktop-games-grid > button,
+  .desktop-match-grid > button,
+  .account-reference-card,
+  .account-reference-settings,
+  .account-reference-settings-section,
+  .wallet-transfer-panel,
+  .support-panel,
+  .notification-panel
+) {
+  border-color: var(--appearance-border) !important;
+  background-color: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.26) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-tabs {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-tab {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-tab.is-active {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .invite-page form.invite-panel button[type="submit"] :is(span, svg) {
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-signin {
+  border: 1px solid var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-art {
+  background: radial-gradient(circle at 50% 40%, rgb(240 187 98 / 0.24), transparent 68%) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-art :is(strong, small, svg) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .cb-banner-copy button {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel-section {
+  border-color: var(--appearance-border) !important;
+  background:
+    radial-gradient(circle at 50% 52%, rgb(240 187 98 / 0.1), transparent 46%),
+    linear-gradient(145deg, #211a12, #15110c 58%, #100e0b) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.05), 0 16px 40px rgb(0 0 0 / 0.35) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel-head small {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel-prize {
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel-shell {
+  background: linear-gradient(145deg, #8b632f, #3c2913) !important;
+  box-shadow: 0 14px 35px rgb(0 0 0 / 0.38), inset 0 0 0 5px #f0bb62, inset 0 0 0 9px #5d411e !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel-pointer {
+  background: linear-gradient(145deg, #ffe9b0, #f0bb62, #8e5e1a) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel {
+  border-color: var(--appearance-gold) !important;
+  background: conic-gradient(
+    #211a12 0 45deg,
+    #382b1b 45deg 90deg,
+    #211a12 90deg 135deg,
+    #382b1b 135deg 180deg,
+    #211a12 180deg 225deg,
+    #382b1b 225deg 270deg,
+    #211a12 270deg 315deg,
+    #382b1b 315deg 360deg
+  ) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel::before {
+  border-color: rgb(240 187 98 / 0.72) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel-label {
+  color: var(--appearance-gold-bright) !important;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 0.8) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel-center {
+  border-color: #ffe4a0 !important;
+  background: radial-gradient(circle at 35% 30%, #ffe9b0, #f0bb62 48%, #8e5e1a 100%) !important;
+  color: var(--appearance-on-gold) !important;
+  box-shadow: 0 5px 14px rgb(0 0 0 / 0.38), inset 0 0 8px rgb(255 233 176 / 0.75) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .fortune-wheel-center svg {
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] :is(
+  .cb-section-title,
+  .cb-banner-copy h2,
+  .cb-tv-title,
+  .cb-lobby-title,
+  .desktop-page h1,
+  .desktop-page h2,
+  .desktop-page h3,
+  .wallet-account-page h1,
+  .wallet-account-page h2,
+  .wallet-account-page h3,
+  .account-home-headline
+) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] :is(
+  .cb-home p,
+  .cb-home small,
+  .desktop-page p,
+  .desktop-page small,
+  .wallet-account-page small,
+  .wallet-account-page .account-reference-card-meta,
+  .desktop-sidebar-label,
+  .desktop-sidebar-promo span
+) {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(input, select, textarea) {
+  border-color: var(--appearance-border) !important;
+  background-color: #100e0b !important;
+  color: var(--appearance-text) !important;
+  color-scheme: dark;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(input, select, textarea)::placeholder {
+  color: #a99b87 !important;
+  opacity: 1;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  [class~="bg-white"],
+  [class~="bg-slate-50"],
+  [class~="bg-gray-50"],
+  [class~="bg-stone-50"],
+  [class~="bg-zinc-50"],
+  [class~="bg-[#0b0813]"],
+  [class~="bg-[#0B0D19]"],
+  [class~="bg-[#161928]"],
+  [class~="bg-[#8B5CF6]"]
+) {
+  background-color: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell [class~="bg-[#8B5CF6]"] {
+  background-color: var(--appearance-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  [class~="text-[#8B5CF6]"],
+  [class~="text-purple-400"],
+  [class~="text-purple-500"],
+  [class~="text-[#FACC15]"]
+) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell [class~="shadow-purple-600/30"] {
+  box-shadow: 0 8px 22px rgb(240 187 98 / 0.18) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .invite-page :is(.invite-panel, .invite-row) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .invite-page :is(input, select, textarea) {
+  border-color: var(--appearance-border) !important;
+  background: #100e0b !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .invite-page form.invite-panel button[type="submit"] {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+  box-shadow: 0 8px 22px rgb(240 187 98 / 0.18) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .invite-page .invite-row button:first-child {
+  border-color: #376a46 !important;
+  background: #1d3826 !important;
+  color: #b6efc1 !important;
+}
+
+body[data-appearance-theme="dark-gold"] .invite-page .invite-row button + button {
+  border-color: #6a3030 !important;
+  background: #3a1c1c !important;
+  color: #ffc2b8 !important;
+}
+
+body[data-appearance-theme="dark-gold"] .performance-page > div:nth-child(2),
+body[data-appearance-theme="dark-gold"] .performance-page > div:nth-child(3) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .performance-page > div:nth-child(3) > div {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .performance-page > div:nth-child(2) span {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .performance-page > div:nth-child(2) > div:nth-child(2) > div {
+  color: #b6efc1 !important;
+}
+
+body[data-appearance-theme="dark-gold"] .performance-page [class~="text-[#FACC15]"] {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  [class~="text-black"],
+  [class~="text-slate-900"],
+  [class~="text-slate-800"],
+  [class~="text-gray-900"],
+  [class~="text-gray-800"],
+  [class~="text-zinc-900"],
+  [class~="text-[#0b0813]"]
+) {
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  [class~="border-slate-200"],
+  [class~="border-gray-200"],
+  [class~="border-zinc-200"],
+  [class~="border-white/10"]
+) {
+  border-color: var(--appearance-border) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(
+  [class*="modal"],
+  [class*="dialog"],
+  [class*="popover"],
+  [class*="drawer"],
+  [class*="notification-panel"],
+  [class*="utility-menu"]
+) {
+  border-color: var(--appearance-border) !important;
+  background-color: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell :focus-visible {
+  outline-color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .app-theme-picker {
+  display: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .wallet-account-page.account-reference {
+  background: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+}
+
+body[data-appearance-theme="dark-gold"] .wallet-account-page.account-reference :is(
+  .wallet-account-greeting,
+  .wallet-account-greeting strong,
+  .wallet-account-section-heading h1,
+  .wallet-account-section-heading h2,
+  .account-reference-section-heading h1,
+  .account-reference-section-heading h2,
+  .account-reference-card-name,
+  .account-reference-card-number,
+  .account-reference-card-actions button,
+  .account-reference-add-card
+) {
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .wallet-account-page.account-reference :is(
+  .wallet-account-greeting small,
+  .account-reference-card-meta
+) {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .wallet-account-page.account-reference :is(
+  .wallet-account-avatar,
+  .wallet-account-toolbar-actions button,
+  .account-reference-section-heading button,
+  .account-reference-tabs button,
+  .account-reference-add-card,
+  .account-reference-card-actions button > span
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .wallet-account-page.account-reference .account-reference-tabs button[aria-current="page"],
+body[data-appearance-theme="dark-gold"] .wallet-account-page.account-reference .account-reference-card-actions button:first-child > span {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .wallet-account-page.account-reference :is(
+  .account-reference-balance,
+  .account-reference-section,
+  .account-reference-card
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .wallet-account-page.account-reference .account-reference-balance :is(strong, small) {
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .account-home-dashboard-page {
+  background-color: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .account-home-brand {
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .account-home-brand-mark,
+body[data-appearance-theme="dark-gold"] .account-home-settings-button,
+body[data-appearance-theme="dark-gold"] .account-home-action-secondary {
+  border-color: var(--appearance-border) !important;
+  background-color: var(--appearance-surface) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .account-home-action-primary {
+  background-color: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+.account-home-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.account-home-settings-button {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-left: auto;
+  border: 1px solid currentColor;
+  border-radius: 0.8rem;
+  background: transparent;
+  color: inherit;
+}
+
+.account-home-settings-button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.account-reference-settings {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0.25rem 0 1rem;
+}
+
+.account-reference-settings-section {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.account-reference-settings-section > h2 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.appearance-theme-settings {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.appearance-theme-settings-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.appearance-theme-settings-heading p {
+  margin: 0.2rem 0 0;
+  font-size: 0.73rem;
+  line-height: 1.45;
+}
+
+.appearance-theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.appearance-theme-option {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 0.55rem;
+  padding: 0.55rem;
+  border: 1.5px solid #d5d9e1;
+  border-radius: 1rem;
+  background: #fff;
+  color: #17191f;
+  text-align: left;
+  cursor: pointer;
+}
+
+.appearance-theme-option.is-selected {
+  border-color: #b7802c;
+  box-shadow: 0 0 0 2px rgb(183 128 44 / 0.18);
+}
+
+.appearance-theme-option:focus-visible {
+  outline: 3px solid #b7802c;
+  outline-offset: 3px;
+}
+
+.appearance-theme-preview {
+  --preview-bg: #0b0813;
+  --preview-surface: #15101f;
+  --preview-accent: #d8f23a;
+  --preview-line: rgb(255 255 255 / 0.12);
+  display: grid;
+  height: 5.2rem;
+  grid-template-rows: 0.8rem 1fr 0.7rem;
+  overflow: hidden;
+  border: 1px solid var(--preview-line);
+  border-radius: 0.65rem;
+  background: var(--preview-bg);
+}
+
+.appearance-theme-option[data-classic-theme="theme-poker"] .appearance-theme-preview {
+  --preview-bg: #1a0507;
+  --preview-surface: #2a0b0f;
+  --preview-accent: #ff3b4e;
+}
+
+.appearance-theme-option[data-classic-theme="theme-pop"] .appearance-theme-preview {
+  --preview-bg: #1d1033;
+  --preview-surface: #2b1a4a;
+  --preview-accent: #ff8ad8;
+}
+
+.appearance-theme-option[data-classic-theme="theme-white"] .appearance-theme-preview {
+  --preview-bg: #f4f5f7;
+  --preview-surface: #fff;
+  --preview-accent: #1b2433;
+  --preview-line: #d8dde5;
+}
+
+.appearance-theme-option[data-theme-preview="white-orange"] .appearance-theme-preview {
+  --preview-bg: #fff;
+  --preview-surface: #fff7f0;
+  --preview-accent: #ff7518;
+  --preview-line: #ffd0aa;
+}
+
+.appearance-theme-option[data-theme-preview="dark-gold"] .appearance-theme-preview {
+  --preview-bg: #101a14;
+  --preview-surface: #1d3023;
+  --preview-accent: #ffd84a;
+  --preview-line: rgb(255 216 74 / 0.3);
+}
+
+.appearance-theme-preview-topbar,
+.appearance-theme-preview-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--preview-surface);
+}
+
+.appearance-theme-preview-topbar i,
+.appearance-theme-preview-nav i {
+  width: 0.85rem;
+  height: 0.16rem;
+  border-radius: 1rem;
+  background: var(--preview-line);
+}
+
+.appearance-theme-preview-topbar i:first-child,
+.appearance-theme-preview-nav i:nth-child(2) {
+  background: var(--preview-accent);
+}
+
+.appearance-theme-preview-content {
+  display: grid;
+  gap: 0.24rem;
+  padding: 0.28rem;
+}
+
+.appearance-theme-preview-heading {
+  width: 58%;
+  height: 0.22rem;
+  border-radius: 1rem;
+  background: var(--preview-accent);
+}
+
+.appearance-theme-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid var(--preview-line);
+  border-radius: 0.3rem;
+  background: var(--preview-surface);
+}
+
+.appearance-theme-preview-card i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 0.12rem;
+  background: var(--preview-accent);
+}
+
+.appearance-theme-preview-actions {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.appearance-theme-preview-actions i {
+  width: 42%;
+  height: 0.2rem;
+  border-radius: 1rem;
+  background: var(--preview-accent);
+}
+
+.appearance-theme-preview-actions i + i {
+  background: var(--preview-surface);
+  border: 1px solid var(--preview-line);
+}
+
+.appearance-theme-option-copy {
+  display: grid;
+  gap: 0.18rem;
+  min-width: 0;
+  padding-right: 1rem;
+}
+
+.appearance-theme-option-title {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.appearance-theme-option-title strong {
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.appearance-theme-option-description {
+  font-size: 0.64rem;
+  line-height: 1.4;
+  opacity: 0.78;
+}
+
+.appearance-theme-current {
+  border-radius: 999px;
+  background: #f4e8d0;
+  color: #59380d;
+  padding: 0.1rem 0.32rem;
+  font-size: 0.56rem;
+  font-weight: 800;
+}
+
+.appearance-theme-selection {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border: 1px solid #b9bdc7;
+  border-radius: 50%;
+  background: #fff;
+  color: #241707;
+}
+
+.appearance-theme-option.is-selected .appearance-theme-selection {
+  border-color: #b7802c;
+  background: #f0bb62;
+}
+
+body[data-appearance-theme="dark-gold"] .account-reference-settings-section > h2 {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .appearance-theme-settings-heading :is(h2, p) {
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .appearance-theme-option {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .appearance-theme-option.is-selected {
+  border-color: var(--appearance-gold) !important;
+  box-shadow: 0 0 0 2px rgb(240 187 98 / 0.18) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .appearance-theme-option-description {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .appearance-theme-current {
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+@media (max-width: 360px) {
+  .appearance-theme-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body[data-appearance-theme="dark-gold"] .desktop-app-shell :is(button, a, input, select, textarea) {
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] {
+  --app-bg: #0e0c09 !important;
+  --app-panel: #18140f !important;
+  --app-primary: #f0bb62 !important;
+  --app-secondary: #9c6a24 !important;
+  --app-line: rgb(240 187 98 / 0.22) !important;
+  --app-text: #f8f2e8 !important;
+  --app-muted: #b7aa96 !important;
+  background: var(--appearance-bg) !important;
+  background-image: none !important;
+  color: var(--appearance-text) !important;
+  color-scheme: dark !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-content-shell,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-page-content,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-page,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .cb-home,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .wallet-account-page,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .bonus-page,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .invite-page,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .performance-page {
+  background: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell {
+  --app-bg: #0e0c09 !important;
+  --app-panel: #18140f !important;
+  --app-primary: #f0bb62 !important;
+  --app-secondary: #9c6a24 !important;
+  --app-line: rgb(240 187 98 / 0.22) !important;
+  --app-text: #f8f2e8 !important;
+  --app-muted: #b7aa96 !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference {
+  background: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell :is(
+  .desktop-sidebar,
+  .desktop-main-header,
+  .cb-tabs,
+  .arcade-global-nav,
+  .arcade-utility-menu,
+  .desktop-search-results,
+  .arcade-home-search-panel,
+  .arcade-home-search-results,
+  .cb-topbar,
+  [class*="modal"],
+  [class*="dialog"],
+  [class*="popover"],
+  [class*="drawer"],
+  [class*="notification-panel"],
+  [class*="utility-menu"]
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.3) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell :is(
+  h1,
+  h2,
+  h3,
+  p,
+  label,
+  small,
+  strong,
+  span,
+  a,
+  .desktop-sidebar-link,
+  .desktop-sidebar-toggle,
+  .arcade-global-nav > button
+) {
+  color: var(--appearance-text) !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell :is(
+  .cb-section-title,
+  .desktop-page h1,
+  .desktop-page h2,
+  .desktop-page h3,
+  .account-home-headline,
+  .account-reference-settings-section > h2
+) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell :is(
+  button,
+  input,
+  select,
+  textarea
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell :is(
+  .desktop-sidebar-promo button,
+  .arcade-global-invite-button,
+  .arcade-utility-trigger,
+  .cb-join,
+  .cb-chips button[aria-pressed="true"],
+  .cb-category.is-active,
+  .desktop-page button[class*="primary"],
+  .login-submit,
+  .arcade-primary-button,
+  .wallet-account-actions button,
+  .wallet-transfer-confirm,
+  .account-home-action-primary,
+  .fortune-wheel-spin,
+  .cb-tab.is-active,
+  .appearance-theme-option.is-selected .appearance-theme-selection
+) {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell .appearance-theme-option {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell .appearance-theme-option.is-selected {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: 0 0 0 2px rgb(240 187 98 / 0.18) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell .appearance-theme-option-description {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell svg {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  h1,
+  h2,
+  h3,
+  p,
+  label,
+  small,
+  strong,
+  span,
+  a
+) {
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-page h1,
+  .desktop-page h2,
+  .desktop-page h3,
+  .cb-section-title,
+  .account-home-headline,
+  .account-reference-settings-section > h2
+) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference :is(
+  h1,
+  h2,
+  h3,
+  .wallet-account-greeting,
+  .wallet-account-greeting strong,
+  .account-reference-section-heading h1,
+  .account-reference-section-heading h2,
+  .account-reference-settings-section > h2
+) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference :is(
+  .wallet-account-avatar,
+  .wallet-account-toolbar-actions button,
+  .account-reference-section-heading button,
+  .account-reference-tabs button,
+  .account-reference-add-card,
+  .account-reference-card-actions button > span
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .account-reference-tabs button[aria-current="page"],
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .account-reference-card-actions button:first-child > span {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .appearance-theme-option,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .appearance-theme-option :is(strong, span) {
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .appearance-theme-option {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .appearance-theme-option-description {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"] {
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .cb-tabs {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .cb-tabs .cb-tab {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .cb-tabs .cb-tab.is-active {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .cb-banner-art {
+  background: radial-gradient(circle at 50% 40%, rgb(240 187 98 / 0.24), transparent 68%) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .bonus-page .fortune-wheel-section {
+  border-color: var(--appearance-border) !important;
+  background:
+    radial-gradient(circle at 50% 52%, rgb(240 187 98 / 0.1), transparent 46%),
+    linear-gradient(145deg, #211a12, #15110c 58%, #100e0b) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .bonus-page .fortune-wheel-shell {
+  background: linear-gradient(145deg, #8b632f, #3c2913) !important;
+  box-shadow: 0 14px 35px rgb(0 0 0 / 0.38), inset 0 0 0 5px #f0bb62, inset 0 0 0 9px #5d411e !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .bonus-page .fortune-wheel {
+  border-color: var(--appearance-gold) !important;
+  background: conic-gradient(
+    #211a12 0 45deg,
+    #382b1b 45deg 90deg,
+    #211a12 90deg 135deg,
+    #382b1b 135deg 180deg,
+    #211a12 180deg 225deg,
+    #382b1b 225deg 270deg,
+    #211a12 270deg 315deg,
+    #382b1b 315deg 360deg
+  ) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .bonus-page :is(.fortune-wheel-pointer, .fortune-wheel-center) {
+  border-color: var(--appearance-gold-bright) !important;
+  background: linear-gradient(145deg, #ffe9b0, #f0bb62, #8e5e1a) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .bonus-page :is(.fortune-wheel-label, .fortune-wheel-head small, .fortune-wheel-prize) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .invite-page :is(.invite-panel, .invite-row) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  background-image: none !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .invite-page :is(input, select, textarea) {
+  border-color: var(--appearance-border) !important;
+  background: #100e0b !important;
+  background-image: none !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .invite-page form.invite-panel button[type="submit"] {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .invite-page .invite-row button:first-child {
+  border-color: #376a46 !important;
+  background: #1d3826 !important;
+  color: #b6efc1 !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .invite-page .invite-row button + button {
+  border-color: #6a3030 !important;
+  background: #3a1c1c !important;
+  color: #ffc2b8 !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .performance-page > div:nth-child(2),
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .performance-page > div:nth-child(3) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .performance-page > div:nth-child(3) > div {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .performance-page > div:nth-child(2) span {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .performance-page > div:nth-child(2) > div:nth-child(2) > div {
+  color: #b6efc1 !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .performance-page [class~="text-[#FACC15]"] {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .account-home-brand,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .account-home-headline,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .account-home-subtitle {
+  color: var(--appearance-text) !important;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+    position: fixed !important;
+    z-index: 120 !important;
+    right: max(0.75rem, env(safe-area-inset-right, 0px)) !important;
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px)) !important;
+    left: max(0.75rem, env(safe-area-inset-left, 0px)) !important;
+    display: grid !important;
+    width: calc(100% - 1.5rem) !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app.is-caveboy-home .desktop-page-content,
+  .desktop-app-shell.is-caveboy-app.is-caveboy-home .cb-home {
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .account-home-settings-button,
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .account-home-action-secondary {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference :is(
+  .wallet-account-greeting small,
+  .account-reference-settings-section > h2,
+  .appearance-theme-settings-heading h2,
+  .appearance-theme-settings-heading p,
+  .appearance-theme-option,
+  .appearance-theme-option :is(strong, span)
+) {
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .appearance-theme-option {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+}
+
+body[data-appearance-theme="dark-gold"][data-paper-background="true"][data-theme] .desktop-app-shell.is-caveboy-app .wallet-account-page.account-reference .appearance-theme-option-description {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(.invite-page, .bonus-page, .wallet-account-page) {
+  background: var(--appearance-bg) !important;
+  color: var(--appearance-text) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(
+  .wallet-account-toolbar,
+  .account-reference-tabs,
+  .wallet-account-section,
+  .wallet-account-actions button,
+  .wallet-account-balance-card,
+  .wallet-account-pocket,
+  .account-reference-card,
+  .account-reference-section,
+  .account-reference-settings-section,
+  .appearance-theme-settings-panel
+) {
+  border-color: var(--appearance-border) !important;
+  background: var(--appearance-surface) !important;
+  color: var(--appearance-text) !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(
+  .account-reference-tabs button,
+  .wallet-account-toolbar-actions button,
+  .wallet-account-actions button,
+  .account-reference-card-actions button,
+  .account-home-action-secondary,
+  .account-home-settings-button
+) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(
+  .wallet-account-toolbar-actions button,
+  .account-reference-tabs button[aria-current="page"],
+  .wallet-account-actions button,
+  .account-reference-card-actions button,
+  .account-home-action-primary,
+  .account-home-settings-button
+) {
+  border-color: var(--appearance-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(
+  .arcade-home-page,
+  .desktop-games-page,
+  .arcade-lobby,
+  .arcade-online-screen,
+  .invite-page,
+  .bonus-page
+) {
+  background: #000 !important;
+  background-image: none !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(
+  .arcade-home-page,
+  .desktop-games-page,
+  .arcade-lobby,
+  .invite-page,
+  .bonus-page
+) :is(h1, h2, h3, p, span, strong, small, label, svg) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(
+  .arcade-home-game-tile,
+  .game-category-tile,
+  .arcade-lobby-card,
+  .invite-page .invite-panel,
+  .invite-page .invite-row,
+  .bonus-page .fortune-wheel-section
+) {
+  border-color: var(--appearance-gold) !important;
+  background: #000 !important;
+  background-image: none !important;
+  color: var(--appearance-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .desktop-games-page :is(
+  .home-games-row,
+  .desktop-games-catalog,
+  article,
+  section > p,
+  article > div:first-child
+) {
+  border-color: var(--appearance-gold) !important;
+  background: #000 !important;
+  background-image: none !important;
+  color: var(--appearance-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .desktop-games-page button {
+  border-color: var(--appearance-gold) !important;
+  background: #000 !important;
+  background-image: none !important;
+  color: var(--appearance-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .desktop-games-page section button {
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(
+  .arcade-home-game-tile,
+  .game-category-tile,
+  .arcade-lobby-card
+) {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(
+  .arcade-home-page,
+  .desktop-games-page,
+  .arcade-lobby
+) img {
+  filter: grayscale(1) sepia(1) saturate(4) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .invite-page :is(input, select, textarea) {
+  border-color: var(--appearance-gold) !important;
+  background: #000 !important;
+  background-image: none !important;
+  color: var(--appearance-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .invite-page :is(input, select, textarea)::placeholder {
+  color: var(--appearance-gold-bright) !important;
+  opacity: 0.72;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .invite-page button,
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .bonus-page .fortune-wheel-spin {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .fortune-wheel-section {
+  border-color: var(--appearance-gold) !important;
+  background: #000 !important;
+  background-image: none !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .fortune-wheel-shell {
+  border: 2px solid var(--appearance-gold) !important;
+  background: #000 !important;
+  box-shadow: inset 0 0 0 5px var(--appearance-gold), inset 0 0 0 9px #000 !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .fortune-wheel {
+  border-color: var(--appearance-gold) !important;
+  background: conic-gradient(
+    #000 0 45deg,
+    var(--appearance-gold) 45deg 90deg,
+    #000 90deg 135deg,
+    var(--appearance-gold) 135deg 180deg,
+    #000 180deg 225deg,
+    var(--appearance-gold) 225deg 270deg,
+    #000 270deg 315deg,
+    var(--appearance-gold) 315deg 360deg
+  ) !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .fortune-wheel::before {
+  border-color: var(--appearance-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .fortune-wheel-label {
+  color: var(--appearance-gold-bright) !important;
+  text-shadow: 0 1px 2px #000 !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .fortune-wheel-label:nth-child(even) {
+  color: #000 !important;
+  text-shadow: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app :is(
+  .fortune-wheel-pointer,
+  .fortune-wheel-center,
+  .fortune-wheel-prize
+) {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .fortune-wheel-center svg {
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+  border-color: var(--appearance-gold) !important;
+  background: #000 !important;
+  background-image: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"] {
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-dashboard-page {
+  background: #000 !important;
+  background-image: none !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-brand {
+  justify-content: flex-end;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-card-stack {
+  height: max(12rem, 52cqw);
+  margin: max(2.5rem, 10cqw) 0 1.25rem;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-card {
+  transition:
+    transform 700ms cubic-bezier(.55, 0, .2, 1),
+    opacity 350ms ease,
+    z-index 0s 350ms;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-card-face {
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.55);
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-card-face::after {
+  background: none !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-card-copy {
+  position: absolute;
+  right: 8cqw;
+  bottom: 8cqw;
+  left: 8cqw;
+  display: grid;
+  gap: 1.5cqw;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-card-title {
+  font-size: 4cqw;
+  font-weight: 800;
+  letter-spacing: 0.18cqw;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-card-value {
+  font-size: 6cqw;
+  font-weight: 800;
+  letter-spacing: -0.15cqw;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-action-primary {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-action-secondary,
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-settings-button {
+  border-color: var(--appearance-gold) !important;
+  background: #000 !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-actions button:focus-visible,
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-card-stack:focus-visible {
+  outline-color: var(--appearance-gold-bright) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-caveboy-app .account-home-card {
+    transition: none;
+  }
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-home .cb-section-title {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-banner-copy h1 {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-tabs .cb-tab.is-active,
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-categories .cb-category.is-active {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+  box-shadow: 0 8px 22px rgb(240 187 98 / 0.18) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-tabs .cb-tab:not(.is-active) {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-categories .cb-category.is-active svg {
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-categories .cb-category:not(.is-active) svg {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-tabs .cb-tab-icon {
+  border-color: var(--appearance-gold) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-tabs .cb-tab-icon svg {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-topbar .cb-icon-btn {
+  border-color: var(--appearance-gold) !important;
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-topbar .cb-icon-btn svg {
+  color: var(--appearance-gold-bright) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .arcade-global-nav > button:not([aria-current="page"]) :is(svg, span) {
+  color: var(--appearance-muted) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .arcade-global-nav > button[aria-current="page"] :is(svg, span),
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .arcade-global-invite-button svg {
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-topbar .cb-signin {
+  border: 1px solid var(--appearance-border) !important;
+  background: var(--appearance-surface-raised) !important;
+  color: var(--appearance-text) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-banner-copy button {
+  border-color: var(--appearance-gold) !important;
+  background: var(--appearance-gold) !important;
+  color: var(--appearance-on-gold) !important;
+}
+
+body[data-appearance-theme="dark-gold"] .desktop-app-shell.is-cloudbet-home .cb-tile-brand {
+  color: var(--appearance-gold-bright) !important;
+}

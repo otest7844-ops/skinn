@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { io as createSocket } from 'socket.io-client'
 import { createMosswingServer } from './server.mjs'
 
 async function createChallenge(baseUrl) {
@@ -32,6 +33,32 @@ async function registerAccount(baseUrl, challenge, overrides = {}) {
   })
 }
 
+function emitAck(socket, event, payload = {}) {
+  return new Promise((resolve) => socket.emit(event, payload, resolve))
+}
+
+function waitFor(socket, event, predicate = () => true) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      socket.off(event, listener)
+      reject(new Error(`Timed out waiting for ${event}`))
+    }, 3000)
+    function listener(payload) {
+      if (!predicate(payload)) return
+      clearTimeout(timer)
+      socket.off(event, listener)
+      resolve(payload)
+    }
+    socket.on(event, listener)
+  })
+}
+
+function cookieToken(header, name) {
+  const token = header.match(new RegExp(`(?:^|,\\s*)${name}=([a-f0-9]{64})`))?.[1]
+  assert.ok(token, `Expected ${name} cookie`)
+  return token
+}
+
 test('creates a demo account with an eight-letter password and an HttpOnly session', async (context) => {
   const server = createMosswingServer({ port: 0, authDatabasePath: ':memory:' })
   const address = await server.start()
@@ -51,8 +78,11 @@ test('creates a demo account with an eight-letter password and an HttpOnly sessi
   assert.match(data.credentials.password, /^[A-Za-z]{8}$/)
   assert.equal(data.account.country, 'CI')
   assert.equal(data.account.deviceType, 'phone')
-  assert.match(created.headers.get('set-cookie'), /HttpOnly/)
-  assert.match(created.headers.get('set-cookie'), /SameSite=Strict/)
+  const setCookie = created.headers.get('set-cookie')
+  assert.match(setCookie, /HttpOnly/)
+  assert.match(setCookie, /SameSite=Strict/)
+  assert.match(setCookie, /chicago_session=.*Path=\/api\/auth/)
+  assert.match(setCookie, /chicago_socket_session=.*Path=\/socket\.io/)
 
   const cookie = created.headers.get('set-cookie').split(';')[0]
   const session = await fetch(`${baseUrl}/api/auth/me`, { headers: { cookie } })
@@ -151,6 +181,7 @@ test('logs in with generated credentials and transfers the single active browser
   })
   assert.equal(logout.status, 204)
   assert.match(logout.headers.get('set-cookie'), /Max-Age=0/)
+  assert.match(logout.headers.get('set-cookie'), /chicago_socket_session=;.*Path=\/socket\.io; Max-Age=0/)
   const closedSession = await fetch(`${baseUrl}/api/auth/me`, { headers: { cookie: activeCookie } })
   assert.equal(closedSession.status, 401)
 })
@@ -265,4 +296,128 @@ test('closes authentication storage when the multiplayer port cannot be acquired
   const duplicateServer = createMosswingServer({ port: address.port, authDatabasePath: ':memory:' })
   await assert.rejects(duplicateServer.start(), (error) => error.code === 'EADDRINUSE')
   await duplicateServer.stop()
+})
+
+test('records authenticated game net gains once from the server-settled pot', { timeout: 10_000 }, async (context) => {
+  const server = createMosswingServer({ port: 0, authDatabasePath: ':memory:', countdownMs: 20 })
+  const address = await server.start()
+  const baseUrl = `http://127.0.0.1:${address.port}`
+  const sockets = []
+  context.after(async () => {
+    sockets.forEach((socket) => socket.disconnect())
+    await server.stop()
+  })
+
+  async function createPlayer(deviceToken) {
+    const challenge = await createChallenge(baseUrl)
+    const response = await registerAccount(baseUrl, challenge, {
+      captchaAnswer: captchaAnswer(challenge),
+      deviceToken,
+    })
+    assert.equal(response.status, 201)
+    const account = (await response.json()).account
+    const setCookie = response.headers.get('set-cookie')
+    return {
+      account,
+      sessionToken: cookieToken(setCookie, 'chicago_session'),
+    }
+  }
+
+  const hostAccount = await createPlayer('a'.repeat(64))
+  const guestAccount = await createPlayer('b'.repeat(64))
+  const unauthenticated = await fetch(`${baseUrl}/api/auth/progression`)
+  assert.equal(unauthenticated.status, 401)
+
+  async function progression(sessionToken) {
+    const response = await fetch(`${baseUrl}/api/auth/progression`, {
+      headers: { Cookie: `chicago_session=${sessionToken}` },
+    })
+    assert.equal(response.status, 200)
+    return response.json()
+  }
+
+  const hostInitialResponse = await fetch(`${baseUrl}/api/auth/progression`, {
+    headers: { Cookie: `chicago_session=${hostAccount.sessionToken}` },
+  })
+  const guestInitialResponse = await fetch(`${baseUrl}/api/auth/progression`, {
+    headers: { Cookie: `chicago_session=${guestAccount.sessionToken}` },
+  })
+  assert.equal(hostInitialResponse.status, 200)
+  assert.equal(guestInitialResponse.status, 200)
+  assert.deepEqual(await hostInitialResponse.json(), { netGains: 0 })
+  assert.deepEqual(await guestInitialResponse.json(), { netGains: 0 })
+  const hostSocketToken = cookieToken(hostInitialResponse.headers.get('set-cookie'), 'chicago_socket_session')
+  const guestSocketToken = cookieToken(guestInitialResponse.headers.get('set-cookie'), 'chicago_socket_session')
+
+  async function connect(socketToken) {
+    const socket = createSocket(baseUrl, {
+      transports: ['websocket'],
+      reconnection: false,
+      extraHeaders: { Cookie: `chicago_socket_session=${socketToken}` },
+    })
+    sockets.push(socket)
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        cleanup()
+        reject(new Error('Timed out connecting authenticated socket'))
+      }, 3000)
+      const onConnect = () => {
+        cleanup()
+        resolve()
+      }
+      const onError = (error) => {
+        cleanup()
+        reject(error)
+      }
+      function cleanup() {
+        clearTimeout(timer)
+        socket.off('connect', onConnect)
+        socket.off('connect_error', onError)
+      }
+      socket.once('connect', onConnect)
+      socket.once('connect_error', onError)
+    })
+    return socket
+  }
+
+  const host = await connect(hostSocketToken)
+  const guest = await connect(guestSocketToken)
+  const created = await emitAck(host, 'arena:room:create', {
+    game: 'tic-tac-toe',
+    name: 'Hôte',
+    stake: 500,
+    walletId: 'client-chosen-wallet',
+  })
+  assert.equal(created.ok, true)
+  const joined = await emitAck(guest, 'arena:room:join', {
+    game: 'tic-tac-toe',
+    code: created.code,
+    name: 'Invité',
+    stake: 500,
+  })
+  assert.equal(joined.ok, true)
+  assert.equal(server.arenaRooms.get(created.code).players[0].walletId, `account-${hostAccount.account.id}`)
+
+  const hostStarted = waitFor(host, 'arena:state', (state) => state.phase === 'running')
+  const guestStarted = waitFor(guest, 'arena:state', (state) => state.phase === 'running')
+  await Promise.all([
+    emitAck(host, 'arena:room:ready', { ready: true }),
+    emitAck(guest, 'arena:room:ready', { ready: true }),
+  ])
+  await Promise.all([hostStarted, guestStarted])
+  await emitAck(host, 'arena:ttt:move', { cell: 0 })
+  await emitAck(guest, 'arena:ttt:move', { cell: 3 })
+  await emitAck(host, 'arena:ttt:move', { cell: 1 })
+  await emitAck(guest, 'arena:ttt:move', { cell: 4 })
+  const finished = waitFor(host, 'arena:state', (state) => state.phase === 'finished')
+  assert.equal((await emitAck(host, 'arena:ttt:move', { cell: 2 })).ok, true)
+  assert.equal((await finished).winnerSlot, 0)
+
+  assert.deepEqual(await progression(hostAccount.sessionToken), { netGains: 500 })
+  assert.deepEqual(await progression(guestAccount.sessionToken), { netGains: -500 })
+  const settledRoom = server.arenaRooms.get(created.code)
+  assert.equal(server.accountAuth.recordNetGain(hostAccount.account.id, `${settledRoom.roundSettlementId}:0`, 500), false)
+  assert.equal(server.accountAuth.recordNetGain(guestAccount.account.id, `${settledRoom.roundSettlementId}:1`, -500), false)
+  assert.deepEqual(await progression(hostAccount.sessionToken), { netGains: 500 })
+  assert.deepEqual(await progression(guestAccount.sessionToken), { netGains: -500 })
 })

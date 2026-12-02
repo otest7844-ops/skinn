@@ -1,0 +1,227 @@
+body[data-theme="reference-orange"] {
+  background: #fffaf6;
+  color: #242424;
+  --arcade-page-bg: #fffaf6;
+  --arcade-page-text: #242424;
+  --arcade-page-surface: #ffffff;
+  --arcade-page-border: #f1e6da;
+  --arcade-page-muted: #8b8178;
+  --arcade-page-accent: #ff7518;
+  --arcade-page-accent-soft: #fff1e5;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app {
+  background: #fffaf6 !important;
+  color: #242424 !important;
+  --reference-orange: #ff7518;
+  --reference-peach: #ff9f43;
+  --reference-yellow: #ffd76a;
+  --reference-cream: #fff8f1;
+  --reference-card: #ffffff;
+  --reference-ink: #242424;
+  --reference-muted: #8b8178;
+  --reference-border: #f3e8dc;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app.is-caveboy-home,
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-page,
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-page-content {
+  background:
+    linear-gradient(180deg, rgb(160 213 222 / 0.76), rgb(199 225 201 / 0.7) 42%, rgb(226 192 137 / 0.78)),
+    url('/images/forest-bridge.jpg') center 43% / cover fixed !important;
+  color: #242424 !important;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-hero {
+  min-height: 11.5rem;
+  margin: 0.55rem 0.75rem 0.9rem;
+  border: 0;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 82% 76%, rgb(255 255 255 / 0.72) 0 19px, transparent 20px),
+    radial-gradient(circle at 68% 30%, rgb(255 255 255 / 0.28) 0 9px, transparent 10px),
+    linear-gradient(135deg, #ffd95a 0%, #ffb34d 43%, #ff7a1a 100%) !important;
+  box-shadow: 0 16px 36px rgb(255 117 24 / 0.14);
+  overflow: hidden;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-topbar {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-topbar h1,
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app :is(h1, h2, h3) {
+  color: #242424 !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+  letter-spacing: -0.035em;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-top-actions > button,
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-main-header button {
+  border: 1px solid rgb(255 255 255 / 0.82) !important;
+  background: rgb(255 255 255 / 0.82) !important;
+  color: #ff7518 !important;
+  box-shadow: 0 8px 20px rgb(36 36 36 / 0.08) !important;
+  backdrop-filter: blur(14px);
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-content {
+  background: transparent !important;
+  padding-inline: 0.75rem;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-section {
+  border: 0;
+  border-radius: 24px;
+  background: #fff !important;
+  box-shadow: 0 10px 30px rgb(36 36 36 / 0.055);
+  padding: 0.85rem;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-game-tile,
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .game-category-tile {
+  border: 1px solid #f4eadf !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #fff 38%, #fff5ea) !important;
+  color: #242424 !important;
+  box-shadow: 0 8px 22px rgb(36 36 36 / 0.065) !important;
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-game-tile:active,
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .game-category-tile:active {
+  transform: scale(0.96);
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+  border: 1px solid rgb(255 255 255 / 0.78) !important;
+  border-radius: 999px !important;
+  background: rgb(255 255 255 / 0.94) !important;
+  color: #242424 !important;
+  box-shadow: 0 14px 34px rgb(36 36 36 / 0.16) !important;
+  backdrop-filter: blur(24px) saturate(130%);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button {
+  border: 0 !important;
+  background: transparent !important;
+  color: #989087 !important;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav > button[aria-current="page"],
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-invite-button {
+  border: 0 !important;
+  background: linear-gradient(135deg, #ff7518, #ff9f43) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px rgb(255 117 24 / 0.28) !important;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-primary-button,.fortune-wheel-spin,.arcade-utility-trigger,.admin-mobile-maintenance,.admin-mobile-logout) {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #ff7518, #ff9f43) !important;
+  color: #fff !important;
+  box-shadow: 0 9px 22px rgb(255 117 24 / 0.24) !important;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app :is(.arcade-primary-button,.fortune-wheel-spin,.arcade-utility-trigger,.admin-mobile-maintenance,.admin-mobile-logout):active {
+  transform: scale(0.94);
+  filter: brightness(1.04);
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app :is(.wallet-account-page,.desktop-page,.admin-dashboard) {
+  background: #fffaf6 !important;
+  color: #242424 !important;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app :is(.wallet-account-section,.account-settings,.account-balance-card,.admin-panel,.admin-stat) {
+  border: 1px solid #f1e6da !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: 0 10px 28px rgb(36 36 36 / 0.06) !important;
+  color: #242424 !important;
+}
+
+/* Use the same warm arcade-card design on the home page */
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-games-page {
+  background:
+    radial-gradient(circle at 10% 4%, rgb(255 215 106 / 0.22), transparent 13rem),
+    radial-gradient(circle at 90% 18%, rgb(255 159 67 / 0.12), transparent 16rem),
+    #fffaf6 !important;
+  color: #242424 !important;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-games-page .home-games-group {
+  border: 0;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.92) !important;
+  box-shadow: 0 10px 30px rgb(36 36 36 / 0.055);
+  padding: 0.75rem;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-games-page .home-games-group-title {
+  border: 0;
+  background: #fff2e4 !important;
+  color: #a5521c !important;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-games-page .home-games-group-title::before {
+  background: #ff7518;
+  box-shadow: 0 0 0 3px rgb(255 117 24 / 0.10);
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-games-page .game-category-tile,
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-page .arcade-home-game-tile {
+  border: 1px solid #f4eadf !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #fff 38%, #fff5ea) !important;
+  color: #242424 !important;
+  box-shadow: 0 8px 22px rgb(36 36 36 / 0.065) !important;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-games-page .sports-category-status,
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-games-page .sports-category-label {
+  color: #242424 !important;
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-main-header {
+  border: 0 !important;
+  background: rgb(255 250 246 / 0.94) !important;
+  box-shadow: 0 8px 24px rgb(36 36 36 / 0.045) !important;
+  backdrop-filter: blur(16px);
+}
+
+body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app :is(.admin-sidebar,.admin-header,.admin-workspace) {
+  background: #fffaf6 !important;
+  color: #242424 !important;
+  border-color: #f1e6da !important;
+}
+
+@media (max-width: 767px) {
+  body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-hero {
+    min-height: 10.5rem;
+    margin-inline: 0.55rem;
+    border-radius: 22px;
+  }
+
+  body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-global-nav {
+    width: calc(100% - 1.1rem);
+  }
+}
+
+body[data-theme="reference-orange"]
+  .desktop-app-shell.is-caveboy-app.is-caveboy-home
+  .arcade-home-page {
+  background:
+    linear-gradient(180deg, rgb(160 213 222 / 0.76), rgb(199 225 201 / 0.70) 42%, rgb(226 192 137 / 0.78)),
+    url('/images/forest-bridge.jpg') center 43% / cover fixed no-repeat !important;
+  background-color: transparent !important;
+  color: #242424 !important;
+}

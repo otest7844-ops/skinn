@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2a22">
+<link rel="stylesheet" href="/ios-viewport.css">
+<script defer src="/ios-viewport.js"></script>
+
+
+
+
+
+
+
+
+
+
+
 <title>Chemin de couleurs 3D</title>
 <style>
 :root{box-sizing:border-box}
@@ -78,7 +94,7 @@ const slab=new THREE.Mesh(new THREE.BoxGeometry(6.5,.34,6.5),new THREE.MeshStand
 slab.position.y=-.25;slab.castShadow=slab.receiveShadow=true;scene.add(slab);
 
 // Dalles
-const BLUE=new THREE.Color(0x2f8bff).multiplyScalar(1.3), RED=new THREE.Color(0xff2b2b).multiplyScalar(1.3), OFF=new THREE.Color(0);
+const BLUE=new THREE.Color(0xff2b2b).multiplyScalar(1.3), RED=new THREE.Color(0xff2b2b).multiplyScalar(1.3), OFF=new THREE.Color(0);
 const tiles=[],tg=new THREE.BoxGeometry(1,.3,1);
 function mkNum(){
   const c=document.createElement("canvas");c.width=c.height=128;const t=new THREE.CanvasTexture(c);

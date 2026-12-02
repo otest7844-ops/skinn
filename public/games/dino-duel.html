@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2a22">
+<link rel="stylesheet" href="/ios-viewport.css">
+<script defer src="/ios-viewport.js"></script>
+
+
+
+
+
+<title>Dino Duel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: one white game card on a navy ground; two stacked running lanes in a canvas, a menu/result panel laid over it, a thin speed bar underneath. Single dark look by choice. */
+:root {
+  --ground: #0f1520;
+  --ink: #e8ecf3;
+  --muted: #9aa5b8;
+  --gold: #f5c20a;
+  --purple: #9b1f9b;
+  --teal: #1f9a94;
+  --teal-deep: #0b6e69;
+  --bar: #0f9d83;
+  --sky: #3fd0ff;
+  --panel-ink: #1a2230;
+  --font-ui: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  padding: 0;
+}
+.wrap { width: 100%; height: 100dvh; max-width: none; margin: 0; display: flex; flex-direction: column; gap: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+h1 { margin: 0; font: 700 1.5rem/1.1 var(--font-ui); letter-spacing: 0.02em; }
+.tally { margin: 0; display: flex; align-items: center; gap: 8px; font: 400 0.95rem var(--font-mono); color: var(--muted); }
+.tally b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.dot.p1 { background: var(--purple); }
+.dot.p2 { background: var(--teal); }
+
+.card { position: relative; flex: 1 1 auto; min-height: 0; background: #fff; border-radius: 0; overflow: hidden; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.bar { height: 8px; background: var(--bar); }
+.bar i { display: block; height: 100%; width: 0; background: rgba(255, 255, 255, 0.55); transition: width 0.3s linear; }
+
+.ov { position: absolute; inset: 0 0 8px 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.9); padding: 16px; }
+.ov[hidden] { display: none; }
+.panel { max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; color: var(--panel-ink); }
+.panel p { margin: 0; }
+.kicker { font: 700 0.75rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal-deep); }
+.panel h2 { margin: 0; font: 700 clamp(1.8rem, 6vw, 2.8rem)/1 var(--font-mono); letter-spacing: 0.04em; }
+.sub { font-size: 1rem; line-height: 1.4; }
+.seg { display: flex; border: 2px solid var(--panel-ink); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: #fff; color: var(--panel-ink); padding: 8px 16px; font: 500 0.95rem var(--font-ui); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--panel-ink); color: #fff; }
+.go { border: 0; border-radius: 8px; padding: 12px 30px; background: var(--gold); color: var(--panel-ink); font: 700 1.05rem var(--font-ui); cursor: pointer; }
+.go:hover { filter: brightness(0.95); }
+.keys { font: 400 0.8rem/1.5 var(--font-mono); color: #4a5568; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+.legend { margin: 0; font: 400 0.85rem/1.5 var(--font-mono); color: var(--muted); }
+.legend kbd { font: inherit; color: var(--ink); border: 1px solid #2c3648; border-radius: 4px; padding: 0 5px; }
+
+@media (max-width: 640px) {
+  .ov { position: static; padding: 14px 16px 18px; background: #fff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar i { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Dino Duel</h1>
+    <p class="tally" aria-live="polite"><span class="dot p1"></span>Violet <b id="w1">0</b><span>–</span><b id="w2">0</b> Turquoise<span class="dot p2"></span></p>
+  </header>
+
+  <div class="card">
+    <canvas id="c" width="1100" height="552" role="img" aria-label="Deux dinosaures courent chacun sur leur piste et sautent par-dessus des cactus."></canvas>
+    <div class="ov" id="ov">
+      <div class="panel">
+        <p class="kicker" id="ovKicker">Course à deux pistes</p>
+        <h2 id="ovTitle">DINO DUEL</h2>
+        <p class="sub" id="ovSub">Même parcours sur les deux pistes. Sautez les cactus et prenez la pièce qui apparaît toutes les 6 secondes. Quand un dinosaure tombe, l'autre continue : le meilleur score gagne.</p>
+        <div class="seg" role="group" aria-label="Mode de jeu">
+          <button type="button" id="mBot" aria-pressed="true">Contre l'ordi</button>
+          <button type="button" id="mDuo" aria-pressed="false">2 joueurs</button>
+        </div>
+        <button type="button" id="play" class="go">Jouer</button>
+        <p class="keys" id="keys"></p>
+      </div>
+    </div>
+    <div class="bar" title="Vitesse"><i id="barFill"></i></div>
+  </div>
+
+  <p class="legend">Violet (piste du haut) : <kbd>Z</kbd> ou <kbd>W</kbd> · Turquoise (piste du bas) : <kbd>↑</kbd> ou <kbd>M</kbd> · Pause : <kbd>Espace</kbd>. Sur écran tactile, touchez le haut ou le bas de l'écran. Les deux pistes ont le même parcours. Une pièce apparaît toutes les 6 secondes, en hauteur entre deux cactus : il faut sauter pour la prendre. Elle vaut 50 points.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var W = 1100, H = 552, LANE_H = 276;
+  var DX = 225;            // left edge of the dinosaur sprite
+  var LEFT = 48, RIGHT = 1052, LOOP = RIGHT - LEFT;
+  var G = 2600, JUMP = 860;
+  var BASE_SPEED = 420, MAX_BOOST = 560;
+  var SAND = '#f08a00', SKY = '#3fd0ff', GOLD = '#f5c20a', GREEN = '#4caf50', GREEN_D = '#3b8f3f', LINE = '#8c8c8c';
+
+  var cv = document.getElementById('c');
+  var ctx = cv.getContext('2d');
+  var ov = document.getElementById('ov');
+  var ovTitle = document.getElementById('ovTitle');
+  var ovSub = document.getElementById('ovSub');
+  var ovKicker = document.getElementById('ovKicker');
+  var play = document.getElementById('play');
+  var mBot = document.getElementById('mBot');
+  var mDuo = document.getElementById('mDuo');
+  var keysEl = document.getElementById('keys');
+  var barFill = document.getElementById('barFill');
+  var w1 = document.getElementById('w1');
+  var w2 = document.getElementById('w2');
+
+  // ---------- Sprites (original raptor with a dorsal crest, 16 x 14 cells) ----------
+  var BODY = [
+    '..........#####.',
+    '.........#######',
+    '.........###e###',
+    '.........#######',
+    '.........####...',
+    '..p..p...####...',
+    '.ppp.ppp.#####..',
+    '..##########.#..',
+    '##########bbbb..',
+    '.#########bbb...',
+    '...#######bb....'
+  ];
+  var LEGS = [
+    ['....##...##.....', '....##...##.....', '....###..###....'],
+    ['....##...##.....', '...##.....##....', '...###....###...']
+  ];
+  var PAL = {
+    purple: { '#': '#9b1f9b', p: '#6a136c', b: '#c77fc9', e: '#ffd23f' },
+    teal:   { '#': '#1f9a94', p: '#0f6d69', b: '#7fd1cc', e: '#ff7ab0' }
+  };
+
+  // ---------- Pixel font for the big banner ----------
+  var FONT = {
+    'G': ['#####', '#....', '#....', '#.###', '#...#', '#...#', '#####'],
+    'O': ['#####', '#...#', '#...#', '#...#', '#...#', '#...#', '#####'],
+    '!': ['##', '##', '##', '##', '##', '..', '##'],
+    '1': ['.##.', '###.', '.##.', '.##.', '.##.', '.##.', '####'],
+    '2': ['####', '...#', '...#', '####', '#...', '#...', '####'],
+    '3': ['####', '...#', '...#', '####', '...#', '...#', '####'],
+    'P': ['####', '#..#', '#..#', '####', '#...', '#...', '#...'],
+    'A': ['.##.', '#..#', '#..#', '####', '#..#', '#..#', '#..#'],
+    'U': ['#..#', '#..#', '#..#', '#..#', '#..#', '#..#', '####'],
+    'S': ['####', '#...', '#...', '####', '...#', '...#', '####'],
+    'E': ['####', '#...', '#...', '###.', '#...', '#...', '####']
+  };
+
+  var VARIANTS = [{ n: 1, h: 64 }, { n: 2, h: 58 }, { n: 1, h: 44 }, { n: 2, h: 46 }];
+
+  // ---------- State ----------
+  var state = 'menu';   // menu | count | run | pause | dead | over
+  var mode = 'bot';     // bot | duo | online
+  var onlineSlot = 0, courseRandom = Math.random, onlineAccumulator = 0;
+  var t = 0, countT = 0, goT = 0, overT = 0, last = 0, speed = BASE_SPEED;
+  var wins = [0, 0];
+  var lanes = [];
+  var courseList = [], lastCoinT = 0;
+  var result = null;    // 0, 1 or null for a draw
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function seedCourse(seed) {
+    var value = (seed >>> 0) || 1;
+    courseRandom = function () {
+      value = (value + 0x6D2B79F5) | 0;
+      var n = value;
+      n = Math.imul(n ^ (n >>> 15), n | 1);
+      n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
+      return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function mod(a, m) { return ((a % m) + m) % m; }
+  function pad(n) { return ('0000' + n).slice(-5); }
+  function pieces(n) { return n + (n > 1 ? ' pièces' : ' pièce'); }
+
+  function makeLane(i, pal) {
+    var sp = [], bumps = [], clouds = [], k;
+    for (k = 0; k < 150; k++) {
+      sp.push({ x: rnd(0, LOOP), y: Math.floor(rnd(3, 12)), w: Math.random() < 0.15 ? 6 : Math.floor(rnd(2, 5)), h: Math.random() < 0.35 ? 2 : 1 });
+    }
+    for (k = 0; k < 4; k++) bumps.push(rnd(0, LOOP));
+    for (k = 0; k < 3; k++) clouds.push({ x: rnd(0, 1300), up: rnd(120, 165) });
+    return { i: i, gy: i ? 499 : 247, pal: pal, y: 0, vy: 0, air: false, want: 0, alive: true,
+             obs: [], coins: [], pops: [], coinCount: 0, next: 0, untilSpawn: 300, dist: 0, score: 0, step: 0, scroll: 0, sp: sp, bumps: bumps, clouds: clouds };
+  }
+
+  function reset() {
+    lanes = [makeLane(0, PAL.purple), makeLane(1, PAL.teal)];
+    courseList = [];
+    lastCoinT = 0;
+    t = 0; speed = BASE_SPEED; countT = 0; goT = 0; overT = 0; result = null;
+    barFill.style.width = '0%';
+  }
+
+  // One shared course: both lanes read the same entry list, so cacti and coins match exactly.
+  function course(i) {
+    while (courseList.length <= i) {
+      var r = courseRandom(), v;
+      if (r < 0.38) v = 0; else if (r < 0.62) v = 2; else if (r < 0.84) v = 1; else v = 3;
+      var d = VARIANTS[v];
+      var w = 32 + 38 * (d.n - 1);
+      var coin = false;
+      if (mode === 'online') coin = i % 4 === 3;
+      else if (t - lastCoinT >= 6) { coin = true; lastCoinT = t; }
+      courseList.push({
+        n: d.n, h: d.h, w: w,
+        untilNext: w + 160 + (mode === 'online' ? BASE_SPEED : speed) * 0.62
+          + courseRandom() * ((mode === 'online' ? BASE_SPEED : speed) * 0.7 + 180),
+        coin: coin, coinH: 105 + courseRandom() * 30
+      });
+    }
+    return courseList[i];
+  }
+
+  function spawn(l) {
+    var e = course(l.next++);
+    l.obs.push({ x: W + 10, n: e.n, h: e.h, w: e.w, plan: null });
+    // the coin floats high in the gap after this cactus: the dinosaur has to jump to take it
+    if (e.coin) l.coins.push({ x: W + 10 + (e.untilNext + e.w) / 2, h: e.coinH, taken: false });
+    l.untilSpawn = e.untilNext;
+  }
+
+  function collide(l) {
+    var top = l.gy - l.y - 70;
+    var x1 = DX + 15, x2 = DX + 72, y1 = top + 6, y2 = top + 68;
+    for (var k = 0; k < l.obs.length; k++) {
+      var o = l.obs[k];
+      var ox1 = o.x + 4, ox2 = o.x + o.w - 4, oy1 = l.gy - o.h + 4, oy2 = l.gy;
+      if (x1 < ox2 && x2 > ox1 && y1 < oy2 && y2 > oy1) return true;
+    }
+    return false;
+  }
+
+  function bot(l) {
+    if (l.air) return;
+    var o = null;
+    for (var k = 0; k < l.obs.length; k++) {
+      if (l.obs[k].x + l.obs[k].w - 4 > DX + 15) { o = l.obs[k]; break; }
+    }
+    if (!o) return;
+    if (!o.plan) {
+      var flub = Math.random() < Math.min(0.16, 0.03 + t * 0.0022);
+      o.plan = { at: speed * rnd(0.17, 0.235), flub: flub };
+    }
+    var d = o.x + 4 - (DX + 72);
+    var trigger = o.plan.flub ? speed * 0.04 : o.plan.at;
+    if (d <= trigger) l.want = 0.05;
+  }
+
+  function update(dt) {
+    t += dt;
+    speed = BASE_SPEED + Math.min(MAX_BOOST, t * 13);
+    var anyDead = false;
+    for (var n = 0; n < lanes.length; n++) {
+      var l = lanes[n];
+      if (!l.alive) continue;
+      l.dist += speed * dt;
+      l.score = Math.floor(l.dist / 14) + l.coinCount * 50;
+      l.scroll += speed * dt;
+      l.step += dt;
+      if (mode === 'bot' && l.i === 1 || mode === 'online' && l.i !== onlineSlot) bot(l);
+      if (l.want > 0) {
+        l.want -= dt;
+        if (!l.air) { l.vy = JUMP; l.air = true; l.want = 0; }
+      }
+      if (l.air) {
+        l.vy -= G * dt;
+        l.y += l.vy * dt;
+        if (l.y <= 0) { l.y = 0; l.vy = 0; l.air = false; }
+      }
+      for (var k = 0; k < l.obs.length; k++) l.obs[k].x -= speed * dt;
+      var hy1 = l.gy - l.y - 70 + 6, hy2 = hy1 + 62;
+      for (var ci = 0; ci < l.coins.length; ci++) {
+        var c = l.coins[ci];
+        c.x -= speed * dt;
+        var cy = l.gy - c.h;
+        if (!c.taken && DX + 15 < c.x + 11 && DX + 72 > c.x - 11 && hy1 < cy + 11 && hy2 > cy - 11) {
+          c.taken = true;
+          l.coinCount++;
+          l.pops.push({ x: DX + 40, y: cy, t: 0 });
+        }
+      }
+      l.coins = l.coins.filter(function (q) { return !q.taken && q.x > -30; });
+      for (var pi = 0; pi < l.pops.length; pi++) l.pops[pi].t += dt;
+      l.pops = l.pops.filter(function (p) { return p.t < 0.6; });
+      while (l.obs.length && l.obs[0].x + l.obs[0].w < -10) l.obs.shift();
+      l.untilSpawn -= speed * dt;
+      if (l.untilSpawn <= 0) spawn(l);
+      if ((mode !== 'online' || l.i === onlineSlot) && collide(l)) { l.alive = false; anyDead = true; }
+    }
+    if (goT > 0) goT -= dt;
+    barFill.style.width = ((speed - BASE_SPEED) / MAX_BOOST * 100) + '%';
+    if (!lanes[0].alive && !lanes[1].alive) endRound();
+  }
+
+  function names() { return mode === 'bot' ? ['VOUS', 'ORDI'] : ['J1', 'J2']; }
+
+  function endRound() {
+    state = 'dead';
+    overT = 0;
+    var a = lanes[0].score, b = lanes[1].score;
+    result = a > b ? 0 : (b > a ? 1 : null);
+    if (result !== null) wins[result]++;
+    w1.textContent = wins[0];
+    w2.textContent = wins[1];
+  }
+
+  function showOver() {
+    state = 'over';
+    var who = mode === 'bot' ? ['Vous gagnez !', "L'ordi gagne"] : ['Violet gagne !', 'Turquoise gagne !'];
+    ovKicker.textContent = 'Manche terminée';
+    ovTitle.textContent = result === null ? 'ÉGALITÉ' : who[result].toUpperCase();
+    ovSub.textContent = 'Violet ' + pad(lanes[0].score) + ' (' + pieces(lanes[0].coinCount) + ')  ·  Turquoise ' + pad(lanes[1].score) + ' (' + pieces(lanes[1].coinCount) + ')';
+    play.textContent = 'Rejouer';
+    ov.hidden = false;
+    updateKeys();
+    play.focus();
+  }
+
+  function updateKeys() {
+    keysEl.textContent = mode === 'bot'
+      ? 'Violet saute avec Z, W ou ↑. Espace : pause.'
+      : 'Violet : Z ou W. Turquoise : ↑ ou M. Espace : pause.';
+  }
+
+  function start() {
+    if (state !== 'menu' && state !== 'over') return;
+    reset();
+    ov.hidden = true;
+    state = mode === 'online' ? 'count' : 'run';
+    if (mode !== 'online') goT = 1.1;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+
+  function togglePause() {
+    if (state === 'run') state = 'pause';
+    else if (state === 'pause') state = 'run';
+  }
+
+  function jump(i) {
+    if (state !== 'run' && state !== 'count') return;
+    var l = lanes[i];
+    if (l && l.alive && !l.air) {
+      l.want = 0;
+      l.vy = JUMP;
+      l.air = true;
+    }
+  }
+
+  function onlineSnapshot(slot) {
+    var l = lanes[slot];
+    if (!l) return null;
+    return {
+      progress: Math.min(100, l.dist / 10000),
+      score: Math.min(1000000, l.score),
+      finished: !l.alive,
+      position: {
+        x: l.dist / 1000, y: l.y, z: 0, coins: l.coinCount,
+        alive: l.alive, done: !l.alive
+      }
+    };
+  }
+
+  function applyOnlineState(next, slot) {
+    if (!next || !Array.isArray(next.positions) || !Array.isArray(next.scores)) return;
+    var opponent = 1 - slot, l = lanes[opponent], p = next.positions[opponent];
+    if (l && p) {
+      l.dist = p.x * 1000;
+      l.score = next.scores[opponent];
+      l.coinCount = p.coins || 0;
+      l.y = p.y;
+      l.alive = p.alive === true && !next.completed[opponent];
+    }
+    if (next.status === 'finished') {
+      result = next.winner === 0 || next.winner === 1 ? next.winner : null;
+      state = 'dead';
+      overT = 0;
+    }
+  }
+
+  window.__dino = {
+    canvas: cv,
+    jump: jump,
+    startSolo: function () { mode = 'bot'; start(); },
+    startLocal: function () { mode = 'duo'; start(); },
+    startOnline: function (slot, seed) {
+      mode = 'online';
+      onlineSlot = slot === 1 ? 1 : 0;
+      seedCourse(seed);
+      onlineAccumulator = 0;
+      start();
+    },
+    getOnlineSnapshot: onlineSnapshot,
+    applyOnlineState: applyOnlineState,
+    setPaused: function (paused) {
+      if (paused && state === 'run') state = 'pause';
+      else if (!paused && state === 'pause') state = 'run';
+    }
+  };
+
+  // ---------- Drawing ----------
+  function drawSprite(rows, x, y, s, pal) {
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      for (var c = 0; c < row.length; c++) {
+        var ch = row.charAt(c);
+        if (ch === '.') continue;
+        ctx.fillStyle = pal[ch];
+        ctx.fillRect(Math.round(x + c * s), Math.round(y + r * s), s, s);
+      }
+    }
+  }
+
+  function drawPixelText(str, cx, cy, s, color) {
+    var total = -s, i, g;
+    for (i = 0; i < str.length; i++) { g = FONT[str.charAt(i)]; if (g) total += (g[0].length + 1) * s; }
+    var x = cx - total / 2, y = cy - 3.5 * s;
+    ctx.fillStyle = color;
+    for (i = 0; i < str.length; i++) {
+      g = FONT[str.charAt(i)];
+      if (!g) continue;
+      for (var r = 0; r < g.length; r++) {
+        for (var c = 0; c < g[r].length; c++) {
+          if (g[r].charAt(c) === '#') ctx.fillRect(Math.round(x + c * s), Math.round(y + r * s), s, s);
+        }
+      }
+      x += (g[0].length + 1) * s;
+    }
+  }
+
+  function drawCloud(x, y) {
+    var circles = [[14, 16, 9], [30, 10, 12], [48, 14, 10], [60, 19, 7]];
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = SKY;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    for (var k = 0; k < circles.length; k++) {
+      var c = circles[k];
+      ctx.moveTo(x + c[0] + c[2], y + c[1]);
+      ctx.arc(x + c[0], y + c[1], c[2], 0, Math.PI * 2);
+    }
+    ctx.stroke();
+    ctx.fill();
+    ctx.fillRect(x + 5, y + 16, 60, 9);
+    ctx.fillStyle = SKY;
+    ctx.fillRect(x + 4, y + 25, 64, 2);
+  }
+
+  function drawCoin(x, y, spin) {
+    var rx = Math.max(2, 10 * spin);
+    ctx.fillStyle = '#c18f00';
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx + 2, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = GOLD;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (rx > 6) {
+      ctx.fillStyle = '#fff3b0';
+      ctx.fillRect(Math.round(x - rx * 0.4), Math.round(y - 5), 3, 10);
+    }
+  }
+
+  function drawTrunk(x, gy, h) {
+    var top = gy - h;
+    ctx.fillStyle = GREEN;
+    ctx.fillRect(x + 10, top, 12, h);
+    ctx.fillRect(x + 12, top - 2, 8, 2);
+    var ay = gy - Math.round(h * 0.45);
+    ctx.fillRect(x, ay, 12, 6);
+    ctx.fillRect(x, ay - 14, 6, 20);
+    var by = gy - Math.round(h * 0.68);
+    ctx.fillRect(x + 20, by, 12, 6);
+    ctx.fillRect(x + 26, by - 12, 6, 18);
+    ctx.fillStyle = GREEN_D;
+    ctx.fillRect(x + 16, top, 2, h);
+  }
+
+  function drawCactus(o, gy) {
+    for (var k = 0; k < o.n; k++) {
+      drawTrunk(Math.round(o.x + k * 38), gy, o.h - (k ? 10 : 0));
+    }
+  }
+
+  function drawDino(l) {
+    var frame = (state === 'run' && !l.air && l.alive) ? (Math.floor(l.step * 11) % 2) : 0;
+    var rows = BODY.concat(LEGS[l.air ? 0 : frame]);
+    var pal = { '#': l.pal['#'], p: l.pal.p, b: l.pal.b, e: l.alive ? l.pal.e : '#d32f2f' };
+    drawSprite(rows, DX, l.gy - l.y - 70, 5, pal);
+  }
+
+  function drawLane(l) {
+    var top = l.i * LANE_H, k, px;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(LEFT, top, RIGHT - LEFT, LANE_H);
+    ctx.clip();
+
+    for (k = 0; k < l.clouds.length; k++) {
+      px = LEFT + mod(l.clouds[k].x - l.scroll * 0.18, 1300) - 140;
+      drawCloud(px, l.gy - l.clouds[k].up);
+    }
+
+    ctx.fillStyle = LINE;
+    ctx.fillRect(LEFT, l.gy, RIGHT - LEFT, 1);
+    ctx.fillStyle = SAND;
+    for (k = 0; k < l.sp.length; k++) {
+      var s = l.sp[k];
+      px = LEFT + mod(s.x - l.scroll, LOOP);
+      ctx.fillRect(Math.round(px), l.gy + s.y, s.w, s.h);
+    }
+    ctx.strokeStyle = SAND;
+    ctx.lineWidth = 2;
+    for (k = 0; k < l.bumps.length; k++) {
+      px = LEFT + mod(l.bumps[k] - l.scroll, LOOP);
+      ctx.beginPath();
+      ctx.ellipse(px, l.gy + 1, 10, 3, 0, Math.PI, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    for (k = 0; k < l.obs.length; k++) drawCactus(l.obs[k], l.gy);
+    for (k = 0; k < l.coins.length; k++) drawCoin(l.coins[k].x, l.gy - l.coins[k].h, Math.abs(Math.cos(t * 6 + k)));
+    drawDino(l);
+    ctx.font = "700 18px 'Space Mono', ui-monospace, monospace";
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9a7400';
+    for (k = 0; k < l.pops.length; k++) ctx.fillText('+50', l.pops[k].x, l.pops[k].y - 14 - l.pops[k].t * 50);
+    ctx.restore();
+
+    if (!l.alive) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(LEFT, top, RIGHT - LEFT, LANE_H);
+      ctx.font = "700 22px 'Space Mono', ui-monospace, monospace";
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6b7280';
+      ctx.fillText('TOMBÉ', W / 2, l.gy - 120);
+    }
+    ctx.font = "700 20px 'Space Mono', ui-monospace, monospace";
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = l.pal['#'];
+    ctx.fillText(names()[l.i] + '  ' + pad(l.score), RIGHT - 12, top + 34);
+    ctx.font = "700 18px 'Space Mono', ui-monospace, monospace";
+    ctx.fillStyle = '#9a7400';
+    var ct = String(l.coinCount);
+    ctx.fillText(ct, RIGHT - 12, top + 62);
+    drawCoin(RIGHT - 12 - ctx.measureText(ct).width - 16, top + 56, 1);
+  }
+
+  function drawPauseButton() {
+    ctx.fillStyle = GOLD;
+    if (state === 'pause') {
+      ctx.beginPath();
+      ctx.moveTo(45, 14);
+      ctx.lineTo(45, 43);
+      ctx.lineTo(70, 28.5);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(45, 14, 7, 29);
+      ctx.fillRect(59, 14, 7, 29);
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    for (var k = 0; k < lanes.length; k++) drawLane(lanes[k]);
+    if (state === 'pause') {
+      ctx.fillStyle = 'rgba(15, 21, 32, 0.62)';
+      ctx.fillRect(0, 0, W, H);
+      drawPixelText('PAUSE', W / 2, 266, 10, GOLD);
+    } else if (state === 'count') {
+      drawPixelText(String(3 - Math.floor(countT / 0.8)), W / 2, 266, 12, GOLD);
+    } else if (goT > 0 && state === 'run') {
+      drawPixelText('GO!!!', W / 2, 266, 11, GOLD);
+    }
+    if (state === 'run' || state === 'pause') drawPauseButton();
+  }
+
+  function frame(ts) {
+    var elapsed = Math.min(0.1, (ts - last) / 1000 || 0);
+    last = ts;
+    if (mode === 'online') {
+      onlineAccumulator += elapsed;
+      while (onlineAccumulator >= 1 / 60) {
+        if (state === 'count') {
+          countT += 1 / 60;
+          if (countT >= 2.4) { state = 'run'; goT = 1.1; }
+        } else if (state === 'run') update(1 / 60);
+        else if (state === 'dead') {
+          overT += 1 / 60;
+          if (overT > 0.8) showOver();
+        }
+        onlineAccumulator -= 1 / 60;
+      }
+    } else {
+      var dt = Math.min(0.033, elapsed);
+      if (state === 'count') {
+        countT += dt;
+        if (countT >= 2.4) { state = 'run'; goT = 1.1; }
+      } else if (state === 'run') update(dt);
+      else if (state === 'dead') {
+        overT += dt;
+        if (overT > 0.8) showOver();
+      }
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Input ----------
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    var lower = k.length === 1 ? k.toLowerCase() : k;
+    var code = e.code;
+    if (k === ' ' || k === 'Enter') {
+      if (e.target && e.target.tagName === 'BUTTON' && !ov.hidden && e.target !== play) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (state === 'menu' || state === 'over') start();
+      else if (k === ' ') togglePause();
+      return;
+    }
+    if (k === 'Escape') { togglePause(); return; }
+    if (k === 'ArrowUp') e.preventDefault();
+    if (lower === 'z' || lower === 'w' || code === 'KeyZ' || code === 'KeyW') { jump(0); return; }
+    if (k === 'ArrowUp' || code === 'ArrowUp') {
+      if (mode === 'bot') jump(0); else jump(1);
+      return;
+    }
+    if (lower === 'm' && mode === 'duo') jump(1);
+  });
+
+  cv.addEventListener('pointerdown', function (e) {
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) * W / r.width;
+    var y = (e.clientY - r.top) * H / r.height;
+    e.preventDefault();
+    if (x < 90 && y < 60 && (state === 'run' || state === 'pause')) { togglePause(); return; }
+    if (state === 'pause') { togglePause(); return; }
+    if (mode === 'bot') jump(0); else jump(y < H / 2 ? 0 : 1);
+  });
+
+  function setMode(m) {
+    mode = m;
+    mBot.setAttribute('aria-pressed', m === 'bot' ? 'true' : 'false');
+    mDuo.setAttribute('aria-pressed', m === 'duo' ? 'true' : 'false');
+    updateKeys();
+  }
+  mBot.addEventListener('click', function () { setMode('bot'); });
+  mDuo.addEventListener('click', function () { setMode('duo'); });
+  play.addEventListener('click', start);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && state === 'run') state = 'pause';
+  });
+
+  reset();
+  updateKeys();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="/games/dino-duel-online.js"></script>
+</body>
+</html>

@@ -925,7 +925,7 @@ export default function SoccerArena({ onClose, room = null, onAction }: SoccerAr
     <div className="fixed inset-0 z-[120] bg-[#070913] text-white flex flex-col overflow-hidden select-none">
 
       {/* ── Top Bar ── */}
-      <div className="flex-shrink-0 flex items-center justify-between px-3 pt-3 pb-2 bg-black/70 backdrop-blur-md border-b border-white/10">
+      <div className="flex-shrink-0 flex items-center justify-between px-3 pt-3 pb-2 bg-black border-b border-white/10">
         <button
           type="button"
           onClick={onClose}
@@ -974,7 +974,7 @@ export default function SoccerArena({ onClose, room = null, onAction }: SoccerAr
 
         {/* Menu */}
         {phase === 'menu' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-md p-6 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-6 text-center">
             <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-purple-600 to-amber-400 flex items-center justify-center shadow-2xl mb-4">
               <span className="text-4xl">⚽</span>
             </div>
@@ -999,7 +999,7 @@ export default function SoccerArena({ onClose, room = null, onAction }: SoccerAr
         {/* Instruction banner (aiming) */}
         {phase === 'aiming' && (
           <div className="absolute bottom-16 inset-x-0 flex flex-col items-center gap-1 pointer-events-none">
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/70 backdrop-blur-md border border-white/10">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-black border border-white/10">
               <Target size={13} className="text-amber-400" />
               <span className="text-xs font-bold text-white">Glisse pour viser · Appuie et tiens pour tirer</span>
             </div>
@@ -1036,7 +1036,7 @@ export default function SoccerArena({ onClose, room = null, onAction }: SoccerAr
 
         {/* Result banner (goal / saved / missed) */}
         {isDone && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-[3px]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
             <div className={`px-8 py-5 rounded-3xl border-2 text-center shadow-2xl mb-8 ${
               phase === 'goal'
                 ? 'bg-gradient-to-r from-amber-500 via-purple-600 to-amber-500 border-white animate-bounce'
@@ -1070,7 +1070,7 @@ export default function SoccerArena({ onClose, room = null, onAction }: SoccerAr
 
         {/* Final result screen */}
         {phase === 'result' && (
-          <div className="absolute inset-0 z-40 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+          <div className="absolute inset-0 z-40 bg-black/90 flex flex-col items-center justify-center p-6 text-center">
             <Trophy size={52} className={`mb-3 animate-bounce ${displayedScore > opponentScore ? 'text-amber-400' : 'text-slate-400'}`} />
             <h2 className="text-3xl font-black mb-2">
               {displayedScore > opponentScore ? '🏆 Victoire !' : displayedScore < opponentScore ? '😔 Défaite !' : '🤝 Égalité !'}
@@ -1104,7 +1104,7 @@ export default function SoccerArena({ onClose, room = null, onAction }: SoccerAr
 
       {/* ── Bottom instruction bar ── */}
       {(phase === 'aiming' || phase === 'charging') && (
-        <div className="flex-shrink-0 bg-black/70 backdrop-blur-md border-t border-white/10 px-4 py-2 flex items-center justify-between">
+        <div className="flex-shrink-0 bg-black border-t border-white/10 px-4 py-2 flex items-center justify-between">
           <div className="text-[10px] text-slate-400">
             <span className="text-amber-400 font-bold">Coup {kick}/5</span>
           </div>

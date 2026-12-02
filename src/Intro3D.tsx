@@ -361,7 +361,7 @@ export default function Intro3D({ onEnter }: { onEnter: () => void }) {
 
       {/* Top Header branding with Crown */}
       <div className="relative z-10 pt-10 px-6 flex flex-col items-center text-center animate-in fade-in duration-1000">
-        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-purple-500/30 backdrop-blur-md shadow-lg shadow-purple-900/20 mb-2">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#15101f] border border-purple-500/30 shadow-lg shadow-purple-900/20 mb-2">
           <Sparkles size={13} className="text-amber-400 animate-pulse" />
           <span className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-300">
             L&apos;Arène Suprême

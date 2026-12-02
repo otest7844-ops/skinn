@@ -5,9 +5,13 @@ import {
   quizArenaPlayerSnapshot,
   submitQuizArenaAnswer,
   tickQuizArenaMatch,
-  useQuizArenaJoker,
+  activateQuizArenaJoker,
 } from './quiz-arena.mjs'
-import { QUIZ_TOPIC_CATEGORIES } from '../shared/quiz-questions.mjs'
+import {
+  QUIZ_TOPIC_CATEGORIES,
+  QUIZ_TOPIC_QUESTIONS,
+  validateQuizQuestionBank,
+} from '../shared/quiz-questions.mjs'
 
 test('creates reproducible questions without exposing answers in active snapshots', () => {
   const first = createQuizArenaMatch(417, 1000)
@@ -28,15 +32,86 @@ test('creates reproducible questions without exposing answers in active snapshot
   assert.equal(snapshot.roundRemainingMs, 15_000)
 })
 
+test('validates the shared question bank and rejects malformed questions', () => {
+  const result = validateQuizQuestionBank(QUIZ_TOPIC_QUESTIONS)
+  assert.equal(result.ok, true)
+  assert.deepEqual(result.errors, [])
+  const pastedQuestions = QUIZ_TOPIC_QUESTIONS.filter((question) => question.id?.startsWith('pasted-'))
+  assert.equal(pastedQuestions.length, 180)
+  assert.deepEqual(
+    pastedQuestions.reduce((counts, question) => {
+      counts[question.category] = (counts[question.category] || 0) + 1
+      return counts
+    }, {}),
+    {
+      Musique: 40,
+      'Pays et géographie': 40,
+      Anglais: 50,
+      'Business et milliardaires': 50,
+    },
+  )
+
+  const duplicateOptions = validateQuizQuestionBank([{
+    prompt: 'Test',
+    correct: 'A',
+    wrong: ['A', 'B', 'C'],
+    category: 'Test',
+  }])
+  assert.equal(duplicateOptions.ok, false)
+
+  const missingAnswer = validateQuizQuestionBank([{
+    prompt: 'Test',
+    correct: '',
+    wrong: ['A', 'B', 'C'],
+    category: 'Test',
+  }])
+  assert.equal(missingAnswer.ok, false)
+})
+
+test('creates no repeated questions and supports a category-specific match', () => {
+  const state = createQuizArenaMatch(4242, 1000)
+  const prompts = state.questions.map((question) => question.prompt.trim().toLocaleLowerCase('fr-FR'))
+  assert.equal(new Set(prompts).size, 15)
+  assert.equal(state.questionCount, 15)
+
+  const music = createQuizArenaMatch(4242, 1000, { category: 'Musique' })
+  assert.equal(music.questions.every((question) => question.category === 'Musique'), true)
+  assert.equal(music.questions.length, 15)
+
+  const english = createQuizArenaMatch(942, 1000, { category: 'Anglais' })
+  assert.equal(english.questions.length, 15)
+  assert.equal(english.questions.every((question) => question.category === 'Anglais'), true)
+  assert.equal(new Set(english.questions.map((question) => question.prompt)).size, 15)
+})
+
+test('falls back to the general bank for an unknown category', () => {
+  const state = createQuizArenaMatch(818, 1000, { category: 'Catégorie inexistante' })
+  assert.equal(state.questionCount, 15)
+  assert.equal(state.questions.length, 15)
+})
+
+test('uses configurable timing and starting jokers', () => {
+  const state = createQuizArenaMatch(77, 1000, {
+    questionTimeMs: 3000,
+    revealTimeMs: 1000,
+    startingJokers: 1,
+  })
+  assert.equal(state.questionTimeMs, 3000)
+  assert.equal(state.revealTimeMs, 1000)
+  assert.deepEqual(state.jokers, [1, 1])
+  assert.equal(state.roundDeadline, 4000)
+})
+
 test('validates answers, scores both players, and hides private joker choices', () => {
   const state = createQuizArenaMatch(219, 5000)
   const correct = state.questions[0].correctIndex
 
-  assert.equal(useQuizArenaJoker(state, 0, 5000).ok, true)
+  assert.equal(activateQuizArenaJoker(state, 0, 5000).ok, true)
   assert.equal(state.eliminated[0].length, 2)
   assert.equal(state.eliminated[0].includes(correct), false)
+  assert.equal(submitQuizArenaAnswer(state, 0, state.eliminated[0][0], 5000).ok, false)
   assert.deepEqual(quizArenaPlayerSnapshot(state, 1, 5000).eliminated, [])
-  assert.equal(useQuizArenaJoker(state, 0, 5000).ok, false)
+  assert.equal(activateQuizArenaJoker(state, 0, 5000).ok, false)
   assert.equal(submitQuizArenaAnswer(state, 0, -1, 5000).ok, false)
   assert.equal(submitQuizArenaAnswer(state, 0, correct, 5000).ok, true)
   assert.equal(submitQuizArenaAnswer(state, 0, correct, 5000).ok, false)

@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2a22">
+<link rel="stylesheet" href="/ios-viewport.css">
+<script defer src="/ios-viewport.js"></script>
+
+
+
+
+
+
 <title>Quiz Arène</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -38,7 +49,35 @@ html,body{height:100%;margin:0;background:#050b2e;color:#fff;font-family:"Trebuc
 #ov h1{font-size:42px;margin:0;color:#ffd400;text-shadow:0 4px 0 #b36a00}
 #ov p{margin:0;font-size:16px;line-height:1.35;max-width:340px}
 .go{border:4px solid #17843a;background:linear-gradient(#5be07a,#1f9d3c);color:#fff;font:inherit;font-size:24px;border-radius:36px;padding:12px 44px;box-shadow:0 5px 0 #0f5f27}
-</style></head><body>
+</style>
+<style>
+html,body{background:#061821;color:#edf6f7}
+#app{background:radial-gradient(ellipse at 50% 35%,#0d3441 0,#061821 70%)}
+.rb{border:1px solid #194654;background:linear-gradient(#10313d,#0a222d);color:#edf6f7}
+.q{border:1px solid #8afaf3;background:linear-gradient(145deg,#66f4ed,#16c9d0);color:#042327}
+#hp{background:#0a222d;border:1px solid #194654;color:#edf6f7}
+#card{background:linear-gradient(145deg,#0e2b37,#071b25 72%);border:1px solid #1e6570;box-shadow:0 12px 30px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.05);color:#edf6f7}
+#tab{background:linear-gradient(135deg,#66f4ed,#16c9d0);border:1px solid #a3fffa;color:#042327;text-shadow:none}
+#big,#ov h1{color:#7af7f1;text-shadow:0 4px 20px rgba(37,227,223,.22)}
+#qt{border:1px solid #22606c;background:linear-gradient(145deg,#10313d,#0a222d);box-shadow:inset 0 1px rgba(255,255,255,.05),0 5px 16px rgba(0,0,0,.24)}
+#tm{background:#12333d;border:1px solid #1e5360}
+#tm i{background:linear-gradient(90deg,#16c9d0,#7af7f1)}
+#dots i{background:#183743;box-shadow:inset 0 0 0 1px #285764}
+#dots i.n{background:#25e3df}
+#cat{color:#a7c7ce}
+.a{border:1px solid #194654;background:linear-gradient(145deg,#10313d,#0a222d);box-shadow:0 5px 12px rgba(0,0,0,.22);color:#edf6f7}
+.a span{color:#7af7f1}
+.a.sel,.go{border-color:#a3fffa;background:linear-gradient(135deg,#66f4ed,#16c9d0);box-shadow:0 8px 22px rgba(37,227,223,.2);color:#042327}
+#vs div{border:1px solid #194654}
+#vs .m{background:#103842;color:#7af7f1}
+#vs .o{background:#19243a;color:#c9b6ff}
+#vs b{background:#071d27;border:1px solid #194654;color:#edf6f7}
+.j{border:1px solid #22606c;background:radial-gradient(circle at 35% 30%,#165667,#0a222d 70%);color:#7af7f1;box-shadow:0 5px 14px rgba(0,0,0,.3)}
+#jn{background:#b33d55;border:2px solid #edf6f7}
+#ov{background:rgba(4,17,24,.94)}
+.rb:focus-visible,.q:focus-visible,.a:focus-visible,.j:focus-visible,.go:focus-visible{outline:3px solid #7af7f1;outline-offset:3px}
+</style>
+</head><body>
 <div id="app">
 <div id="top"><button class="rb" id="bk">←</button><div id="hp"><span id="lv">Vous 0 · Adv. 0</span></div><button class="q" id="vc">🔊</button></div>
 <div id="card"><div id="tab"></div><div id="tm"><i></i></div><div id="cat"></div><div id="big">15</div><div id="qt"></div><div id="dots"></div></div>
@@ -48,30 +87,7 @@ html,body{height:100%;margin:0;background:#050b2e;color:#fff;font-family:"Trebuc
 <div id="ov"><h1>QUIZ ARÈNE</h1><p id="ovt"></p><button class="go" id="go">Jouer</button></div>
 </div>
 <script type="module">
-const QUIZ_TOPIC_CATEGORIES=["Culture générale","Langues","Musique","Histoire","Icônes","Cinéma","Animaux"];
-const QUIZ_TOPIC_QUESTIONS=[
-{prompt:"Quel est le plus grand continent ?",correct:"L’Asie",wrong:["L’Afrique","L’Europe","L’Amérique du Sud"],category:"Culture générale"},
-{prompt:"Dans quel pays se trouve le Machu Picchu ?",correct:"Le Pérou",wrong:["Le Chili","La Bolivie","L’Équateur"],category:"Culture générale"},
-{prompt:"Quelle ville est la capitale du Portugal ?",correct:"Lisbonne",wrong:["Porto","Madrid","Séville"],category:"Culture générale"},
-{prompt:"Quelle langue est principalement parlée au Mexique ?",correct:"L’espagnol",wrong:["Le portugais","Le français","L’italien"],category:"Langues"},
-{prompt:"Quel est le féminin du mot « acteur » ?",correct:"Actrice",wrong:["Acteuse","Acteure","Acteurse"],category:"Langues"},
-{prompt:"Quel est le pluriel correct de « journal » ?",correct:"Journaux",wrong:["Journals","Journalx","Journales"],category:"Langues"},
-{prompt:"Quel groupe suédois a chanté « Dancing Queen » ?",correct:"ABBA",wrong:["Roxette","Ace of Base","Europe"],category:"Musique"},
-{prompt:"Combien de cordes possède généralement une guitare classique ?",correct:"6",wrong:["4","5","8"],category:"Musique"},
-{prompt:"Quel instrument joue principalement Yo-Yo Ma ?",correct:"Le violoncelle",wrong:["La trompette","La harpe","Le hautbois"],category:"Musique"},
-{prompt:"Quelle reine d’Égypte antique était liée à Jules César et Marc Antoine ?",correct:"Cléopâtre",wrong:["Néfertiti","Hatchepsout","Bérénice"],category:"Histoire"},
-{prompt:"Qui fut le premier président des États-Unis ?",correct:"George Washington",wrong:["Abraham Lincoln","Thomas Jefferson","John Adams"],category:"Histoire"},
-{prompt:"Quelle scientifique fut la première femme à recevoir un prix Nobel ?",correct:"Marie Curie",wrong:["Ada Lovelace","Rosalind Franklin","Lise Meitner"],category:"Histoire"},
-{prompt:"Que représente l’icône ☎ ?",correct:"Un téléphone",wrong:["Une télévision","Un ordinateur","Une radio"],category:"Icônes"},
-{prompt:"Que signifie le panneau octogonal 🛑 ?",correct:"Arrêt obligatoire",wrong:["Sens unique","Stationnement autorisé","Passage piéton"],category:"Icônes"},
-{prompt:"Quel objet représente généralement l’icône 🌡 ?",correct:"Un thermomètre",wrong:["Une boussole","Une horloge","Un télescope"],category:"Icônes"},
-{prompt:"Qui a réalisé le film d’animation « Le Voyage de Chihiro » ?",correct:"Hayao Miyazaki",wrong:["Isao Takahata","Makoto Shinkai","Mamoru Hosoda"],category:"Cinéma"},
-{prompt:"Quel personnage porte un sabre laser rouge dans « Star Wars » ?",correct:"Dark Vador",wrong:["Han Solo","Luke Skywalker","Obi-Wan Kenobi"],category:"Cinéma"},
-{prompt:"Quel est le prénom du jeune sorcier de la saga créée par J. K. Rowling ?",correct:"Harry",wrong:["Ron","Neville","Drago"],category:"Cinéma"},
-{prompt:"Quel animal porte son petit dans une poche ventrale ?",correct:"Le kangourou",wrong:["Le panda","Le loup","Le zèbre"],category:"Animaux"},
-{prompt:"Quel oiseau doit sa couleur rose à son alimentation ?",correct:"Le flamant rose",wrong:["Le pélican","La cigogne","Le héron"],category:"Animaux"},
-{prompt:"Quel grand mammifère vit dans les régions arctiques ?",correct:"L’ours polaire",wrong:["Le panda géant","Le koala","Le gorille"],category:"Animaux"},
-];
+import { QUIZ_TOPIC_CATEGORIES, QUIZ_TOPIC_QUESTIONS } from './quiz-question-data.js'
 const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>n.toLocaleString("fr-FR"),$=id=>document.getElementById(id);
 function nw(c){const s=new Set(),sw=+String(c).split("").reverse().join("");if(sw!==c&&c>=10)s.add(sw);
@@ -152,6 +168,6 @@ function joker(){if(busy||st.pc>=0||st.j<1)return;const bs=[...document.querySel
 $("j1").onclick=joker;$("j4").onclick=()=>{clearInterval(st.tm);newGame()};
 $("go").onclick=newGame;$("bk").onclick=()=>{clearInterval(st.tm);parent.postMessage({type:"quiz-arena:close"},location.origin)};
 $("vc").onclick=()=>{voice=!voice;$("vc").textContent=voice?"🔊":"🔇"};
-$("ovt").textContent=`Chaque partie mélange culture générale, langues, musique, histoire, icônes, cinéma, animaux et questions de calcul. 15 s par question, révélation à la fin du chrono, 3 jokers (−2 choix).`;
+$("ovt").textContent=`Chaque partie mélange culture générale, langues, musique, histoire, icônes, cinéma, animaux, géographie, anglais, business et calcul. 15 s par question, révélation à la fin du chrono, 3 jokers (−2 choix).`;
 st.res=[];dots();
 </script></body></html>

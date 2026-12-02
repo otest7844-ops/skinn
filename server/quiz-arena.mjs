@@ -1,15 +1,20 @@
-import { QUIZ_TOPIC_CATEGORIES, QUIZ_TOPIC_QUESTIONS } from '../shared/quiz-questions.mjs'
+import {
+  QUIZ_TOPIC_CATEGORIES,
+  QUIZ_TOPIC_QUESTIONS,
+  validateQuizQuestionBank,
+} from '../shared/quiz-questions.mjs'
 
-const QUESTION_TIME_MS = 15_000
-const REVEAL_TIME_MS = 5000
-const QUESTION_COUNT = 15
-const STARTING_JOKERS = 3
+export const QUIZ_DEFAULT_CONFIG = Object.freeze({
+  questionTimeMs: 15_000,
+  revealTimeMs: 5_000,
+  questionCount: 15,
+  startingJokers: 3,
+})
 
 const KNOWLEDGE_QUESTIONS = [
-  { prompt: 'Quelle est la capitale du Sénégal ?', correct: 'Dakar', wrong: ['Abidjan', 'Bamako', 'Conakry'], category: 'Géographie' },
+  { id: 'pasted-045', prompt: 'Quelle est la capitale du Sénégal ?', correct: 'Dakar', wrong: ['Thiès', 'Saint-Louis', 'Kaolack'], category: 'Pays et géographie', difficulty: 'Facile' },
   { prompt: 'Quel est le plus grand océan ?', correct: 'Le Pacifique', wrong: ['L’Atlantique', 'L’océan Indien', 'L’Arctique'], category: 'Culture' },
   { prompt: 'Quel élément a pour symbole chimique Au ?', correct: 'L’or', wrong: ['L’argent', 'Le cuivre', 'Le fer'], category: 'Sciences' },
-  { prompt: 'Combien de cœurs possède une pieuvre ?', correct: '3', wrong: ['1', '2', '8'], category: 'Sciences' },
   { prompt: 'Quelle planète est la plus chaude du système solaire ?', correct: 'Vénus', wrong: ['Mercure', 'Mars', 'Jupiter'], category: 'Sciences' },
   { prompt: 'Qui a écrit « Le Petit Prince » ?', correct: 'Antoine de Saint-Exupéry', wrong: ['Jules Verne', 'Victor Hugo', 'Albert Camus'], category: 'Littérature' },
   { prompt: 'Combien de mois ont au moins 28 jours ?', correct: '12', wrong: ['1', '2', '11'], category: 'Logique' },
@@ -17,7 +22,7 @@ const KNOWLEDGE_QUESTIONS = [
   { prompt: 'Quel animal est le plus rapide en piqué ?', correct: 'Le faucon pèlerin', wrong: ['L’aigle royal', 'Le martinet', 'Le colibri'], category: 'Nature' },
   { prompt: 'Quelle est la capitale du Japon ?', correct: 'Tokyo', wrong: ['Kyoto', 'Osaka', 'Hiroshima'], category: 'Géographie' },
   { prompt: 'Combien d’os compte le squelette adulte humain ?', correct: '206', wrong: ['201', '212', '198'], category: 'Sciences' },
-  { prompt: 'Quel est le plus petit pays du monde ?', correct: 'Le Vatican', wrong: ['Monaco', 'Saint-Marin', 'Le Liechtenstein'], category: 'Géographie' },
+  { id: 'pasted-047', prompt: 'Quel est le plus petit pays du monde ?', correct: 'Vatican', wrong: ['Monaco', 'Nauru', 'Malte'], category: 'Pays et géographie', difficulty: 'Facile' },
   { prompt: 'Quel métal est liquide à température ambiante ?', correct: 'Le mercure', wrong: ['Le fer', 'Le zinc', 'L’argent'], category: 'Sciences' },
   { prompt: 'En quelle année est tombé le mur de Berlin ?', correct: '1989', wrong: ['1987', '1990', '1991'], category: 'Histoire' },
   { prompt: 'Quelle est la racine carrée de 144 ?', correct: '12', wrong: ['10', '14', '16'], category: 'Calcul' },
@@ -42,6 +47,22 @@ const KNOWLEDGE_QUESTIONS = [
   { prompt: 'Qui a chanté « Waka Waka » pour la Coupe du monde 2010 ?', correct: 'Shakira', wrong: ['Beyoncé', 'Jennifer Lopez', 'Rihanna'], category: 'Artistes' },
   ...QUIZ_TOPIC_QUESTIONS,
 ]
+
+const UNIQUE_STATIC_QUESTIONS = []
+const UNIQUE_PROMPTS = new Set()
+for (const question of [...KNOWLEDGE_QUESTIONS, ...QUIZ_TOPIC_QUESTIONS]) {
+  const key = question.prompt.trim().toLocaleLowerCase('fr-FR')
+  if (!UNIQUE_PROMPTS.has(key)) {
+    UNIQUE_PROMPTS.add(key)
+    UNIQUE_STATIC_QUESTIONS.push(question)
+  }
+}
+
+export const QUIZ_BANK_VALIDATION = validateQuizQuestionBank(UNIQUE_STATIC_QUESTIONS)
+
+if (!QUIZ_BANK_VALIDATION.ok) {
+  throw new Error(`Banque Quiz Arena invalide:\n${QUIZ_BANK_VALIDATION.errors.join('\n')}`)
+}
 
 function randomSource(seed) {
   let state = (seed >>> 0) || 1
@@ -109,32 +130,73 @@ function createNumericQuestion(random, level) {
   const offsets = shuffle([1, -1, 2, -2, 10, -10, 100, -100, 5, -5, 11, -9, Math.round(correct * 0.1), -Math.round(correct * 0.1)], random)
   const wrong = [...new Set(offsets.map((offset) => correct + offset).filter((value) => value >= 0 && value !== correct))].slice(0, 3)
   while (wrong.length < 3) wrong.push(correct + wrong.length + 1)
-  const options = shuffle([correct, ...wrong].map(formatNumber), random)
+  const formattedOptions = [...new Set([correct, ...wrong].map(formatNumber))]
+  while (formattedOptions.length < 4) {
+    const fallback = formatNumber(correct + formattedOptions.length + 1)
+    if (!formattedOptions.includes(fallback)) formattedOptions.push(fallback)
+  }
+  const options = shuffle(formattedOptions.slice(0, 4), random)
   return { prompt, category, options, correctIndex: options.indexOf(formatNumber(correct)) }
 }
 
-function createQuestion(random, level, requiredCategory = null) {
+function createQuestion(random, level, requiredCategory = null, usedPrompts = new Set()) {
+  const difficulty = level % 3 === 0 ? 'Facile' : level % 3 === 1 ? 'Intermédiaire' : 'Difficile'
+  const pools = []
+
   if (requiredCategory) {
-    const categoryQuestions = QUIZ_TOPIC_QUESTIONS.filter((question) => question.category === requiredCategory)
-    const source = categoryQuestions[Math.floor(random() * categoryQuestions.length)]
-    const options = shuffle([source.correct, ...source.wrong], random)
+    pools.push(KNOWLEDGE_QUESTIONS.filter((question) =>
+      question.category === requiredCategory
+      && (!question.difficulty || question.difficulty === difficulty)))
+    pools.push(QUIZ_TOPIC_QUESTIONS.filter((question) =>
+      question.category === requiredCategory
+      && (!question.difficulty || question.difficulty === difficulty)))
+  }
+
+  if (!requiredCategory && !pools.some((pool) => pool.length > 0)) {
+    pools.push(KNOWLEDGE_QUESTIONS.filter((question) =>
+      !question.difficulty || question.difficulty === difficulty))
+    pools.push(QUIZ_TOPIC_QUESTIONS.filter((question) =>
+      !question.difficulty || question.difficulty === difficulty))
+  }
+
+  const numericChance = requiredCategory ? 0 : 0.25
+  if (random() < numericChance) {
+    const numeric = createNumericQuestion(random, level)
     return {
-      prompt: source.prompt,
-      category: source.category,
-      options,
-      correctIndex: options.indexOf(source.correct),
+      ...numeric,
+      difficulty,
     }
   }
 
-  if (random() < 0.25) {
-    return createNumericQuestion(random, level)
+  const isUnused = (question) =>
+    !usedPrompts.has(question.prompt.trim().toLocaleLowerCase('fr-FR'))
+  let compatible = pools.flat().filter(isUnused)
+  if (requiredCategory && compatible.length === 0) {
+    compatible = [...KNOWLEDGE_QUESTIONS, ...QUIZ_TOPIC_QUESTIONS]
+      .filter((question) => question.category === requiredCategory && isUnused(question))
+  }
+  if (compatible.length === 0) {
+    if (requiredCategory) return null
+    const numeric = createNumericQuestion(random, level)
+    return { ...numeric, difficulty }
   }
 
-  const source = KNOWLEDGE_QUESTIONS[Math.floor(random() * KNOWLEDGE_QUESTIONS.length)]
+  const source = compatible[Math.floor(random() * compatible.length)]
+  if (!source || typeof source.correct !== 'string'
+    || !Array.isArray(source.wrong) || source.wrong.length !== 3) {
+    if (requiredCategory) return null
+    const numeric = createNumericQuestion(random, level)
+    return { ...numeric, difficulty }
+  }
+
   const options = shuffle([source.correct, ...source.wrong], random)
   return {
+    id: source.id,
     prompt: source.prompt,
     category: source.category,
+    difficulty,
+    explanation: source.explanation,
+    source: source.source,
     options,
     correctIndex: options.indexOf(source.correct),
   }
@@ -142,7 +204,7 @@ function createQuestion(random, level, requiredCategory = null) {
 
 function finishRoundReveal(state, now) {
   state.phase = 'reveal'
-  state.revealEndsAt = now + REVEAL_TIME_MS
+  state.revealEndsAt = now + state.revealTimeMs
   state.roundDeadline = null
 }
 
@@ -154,23 +216,78 @@ function finishMatch(state) {
     : state.scores[0] > state.scores[1] ? 0 : 1
 }
 
-export function createQuizArenaMatch(seed, now = Date.now()) {
+export function createQuizArenaMatch(seed, now = Date.now(), options = {}) {
   const random = randomSource(seed)
-  const topicOrder = shuffle(QUIZ_TOPIC_CATEGORIES, random)
-  const questions = Array.from({ length: QUESTION_COUNT }, (_, index) =>
-    createQuestion(random, index, topicOrder[index] ?? null))
+  const questionTimeMs = Number.isFinite(options.questionTimeMs) && options.questionTimeMs > 0
+    ? options.questionTimeMs
+    : QUIZ_DEFAULT_CONFIG.questionTimeMs
+  const revealTimeMs = Number.isFinite(options.revealTimeMs) && options.revealTimeMs > 0
+    ? options.revealTimeMs
+    : QUIZ_DEFAULT_CONFIG.revealTimeMs
+  const questionCount = Number.isInteger(options.questionCount) && options.questionCount > 0
+    ? options.questionCount
+    : QUIZ_DEFAULT_CONFIG.questionCount
+  const startingJokers = Number.isInteger(options.startingJokers) && options.startingJokers >= 0
+    ? options.startingJokers
+    : QUIZ_DEFAULT_CONFIG.startingJokers
+  const categoryAvailable = typeof options.category === 'string'
+    && [...KNOWLEDGE_QUESTIONS, ...QUIZ_TOPIC_QUESTIONS]
+      .some((question) => question.category === options.category)
+  const requestedCategory = categoryAvailable ? options.category : null
+  const topicOrder = shuffle(
+    requestedCategory && (QUIZ_TOPIC_CATEGORIES.includes(requestedCategory)
+      || QUIZ_TOPIC_QUESTIONS.some((question) => question.category === requestedCategory))
+      ? [requestedCategory]
+      : QUIZ_TOPIC_CATEGORIES,
+    random,
+  )
+  const usedPrompts = new Set()
+  const questions = []
+  const effectiveQuestionCount = requestedCategory
+    ? Math.min(questionCount, [...KNOWLEDGE_QUESTIONS, ...QUIZ_TOPIC_QUESTIONS]
+      .filter((question, index, all) =>
+        question.category === requestedCategory
+        && all.findIndex((candidate) => candidate.prompt.trim().toLocaleLowerCase('fr-FR')
+          === question.prompt.trim().toLocaleLowerCase('fr-FR')) === index)
+      .length)
+    : questionCount
+
+  for (let index = 0; index < effectiveQuestionCount; index += 1) {
+    let question = null
+    for (let attempt = 0; attempt < 12 && !question; attempt += 1) {
+      const candidateCategory = requestedCategory || topicOrder[index % topicOrder.length]
+      const candidate = createQuestion(random, index, candidateCategory, usedPrompts)
+      if (!candidate) break
+      const key = candidate.prompt.trim().toLocaleLowerCase('fr-FR')
+      if (!usedPrompts.has(key)) question = candidate
+    }
+    if (!question && !requestedCategory) {
+      const numeric = createNumericQuestion(random, index)
+      question = { ...numeric, difficulty: index % 3 === 0 ? 'Facile' : index % 3 === 1 ? 'Intermédiaire' : 'Difficile' }
+    }
+    if (!question) continue
+    usedPrompts.add(question.prompt.trim().toLocaleLowerCase('fr-FR'))
+    questions.push(question)
+  }
+
   return {
     status: 'playing',
     phase: 'question',
     round: 0,
     questions,
+    questionCount: questions.length,
+    questionTimeMs,
+    revealTimeMs,
     scores: [0, 0],
-    jokers: [STARTING_JOKERS, STARTING_JOKERS],
+    correctAnswers: [0, 0],
+    wrongAnswers: [0, 0],
+    answerHistory: [[], []],
+    jokers: [startingJokers, startingJokers],
     submitted: [false, false],
     answers: [null, null],
     results: [null, null],
     eliminated: [[], []],
-    roundDeadline: now + QUESTION_TIME_MS,
+    roundDeadline: now + questionTimeMs,
     revealEndsAt: null,
     winner: null,
   }
@@ -182,12 +299,24 @@ export function quizArenaPlayerSnapshot(state, slot, now = Date.now()) {
     status: state.status,
     phase: state.phase,
     round: state.round,
+    questionCount: state.questionCount ?? state.questions.length,
+    correctAnswers: [...state.correctAnswers],
+    wrongAnswers: [...state.wrongAnswers],
+    answerHistory: state.answerHistory[slot].map((entry) => ({ ...entry })),
+    ...(state.phase === 'reveal' || state.phase === 'finished'
+      ? { result: state.results[slot], opponentResult: state.results[1 - slot] }
+      : {}),
     question: question ? {
       prompt: question.prompt,
       category: question.category,
+      difficulty: question.difficulty,
       options: [...question.options],
       ...(state.phase === 'reveal' || state.phase === 'finished'
-        ? { correctIndex: question.correctIndex }
+        ? {
+            correctIndex: question.correctIndex,
+            explanation: question.explanation,
+            source: question.source,
+          }
         : {}),
     } : null,
     scores: [...state.scores],
@@ -203,7 +332,8 @@ export function quizArenaPlayerSnapshot(state, slot, now = Date.now()) {
 export function submitQuizArenaAnswer(state, slot, answer, now = Date.now()) {
   if (!state || state.status !== 'playing' || state.phase !== 'question'
     || (slot !== 0 && slot !== 1) || !Number.isInteger(answer) || answer < 0 || answer > 3
-    || state.submitted[slot] || now >= state.roundDeadline) {
+    || state.submitted[slot] || now >= state.roundDeadline
+    || state.eliminated[slot].includes(answer)) {
     return { ok: false, error: 'Cette réponse n’est plus disponible.' }
   }
 
@@ -212,7 +342,7 @@ export function submitQuizArenaAnswer(state, slot, answer, now = Date.now()) {
   return { ok: true }
 }
 
-export function useQuizArenaJoker(state, slot, now = Date.now()) {
+export function activateQuizArenaJoker(state, slot, now = Date.now()) {
   if (!state || state.status !== 'playing' || state.phase !== 'question'
     || (slot !== 0 && slot !== 1) || state.submitted[slot]
     || state.jokers[slot] <= 0 || now >= state.roundDeadline) {
@@ -230,6 +360,8 @@ export function useQuizArenaJoker(state, slot, now = Date.now()) {
   return { ok: true }
 }
 
+export const useQuizArenaJoker = activateQuizArenaJoker
+
 export function tickQuizArenaMatch(state, now = Date.now()) {
   if (!state || state.status !== 'playing') return false
 
@@ -238,11 +370,34 @@ export function tickQuizArenaMatch(state, now = Date.now()) {
     state.answers.forEach((answer, slot) => {
       if (answer === null) {
         state.results[slot] = null
+        state.wrongAnswers[slot] = (state.wrongAnswers[slot] ?? 0) + 1
+        state.answerHistory[slot].push({
+          round: state.round,
+          prompt: state.questions[state.round].prompt,
+          selectedIndex: null,
+          correct: false,
+          correctIndex,
+          points: 0,
+        })
         return
       }
       const correct = answer === correctIndex
       state.results[slot] = correct
-      if (correct) state.scores[slot] += 100
+      const points = correct ? 100 : 0
+      if (correct) state.scores[slot] += points
+      if (correct) {
+        state.correctAnswers[slot] = (state.correctAnswers[slot] ?? 0) + 1
+      } else {
+        state.wrongAnswers[slot] = (state.wrongAnswers[slot] ?? 0) + 1
+      }
+      state.answerHistory[slot].push({
+        round: state.round,
+        prompt: state.questions[state.round].prompt,
+        selectedIndex: answer,
+        correct,
+        correctIndex,
+        points,
+      })
     })
     finishRoundReveal(state, now)
     return true
@@ -260,7 +415,7 @@ export function tickQuizArenaMatch(state, now = Date.now()) {
   state.answers = [null, null]
   state.results = [null, null]
   state.eliminated = [[], []]
-  state.roundDeadline = now + QUESTION_TIME_MS
+  state.roundDeadline = now + state.questionTimeMs
   state.revealEndsAt = null
   return true
 }

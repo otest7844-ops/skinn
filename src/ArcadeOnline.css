@@ -2,6 +2,9 @@
   position: fixed;
   z-index: 9999;
   inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   scrollbar-width: none;
   background: #7fdcfa url('/images/memo-sky.svg') center / 100% 100% fixed;
@@ -17,6 +20,11 @@ html:has(.arcade-online-screen),
 body:has(.arcade-online-screen) {
   overflow: hidden;
   scrollbar-width: none;
+}
+
+html:has(.arcade-online-screen),
+body:has(.arcade-online-screen) {
+  background: #1a2a22;
 }
 
 html:has(.arcade-online-screen)::-webkit-scrollbar,
@@ -83,7 +91,7 @@ body:has(.arcade-online-screen)::-webkit-scrollbar {
   overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  padding: max(5rem, calc(env(safe-area-inset-top) + 4rem)) 1rem max(1.5rem, env(safe-area-inset-bottom));
+  padding: max(5rem, calc(env(safe-area-inset-top) + 4rem)) 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
   background: #7fdcfa url('/images/memo-sky.svg') center / 100% 100% fixed;
 }
 
@@ -95,14 +103,16 @@ body:has(.arcade-online-screen)::-webkit-scrollbar {
 .arcade-game-topbar {
   position: absolute;
   z-index: 2;
-  top: max(0.75rem, env(safe-area-inset-top));
+  top: 0;
   right: max(1rem, env(safe-area-inset-right));
   left: max(1rem, env(safe-area-inset-left));
+  box-sizing: border-box;
   display: flex;
   min-height: 2.8rem;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  padding-top: max(0.75rem, env(safe-area-inset-top));
   font-size: 0.68rem;
   font-weight: 750;
   letter-spacing: 0.12em;
@@ -1878,4 +1888,469 @@ body[data-theme="melbet"] .head-football-selection {
 
 body[data-theme="melbet"] .head-football-selection h2 {
   color: #1b2433;
+}
+
+/* Modern duel lobby */
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card {
+  overflow: hidden;
+  border-radius: 1.35rem !important;
+  background:
+    radial-gradient(circle at 50% -10%, rgb(139 92 246 / 0.22), transparent 42%),
+    linear-gradient(145deg, rgb(24 24 32 / 0.98), rgb(13 13 19 / 0.98)) !important;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.48), inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-eyebrow {
+  border: 1px solid rgb(167 139 250 / 0.22);
+  border-radius: 999px;
+  background: rgb(139 92 246 / 0.1);
+  padding: 0.42rem 0.72rem;
+  color: #c4b5fd !important;
+  text-transform: uppercase;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card h1 {
+  margin: 0.7rem 0 1rem;
+  background: linear-gradient(135deg, #fff 18%, #c4b5fd 58%, #fff 90%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.055em;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .game-controls-guide {
+  border-color: #2d2d36;
+  border-radius: 1rem;
+  background: rgb(8 8 12 / 0.72);
+  padding: 0.72rem 0.82rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.025);
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.58rem;
+  margin: 0.65rem 0 0.45rem;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1px solid #34343e;
+  border-radius: 1rem;
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.018));
+  padding: 0.58rem 0.68rem;
+  color: #f4f4f5;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card:hover {
+  border-color: rgb(167 139 250 / 0.65);
+  background: rgb(139 92 246 / 0.12);
+  transform: translateY(-2px);
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card:active {
+  transform: translateY(0) scale(0.985);
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-icon {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 2.35rem;
+  place-items: center;
+  border-radius: 0.72rem;
+  background: linear-gradient(145deg, #9f87ff, #6d4cc3);
+  box-shadow: 0 7px 18px rgb(109 76 195 / 0.28);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card--local .arcade-mode-icon {
+  background: linear-gradient(145deg, #32d399, #16875d);
+  box-shadow: 0 7px 18px rgb(22 135 93 / 0.24);
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card strong {
+  overflow: hidden;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card small {
+  color: #a1a1aa;
+  font-size: 0.65rem;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field input,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field select {
+  min-height: 3rem;
+  border-radius: 0.9rem !important;
+  background: rgb(8 8 12 / 0.88) !important;
+  padding-right: 0.82rem;
+  padding-left: 0.82rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-public-toggle {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+  border: 1px solid #30303a;
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 0.025);
+  padding: 0.65rem 0.78rem;
+  color: #d4d4d8;
+  font-size: 0.72rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-public-toggle input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: #8b5cf6;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.58rem;
+  margin-top: 0.72rem;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-actions .arcade-primary-button,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-actions .arcade-secondary-button {
+  min-height: 3.15rem;
+  border-radius: 1rem !important;
+  font-weight: 850;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-primary-button {
+  border: 1px solid #9275e5 !important;
+  background: linear-gradient(135deg, #9170ef, #6949c3) !important;
+  box-shadow: 0 9px 24px rgb(109 76 195 / 0.25) !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-primary-button:not(:disabled):hover {
+  background: linear-gradient(135deg, #a189f5, #7352ce) !important;
+  box-shadow: 0 12px 28px rgb(109 76 195 / 0.34) !important;
+  transform: translateY(-1px);
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-primary-button:active,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-secondary-button:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button {
+  grid-column: 1 / -1;
+  min-height: 2.65rem;
+  border: 1px solid #30303a;
+  border-radius: 0.9rem;
+  background: transparent;
+  color: #c4b5fd;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button:hover {
+  border-color: rgb(167 139 250 / 0.48);
+  background: rgb(139 92 246 / 0.07);
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-back-button {
+  border-color: #30303a;
+  background: rgb(13 13 19 / 0.88);
+  backdrop-filter: blur(10px);
+}
+
+@media (max-width: 440px) {
+  body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card {
+    padding: 0.82rem 0.85rem;
+  }
+
+  body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card h1 {
+    margin: 0.45rem 0 0.65rem;
+  }
+
+  body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-grid {
+    gap: 0.45rem;
+  }
+
+  body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card {
+    min-height: 3.35rem;
+    gap: 0.45rem;
+    padding: 0.48rem;
+  }
+
+  body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-icon {
+    width: 2rem;
+    height: 2rem;
+    flex-basis: 2rem;
+  }
+
+  body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card strong {
+    font-size: 0.72rem;
+  }
+}
+
+/* All-in lobby theme */
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby {
+  background:
+    radial-gradient(circle at 50% -10%, #2a1a0e, transparent 30rem),
+    linear-gradient(#1c1c1f, #0d0d0f) !important;
+  font-family: Oswald, "Segoe UI", Arial, sans-serif;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card {
+  border: 2px solid transparent !important;
+  border-radius: 1.2rem !important;
+  background: linear-gradient(145deg, #222227, #131316) padding-box,
+    conic-gradient(from 0deg, #ff7a1a, #3a3a42 30%, #ffb36b 55%, #3a3a42 80%, #ff7a1a) border-box !important;
+  box-shadow: 0 24px 70px #000a !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-eyebrow {
+  border: 1px solid #ff7a1a;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffb36b !important;
+  padding: 0.35rem 0.75rem;
+  letter-spacing: 0.12em;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card h1 {
+  margin: 0.4rem 0 1rem;
+  background: linear-gradient(100deg, #ff7a1a 20%, #fff 45%, #ff7a1a 70%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent !important;
+  font-family: Oswald, "Segoe UI", Arial, sans-serif !important;
+  font-size: clamp(3rem, 15vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  animation: lobbyAllInShine 3.5s ease-in-out infinite;
+}
+
+@keyframes lobbyAllInShine {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .game-controls-guide,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field input,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field select,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-public-toggle {
+  border-color: #3a3a42;
+  background: #26262b;
+  color: #f3f3f3;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field input,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field select {
+  background: #0f0f12 !important;
+  border-radius: 0.6rem !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-field :is(input, select):focus {
+  border-color: #ff7a1a !important;
+  box-shadow: 0 0 0 3px #ff7a1a33;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-public-toggle {
+  border-radius: 0.7rem;
+  background: transparent;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-public-toggle input {
+  accent-color: #ff7a1a;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card {
+  border: 1px solid #3a3a42;
+  border-radius: 0.7rem;
+  background: #26262b;
+  min-height: 3.8rem;
+  font-family: Oswald, "Segoe UI", Arial, sans-serif;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-card:hover {
+  border-color: #ff7a1a;
+  background: #26262b;
+  box-shadow: 0 10px 20px #ff7a1a22;
+  transform: translateY(-3px) rotate(-1deg);
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-mode-icon {
+  border-radius: 0.6rem;
+  background: #ffb36b;
+  box-shadow: none;
+  color: #1a0a00;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-actions {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-primary-button,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-secondary-button,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button {
+  min-height: 3.2rem;
+  border-radius: 0.7rem !important;
+  font-family: Oswald, "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: none !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-primary-button {
+  border: 1px solid #ff7a1a !important;
+  background: #ff7a1a !important;
+  color: #1a0a00 !important;
+  animation: lobbyAllInPulse 2.2s ease-in-out infinite;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-secondary-button {
+  border: 1px solid #ff7a1a !important;
+  background: #26262b !important;
+  color: #f3f3f3 !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button {
+  border: 1px dashed #ffb36b;
+  background: transparent;
+  color: #ffb36b;
+}
+
+@keyframes lobbyAllInPulse {
+  0%, 100% { box-shadow: 0 0 0 0 #ff7a1a66 !important; }
+  50% { box-shadow: 0 0 0 0.7rem #ff7a1a00 !important; }
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-back-button {
+  border-color: #3a3a42;
+  background: #18181c;
+  color: #f3f3f3;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-hint,
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-header,
+body:not([data-theme="melbet"]) .arcade-online-screen .game-controls-guide {
+  color: #b0b0b8;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card {
+  background:
+    linear-gradient(145deg, var(--lobby-panel), var(--lobby-bg)) padding-box,
+    conic-gradient(var(--lobby-primary), var(--lobby-panel), var(--lobby-secondary), var(--lobby-panel), var(--lobby-primary)) border-box !important;
+  border: 2px solid transparent !important;
+  border-radius: 1.25rem !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card h1 {
+  background: linear-gradient(100deg, var(--lobby-primary), #fff 45%, var(--lobby-secondary));
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-eyebrow {
+  border-color: var(--lobby-primary);
+  color: var(--lobby-secondary) !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-primary-button {
+  border-color: var(--lobby-primary) !important;
+  background: var(--lobby-primary) !important;
+  color: #111 !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-secondary-button {
+  border-color: var(--lobby-primary) !important;
+  background: var(--lobby-panel) !important;
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button {
+  border-color: var(--lobby-secondary);
+  color: var(--lobby-secondary);
+}
+
+.arcade-lobby-game-art {
+  height: 4.8rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: .15rem auto .2rem;
+}
+
+.arcade-lobby-game-art span {
+  width: 2.85rem;
+  height: 4rem;
+  display: grid;
+  place-items: center;
+  margin: 0 -0.3rem;
+  border: 2px solid #fff;
+  border-radius: .45rem;
+  background: linear-gradient(145deg, var(--lobby-secondary, #ffb36b), #fff);
+  color: #111;
+  box-shadow: 0 8px 18px #0008;
+  font-size: 1.35rem;
+  transform-origin: 50% 120%;
+}
+
+.arcade-lobby-game-art span:nth-child(1) { transform: rotate(-18deg); }
+.arcade-lobby-game-art span:nth-child(2) { z-index: 2; }
+.arcade-lobby-game-art span:nth-child(3) { transform: rotate(18deg); }
+
+.arcade-theme-switcher {
+  display: flex;
+  gap: .32rem;
+  overflow-x: auto;
+  margin: -.35rem 0 .65rem;
+  padding: .25rem 0;
+  scrollbar-width: none;
+}
+
+.arcade-theme-switcher::-webkit-scrollbar { display: none; }
+
+.arcade-theme-switcher button {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 2.25rem;
+  border: 1px solid #3a3a42;
+  border-radius: 50%;
+  background: var(--lobby-panel, #26262b);
+  color: #f3f3f3;
+  font: 800 .68rem Oswald, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.arcade-theme-switcher button.is-active {
+  border-color: var(--lobby-primary, #ff7a1a);
+  background: var(--lobby-primary, #ff7a1a);
+  color: #111;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--lobby-primary, #ff7a1a) 38%, transparent);
 }

@@ -41,6 +41,7 @@ export default function QuizArena({ room, onClose, onAction }: QuizArenaProps) {
     const isRevealing = gameState.phase === 'reveal' || gameState.phase === 'finished'
     const opponentName = room.players.find((player) => player.slot !== room.yourSlot)?.name ?? 'Adversaire'
     const questionNumber = (gameState.round ?? 0) + 1
+    const questionCount = gameState.questionCount ?? 15
 
     return (
       <main className="quiz-arena-online">
@@ -48,7 +49,7 @@ export default function QuizArena({ room, onClose, onAction }: QuizArenaProps) {
           <button type="button" className="quiz-arena-back" onClick={onClose} aria-label="Quitter le quiz">
             <ArrowLeft size={22} />
           </button>
-          <span className="quiz-arena-question-count">QUESTION {questionNumber}/15</span>
+          <span className="quiz-arena-question-count">QUESTION {questionNumber}/{questionCount}</span>
           <span className="quiz-arena-mode-mark" aria-label="Duel multijoueur">⚔️</span>
         </header>
         <section className="quiz-arena-online-card">
@@ -110,16 +111,18 @@ export default function QuizArena({ room, onClose, onAction }: QuizArenaProps) {
           </div>
           {gameState.phase === 'reveal' && (
             <p className="quiz-arena-feedback" role="status">
-              La bonne réponse est affichée. Les scores sont mis à jour.
+              {gameState.result === true ? 'Bonne réponse ! +100 points.' : gameState.result === false ? 'Réponse incorrecte.' : 'Temps écoulé.'}
+              {gameState.question?.explanation ? ` ${gameState.question.explanation}` : ''}
             </p>
           )}
           {hasAnswered && gameState.phase === 'question' && (
             <p className="quiz-arena-feedback" role="status">Réponse enregistrée. Le chrono continue jusqu’à la fin de la question.</p>
           )}
           {gameState.phase === 'finished' && (
-            <p className="quiz-arena-feedback" role="status">
-              {gameState.winner === null ? 'Égalité !' : gameState.winner === room.yourSlot ? 'Victoire !' : 'Défaite.'}
-            </p>
+            <div className="quiz-arena-feedback" role="status">
+              <strong>{gameState.winner === null ? 'Égalité !' : gameState.winner === room.yourSlot ? 'Victoire !' : 'Défaite.'}</strong>
+              <span>{gameState.correctAnswers?.[room.yourSlot] ?? 0} bonnes réponses · {gameState.wrongAnswers?.[room.yourSlot] ?? 0} mauvaises réponses</span>
+            </div>
           )}
         </section>
       </main>
