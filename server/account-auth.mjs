@@ -70,7 +70,48 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
       created_at TEXT NOT NULL,
       PRIMARY KEY (account_id, event_id)
     );
+    CREATE TABLE IF NOT EXISTS account_game_results (
+      account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      event_id TEXT NOT NULL,
+      game TEXT NOT NULL,
+      opponent_name TEXT NOT NULL,
+      outcome TEXT NOT NULL CHECK (outcome IN ('win', 'loss', 'draw')),
+      net_amount INTEGER NOT NULL,
+      played_at TEXT NOT NULL,
+      PRIMARY KEY (account_id, event_id)
+    );
+    CREATE INDEX IF NOT EXISTS account_game_results_account_played
+      ON account_game_results(account_id, played_at DESC);
   `)
+  const progressionColumns = new Set(
+    database.prepare('PRAGMA table_info(account_game_progress)').all().map((column) => column.name),
+  )
+  if (!progressionColumns.has('peak_net_gains')) {
+    database.exec(`
+      ALTER TABLE account_game_progress ADD COLUMN peak_net_gains INTEGER NOT NULL DEFAULT 0;
+      WITH cumulative_gains AS (
+        SELECT account_id,
+          SUM(net_amount) OVER (
+            PARTITION BY account_id
+            ORDER BY created_at, event_id
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+          ) AS running_total
+        FROM account_game_gain_events
+      ),
+      historical_peaks AS (
+        SELECT account_id, MAX(running_total) AS peak_net_gains
+        FROM cumulative_gains
+        GROUP BY account_id
+      )
+      UPDATE account_game_progress
+      SET peak_net_gains = MAX(
+        0,
+        net_gains,
+        COALESCE((SELECT peak_net_gains FROM historical_peaks
+          WHERE historical_peaks.account_id = account_game_progress.account_id), 0)
+      );
+    `)
+  }
   const accountColumns = new Set(database.prepare('PRAGMA table_info(accounts)').all().map((column) => column.name))
   if (!accountColumns.has('device_type')) {
     database.exec("ALTER TABLE accounts ADD COLUMN device_type TEXT NOT NULL DEFAULT 'computer'")
@@ -215,9 +256,12 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
   }
 
   function getProgression(accountId) {
-    const record = database.prepare('SELECT net_gains AS netGains FROM account_game_progress WHERE account_id = ?')
+    const record = database.prepare(`
+      SELECT net_gains AS netGains, peak_net_gains AS peakNetGains
+      FROM account_game_progress WHERE account_id = ?
+    `)
       .get(accountId)
-    return { netGains: record?.netGains ?? 0 }
+    return { netGains: record?.netGains ?? 0, peakNetGains: record?.peakNetGains ?? 0 }
   }
 
   function refreshSocketSessionCookie(request, response, account) {
@@ -247,18 +291,153 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
       `).run(accountId, eventId, netAmount, now)
       if (inserted.changes > 0) {
         database.prepare(`
-          INSERT INTO account_game_progress(account_id, net_gains, updated_at)
-          VALUES (?, ?, ?)
+          INSERT INTO account_game_progress(account_id, net_gains, peak_net_gains, updated_at)
+          VALUES (?, ?, MAX(0, ?), ?)
           ON CONFLICT(account_id) DO UPDATE SET
             net_gains = account_game_progress.net_gains + excluded.net_gains,
+            peak_net_gains = MAX(
+              account_game_progress.peak_net_gains,
+              account_game_progress.net_gains + excluded.net_gains
+            ),
             updated_at = excluded.updated_at
-        `).run(accountId, netAmount, now)
+        `).run(accountId, netAmount, netAmount, now)
       }
       database.exec('COMMIT')
       return inserted.changes > 0
     } catch (error) {
       database.exec('ROLLBACK')
       throw error
+    }
+  }
+
+  function recordGameResult(accountId, eventId, game, opponentName, outcome, netAmount) {
+    const normalizedOpponent = normalizePlayerName(opponentName)
+    if (typeof accountId !== 'string' || typeof eventId !== 'string' || !eventId || eventId.length > 128
+      || typeof game !== 'string' || !/^[a-z0-9][a-z0-9-]{0,47}$/i.test(game)
+      || !normalizedOpponent || !['win', 'loss', 'draw'].includes(outcome)
+      || !Number.isSafeInteger(netAmount)
+      || (outcome === 'win' && netAmount < 0)
+      || (outcome === 'loss' && netAmount > 0)
+      || (outcome === 'draw' && netAmount !== 0)) {
+      throw new TypeError('Invalid account game result.')
+    }
+
+    database.exec('BEGIN IMMEDIATE')
+    try {
+      const now = new Date().toISOString()
+      const insertedResult = database.prepare(`
+        INSERT OR IGNORE INTO account_game_results(
+          account_id, event_id, game, opponent_name, outcome, net_amount, played_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(accountId, eventId, game, normalizedOpponent, outcome, netAmount, now)
+      const insertedGain = database.prepare(`
+        INSERT OR IGNORE INTO account_game_gain_events(account_id, event_id, net_amount, created_at)
+        VALUES (?, ?, ?, ?)
+      `).run(accountId, eventId, netAmount, now)
+
+      if (insertedGain.changes > 0) {
+        database.prepare(`
+          INSERT INTO account_game_progress(account_id, net_gains, peak_net_gains, updated_at)
+          VALUES (?, ?, MAX(0, ?), ?)
+          ON CONFLICT(account_id) DO UPDATE SET
+            net_gains = account_game_progress.net_gains + excluded.net_gains,
+            peak_net_gains = MAX(
+              account_game_progress.peak_net_gains,
+              account_game_progress.net_gains + excluded.net_gains
+            ),
+            updated_at = excluded.updated_at
+        `).run(accountId, netAmount, netAmount, now)
+      }
+
+      database.exec('COMMIT')
+      return insertedResult.changes > 0
+    } catch (error) {
+      database.exec('ROLLBACK')
+      throw error
+    }
+  }
+
+  function getPerformance(accountId, historyOffset = 0) {
+    if (!Number.isSafeInteger(historyOffset) || historyOffset < 0 || historyOffset > 1_000_000) {
+      throw new TypeError('Invalid game history offset.')
+    }
+
+    const totals = database.prepare(`
+      SELECT
+        COUNT(*) AS played,
+        COALESCE(SUM(CASE WHEN outcome = 'win' THEN 1 ELSE 0 END), 0) AS wins,
+        COALESCE(SUM(CASE WHEN outcome = 'loss' THEN 1 ELSE 0 END), 0) AS losses,
+        COALESCE(SUM(CASE WHEN outcome = 'draw' THEN 1 ELSE 0 END), 0) AS draws
+      FROM account_game_results
+      WHERE account_id = ?
+    `).get(accountId)
+    const standings = database.prepare(`
+      SELECT
+        account_game_results.account_id AS id,
+        accounts.display_name AS name,
+        COUNT(*) AS played,
+        SUM(CASE WHEN outcome = 'win' THEN 1 ELSE 0 END) AS wins,
+        SUM(CASE WHEN outcome = 'loss' THEN 1 ELSE 0 END) AS losses,
+        SUM(CASE WHEN outcome = 'draw' THEN 1 ELSE 0 END) AS draws
+      FROM account_game_results
+      JOIN accounts ON accounts.id = account_game_results.account_id
+      GROUP BY account_game_results.account_id
+      ORDER BY wins DESC, losses ASC, accounts.created_at ASC, account_game_results.account_id ASC
+    `).all()
+
+    let previous = null
+    const rankedPlayers = standings.map((row, index) => {
+      const wins = Number(row.wins)
+      const losses = Number(row.losses)
+      const rank = previous && previous.wins === wins && previous.losses === losses
+        ? previous.rank
+        : index + 1
+      previous = { wins, losses, rank }
+      return {
+        id: row.id,
+        rank,
+        name: row.name,
+        played: Number(row.played),
+        wins,
+        losses,
+        draws: Number(row.draws),
+      }
+    })
+    const playerRank = rankedPlayers.find((player) => player.id === accountId)?.rank ?? null
+    const historyLimit = 25
+    const history = database.prepare(`
+      SELECT event_id AS id, game, opponent_name AS opponent, outcome,
+        net_amount AS netAmount, played_at AS playedAt
+      FROM account_game_results
+      WHERE account_id = ?
+      ORDER BY played_at DESC, event_id DESC
+      LIMIT ? OFFSET ?
+    `).all(accountId, historyLimit, historyOffset)
+    const historyCount = Number(database.prepare(`
+      SELECT COUNT(*) AS total FROM account_game_results WHERE account_id = ?
+    `).get(accountId).total)
+
+    const progression = getProgression(accountId)
+    return {
+      netGains: progression.netGains,
+      peakNetGains: progression.peakNetGains,
+      player: {
+        rank: playerRank,
+        played: Number(totals.played),
+        wins: Number(totals.wins),
+        losses: Number(totals.losses),
+        draws: Number(totals.draws),
+      },
+      leaderboard: rankedPlayers.slice(0, 10).map((player) => ({
+        rank: player.rank,
+        name: player.name,
+        played: player.played,
+        wins: player.wins,
+        losses: player.losses,
+        draws: player.draws,
+      })),
+      history,
+      historyHasMore: historyOffset + history.length < historyCount,
     }
   }
 
@@ -277,6 +456,17 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
       authCookie('chicago_socket_session', token, maxAge, '/socket.io', secure),
     ]
   }
+
+  app.get('/api/auth/public-players', (request, response) => {
+    if (!allowRequest(request, response, 'public-players', 60, 5 * 60 * 1000)) return
+    const players = database.prepare(`
+      SELECT display_name AS name
+      FROM accounts
+      WHERE is_shared_demo = 0
+      ORDER BY created_at ASC, id ASC
+    `).all()
+    response.json({ players })
+  })
 
   app.get('/api/auth/captcha', (request, response) => {
     if (!allowRequest(request, response, 'captcha', 30, 10 * 60 * 1000)) return
@@ -422,6 +612,24 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
     response.json(getProgression(account.id))
   })
 
+  app.get('/api/auth/performance', (request, response) => {
+    const account = getAccountForSession(request)
+    if (!account) return response.status(401).json({ error: 'Session expirée.' })
+    if (!allowRequest(request, response, 'performance', 120, 5 * 60 * 1000)) return
+
+    const rawOffset = request.query.offset ?? '0'
+    if (typeof rawOffset !== 'string' || !/^\d+$/.test(rawOffset)) {
+      return response.status(400).json({ error: 'Position d’historique invalide.' })
+    }
+    const offset = Number(rawOffset)
+    if (!Number.isSafeInteger(offset) || offset > 1_000_000) {
+      return response.status(400).json({ error: 'Position d’historique invalide.' })
+    }
+
+    refreshSocketSessionCookie(request, response, account)
+    response.json(getPerformance(account.id, offset))
+  })
+
   app.delete('/api/auth/session', (request, response) => {
     const cookies = request.get('Cookie') ?? ''
     const token = cookies.match(/(?:^|;\s*)chicago_session=([a-f0-9]{64})(?:;|$)/)?.[1]
@@ -439,8 +647,10 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
     close: () => database.close(),
     getAccountForSocketCookie,
     getProgression,
+    getPerformance,
     isAllowedOrigin,
     recordNetGain,
+    recordGameResult,
   }
 }
 

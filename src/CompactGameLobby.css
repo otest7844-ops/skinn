@@ -1,0 +1,12 @@
+body .arcade-online-screen .arcade-lobby.arcade-lobby--compact,
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby.arcade-lobby--compact {
+  background: #fbfbe9 !important;
+}
+
+body .arcade-online-screen .arcade-lobby.arcade-lobby--compact::before {
+  display: none !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact {
+  background: #fbfbe9 !important;
+}

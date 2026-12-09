@@ -3,11 +3,15 @@ import { ArrowLeft, Check, Clipboard, LoaderCircle, Users, Wifi, WifiOff } from 
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
 import './MosswingOnline.css'
-import GameControlsGuide from './GameControlsGuide'
+import './ArcadeOnline.css'
+import CompactGameLobby from './CompactGameLobby'
 import { getMultiplayerUrl } from './multiplayer-url'
 import { getDemoWalletId } from './demo-wallet'
+import ArcadeCountdownOverlay from './ArcadeCountdownOverlay'
+import { getSafeMatchmakingAvatar } from './matchmaking-profile'
+import { useLocalization } from './useLocalization'
 
-type Player = { slot: number; you: boolean; name: string; connected: boolean; ready: boolean }
+type Player = { slot: number; you: boolean; name: string; avatar?: string; connected: boolean; ready: boolean }
 type Room = {
   code: string
   phase: 'waiting' | 'countdown' | 'running' | 'paused' | 'finished'
@@ -20,41 +24,10 @@ type Room = {
   stake?: number
   payout?: number
 }
-type Ack = { ok: boolean; error?: string; code?: string; token?: string }
+type Ack = { ok: boolean; error?: string; code?: string; token?: string; queued?: boolean; matched?: boolean }
 type View = 'menu' | 'join' | 'waiting' | 'playing' | 'result' | 'solo'
 
 const socketUrl = getMultiplayerUrl()
-
-function makeSource(html: string) {
-  const bridge = `
-let arenaOnline=false,arenaSlot=-1;
-function arenaApply(data){
- if(!data||!data.gameState)return;
- const next=data.gameState;
- board=next.board.slice();an=board.map(function(value,index){return value?Math.max(an[index]||0,.25):0;});
- turn=next.turn+1;sc=[next.scores[0]||0,next.scores[1]||0,sc[2]||0];
- win=next.winner===null?null:LN.find(function(line){return board[line[0]]!==0&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]];});
- winner=next.winner===null?0:next.winner+1;
- state=data.phase==='finished'?'end':'play';
-}
-cv.addEventListener('pointerdown',function(event){
- if(!arenaOnline)return;
- event.preventDefault();event.stopImmediatePropagation();
- const cell=cellAt(event);
- if(state==='play'&&turn===arenaSlot+1&&cell>=0&&!board[cell]){
-  window.parent.postMessage({type:'arena:ttt-move',cell:cell},'*');
- }
-},true);
-window.addEventListener('message',function(event){
- if(event.source!==window.parent||!event.data)return;
- if(event.data.type==='arena:ttt-enable'){arenaOnline=true;arenaSlot=event.data.slot;return;}
- if(event.data.type==='arena:ttt-state')arenaApply(event.data.state);
-});
-`
-  const closing = html.lastIndexOf('</script>')
-  if (closing < 0) throw new Error('Le jeu Tic-Tac-Toe ne contient pas de script intégrable.')
-  return html.slice(0, closing) + bridge + html.slice(closing)
-}
 
 function emitAck(socket: Socket, event: string, payload: object = {}) {
   return new Promise<Ack>((resolve, reject) => {
@@ -73,25 +46,29 @@ function emitAck(socket: Socket, event: string, payload: object = {}) {
 export default function TicTacToeOnline({
   onClose,
   publicJoin = null,
+  profileName,
+  profileImage,
 }: {
   onClose: () => void
   publicJoin?: { game: string; code: string; stake: number } | null
+  profileName?: string | null
+  profileImage?: string | null
 }) {
+  const { t } = useLocalization()
   const [view, setView] = useState<View>('menu')
   const [room, setRoom] = useState<Room | null>(null)
-  const [nickname, setNickname] = useState('')
+  const nickname = profileName?.trim() || 'Pilote'
   const [codeInput, setCodeInput] = useState('')
   const [feedback, setFeedback] = useState('')
   const [connected, setConnected] = useState(false)
+  const [matchmaking, setMatchmaking] = useState(false)
   const [copied, setCopied] = useState(false)
   const [clock, setClock] = useState(0)
   const [frameSource, setFrameSource] = useState('')
-  const [frameReady, setFrameReady] = useState(false)
   const socketRef = useRef<Socket | null>(null)
-  const frameRef = useRef<HTMLIFrameElement>(null)
   const roomRef = useRef<Room | null>(null)
   const attemptedPublicJoinRef = useRef('')
-  const nicknameRef = useRef('')
+  const nicknameRef = useRef(nickname)
 
   useEffect(() => {
     let active = true
@@ -102,7 +79,7 @@ export default function TicTacToeOnline({
         return response.text()
       })
       .then((html) => {
-        if (active) setFrameSource(makeSource(html))
+        if (active) setFrameSource(html)
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
@@ -133,6 +110,7 @@ export default function TicTacToeOnline({
           stake: publicJoin.stake,
           name: nicknameRef.current,
           walletId: getDemoWalletId(),
+          avatar: getSafeMatchmakingAvatar(profileImage),
         }, (result: Ack) => {
           if (!result?.ok) setFeedback(result.error ?? 'Impossible de rejoindre ce salon.')
         })
@@ -166,9 +144,13 @@ export default function TicTacToeOnline({
         setFeedback('Les informations de reconnexion sont invalides.')
       }
     })
-    socket.on('disconnect', () => setConnected(false))
+    socket.on('disconnect', () => {
+      setConnected(false)
+      setMatchmaking(false)
+    })
     socket.on('connect_error', (error: Error) => {
       setConnected(false)
+      setMatchmaking(false)
       setFeedback(`Serveur multijoueur inaccessible : ${error.message}`)
     })
     socket.on('arena:state', (next: Room) => {
@@ -177,6 +159,7 @@ export default function TicTacToeOnline({
         : { ...next, countdownEndsAt: Date.now() + next.countdownRemainingMs }
       roomRef.current = localRoom
       setRoom(localRoom)
+      setMatchmaking(false)
       if (next.phase === 'countdown') setClock(Date.now())
       setView(next.phase === 'finished' ? 'result'
         : ['running', 'paused'].includes(next.phase) ? 'playing' : 'waiting')
@@ -198,41 +181,22 @@ export default function TicTacToeOnline({
     socket.on('arena:room:joined', ({ code, token }: { code: string; token: string }) => {
       window.sessionStorage.setItem('tic-tac-toe-online-room', JSON.stringify({ code, token }))
     })
+    socket.on('arena:matchmaking:error', ({ message }: { message?: string }) => {
+      setMatchmaking(false)
+      setFeedback(message ?? 'La recherche de partie a échoué.')
+    })
     return () => {
       socket.removeAllListeners()
       socket.disconnect()
       socketRef.current = null
     }
-  }, [publicJoin, publicJoin?.code, publicJoin?.game, publicJoin?.stake])
+  }, [profileImage, publicJoin, publicJoin?.code, publicJoin?.game, publicJoin?.stake])
 
   useEffect(() => {
     if (room?.phase !== 'countdown') return
-    const timer = window.setInterval(() => setClock(Date.now()), 200)
+    const timer = window.setInterval(() => setClock(Date.now()), 1000)
     return () => window.clearInterval(timer)
   }, [room?.phase])
-
-  useEffect(() => {
-    if (!room || !frameReady) return
-    frameRef.current?.contentWindow?.postMessage({ type: 'arena:ttt-enable', slot: room.yourSlot }, '*')
-    if (['running', 'paused', 'finished'].includes(room.phase)) {
-      frameRef.current?.contentWindow?.postMessage({ type: 'arena:ttt-state', state: room }, '*')
-    }
-  }, [frameReady, room])
-
-  useEffect(() => {
-    function onMessage(event: MessageEvent) {
-      if (event.source !== frameRef.current?.contentWindow || event.data?.type !== 'arena:ttt-move') return
-      const socket = socketRef.current
-      if (!socket?.connected || roomRef.current?.phase !== 'running') return
-      socket.emit('arena:ttt:move', { cell: event.data.cell }, (result: Ack) => {
-        if (!result?.ok && roomRef.current?.phase === 'running') {
-          setFeedback(result.error ?? 'Ce coup n’a pas été accepté.')
-        }
-      })
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [])
 
   async function perform(event: string, payload: object = {}) {
     const socket = socketRef.current
@@ -249,23 +213,34 @@ export default function TicTacToeOnline({
     }
   }
 
-  async function createRoom() {
-    const result = await perform('arena:room:create', { game: 'tic-tac-toe', name: nickname })
-    if (result?.code) {
-      setView('waiting')
-      try {
-        await navigator.clipboard.writeText(result.code)
-        setCopied(true)
-      } catch (error) {
-        console.error('Unable to copy the Tic-Tac-Toe room code:', error)
-        setFeedback('Salle créée. Copiez le code affiché pour inviter votre adversaire.')
-      }
-    }
+  async function searchOpponent() {
+    setFeedback('')
+    setMatchmaking(true)
+    const result = await perform('arena:matchmaking:join', {
+      game: 'tic-tac-toe',
+      stake: 0,
+      name: nickname,
+      walletId: getDemoWalletId(),
+      avatar: getSafeMatchmakingAvatar(profileImage),
+    })
+    setMatchmaking(result?.queued === true)
+  }
+
+  async function cancelMatchmaking() {
+    const result = await perform('arena:matchmaking:cancel')
+    if (result && !result.matched) setMatchmaking(false)
   }
 
   async function joinRoom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = await perform('arena:room:join', { game: 'tic-tac-toe', code: codeInput, name: nickname })
+    const result = await perform('arena:room:join', {
+      game: 'tic-tac-toe',
+      code: codeInput,
+      name: nickname,
+      walletId: getDemoWalletId(),
+      stake: 0,
+      avatar: getSafeMatchmakingAvatar(profileImage),
+    })
     if (result?.code) setView('waiting')
   }
 
@@ -277,60 +252,59 @@ export default function TicTacToeOnline({
     setView('menu')
   }
 
+  function playCell(cell: number) {
+    const currentRoom = roomRef.current
+    if (!currentRoom || currentRoom.phase !== 'running'
+      || currentRoom.gameState.turn !== currentRoom.yourSlot
+      || currentRoom.gameState.board[cell] !== 0) return
+
+    const socket = socketRef.current
+    if (!socket?.connected) {
+      setFeedback('La connexion au serveur a été perdue.')
+      return
+    }
+
+    socket.emit('arena:ttt:move', { cell }, (result: Ack) => {
+      if (!result?.ok && roomRef.current?.phase === 'running') {
+        setFeedback(result.error ?? 'Ce coup n’a pas été accepté.')
+      }
+    })
+  }
+
   const self = room?.players.find((player) => player.you)
   const opponent = room?.players.find((player) => !player.you)
   const countdown = room?.countdownEndsAt ? Math.max(0, Math.ceil((room.countdownEndsAt - clock) / 1000)) : 3
 
   return (
-    <main className="mosswing-online" data-theme="mosswing">
-      {frameSource && (
+    <main className={`mosswing-online${['menu', 'join'].includes(view) ? ' is-lobby' : ''}`} data-theme="mosswing">
+      {view === 'solo' && frameSource && (
         <iframe
-          ref={frameRef}
-          className={`mosswing-frame ${view === 'playing' || view === 'solo' || view === 'result' ? 'is-visible' : ''}`}
-          title="Quantum Duel — Tic-Tac-Toe"
-          srcDoc={view === 'solo' ? frameSource.replace(
-            /let arenaOnline=false,arenaSlot=-1;[\s\S]*?window\.addEventListener\('message'[\s\S]*?\}\);\s*/,
-            '',
-          ) : frameSource}
-          onLoad={() => setFrameReady(true)}
+          className="mosswing-frame is-visible"
+          title="Quantum Duel — mode solo"
+          srcDoc={frameSource}
         />
       )}
-      <header className="mosswing-topbar">
-        <button type="button" className="mosswing-back" onClick={() => room ? void leaveRoom() : onClose()} aria-label="Retour">
-          <ArrowLeft size={20} />
-        </button>
-        <div className="mosswing-wordmark"><span className="mosswing-mark">Q</span><span>QUANTUM DUEL</span></div>
-        <span className={`mosswing-connection ${connected ? 'is-online' : ''}`}>
-          {connected ? <Wifi size={18} /> : <WifiOff size={18} />}
-          <span>{connected ? 'En ligne' : 'Hors ligne'}</span>
-        </span>
-      </header>
-      <p className="game-safety-note">Pièces virtuelles, sans argent réel · 18+</p>
+      {!['menu', 'join'].includes(view) && (
+        <>
+          <header className="mosswing-topbar">
+            <button type="button" className="mosswing-back" onClick={() => room ? void leaveRoom() : onClose()} aria-label="Retour">
+              <ArrowLeft size={20} />
+            </button>
+            <div className="mosswing-wordmark"><span className="mosswing-mark">Q</span><span>QUANTUM DUEL</span></div>
+            <span className={`mosswing-connection ${connected ? 'is-online' : ''}`}>
+              {connected ? <Wifi size={18} /> : <WifiOff size={18} />}
+              <span>{connected ? 'En ligne' : 'Hors ligne'}</span>
+            </span>
+          </header>
+          <p className="game-safety-note">Pièces virtuelles, sans argent réel · 18+</p>
+        </>
+      )}
 
       {['menu', 'join', 'waiting'].includes(view) && (
-        <section className="mosswing-lobby" aria-label="Salon Tic-Tac-Toe">
-          <div className="mosswing-panel mosswing-room-panel">
-            {view !== 'menu' && <button type="button" className="mosswing-panel-back" onClick={() => view === 'waiting' ? void leaveRoom() : setView('menu')}><ArrowLeft size={17} /> Retour</button>}
-            {view === 'menu' && <>
-              <span className="mosswing-eyebrow">QUANTUM DUEL · 1 CONTRE 1</span>
-              <h1>Choisissez votre partie</h1>
-              <GameControlsGuide game="tic-tac-toe" />
-              <label className="mosswing-name-field"><span>Votre pseudo</span><input value={nickname} maxLength={18} onChange={(event) => { nicknameRef.current = event.target.value; setNickname(event.target.value) }} placeholder="Pilote" /></label>
-              <div className="mosswing-actions">
-                <button type="button" className="mosswing-primary" onClick={() => { setView('solo'); setFrameReady(false) }}>Jouer en solo</button>
-                <button type="button" className="mosswing-primary" disabled={!connected} onClick={() => void createRoom()}><Users size={18} /> Créer une salle</button>
-                <button type="button" className="mosswing-secondary" disabled={!connected} onClick={() => setView('join')}>Rejoindre une salle</button>
-              </div>
-              {!connected && <p className="mosswing-status">Démarrez aussi le serveur pour jouer en ligne.</p>}
-            </>}
-            {view === 'join' && <>
-              <span className="mosswing-eyebrow">REJOINDRE UN DUEL</span><h1>Entrez le code</h1>
-              <form className="mosswing-join-form" onSubmit={(event) => void joinRoom(event)}>
-                <input aria-label="Code de la salle" maxLength={6} value={codeInput} onChange={(event) => setCodeInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="ABC123" />
-                <button type="submit" className="mosswing-primary" disabled={!connected || codeInput.length !== 6}>Rejoindre</button>
-              </form>
-            </>}
-            {view === 'waiting' && room && <>
+        <section className={`mosswing-lobby${['menu', 'join'].includes(view) ? ' mosswing-lobby--compact' : ''}`} aria-label="Salon Tic-Tac-Toe">
+          {view === 'waiting' && room ? (
+            <div className="mosswing-panel mosswing-room-panel">
+              <button type="button" className="mosswing-panel-back" onClick={() => void leaveRoom()}><ArrowLeft size={17} /> Retour</button>
               <span className="mosswing-eyebrow">SALLE PRIVÉE</span><h1>Prêts à jouer ?</h1>
               <button type="button" className="mosswing-room-code" onClick={() => {
                 void navigator.clipboard.writeText(room.code).then(() => setCopied(true)).catch((error: unknown) => {
@@ -352,9 +326,27 @@ export default function TicTacToeOnline({
                 </button>
               )}
               {!opponent?.connected && <p className="mosswing-status">En attente du deuxième joueur… Partagez le code.</p>}
-            </>}
-            {feedback && <p className="mosswing-feedback" role="status">{feedback}</p>}
-          </div>
+              {feedback && <p className="mosswing-feedback" role="status">{feedback}</p>}
+            </div>
+          ) : (
+            <main className="arcade-lobby-card">
+              <CompactGameLobby
+                title="Quantum Duel"
+                icons={['🔑', '🏁', '⚔️']}
+                connected={connected}
+                onSolo={() => setView('solo')}
+                onSearch={() => { void searchOpponent() }}
+                searching={matchmaking}
+                onCancelSearch={() => { void cancelMatchmaking() }}
+                joinOpen={view === 'join'}
+                onToggleJoin={() => setView(view === 'join' ? 'menu' : 'join')}
+                code={codeInput}
+                onCodeChange={setCodeInput}
+                onJoin={(event) => { void joinRoom(event) }}
+                feedback={feedback}
+              />
+            </main>
+          )}
         </section>
       )}
 
@@ -365,6 +357,25 @@ export default function TicTacToeOnline({
             <span className="mosswing-vs">VS</span>
             <div className="mosswing-score-card"><span>{opponent?.name ?? 'ADVERSAIRE'}</span><strong>{room.gameState.scores[1 - room.yourSlot] ?? 0}</strong><small>{opponent?.connected ? 'Connecté' : 'Reconnexion…'}</small></div>
           </div>
+          <section className="ttt-online-game" aria-label="Partie de Tic-Tac-Toe">
+            <p className="ttt-online-status" role="status">
+              {room.gameState.turn === room.yourSlot ? 'À vous de jouer' : 'Au tour de votre adversaire'}
+            </p>
+            <div className="ttt-online-board" role="group" aria-label="Grille de Tic-Tac-Toe">
+              {room.gameState.board.map((mark, cell) => (
+                <button
+                  type="button"
+                  className={`ttt-online-cell${mark === 1 ? ' is-cross' : mark === 2 ? ' is-circle' : ''}`}
+                  key={cell}
+                  aria-label={`Case ${cell + 1} : ${mark === 1 ? 'croix' : mark === 2 ? 'cercle' : 'vide'}`}
+                  disabled={room.phase !== 'running' || room.gameState.turn !== room.yourSlot || mark !== 0}
+                  onClick={() => playCell(cell)}
+                >
+                  {mark === 1 ? '×' : mark === 2 ? '○' : ''}
+                </button>
+              ))}
+            </div>
+          </section>
           {feedback && <p className="mosswing-feedback" role="status">{feedback}</p>}
         </>
       )}
@@ -382,6 +393,25 @@ export default function TicTacToeOnline({
         </section>
       )}
       {view === 'solo' && <div className="mosswing-solo-controls"><button type="button" onClick={() => setView('menu')} aria-label="Retour au menu"><ArrowLeft size={19} /></button><span>Mode solo</span></div>}
+      {room?.phase === 'countdown' && (
+        <ArcadeCountdownOverlay
+          seconds={countdown}
+          label={t('lobby.startIn')}
+          gameTitle="Quantum Duel"
+          selfProfile={{
+            label: t('lobby.matchmakingYourProfile'),
+            name: self?.name ?? nickname,
+            avatar: getSafeMatchmakingAvatar(self?.avatar ?? profileImage),
+            status: t(self?.connected ? 'lobby.online' : 'lobby.offline'),
+          }}
+          opponentProfile={{
+            label: t('lobby.matchmakingOpponent'),
+            name: opponent?.name ?? t('lobby.player'),
+            avatar: getSafeMatchmakingAvatar(opponent?.avatar),
+            status: t(opponent?.connected ? 'lobby.online' : 'lobby.offline'),
+          }}
+        />
+      )}
     </main>
   )
 }

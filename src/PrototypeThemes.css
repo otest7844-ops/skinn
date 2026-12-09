@@ -950,6 +950,12 @@ body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .acc
 .account-level-argent { color: #d4dde7 !important; }
 .account-level-or { color: #f4ca67 !important; }
 .account-level-diamant { color: #89d9e8 !important; }
+.account-level-star { color: #20d89c !important; }
+.account-level-diamond { color: #36c9d0 !important; }
+.account-level-shield { color: #b276ff !important; }
+.account-level-cup { color: #b48800 !important; }
+.account-level-crown { color: #d84a3a !important; }
+.account-level-eagle { color: #447988 !important; }
 
 .account-home-total-label {
   margin: 1.45rem 0 0.3rem;
@@ -979,6 +985,13 @@ body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .acc
   color: var(--appearance-ui-muted);
   font-size: 0.82rem;
   line-height: 1.5;
+}
+
+.account-home-record-note {
+  margin: 0.4rem 0 0;
+  color: var(--appearance-ui-muted);
+  font-size: 0.68rem;
+  line-height: 1.4;
 }
 
 .account-home-total-error {

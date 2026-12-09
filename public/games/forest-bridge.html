@@ -15,6 +15,7 @@
 
 
 <title>Le Pont de la Forêt 3D</title>
+<script src="/games/webgl-fallback.js"></script>
 <style>
 :root{--gold:#ffe082}
 html,body{margin:0;height:100%;overflow:hidden;background:#c9d6a8;font-family:Georgia,'Times New Roman',serif;color:#f6efdc}
@@ -37,7 +38,9 @@ const R=8,C=5,DX=1.2,DZ=1.25,E=['🦊','🐻'],NM=['Rouge','Bleu'],CH=[0xe53935,
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a);
 const scene=new THREE.Scene();scene.background=new THREE.Color(FOG);scene.fog=new THREE.FogExp2(FOG,.014);
 const cam=new THREE.PerspectiveCamera(45,1,.1,150);
-const ren=new THREE.WebGLRenderer({antialias:true});
+let ren;
+try { ren=new THREE.WebGLRenderer({antialias:true}); }
+catch (error) { window.showWebglFallback(); throw error; }
 ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.1;ren.outputEncoding=THREE.sRGBEncoding;document.body.appendChild(ren.domElement);
 function tex(draw,rep){const c=document.createElement('canvas');c.width=c.height=256;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}

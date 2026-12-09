@@ -176,6 +176,10 @@ function tick(now){
 
 function tap(i,p){
   if(!playing)return;
+  if(mode==='online'){
+    window.parent.postMessage({type:'click-color:tap',cell:i},window.location.origin);
+    return;
+  }
   const now=performance.now();
   if(st[i]==='g'){p.hits++;p.pts++;set(i,p.ai?'ah':'gh',now+240);renderHearts(p)}
   else if(st[i]==='r'){
@@ -219,31 +223,22 @@ function aiThink(now){
 
 /* ---------- écrans ---------- */
 function menu(){
-  overlay.innerHTML=`<h2>Prêt ?</h2>
-    <p>Touche les cases <strong>vertes</strong>. Évite les <strong>rouges</strong> : chacune te coûte un cœur. Plus de cœur, tu es mort.</p>
-    <div class="modes">
-      <button class="btn" id="bSolo">Jouer seul</button>
-      <button class="btn ai" id="bAI">Jouer contre l'IA</button>
-      <div class="seg" role="group" aria-label="Niveau de l'IA">
-        ${Object.keys(AI_LEVELS).map(k=>`<button data-l="${k}" aria-pressed="${k===aiLevel}">${k}</button>`).join('')}
-      </div>
-    </div>
-    <div class="small">Record solo : ${best} pts</div>`;
-  overlay.hidden=false;
-  $('bSolo').onclick=()=>start('solo');
-  $('bAI').onclick=()=>start('ai');
-  overlay.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
-    aiLevel=b.dataset.l;try{localStorage.setItem('cc-ailvl',aiLevel)}catch(e){}
-    overlay.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  });
+  window.parent.postMessage({type:'click-color:exit'},window.location.origin);
 }
 function start(m){
   mode=m;P=newPlayer(false);A=newPlayer(true);
-  $('rowAI').hidden=m!=='ai';renderHearts(P);renderHearts(A);$('lvl').textContent=1;
+  $('rowAI').hidden=m!=='ai'&&m!=='online';
+  $('rowAI').querySelector('.name').textContent=m==='online'?'ADVERSAIRE':'IA';
+  renderHearts(P);renderHearts(A);$('lvl').textContent=1;
   clearAll();
   hand.hidden=m!=='ai';
   ai={phase:'idle',x:board.offsetWidth/2,y:board.offsetHeight+10,target:-1,at:0};
   moveHand(ai.x,ai.y,0);
+  if(m==='online'){
+    playing=true;
+    overlay.hidden=true;
+    return;
+  }
   countdown(3);
 }
 function countdown(n){
@@ -251,6 +246,16 @@ function countdown(n){
   setTimeout(n>1?()=>countdown(n-1):go,700);
 }
 function go(){overlay.hidden=true;playing=true;t0=performance.now();nextSpawn=t0+150;raf=requestAnimationFrame(tick)}
+
+function applyOnlineState(state,slot){
+  if(!state||!Array.isArray(state.cells)||!Array.isArray(state.scores)||!Array.isArray(state.lives))return;
+  P.pts=state.scores[slot]||0;P.lives=state.lives[slot]||0;
+  A.pts=state.scores[1-slot]||0;A.lives=state.lives[1-slot]||0;
+  renderHearts(P);renderHearts(A);
+  $('lvl').textContent=state.level||1;
+  state.cells.forEach((value,i)=>set(i,value||'',state.expiresAt?.[i]||0));
+  playing=state.status==='playing';
+}
 
 function end(loser){
   playing=false;cancelAnimationFrame(raf);clearAll();
@@ -271,7 +276,19 @@ function end(loser){
   $('toMenu').onclick=menu;
 }
 
-P=newPlayer(false);A=newPlayer(true);renderHearts(P);renderHearts(A);clearAll();menu();
+P=newPlayer(false);A=newPlayer(true);renderHearts(P);renderHearts(A);clearAll();
+window.__clickColor={
+  startSolo:function(){start('solo')},
+  startOnline:function(){start('online')},
+  applyOnlineState:applyOnlineState
+};
+window.addEventListener('message',function(event){
+  if(event.source!==window.parent||event.origin!==window.location.origin||!event.data)return;
+  if(event.data.type==='click-color:solo')window.__clickColor.startSolo();
+  else if(event.data.type==='click-color:enable')window.__clickColor.startOnline();
+  else if(event.data.type==='click-color:state')window.__clickColor.applyOnlineState(event.data.state,event.data.slot===1?1:0);
+});
+if(window.parent===window)start('solo');
 </script>
 </body>
 </html>

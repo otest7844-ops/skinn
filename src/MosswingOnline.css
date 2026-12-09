@@ -3,7 +3,10 @@
   z-index: 9999;
   inset: 0;
   overflow: hidden;
-  background: #7fdcfa url('/images/memo-sky.svg') center / 100% 100% fixed;
+  background:
+    radial-gradient(circle, rgba(34, 111, 91, 0.42) 1.2px, transparent 1.6px) 0 0 / 28px 28px,
+    radial-gradient(ellipse at 50% 18%, rgba(91, 48, 143, 0.13), transparent 38rem),
+    linear-gradient(180deg, #07080d 0%, #07080d 72%, #190d13 100%);
   color: #f5f2e7;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
@@ -121,10 +124,33 @@
   display: grid;
   place-items: center;
   overflow-y: auto;
-  padding: max(4.5rem, calc(env(safe-area-inset-top) + 3.8rem)) 1rem max(1.5rem, env(safe-area-inset-bottom));
-  background:
-    radial-gradient(ellipse at 50% 25%, rgba(21, 43, 37, 0.36), rgba(11, 20, 18, 0.84)),
-    linear-gradient(180deg, rgba(21, 37, 32, 0.35), rgba(15, 24, 21, 0.84));
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: rgba(7, 8, 13, 0.18);
+}
+
+.mosswing-online .arcade-lobby-card {
+  box-sizing: border-box;
+  width: min(100%, 32.5rem);
+  margin: auto;
+  border: 1px solid rgba(226, 236, 215, 0.14);
+  border-radius: 1.4rem;
+  background: linear-gradient(145deg, rgba(7, 13, 10, 0.97), rgba(11, 18, 14, 0.98));
+  padding: clamp(1.25rem, 5vw, 1.75rem);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+  color: #f5f2e7;
+}
+
+.mosswing-online .arcade-compact-lobby .arcade-lobby-game-art span {
+  border-color: rgba(224, 233, 215, 0.12);
+  border-radius: 0.8rem;
+  background: #101713;
+  color: #f5f2e7;
+}
+
+.mosswing-online .arcade-compact-lobby .arcade-field input {
+  border-color: rgba(224, 233, 215, 0.12);
+  border-radius: 0.8rem;
+  background: #101713;
 }
 
 .mosswing-panel {

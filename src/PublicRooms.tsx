@@ -5,6 +5,21 @@ import { getMultiplayerUrl } from './multiplayer-url'
 import { getDemoWalletId } from './demo-wallet'
 import { getResponsiveImageProps, hideBrokenImage } from './responsive-image'
 import { useLocalization } from './useLocalization'
+import { isArcadeGameId } from './arcade-game-ids'
+
+const ONLINE_GAME_IDS = new Set([
+  'tic-tac-toe',
+  'football-19',
+  'head-football',
+  'striker-3d',
+  'tap-tape-arena',
+  'memo-5x5',
+  'click-color',
+  'word-search',
+  'dictation-duel',
+  'quiz-arena',
+  'logo-quiz',
+])
 
 export type PublicRoom = {
   code: string
@@ -19,6 +34,7 @@ const TITLES: Record<string, string> = {
   'tic-tac-toe': 'Quantum Duel',
   'tap-tape-arena': 'Tape-Tape Arena',
   'memo-5x5': 'Mémo 5×5',
+  'click-color': 'Clique Couleur',
   'word-search': 'Chasse aux mots',
   'quiz-arena': 'Quiz Arène',
   'logo-quiz': 'Quiz des logos',
@@ -37,6 +53,7 @@ const IMAGES: Record<string, string> = {
   'tic-tac-toe': '/images/game-tic-tac-toe-neon.webp',
   'tap-tape-arena': '/images/tape-tape-arena.jpg',
   'memo-5x5': '/images/memo-5x5.jpg',
+  'click-color': '/images/game-card-colors.jpg',
   'word-search': '/images/game-word-search-glow.webp',
   'quiz-arena': '/images/game-quiz-neon.webp',
   'logo-quiz': '/images/logo-quiz-cover.svg',
@@ -58,7 +75,7 @@ export default function PublicRooms({
   onJoin: (room: PublicRoom) => void
   onWalletBalance: (balance: number) => void
 }) {
-  const { t, formatAmount } = useLocalization()
+  const { t, formatAmount, gameTitle } = useLocalization()
   const [arenaRooms, setArenaRooms] = useState<PublicRoom[]>([])
   const [connected, setConnected] = useState(false)
   const rooms = arenaRooms
@@ -72,7 +89,7 @@ export default function PublicRooms({
     })
     socket.on('disconnect', () => setConnected(false))
     socket.on('arena:public-rooms', (next: PublicRoom[]) => {
-      setArenaRooms(next.filter((room) => TITLES[room.game]))
+      setArenaRooms(next.filter((room) => isArcadeGameId(room.game) || ONLINE_GAME_IDS.has(room.game)))
     })
     socket.on('arena:demo-wallet', (wallet: { balance: number }) => {
       if (Number.isFinite(wallet?.balance)) onWalletBalance(wallet.balance)
@@ -100,23 +117,25 @@ export default function PublicRooms({
         </p>
       ) : (
         <div className="flex flex-col gap-2">
-          {rooms.map((room) => (
-            <article key={room.code} className="flex items-center gap-3 rounded-2xl border border-pink-400/30 bg-pink-500/10 p-3">
+          {rooms.map((room) => {
+            const title = TITLES[room.game] ?? room.game.split('-').map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`).join(' ')
+            const image = IMAGES[room.game]
+            return <article key={room.code} className="flex items-center gap-3 rounded-2xl border border-pink-400/30 bg-pink-500/10 p-3">
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-pink-400/40 bg-pink-500/15">
-                <img
-                  {...getResponsiveImageProps(IMAGES[room.game], '48px', [64, 128, 192])}
-                  alt=""
-                  className="h-full w-full object-cover"
-                  width={48}
-                  height={48}
-                  loading="lazy"
-                  decoding="async"
-                  onError={hideBrokenImage}
-                />
+                {image && <img
+                    {...getResponsiveImageProps(image, '48px', [64, 128, 192])}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    decoding="async"
+                    onError={hideBrokenImage}
+                  />}
                 <Gamepad2 size={13} className="absolute bottom-1 right-1 rounded bg-pink-500 p-0.5 text-white" />
               </div>
               <div className="min-w-0 flex-1">
-                <strong className="block truncate text-xs">{TITLES[room.game]}</strong>
+                <strong className="block truncate text-xs">{gameTitle(room.game, title)}</strong>
                 <span className="block truncate text-[10px] text-slate-400">
                   {room.host} · Code {room.code} · {room.stake === 0 ? 'Gratuit' : `${t('rooms.demoStake')} ${formatAmount(room.stake)}`}
                 </span>
@@ -129,7 +148,7 @@ export default function PublicRooms({
                 {t('rooms.join')}
               </button>
             </article>
-          ))}
+          })}
         </div>
       )}
       <p className="text-[9px] text-slate-500">{t('rooms.demoOnly')}</p>

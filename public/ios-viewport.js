@@ -5,8 +5,10 @@
   const syncBackground = () => {
     animationFrame = 0
     const surfaces = [
+      document.querySelector('.auth-screen'),
       document.querySelector('.spider-intro'),
       document.querySelector('.cb-home-redesigned'),
+      document.querySelector('.casino-lobby'),
       document.querySelector('.desktop-page'),
       document.querySelector('.desktop-page-content'),
       document.querySelector('.desktop-app-shell'),

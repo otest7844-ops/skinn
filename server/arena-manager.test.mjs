@@ -25,6 +25,33 @@ function waitFor(socket, event, predicate = () => true, timeout = 3000) {
   })
 }
 
+async function registerSocketAccount(baseUrl, name, deviceToken) {
+  const challengeResponse = await fetch(`${baseUrl}/api/auth/captcha`)
+  assert.equal(challengeResponse.status, 200)
+  const challenge = await challengeResponse.json()
+  const match = challenge.question.match(/^(\d+) \+ (\d+) = \?$/)
+  assert.ok(match)
+  const registerResponse = await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      challengeId: challenge.challengeId,
+      captchaAnswer: String(Number(match[1]) + Number(match[2])),
+      name,
+      country: 'CI',
+      deviceType: 'computer',
+      deviceToken,
+      termsRead: true,
+      acceptances: { contract: true, rules: true, financial: true, terms: true },
+    }),
+  })
+  assert.equal(registerResponse.status, 201)
+  const cookie = registerResponse.headers.get('set-cookie') ?? ''
+  const socketToken = cookie.match(/(?:^|,\s*)chicago_socket_session=([a-f0-9]{64})/)?.[1]
+  assert.ok(socketToken)
+  return { account: (await registerResponse.json()).account, cookie: `chicago_socket_session=${socketToken}` }
+}
+
 async function setup(context, game, countdownMs = 20, stake = 0, roomOptions = {}) {
   const server = createMosswingServer({ port: 0, countdownMs, roomGraceMs: 30 })
   const address = await server.start()
@@ -48,6 +75,23 @@ async function setup(context, game, countdownMs = 20, stake = 0, roomOptions = {
   return { server, first, second, created, joined }
 }
 
+async function setupMatchmaking(context) {
+  const server = createMosswingServer({ port: 0 })
+  const address = await server.start()
+  const sockets = []
+  context.after(async () => {
+    sockets.forEach((socket) => socket.disconnect())
+    await server.stop()
+  })
+  async function connect() {
+    const socket = createSocket(`http://127.0.0.1:${address.port}`, { transports: ['websocket'], reconnection: false })
+    sockets.push(socket)
+    await once(socket, 'connect')
+    return socket
+  }
+  return { server, connect }
+}
+
 test('creates and joins rooms for every supported arena game, including public Canon Duel rooms', async (context) => {
   const server = createMosswingServer({ port: 0 })
   const address = await server.start()
@@ -55,6 +99,89 @@ test('creates and joins rooms for every supported arena game, including public C
   context.after(async () => {
     sockets.forEach((socket) => socket.disconnect())
     await server.stop()
+  })
+
+  test('authenticated players can decline and accept private challenges, then transfer the room to the game socket', async (context) => {
+    const server = createMosswingServer({ port: 0, authDatabasePath: ':memory:' })
+    const address = await server.start()
+    const baseUrl = `http://127.0.0.1:${address.port}`
+    const sockets = []
+    context.after(async () => {
+      sockets.forEach((socket) => socket.disconnect())
+      await server.stop()
+    })
+
+    async function connect(cookie) {
+      const socket = createSocket(baseUrl, {
+        transports: ['websocket'],
+        reconnection: false,
+        ...(cookie ? { extraHeaders: { Cookie: cookie } } : {}),
+      })
+      sockets.push(socket)
+      await once(socket, 'connect')
+      return socket
+    }
+
+    const senderAccount = await registerSocketAccount(baseUrl, 'Defieur Test', '1'.repeat(64))
+    const targetAccount = await registerSocketAccount(baseUrl, 'Adversaire Test', '2'.repeat(64))
+    const sender = await connect(senderAccount.cookie)
+    const target = await connect(targetAccount.cookie)
+    const anonymous = await connect()
+
+    const unauthorized = await emitAck(anonymous, 'arena:challenge:send', {
+      targetName: targetAccount.account.name,
+      game: 'tic-tac-toe',
+      stake: 0,
+    })
+    assert.deepEqual(unauthorized, { ok: false, error: 'Connectez-vous pour lancer un défi.' })
+
+    const offline = await emitAck(sender, 'arena:challenge:send', {
+      targetName: 'Joueur Absent',
+      game: 'tic-tac-toe',
+      stake: 0,
+    })
+    assert.equal(offline.ok, false)
+
+    const firstIncoming = waitFor(target, 'arena:challenge:incoming')
+    const firstSent = await emitAck(sender, 'arena:challenge:send', {
+      targetName: targetAccount.account.name,
+      game: 'tic-tac-toe',
+      stake: 500,
+    })
+    assert.equal(firstSent.ok, true)
+    assert.equal((await firstIncoming).challengerName, senderAccount.account.name)
+    const declinedStatus = waitFor(sender, 'arena:challenge:status', (event) => event.id === firstSent.id)
+    const declined = await emitAck(target, 'arena:challenge:respond', { id: firstSent.id, decision: 'decline' })
+    assert.equal(declined.ok, true)
+    assert.equal((await declinedStatus).status, 'declined')
+
+    const incoming = waitFor(target, 'arena:challenge:incoming')
+    const sent = await emitAck(sender, 'arena:challenge:send', {
+      targetName: targetAccount.account.name,
+      game: 'tic-tac-toe',
+      stake: 500,
+    })
+    assert.equal(sent.ok, true)
+    assert.equal((await incoming).game, 'tic-tac-toe')
+
+    const senderAccepted = waitFor(sender, 'arena:challenge:accepted')
+    const targetAccepted = waitFor(target, 'arena:challenge:accepted')
+    const senderRoom = waitFor(sender, 'arena:state', (state) => state.game === 'tic-tac-toe' && state.players?.length === 2)
+    const accepted = await emitAck(target, 'arena:challenge:respond', { id: sent.id, decision: 'accept' })
+    assert.equal(accepted.ok, true)
+    const [senderJoin, targetJoin, state] = await Promise.all([senderAccepted, targetAccepted, senderRoom])
+    assert.equal(senderJoin.code, targetJoin.code)
+    assert.notEqual(senderJoin.token, targetJoin.token)
+    assert.equal(state.game, 'tic-tac-toe')
+    assert.equal(state.stake, 500)
+
+    const replacementSocket = await connect(senderAccount.cookie)
+    const reconnect = await emitAck(replacementSocket, 'arena:room:reconnect', {
+      code: senderJoin.code,
+      token: senderJoin.token,
+    })
+    assert.equal(reconnect.ok, true)
+    assert.equal(reconnect.slot, 0)
   })
 
   async function connect() {
@@ -66,7 +193,7 @@ test('creates and joins rooms for every supported arena game, including public C
 
   const games = [
     'tic-tac-toe', 'ping-pong', 'basketball-stars', 'cannon-duel', 'ball-rush',
-    'football-19', 'head-football', 'striker-3d', 'tap-tape-arena', 'memo-5x5', 'word-search', 'dictation-duel', 'quiz-arena', 'logo-quiz', 'forest-bridge', 'damned-maze', 'princess-race',
+    'football-19', 'head-football', 'striker-3d', 'tap-tape-arena', 'memo-5x5', 'click-color', 'word-search', 'dictation-duel', 'quiz-arena', 'logo-quiz', 'forest-bridge', 'damned-maze', 'princess-race',
     'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade',
     'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'ghasaq', 'counter-siege', 'dashbot',
     'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono', 'dino-duel', 'kiko-quest',
@@ -167,6 +294,208 @@ test('creates and joins rooms for every supported arena game, including public C
     assert.equal(joined.ok, true, `${game} room join`)
     assert.equal((await waitingForGuest).yourSlot, 1)
   }
+})
+
+test('arena matchmaking pairs connected players with the same game and stake', async (context) => {
+  const { server, connect } = await setupMatchmaking(context)
+  const first = await connect()
+  const differentStake = await connect()
+  const differentGame = await connect()
+  const matchingPlayer = await connect()
+
+  assert.deepEqual(await emitAck(first, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 100, name: 'Pilote A',
+  }), { ok: true, queued: true })
+  assert.deepEqual(await emitAck(differentStake, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 200, name: 'Pilote B',
+  }), { ok: true, queued: true })
+  assert.deepEqual(await emitAck(differentGame, 'arena:matchmaking:join', {
+    game: 'basketball-stars', stake: 100, name: 'Pilote C',
+  }), { ok: true, queued: true })
+
+  const profileUpdate = waitFor(first, 'arena:matchmaking:profiles', ({ profiles }) =>
+    profiles.some((profile) => profile.name === 'Pilote D'))
+  const opponentFound = waitFor(first, 'arena:matchmaking:found', ({ opponent }) =>
+    opponent.name === 'Pilote D')
+  const matchedState = waitFor(first, 'arena:state', (state) =>
+    state.game === 'ping-pong' && state.players.length === 2)
+  const result = await emitAck(matchingPlayer, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 100, name: 'Pilote D',
+  })
+
+  assert.equal(result.ok, true)
+  assert.equal(result.queued, false)
+  const [profiles] = await Promise.all([profileUpdate, opponentFound])
+  assert.deepEqual(profiles.profiles.map((profile) => profile.name), ['Pilote D'])
+  const roomState = await matchedState
+  assert.deepEqual(roomState.players.map((player) => player.name), ['Pilote A', 'Pilote D'])
+  const room = server.arenaRooms.get(result.code)
+  assert.equal(room.stake, 100)
+  assert.deepEqual(room.escrowed, [100, 100])
+  assert.deepEqual(await emitAck(first, 'arena:matchmaking:cancel'), { ok: false, matched: true })
+  assert.equal(server.arenaRooms.size, 1)
+})
+
+test('arena matchmaking shares validated avatar data with the matched opponent', async (context) => {
+  const { connect } = await setupMatchmaking(context)
+  const first = await connect()
+  const second = await connect()
+  const avatar = `data:image/png;base64,${'a'.repeat(120)}`
+  const fallbackAvatar = '/images/extracted/avatar-light.png'
+  const firstFound = waitFor(first, 'arena:matchmaking:found')
+  const secondFound = waitFor(second, 'arena:matchmaking:found')
+  const matchedState = waitFor(first, 'arena:state', (state) =>
+    state.game === 'ping-pong' && state.players.length === 2)
+
+  assert.deepEqual(await emitAck(first, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 0, name: 'Pilote A', avatar,
+  }), { ok: true, queued: true })
+  const result = await emitAck(second, 'arena:matchmaking:join', {
+    game: 'ping-pong',
+    stake: 0,
+    name: 'Pilote B',
+    avatar: 'data:image/svg+xml,<svg onload=alert(1)>',
+  })
+
+  assert.equal(result.ok, true)
+  assert.equal(result.queued, false)
+  const [firstMatch, secondMatch, roomState] = await Promise.all([firstFound, secondFound, matchedState])
+  assert.equal(firstMatch.opponent.avatar, fallbackAvatar)
+  assert.equal(secondMatch.opponent.avatar, avatar)
+  assert.equal(roomState.players[0].avatar, avatar)
+  assert.equal(roomState.players[1].avatar, fallbackAvatar)
+})
+
+test('arena matchmaking pairs guest sessions that share their demo wallet', async (context) => {
+  const { server, connect } = await setupMatchmaking(context)
+  const first = await connect()
+  const second = await connect()
+  const walletId = 'shared-demo-wallet'
+  const matchedState = waitFor(first, 'arena:state', (state) =>
+    state.game === 'ping-pong' && state.players.length === 2)
+
+  assert.deepEqual(await emitAck(first, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 100, name: 'Pilote A', walletId,
+  }), { ok: true, queued: true })
+
+  const result = await emitAck(second, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 100, name: 'Pilote B', walletId,
+  })
+
+  assert.equal(result.ok, true)
+  assert.equal(result.queued, false)
+  const roomState = await matchedState
+  assert.deepEqual(roomState.players.map((player) => player.name), ['Pilote A', 'Pilote B'])
+  assert.deepEqual(server.arenaRooms.get(result.code).escrowed, [100, 100])
+})
+
+test('arena matchmaking does not match the same authenticated account against itself', async (context) => {
+  const { server, connect } = await setupMatchmaking(context)
+  const first = await connect()
+  const second = await connect()
+  const accountId = 'same-account'
+  server.io.sockets.sockets.get(first.id).data.accountId = accountId
+  server.io.sockets.sockets.get(second.id).data.accountId = accountId
+
+  assert.deepEqual(await emitAck(first, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 0, name: 'Pilote A',
+  }), { ok: true, queued: true })
+  assert.deepEqual(await emitAck(second, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 0, name: 'Pilote B',
+  }), {
+    ok: false,
+    error: 'Ce compte recherche déjà un adversaire pour ce jeu et cette mise.',
+  })
+  assert.equal(server.arenaRooms.size, 0)
+})
+
+test('cancelling arena matchmaking removes the player from the queue', async (context) => {
+  const { server, connect } = await setupMatchmaking(context)
+  const cancelled = await connect()
+  const queued = await connect()
+  const matchingPlayer = await connect()
+
+  assert.equal((await emitAck(cancelled, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 0, name: 'Annulé',
+  })).queued, true)
+  assert.deepEqual(await emitAck(cancelled, 'arena:matchmaking:cancel'), { ok: true })
+  assert.equal((await emitAck(queued, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 0, name: 'Pilote B',
+  })).queued, true)
+
+  const result = await emitAck(matchingPlayer, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 0, name: 'Pilote C',
+  })
+  assert.equal(result.ok, true)
+  assert.equal(result.queued, false)
+  const room = server.arenaRooms.get(result.code)
+  assert.deepEqual(room.players.map((player) => player.name), ['Pilote B', 'Pilote C'])
+  assert.equal(server.arenaRooms.size, 1)
+})
+
+test('arena matchmaking pairs Logo Quiz players in the same game and stake', async (context) => {
+  const { server, connect } = await setupMatchmaking(context)
+  const first = await connect()
+  const second = await connect()
+
+  assert.equal((await emitAck(first, 'arena:matchmaking:join', {
+    game: 'logo-quiz', stake: 500, name: 'Quiz A',
+  })).queued, true)
+  const matchedState = waitFor(first, 'arena:state', (state) =>
+    state.game === 'logo-quiz' && state.players.length === 2)
+  const result = await emitAck(second, 'arena:matchmaking:join', {
+    game: 'logo-quiz', stake: 500, name: 'Quiz B',
+  })
+
+  assert.equal(result.ok, true)
+  assert.equal(result.queued, false)
+  assert.deepEqual((await matchedState).players.map((player) => player.name), ['Quiz A', 'Quiz B'])
+  assert.equal(server.arenaRooms.get(result.code).stake, 500)
+})
+
+test('disconnecting removes a player from arena matchmaking', async (context) => {
+  const { server, connect } = await setupMatchmaking(context)
+  const disconnected = await connect()
+  const queued = await connect()
+  const matchingPlayer = await connect()
+
+  assert.equal((await emitAck(disconnected, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 0, name: 'Déconnecté',
+  })).queued, true)
+  const serverDisconnect = once(server.io.sockets.sockets.get(disconnected.id), 'disconnect')
+  disconnected.disconnect()
+  await serverDisconnect
+
+  assert.equal((await emitAck(queued, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 0, name: 'Pilote B',
+  })).queued, true)
+  const result = await emitAck(matchingPlayer, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 0, name: 'Pilote C',
+  })
+
+  assert.equal(result.ok, true)
+  assert.equal(result.queued, false)
+  const room = server.arenaRooms.get(result.code)
+  assert.deepEqual(room.players.map((player) => player.name), ['Pilote B', 'Pilote C'])
+  assert.equal(server.arenaRooms.size, 1)
+})
+
+test('arena matchmaking joins a compatible public room', async (context) => {
+  const { server, connect } = await setupMatchmaking(context)
+  const host = await connect()
+  const searcher = await connect()
+  const hostState = waitFor(host, 'arena:state', (state) => state.players.length === 2)
+  const created = await emitAck(host, 'arena:room:create', {
+    game: 'ping-pong', name: 'Hôte public', isPublic: true, stake: 100,
+  })
+  const result = await emitAck(searcher, 'arena:matchmaking:join', {
+    game: 'ping-pong', stake: 100, name: 'Chercheur',
+  })
+
+  assert.equal(result.ok, true)
+  assert.equal(result.code, created.code)
+  assert.equal((await hostState).players.map((player) => player.name).join(', '), 'Hôte public, Chercheur')
+  assert.equal(server.arenaRooms.size, 1)
 })
 
 test('relays Striker 3D inputs and confirms the result with both players', async (context) => {
@@ -1267,6 +1596,48 @@ test('shares the server-generated Memory board and allows both players to play s
   assert.ok(secondResult.gameState.cards[secondPair[0]].matched && secondResult.gameState.cards[secondPair[1]].matched)
 })
 
+test('makes free Tic-Tac-Toe rooms public and lets matchmaking join them', async (context) => {
+  const server = createMosswingServer({ port: 0 })
+  const address = await server.start()
+  const sockets = []
+  context.after(async () => {
+    sockets.forEach((socket) => socket.disconnect())
+    await server.stop()
+  })
+
+  async function connect() {
+    const socket = createSocket(`http://127.0.0.1:${address.port}`, { transports: ['websocket'], reconnection: false })
+    sockets.push(socket)
+    await once(socket, 'connect')
+    return socket
+  }
+
+  const host = await connect()
+  const guest = await connect()
+  const listedRooms = waitFor(host, 'arena:public-rooms', (rooms) =>
+    rooms.some((room) => room.game === 'tic-tac-toe' && room.stake === 0))
+  const created = await emitAck(host, 'arena:room:create', {
+    game: 'tic-tac-toe',
+    name: 'Hôte',
+    walletId: 'tic-tac-toe-public-host',
+    isPublic: true,
+    stake: 0,
+  })
+  assert.equal(created.ok, true)
+  assert.equal((await listedRooms).some((room) => room.code === created.code), true)
+
+  const joinedRoom = waitFor(host, 'arena:state', (state) =>
+    state.game === 'tic-tac-toe' && state.players.length === 2)
+  const joined = await emitAck(guest, 'arena:matchmaking:join', {
+    game: 'tic-tac-toe',
+    name: 'Invité',
+    walletId: 'tic-tac-toe-public-guest',
+    stake: 0,
+  })
+  assert.equal(joined.ok, true)
+  assert.equal((await joinedRoom).code, created.code)
+})
+
 test('lists public rooms, requires equal demo stakes, and pays the winner from the server escrow', async (context) => {
   const server = createMosswingServer({ port: 0, countdownMs: 20 })
   const address = await server.start()
@@ -1394,6 +1765,40 @@ test('synchronizes and rate-limits Tape-Tape taps', async (context) => {
 
   const decayed = waitFor(second, 'arena:state', (state) => state.gameState?.scores?.[0] < 2)
   assert.ok((await decayed).gameState.scores[0] < 2)
+})
+
+test('runs Clique Couleur as a server-authoritative online match', async (context) => {
+  const { server, first, second, created } = await setup(context, 'click-color')
+  const started = Promise.all([
+    waitFor(first, 'arena:state', (state) => state.phase === 'running'),
+    waitFor(second, 'arena:state', (state) => state.phase === 'running'),
+  ])
+  await Promise.all([
+    emitAck(first, 'arena:room:ready', { ready: true }),
+    emitAck(second, 'arena:room:ready', { ready: true }),
+  ])
+  await started
+
+  const match = server.arenaRooms.get(created.code).gameState.clickColor
+  match.cells[0] = 'g'
+  match.expiresAt[0] = Date.now() + 5000
+  const hostUpdate = waitFor(first, 'arena:state', (state) => state.gameState?.clickColor?.scores?.[0] === 1)
+  const guestUpdate = waitFor(second, 'arena:state', (state) => state.gameState?.clickColor?.scores?.[0] === 1)
+  assert.equal((await emitAck(first, 'arena:game:action', {
+    type: 'click-color:tap',
+    cell: 0,
+  })).ok, true)
+  const [hostState, guestState] = await Promise.all([hostUpdate, guestUpdate])
+  assert.deepEqual(hostState.gameState.clickColor.scores, [1, 0])
+  assert.deepEqual(guestState.gameState.clickColor.scores, [1, 0])
+  assert.equal((await emitAck(first, 'arena:game:action', {
+    type: 'click-color:tap',
+    cell: 0,
+  })).ok, false)
+  assert.equal((await emitAck(second, 'arena:game:action', {
+    type: 'click-color:tap',
+    cell: 16,
+  })).ok, false)
 })
 
 test('publishes a client-clock-independent countdown duration', async (context) => {

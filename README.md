@@ -35,12 +35,23 @@ de 8 lettres, affiché une seule fois après l’inscription. Les comptes créé
 l’ancien format de mot de passe restent compatibles. L’authentification
 utilise un cookie HttpOnly et un jeton aléatoire local au navigateur; une connexion
 depuis un autre navigateur transfère l’association et ferme la session précédente.
+Après l’inscription, une carte personnelle portant le nom d’utilisateur est
+générée et peut être partagée ou téléchargée.
 
 Le calcul anti-robot est une vérification de démonstration locale, pas une
 protection anti-bot suffisante pour une mise en production. Les dépôts, retraits,
 mises et paiements réels ne sont pas actifs. Avant toute mise en production,
 remplacer le CAPTCHA démo, compléter l’exploitant et la juridiction des conditions,
 et configurer les origines publiques dans `AUTH_ALLOWED_ORIGINS`.
+
+### Accès administrateur
+
+L’accès administrateur est désactivé tant que `ADMIN_PASSWORD` n’est pas défini.
+Configurez-le comme secret d’environnement (mot de passe aléatoire d’au moins
+32 caractères) et ne le stockez jamais dans le dépôt. L’identifiant de connexion
+reste `2008`; chaque connexion reçoit un jeton aléatoire conservé uniquement en
+mémoire côté serveur, valable huit heures et révoqué à la déconnexion ou au
+redémarrage. En production, ajoutez l’origine du site dans `AUTH_ALLOWED_ORIGINS`.
 
 ## Arcade duels
 

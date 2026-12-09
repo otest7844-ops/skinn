@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { Bell, ChevronRight, Plus } from 'lucide-react'
+import { Bell, Plus } from 'lucide-react'
 import ChicagoWordmark from './ChicagoWordmark'
 import { hideBrokenImage } from './responsive-image'
+import { getAuthApiBaseUrl } from './multiplayer-url'
 
 export type HomeGame = { id: string; title: string; image: string; type: string }
 export type HomePage = 'popular' | 'games' | 'performance' | 'invite' | 'bonus' | 'account'
@@ -28,15 +29,65 @@ type DragState = {
   moved: boolean
 }
 
+type PublicPlayer = { name: string }
+
+const PLAYER_AVATAR_COLORS = ['#a65bff', '#36c9d0', '#f8d33f', '#e94c78', '#6384b8'] as const
+
+function isPublicPlayer(value: unknown): value is PublicPlayer {
+  return typeof value === 'object' && value !== null
+    && 'name' in value && typeof value.name === 'string'
+}
+
+function isPublicPlayersResponse(value: unknown): value is { players: PublicPlayer[] } {
+  return typeof value === 'object' && value !== null
+    && 'players' in value && Array.isArray(value.players)
+    && value.players.every(isPublicPlayer)
+}
+
+function getPlayerAvatarSeed(value: string) {
+  let seed = 2166136261
+  for (const character of value) {
+    seed = Math.imul(seed ^ character.charCodeAt(0), 16777619) >>> 0
+  }
+  return seed
+}
+
+function PixelPlayerAvatar({ seed }: { seed: string }) {
+  const colors = [
+    PLAYER_AVATAR_COLORS[getPlayerAvatarSeed(`${seed}:primary`) % PLAYER_AVATAR_COLORS.length],
+    PLAYER_AVATAR_COLORS[getPlayerAvatarSeed(`${seed}:secondary`) % PLAYER_AVATAR_COLORS.length],
+  ]
+  const pixels: Array<{ x: number; y: number; fill: string }> = []
+
+  for (let y = 0; y < 5; y += 1) {
+    for (let x = 0; x < 3; x += 1) {
+      const cellSeed = getPlayerAvatarSeed(`${seed}:${x}:${y}`)
+      if (cellSeed % 4 === 0 && y !== 2) continue
+      const fill = colors[Math.floor(cellSeed / 4) % colors.length]
+      pixels.push({ x, y, fill })
+      if (x !== 2) pixels.push({ x: 4 - x, y, fill })
+    }
+  }
+
+  return (
+    <svg viewBox="0 0 40 40" shapeRendering="crispEdges" aria-hidden="true">
+      <rect width="40" height="40" fill="#12101a" />
+      {pixels.map(({ x, y, fill }) => (
+        <rect key={`${x}-${y}`} x={x * 8} y={y * 8} width="8" height="8" fill={fill} />
+      ))}
+    </svg>
+  )
+}
+
 const HOME_GAME_ORDER = ['dino-duel', 'snake-ia', 'ping-pong', 'quantum-duel', 'tap-tape-arena', 'chess-3d', 'word-search', 'quiz-arena']
 const CARD_POSITIONS = [
-  [-3, -53, 76, -720, 0.25, 0, 2, 0.6],
-  [-2, -43, 70, -420, 0.45, 0.9, 1.2, 0.72],
-  [-1, -29, 62, -160, 0.7, 1, 0, 0.88],
-  [0, 0, 0, 0, 1, 1, 0, 1.2],
-  [1, 29, -62, -160, 0.7, 1, 0, 0.88],
-  [2, 43, -70, -420, 0.45, 0.9, 1.2, 0.72],
-  [3, 53, -76, -720, 0.25, 0, 2, 0.6],
+  [-3, -88, 78, -1050, 0.16, 0, 0, 0.4],
+  [-2, -68, 70, -720, 0.3, 0.75, 0, 0.55],
+  [-1, -48, 58, -380, 0.58, 1, 0, 0.7],
+  [0, 0, 0, 0, 1, 1, 0, 1.1],
+  [1, 48, -58, -380, 0.58, 1, 0, 0.7],
+  [2, 68, -70, -720, 0.3, 0.75, 0, 0.55],
+  [3, 88, -78, -1050, 0.16, 0, 0, 0.4],
 ]
 
 function modulo(value: number, length: number) {
@@ -53,14 +104,22 @@ function interpolate(start: number, end: number, amount: number) {
   return start + (end - start) * amount
 }
 
-function getCarouselCardStyle(position: number, index: number, length: number) {
+function getSimulatedOnlineCount(gameId: string, index: number) {
+  let seed = 0
+  for (const character of gameId) {
+    seed = (seed * 31 + character.charCodeAt(0)) >>> 0
+  }
+  return 18 + (seed + index * 29) % 183
+}
+
+function getCarouselCardStyle(position: number, index: number, length: number, pixelArcade: boolean) {
   const distance = relativePosition(index, position, length)
   if (distance < -3 || distance > 3) {
     const direction = distance < 0 ? -1 : 1
     return {
-      transform: `translate3d(${direction * 53}cqw, 0, -720px) rotateY(${direction * -76}deg) scale(0.6)`,
+      transform: `translate3d(${direction * 100}cqw, 0, -1200px) rotateY(${direction * -82}deg) scale(0.35)`,
       opacity: 0,
-      filter: 'brightness(0.25) blur(2px)',
+      filter: pixelArcade ? 'brightness(0.25)' : 'brightness(0.25) blur(2px)',
       zIndex: 0,
     }
   }
@@ -78,7 +137,7 @@ function getCarouselCardStyle(position: number, index: number, length: number) {
   return {
     transform: `translate3d(${value(1)}cqw, 0, ${value(3)}px) rotateY(${value(2)}deg) scale(${value(7)})`,
     opacity: value(5),
-    filter: `brightness(${value(4)}) blur(${value(6)}px)`,
+    filter: pixelArcade ? `brightness(${value(4)})` : `brightness(${value(4)}) blur(${value(6)}px)`,
     zIndex: 100 - Math.round(Math.abs(distance) * 10),
   }
 }
@@ -102,6 +161,9 @@ export default function CloudbetHome<G extends HomeGame>({
     return [...preferred, ...games.filter((game) => !preferredIds.has(game.id))]
   }, [games])
   const [activeIndex, setActiveIndex] = useState(0)
+  const [players, setPlayers] = useState<PublicPlayer[]>([])
+  const [playersStatus, setPlayersStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [playersRetry, setPlayersRetry] = useState(0)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -121,7 +183,33 @@ export default function CloudbetHome<G extends HomeGame>({
   const gameCount = homeGames.length
   const selectedIndex = modulo(activeIndex, gameCount)
   const selectedGame = homeGames[selectedIndex]
-  const selectedTitle = selectedGame ? gameTitle(selectedGame.id, selectedGame.title) : ''
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadPlayers() {
+      setPlayersStatus('loading')
+      try {
+        const response = await fetch(`${getAuthApiBaseUrl()}/api/auth/public-players`, {
+          credentials: 'include',
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+        if (!response.ok) throw new Error(`Player list request failed with status ${response.status}.`)
+        const data: unknown = await response.json()
+        if (!isPublicPlayersResponse(data)) throw new Error('Player list response has an invalid shape.')
+        setPlayers(data.players)
+        setPlayersStatus('ready')
+      } catch (error) {
+        if (controller.signal.aborted) return
+        console.error('Unable to load public player profiles.', error)
+        setPlayersStatus('error')
+      }
+    }
+
+    void loadPlayers()
+    return () => controller.abort()
+  }, [playersRetry])
 
   function setAutoPlaying(next: boolean) {
     isAutoPlayingRef.current = next
@@ -225,7 +313,7 @@ export default function CloudbetHome<G extends HomeGame>({
       positionRef.current = position
       cardRefs.current.forEach((card, index) => {
         if (!card) return
-        const style = getCarouselCardStyle(position, index, gameCount)
+        const style = getCarouselCardStyle(position, index, gameCount, false)
         const isVisible = style.opacity > 0.02
         card.style.transform = style.transform
         card.style.filter = style.filter
@@ -282,7 +370,7 @@ export default function CloudbetHome<G extends HomeGame>({
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || gameCount < 2) return
-    if (event.target instanceof HTMLElement && event.target.closest('.cb-home-categories, .cb-home-featured-title')) return
+    if (event.target instanceof HTMLElement && event.target.closest('.cb-home-player-section')) return
 
     prepareScrollAudio()
     setAutoPlaying(false)
@@ -394,24 +482,7 @@ export default function CloudbetHome<G extends HomeGame>({
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
           >
-            <div className="cb-home-hero" aria-hidden="true">
-              <img key={selectedGame.id} src={selectedGame.image} alt="" onError={hideBrokenImage} />
-            </div>
             <div className="cb-home-halloween-decor" aria-hidden="true">
-              <svg className="cb-home-spiderweb cb-home-spiderweb--left" viewBox="0 0 180 180">
-                <g fill="none" stroke="currentColor" strokeWidth="1.2">
-                  <path d="M0 0H178 M0 0V178 M0 0L126 126 M0 0L178 103 M0 0L103 178" />
-                  <path d="M0 36C20 36 36 20 36 0 M0 72C40 72 72 40 72 0 M0 108C60 108 108 60 108 0 M0 144C80 144 144 80 144 0" />
-                </g>
-                <path className="cb-home-spiderweb-accent" d="M0 72C40 72 72 40 72 0" />
-              </svg>
-              <svg className="cb-home-spiderweb cb-home-spiderweb--right" viewBox="0 0 180 180">
-                <g fill="none" stroke="currentColor" strokeWidth="1.2">
-                  <path d="M0 0H178 M0 0V178 M0 0L126 126 M0 0L178 103 M0 0L103 178" />
-                  <path d="M0 36C20 36 36 20 36 0 M0 72C40 72 72 40 72 0 M0 108C60 108 108 60 108 0 M0 144C80 144 144 80 144 0" />
-                </g>
-                <path className="cb-home-spiderweb-accent" d="M0 72C40 72 72 40 72 0" />
-              </svg>
               <svg className="cb-home-pumpkin cb-home-pumpkin--left" viewBox="0 0 64 60">
                 <path className="cb-home-pumpkin-stem" d="M29 15c-3-6-2-11 3-14 5 4 5 9 1 15" />
                 <path className="cb-home-pumpkin-body" d="M32 15C22 7 10 13 8 25c-3 14 4 27 13 29 5 1 8-2 11-2s6 3 11 2c9-2 16-15 13-29-2-12-14-18-24-10Z" />
@@ -425,56 +496,66 @@ export default function CloudbetHome<G extends HomeGame>({
                 <path className="cb-home-pumpkin-face" d="m18 27 9 4-8 5Zm28 0-9 4 8 5ZM21 41l6-3 5 4 5-4 6 3-5 6H26Z" />
               </svg>
             </div>
-            <div className="cb-home-featured-title">
-              <span className="cb-home-kicker">À LA UNE</span>
-              <h1 id="cb-home-featured-title" key={selectedGame.id}>{selectedTitle}</h1>
-              <button type="button" onClick={() => onLaunch(selectedGame)}>
-                Jouer <ChevronRight size={17} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="cb-home-categories">
-              <div className="cb-home-category-heading">
-                <h2>Catégories de jeux</h2>
-                <button type="button" onClick={() => onNavigate('games')}>Tout voir</button>
+            <section className="cb-home-player-section" aria-labelledby="cb-home-player-heading">
+              <div className="cb-home-player-heading">
+                <h2 id="cb-home-player-heading">Joueurs de la plateforme</h2>
+                <button type="button" onClick={() => onNavigate('performance')}>Classement</button>
               </div>
-              <div className="cb-home-category-list">
-                {homeGames.map((game, index) => {
-                  const title = gameTitle(game.id, game.title)
-                  return (
-                    <button
-                      type="button"
-                      key={game.id}
-                      className="cb-home-category"
-                      aria-label={`Afficher ${title}`}
-                      aria-pressed={index === selectedIndex}
-                      onClick={() => moveTo(index)}
+              {playersStatus === 'loading' ? (
+                <p className="cb-home-player-state" role="status">Chargement des joueurs…</p>
+              ) : playersStatus === 'error' ? (
+                <div className="cb-home-player-state" role="status">
+                  <span>Impossible de charger les profils.</span>
+                  <button type="button" onClick={() => setPlayersRetry((retry) => retry + 1)}>Réessayer</button>
+                </div>
+              ) : players.length === 0 ? (
+                <p className="cb-home-player-state" role="status">Aucun joueur inscrit pour le moment.</p>
+              ) : (
+                <ul
+                  className="cb-home-player-list"
+                  aria-label="Tous les joueurs inscrits"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+                    event.preventDefault()
+                    event.currentTarget.scrollBy({ left: event.key === 'ArrowRight' ? 160 : -160 })
+                  }}
+                >
+                  {players.map((player, index) => (
+                    <li
+                      className="cb-home-player"
+                      key={`${player.name}-${index}`}
                       style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
                     >
-                      <span className="cb-home-category-image">
-                        <img src={game.image} alt="" loading="lazy" onError={hideBrokenImage} />
+                      <span className="cb-home-player-avatar">
+                        <PixelPlayerAvatar seed={`${player.name}-${index}`} />
                       </span>
-                      <span>{title}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
+                      <span className="cb-home-player-name" title={player.name}>{player.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
             <div className="cb-home-gallery">
               {homeGames.map((game, index) => {
                 const title = gameTitle(game.id, game.title)
+                const onlineCount = getSimulatedOnlineCount(game.id, index)
                 return (
                   <button
                     type="button"
                     key={game.id}
                     ref={(element) => { cardRefs.current[index] = element }}
                     className="cb-home-gallery-card"
-                    aria-label={index === selectedIndex ? `Lancer ${title}` : `Afficher ${title}`}
+                    aria-label={`${index === selectedIndex ? `Lancer ${title}` : `Afficher ${title}`}, ${onlineCount} joueurs en ligne (simulation)`}
                     aria-current={index === selectedIndex ? 'true' : undefined}
                     onClick={() => handleCardClick(game, index)}
                   >
                     <img src={game.image} alt="" draggable={false} loading={index < 3 ? 'eager' : 'lazy'} onError={hideBrokenImage} />
+                    <span className="cb-home-gallery-online" title={`${onlineCount} joueurs en ligne (simulation)`}>
+                      <span className="cb-home-gallery-online-dot" aria-hidden="true" />
+                      <span>{onlineCount} en ligne</span>
+                    </span>
                   </button>
                 )
               })}

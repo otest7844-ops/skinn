@@ -4334,6 +4334,36 @@ body[data-theme="neon"] .desktop-app-shell:has(.desktop-popular-page) .desktop-s
     width: 100%;
     min-width: 0;
   }
+
+  .desktop-popular-page .desktop-games-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    scroll-snap-type: none;
+  }
+
+  .desktop-games-page .desktop-games-catalog .home-games-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    scroll-snap-type: none;
+  }
+
+  .desktop-popular-page .desktop-games-grid > button.game-category-tile,
+  .desktop-games-page .desktop-games-catalog .home-games-row > button.game-category-tile {
+    width: 100%;
+    min-width: 0;
+    height: 9.5rem;
+    min-height: 0;
+    flex: none;
+    padding: 0.6rem 0.35rem 0.75rem;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1199px) {
@@ -4428,7 +4458,7 @@ body[data-theme="neon"] .desktop-app-shell:has(.desktop-popular-page) .desktop-s
 
 .desktop-app-shell.is-caveboy-home .desktop-main-header,
 .desktop-app-shell.is-caveboy-home .desktop-sidebar,
-.desktop-app-shell.is-caveboy-home .desktop-page-content > :not(.caveboy-home-page):not(.cb-home),
+.desktop-app-shell.is-caveboy-home .desktop-page-content > :not(.caveboy-home-page):not(.cb-home):not(.casino-lobby),
 .desktop-app-shell.is-caveboy-home .desktop-bottom-nav {
   display: none !important;
 }
@@ -5562,5 +5592,56 @@ body[data-theme="neon"] .desktop-app-shell:has(.desktop-popular-page) .desktop-s
   .desktop-games-catalog .home-games-row {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  html:has(.desktop-app-shell.is-caveboy-app),
+  body:has(.desktop-app-shell.is-caveboy-app),
+  #root:has(.desktop-app-shell.is-caveboy-app) {
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  #root:has(.desktop-app-shell.is-caveboy-app) {
+    display: block !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app {
+    display: block !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app > .desktop-content-shell {
+    display: flex !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-page-content {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    overscroll-behavior-y: auto;
+  }
+
+  .desktop-app-shell.is-caveboy-app.is-caveboy-home .arcade-home-page {
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+  }
+
+  html:has(.desktop-app-shell.is-caveboy-app .wallet-transfer-screen) {
+    overflow: hidden !important;
   }
 }

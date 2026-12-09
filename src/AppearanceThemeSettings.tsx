@@ -3,36 +3,24 @@ import type { AppearanceTheme } from './AppearanceThemeContext'
 
 type AppearanceThemeSettingsProps = {
   selectedTheme: AppearanceTheme
-  currentClassicTheme: string
   onSelect: (theme: AppearanceTheme) => void
 }
 
 const themeOptions: { id: AppearanceTheme; name: string; description: string }[] = [
   {
-    id: 'classic',
-    name: 'Classique',
-    description: 'Conserve l’apparence actuelle de l’application.',
+    id: 'ios-dark',
+    name: 'Aventure nocturne',
+    description: 'Bois sombre, parchemin chaud et accents dorés.',
   },
   {
-    id: 'casino-teal',
-    name: 'Casino Chicago',
-    description: 'Bleu pétrole profond, accents cyan et détails néon.',
-  },
-  {
-    id: 'dark-gold',
-    name: 'Safari nocturne',
-    description: 'Fond forêt sombre, accents verts et récompenses dorées.',
-  },
-  {
-    id: 'white-orange',
-    name: 'Blanc + orange',
-    description: 'Fond clair avec des accents orange.',
+    id: 'ios-light',
+    name: 'Parchemin clair',
+    description: 'Fond crème, cartes parchemin et détails dorés.',
   },
 ]
 
 export default function AppearanceThemeSettings({
   selectedTheme,
-  currentClassicTheme,
   onSelect,
 }: AppearanceThemeSettingsProps) {
   return (
@@ -52,7 +40,6 @@ export default function AppearanceThemeSettings({
               key={option.id}
               className={`appearance-theme-option ${isSelected ? 'is-selected' : ''}`}
               data-theme-preview={option.id}
-              data-classic-theme={option.id === 'classic' ? currentClassicTheme : undefined}
               aria-pressed={isSelected}
               onClick={() => onSelect(option.id)}
             >

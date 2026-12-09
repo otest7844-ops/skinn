@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Award, Gem, Medal, RefreshCw, Settings, Trophy } from 'lucide-react'
+import { ArrowRight, Award, Crown, Gem, Medal, Plus, RefreshCw, Settings, Shield, Star, Trophy, User } from 'lucide-react'
 import { getAuthApiBaseUrl } from './multiplayer-url'
-import SafariMascot from './SafariMascot'
 
 type AccountHomeDashboardProps = {
+  profileName: string
+  profileImage: string | null
   balance: string
   bonusBalance: string
   onDeposit: () => void
@@ -12,23 +13,27 @@ type AccountHomeDashboardProps = {
 }
 
 const levels = [
-  { name: 'Bronze', threshold: 0, icon: Medal },
-  { name: 'Argent', threshold: 50_000, icon: Award },
-  { name: 'Or', threshold: 250_000, icon: Trophy },
-  { name: 'Diamant', threshold: 1_000_000, icon: Gem },
+  { id: 'star', name: 'Étoile néon', threshold: 5_000, icon: Star },
+  { id: 'diamond', name: 'Diamant de cristal', threshold: 10_000, icon: Gem },
+  { id: 'shield', name: 'Bouclier gardien', threshold: 15_000, icon: Shield },
+  { id: 'cup', name: 'Coupe du champion', threshold: 20_000, icon: Trophy },
+  { id: 'crown', name: 'Couronne royale', threshold: 25_000, icon: Crown },
+  { id: 'eagle', name: 'Aigle légendaire', threshold: 50_000, icon: Award },
 ] as const
 
 type ProgressionState =
   | { status: 'loading' }
   | { status: 'unauthenticated' }
   | { status: 'error' }
-  | { status: 'ready'; netGains: number }
+  | { status: 'ready'; netGains: number; peakNetGains: number }
 
 function formatXof(amount: number) {
   return new Intl.NumberFormat('fr-FR').format(amount)
 }
 
 export default function AccountHomeDashboard({
+  profileName,
+  profileImage,
   balance,
   bonusBalance,
   onDeposit,
@@ -57,10 +62,12 @@ export default function AccountHomeDashboard({
         const data: unknown = await response.json()
         if (typeof data !== 'object' || data === null
           || !('netGains' in data) || typeof data.netGains !== 'number'
-          || !Number.isSafeInteger(data.netGains)) {
+          || !Number.isSafeInteger(data.netGains)
+          || !('peakNetGains' in data) || typeof data.peakNetGains !== 'number'
+          || !Number.isSafeInteger(data.peakNetGains) || data.peakNetGains < 0) {
           throw new Error('Invalid progression response.')
         }
-        setProgression({ status: 'ready', netGains: data.netGains })
+        setProgression({ status: 'ready', netGains: data.netGains, peakNetGains: data.peakNetGains })
       } catch {
         if (!controller.signal.aborted) setProgression({ status: 'error' })
       }
@@ -70,17 +77,17 @@ export default function AccountHomeDashboard({
     return () => controller.abort()
   }, [retryCount])
 
-  const netGains = progression.status === 'ready' ? progression.netGains : null
-  const levelNetGains = netGains ?? 0
-  const currentLevelIndex = netGains === null
-    ? 0
-    : levels.reduce((current, level, index) => levelNetGains >= level.threshold ? index : current, 0)
-  const currentLevel = levels[currentLevelIndex]
+  const levelNetGains = progression.status === 'ready' ? progression.peakNetGains : 0
+  const currentLevelIndex = progression.status !== 'ready'
+    ? -1
+    : levels.reduce((current, level, index) => levelNetGains >= level.threshold ? index : current, -1)
+  const currentLevel = currentLevelIndex < 0 ? null : levels[currentLevelIndex] ?? null
   const nextLevel = levels[currentLevelIndex + 1]
+  const progressStart = currentLevel?.threshold ?? 0
   const progressPercent = !nextLevel
     ? 100
-    : Math.min(100, Math.max(0, ((levelNetGains - currentLevel.threshold) / (nextLevel.threshold - currentLevel.threshold)) * 100))
-  const Icon = currentLevel.icon
+    : Math.min(100, Math.max(0, ((levelNetGains - progressStart) / (nextLevel.threshold - progressStart)) * 100))
+  const Icon = currentLevel?.icon ?? Medal
   const retryProgression = () => {
     setProgression({ status: 'loading' })
     setRetryCount((count) => count + 1)
@@ -90,11 +97,15 @@ export default function AccountHomeDashboard({
     <main className="account-home-dashboard-page">
       <div className="account-home-dashboard-content">
         <header className="account-home-dashboard-header">
-          <div>
-            <p className="account-home-eyebrow">CHICAGO ARCADE</p>
-            <h1>Mon compte</h1>
+          <div className="account-home-profile">
+            <span className="account-home-avatar" aria-hidden="true">
+              {profileImage ? <img src={profileImage} alt="" /> : <User size={22} />}
+            </span>
+            <div className="account-home-profile-copy">
+              <p className="account-home-eyebrow">MON COMPTE</p>
+              <h1>{profileName}</h1>
+            </div>
           </div>
-          <SafariMascot className="account-home-mascot" />
           <button
             type="button"
             className="account-home-settings-button"
@@ -115,11 +126,18 @@ export default function AccountHomeDashboard({
             <span>Bonus disponible</span>
             <strong>{bonusBalance} XOF</strong>
           </div>
-          <div className="account-home-actions">
-            <button className="account-home-action-primary" type="button" onClick={onDeposit}>Dépôt</button>
-            <button className="account-home-action-secondary" type="button" onClick={onWithdraw}>Retrait</button>
-          </div>
         </section>
+
+        <div className="account-home-actions">
+          <button className="account-home-action-primary" type="button" onClick={onDeposit}>
+            <span>Dépôt</span>
+            <Plus size={20} aria-hidden="true" />
+          </button>
+          <button className="account-home-action-secondary" type="button" onClick={onWithdraw}>
+            <span>Retrait</span>
+            <ArrowRight size={20} aria-hidden="true" />
+          </button>
+        </div>
 
         <section className="account-home-progress-panel" aria-labelledby="account-progress-title">
           <div className="account-home-section-heading">
@@ -127,16 +145,16 @@ export default function AccountHomeDashboard({
               <p className="account-home-eyebrow">PROGRESSION À VIE</p>
               <h2 id="account-progress-title">Tes niveaux</h2>
             </div>
-            <span className={`account-home-current-badge account-level-${currentLevel.name.toLowerCase()}`}>
+            <span className={`account-home-current-badge account-level-${currentLevel?.id ?? 'start'}`}>
               <Icon size={18} aria-hidden="true" />
-              {currentLevel.name}
+              {currentLevel?.name ?? 'Départ'}
             </span>
           </div>
 
           <p className="account-home-total-label">Bénéfice net cumulé</p>
           {progression.status === 'ready' ? (
             <p className="account-home-total-value">
-              {levelNetGains < 0 ? '-' : ''}{formatXof(Math.abs(levelNetGains))}<span> XOF</span>
+              {progression.netGains < 0 ? '-' : ''}{formatXof(Math.abs(progression.netGains))}<span> XOF</span>
             </p>
           ) : progression.status === 'loading' ? (
             <p className="account-home-total-placeholder" role="status">Chargement de ta progression…</p>
@@ -150,6 +168,11 @@ export default function AccountHomeDashboard({
               </button>
             </div>
           )}
+          {progression.status === 'ready' && (
+            <p className="account-home-record-note">
+              Record de bénéfice net validé : {formatXof(progression.peakNetGains)} XOF.
+            </p>
+          )}
 
           <div className="account-home-level-progress">
             <div className="account-home-progress-track" role="progressbar"
@@ -158,7 +181,7 @@ export default function AccountHomeDashboard({
               <span style={{ width: `${progression.status === 'ready' ? progressPercent : 0}%` }} />
             </div>
             <div className="account-home-progress-caption">
-              <span>{currentLevel.name}</span>
+              <span>{currentLevel?.name ?? 'Départ'}</span>
               {nextLevel ? (
                 progression.status === 'ready' ? (
                   <span>Encore {formatXof(Math.max(0, nextLevel.threshold - levelNetGains))} XOF pour {nextLevel.name}</span>
@@ -176,7 +199,7 @@ export default function AccountHomeDashboard({
             </div>
             <span className="account-home-trophy-count">
               {progression.status === 'ready'
-                ? `${levels.filter((level, index) => index === 0 || levelNetGains >= level.threshold).length}/${levels.length}`
+                ? `${levels.filter((level) => levelNetGains >= level.threshold).length}/${levels.length}`
                 : `—/${levels.length}`}
             </span>
           </div>
@@ -184,19 +207,19 @@ export default function AccountHomeDashboard({
             {levels.map((level, index) => {
               const LevelIcon = level.icon
               const unlocked = progression.status === 'ready'
-                && (index === 0 || levelNetGains >= level.threshold)
+                && levelNetGains >= level.threshold
               const current = progression.status === 'ready' && index === currentLevelIndex
               return (
                 <article
-                  key={level.name}
+                  key={level.id}
                   className={`account-home-trophy-card${unlocked ? ' is-unlocked' : ''}${current ? ' is-current' : ''}`}
                 >
-                  <span className={`account-home-trophy-icon account-level-${level.name.toLowerCase()}`}>
+                  <span className={`account-home-trophy-icon account-level-${level.id}`}>
                     <LevelIcon size={21} aria-hidden="true" />
                   </span>
                   <span className="account-home-trophy-copy">
                     <strong>{level.name}</strong>
-                    <small>{level.threshold === 0 ? 'Niveau de départ' : `${formatXof(level.threshold)} XOF nets`}</small>
+                    <small>{formatXof(level.threshold)} XOF nets</small>
                   </span>
                   <span className="account-home-trophy-status">
                     {unlocked ? 'Obtenu' : progression.status === 'loading' ? '…' : 'Verrouillé'}

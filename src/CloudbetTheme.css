@@ -4463,31 +4463,6 @@ body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-
   pointer-events: none;
 }
 
-.cb-home-spiderweb {
-  position: absolute;
-  top: -1%;
-  width: clamp(100px, 30cqw, 190px);
-  color: #a59aa9;
-  opacity: 0.34;
-  filter: drop-shadow(0 0 5px #8f718b55);
-}
-
-.cb-home-spiderweb--left {
-  left: -1%;
-}
-
-.cb-home-spiderweb--right {
-  right: -1%;
-  transform: scaleX(-1);
-}
-
-.cb-home-spiderweb-accent {
-  fill: none;
-  stroke: #c76a34;
-  stroke-width: 1.5;
-  opacity: 0.75;
-}
-
 .cb-home-pumpkin {
   position: absolute;
   bottom: 5%;
@@ -4550,90 +4525,10 @@ body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-
   touch-action: none;
 }
 
-.cb-home-hero {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 38cqw;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.cb-home-hero::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#15141a33, transparent);
-  content: "";
-}
-
-.cb-home-hero img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(1.5px) brightness(1.12) saturate(1.25);
-  transform: scale(1.05);
-  animation: cbHomeHeroDrift 18s ease-in-out infinite alternate;
-  -webkit-mask-image: linear-gradient(#000 70%, transparent);
-  mask-image: linear-gradient(#000 70%, transparent);
-}
-
-.cb-home-featured-title {
-  position: absolute;
-  z-index: 5;
-  top: 25cqw;
-  right: 5cqw;
-  left: 5cqw;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  color: #fff;
-  text-shadow: 0 1px 4px #0008;
-  pointer-events: none;
-}
-
-.cb-home-kicker {
-  position: absolute;
-  top: -4cqw;
-  font-size: clamp(8px, 2.3cqw, 12px);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
-.cb-home-featured-title h1 {
-  overflow: hidden;
-  margin: 0;
-  color: #fff !important;
-  font-size: clamp(15px, 6.2cqw, 32px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  animation: cbHomeTitleReveal 380ms ease-out both;
-}
-
-.cb-home-featured-title button {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 3px;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: #fff;
-  cursor: pointer;
-  font: 600 clamp(10px, 3cqw, 15px) Arial, sans-serif;
-  pointer-events: auto;
-  transition: color 180ms ease, transform 180ms ease;
-}
-
 .cb-home-categories {
   position: absolute;
   z-index: 5;
-  top: 38cqw;
+  top: 6cqw;
   right: 5cqw;
   left: 5cqw;
   color: #fff;
@@ -4689,7 +4584,7 @@ body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-
   animation: cbHomeCategoryReveal 420ms ease-out both;
 }
 
-.cb-home-category > span:last-child {
+.cb-home-category-title {
   max-width: 100%;
   overflow-wrap: anywhere;
   white-space: normal;
@@ -4714,11 +4609,6 @@ body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-
     filter: brightness(1.12);
     transform: translateY(-3px);
   }
-
-  .cb-home-featured-title button:hover {
-    color: #ff765e;
-    transform: translateX(2px);
-  }
 }
 
 .cb-home-category-image img {
@@ -4727,6 +4617,126 @@ body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
+}
+
+.cb-home-player-section {
+  position: absolute;
+  z-index: 5;
+  top: 6cqw;
+  right: 5cqw;
+  left: 5cqw;
+  color: #fff;
+  text-shadow: 0 1px 3px #0008;
+  animation: cbHomeCategoriesReveal 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both;
+}
+
+.cb-home-player-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2.4cqw;
+}
+
+.cb-home-player-heading h2 {
+  margin: 0;
+  color: #fff !important;
+  font-size: clamp(11px, 3.8cqw, 18px);
+  font-weight: 700;
+}
+
+.cb-home-player-heading button {
+  min-height: 36px;
+  border: 0;
+  padding: 0 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: 600 clamp(9px, 2.8cqw, 14px) Arial, sans-serif;
+  opacity: 0.9;
+}
+
+.cb-home-player-list {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(10px, 2.4cqw, 18px);
+  margin: 0;
+  padding: 2px 3px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  list-style: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.cb-home-player-list::-webkit-scrollbar {
+  display: none;
+}
+
+.cb-home-player-list:focus-visible {
+  outline: 2px solid #36c9d0;
+  outline-offset: 3px;
+}
+
+.cb-home-player {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 clamp(58px, 13.5cqw, 82px);
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  scroll-snap-align: start;
+  animation: cbHomeCategoryReveal 420ms ease-out both;
+}
+
+.cb-home-player-avatar {
+  display: block;
+  width: clamp(42px, 10.5cqw, 64px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid #655278;
+  background: #12101a;
+  box-shadow: 2px 2px 0 #090a10;
+}
+
+.cb-home-player-avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.cb-home-player-name {
+  width: 100%;
+  overflow: hidden;
+  color: #f4f2fb;
+  font: 600 clamp(9px, 2.7cqw, 13px) Arial, sans-serif;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cb-home-player-state {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #e4defa;
+  font: 600 clamp(10px, 2.8cqw, 14px) Arial, sans-serif;
+}
+
+.cb-home-player-state button {
+  min-height: 36px;
+  border: 1px solid #655278;
+  padding: 0 10px;
+  background: #171420;
+  color: #f4f2fb;
+  cursor: pointer;
+  font: inherit;
 }
 
 .cb-home-category[aria-pressed="true"] {
@@ -4748,7 +4758,7 @@ body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-
 
 .cb-home-gallery-card {
   position: absolute;
-  top: 70.4%;
+  top: 50%;
   left: 50%;
   display: block;
   width: clamp(72px, 42cqw, 320px);
@@ -4776,8 +4786,48 @@ body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-
   -webkit-box-reflect: below 1.5cqw linear-gradient(to bottom, transparent 60%, rgb(255 255 255 / 0.32));
 }
 
-.cb-home-stage--two .cb-home-hero,
-.cb-home-stage--two .cb-home-featured-title,
+.cb-home-gallery-online {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  transform: translateX(-50%);
+  color: #e2dced;
+  font: 700 clamp(8px, 2.8cqw, 12px) "Courier New", monospace;
+  line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.cb-home-gallery-online-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #45e477;
+  box-shadow: 0 0 5px #45e47788;
+  animation: cbHomeOnlineBlink 900ms steps(2, end) infinite;
+}
+
+@keyframes cbHomeOnlineBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-home-gallery-online-dot {
+    animation: none;
+  }
+}
+
 .cb-home-stage--two .cb-home-categories {
   display: none;
 }
@@ -4855,14 +4905,17 @@ body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-
 }
 
 body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned #cb-home-featured-title,
-body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-category-heading h2 {
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-category-heading h2,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-player-heading h2 {
   color: #fff !important;
 }
 
 body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-featured-title h1,
 body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-categories,
 body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-categories h2,
-body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-category-heading button {
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-category-heading button,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-player-section,
+body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-player-heading button {
   color: #fff !important;
 }
 
@@ -5182,7 +5235,7 @@ body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home
   color: #fff;
   perspective: 900px;
   perspective-origin: 50% 40%;
-  touch-action: none;
+  touch-action: pan-x pan-y;
   cursor: grab;
 }
 
@@ -5198,8 +5251,12 @@ body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home
   display: none;
 }
 
+.cb-home-stage--two .cb-home-player-section {
+  display: none;
+}
+
 .cb-home-categories {
-  top: 39.5cqw;
+  top: 6cqw;
 }
 
 .cb-home-category-heading {
@@ -5262,7 +5319,7 @@ body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home
 
 @media (max-width: 767px) {
   .cb-home-categories {
-    top: 42cqw;
+    top: 6cqw;
   }
 
   .cb-home-category-list {
@@ -5281,8 +5338,8 @@ body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home
   }
 
   .cb-home-gallery-card {
-    top: clamp(66%, calc(42cqw + 42.8cqh), 75%);
-    width: min(52cqw, 25cqh, 320px);
+    top: 50%;
+    width: min(52cqw, 26cqh, 320px);
   }
 }
 
@@ -5295,30 +5352,6 @@ body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home
 @media (max-width: 767px) {
   body[data-appearance-theme] .desktop-app-shell.is-cloudbet-home .cb-home.cb-home-redesigned .cb-home-stage {
     background: transparent;
-  }
-
-  .cb-home-hero {
-    height: 44cqw;
-  }
-}
-
-@keyframes cbHomeHeroDrift {
-  from {
-    transform: scale(1.05) translate3d(-0.4%, 0, 0);
-  }
-  to {
-    transform: scale(1.12) translate3d(0.8%, -1%, 0);
-  }
-}
-
-@keyframes cbHomeTitleReveal {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 

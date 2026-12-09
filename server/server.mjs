@@ -1,4 +1,4 @@
-import { randomBytes, randomInt, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto'
 import { resolve } from 'node:path'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +14,7 @@ const COUNTDOWN_MS = 10_000
 const STEP_SECONDS = 1 / 120
 const TICK_MS = 1000 / 60
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000
 
 export function createMosswingServer({
   port = PORT,
@@ -29,36 +30,89 @@ export function createMosswingServer({
   mazeDisconnectMs,
   mazeFinishedMs,
   authDatabasePath,
+  adminPassword = process.env.ADMIN_PASSWORD,
+  robotPapyrusCodeHash = process.env.ROBOT_PAPYRUS_CODE_HASH,
 } = {}) {
   const app = express()
   app.use(express.json({ limit: '128kb' }))
+  const accountAuth = attachAccountAuth(app, { databasePath: authDatabasePath })
   app.use((request, response, next) => {
     const origin = request.get('Origin')
-    if (origin) {
+    if (origin && accountAuth.isAllowedOrigin(origin)) {
       response.setHeader('Access-Control-Allow-Origin', origin)
       response.setHeader('Access-Control-Allow-Credentials', 'true')
       response.setHeader('Vary', 'Origin')
-      response.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+      response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type')
       response.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
     }
-    if (request.method === 'OPTIONS') return response.sendStatus(204)
+    if (request.method === 'OPTIONS') {
+      if (origin && !accountAuth.isAllowedOrigin(origin)) return response.sendStatus(403)
+      return response.sendStatus(204)
+    }
     next()
   })
   app.get('/health', (_request, response) => response.json({ status: 'ok', game: 'mosswing-online' }))
-  const accountAuth = attachAccountAuth(app, { databasePath: authDatabasePath })
+  const papyrusCodeHash = typeof robotPapyrusCodeHash === 'string' && /^[a-f\d]{64}$/i.test(robotPapyrusCodeHash)
+    ? Buffer.from(robotPapyrusCodeHash, 'hex')
+    : null
+  app.post('/api/robot/verify-code', (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    if (!papyrusCodeHash) {
+      return response.status(503).json({ error: 'La vérification du code n’est pas configurée.' })
+    }
+    if (typeof request.body?.code !== 'string') {
+      return response.status(400).json({ error: 'Code invalide.' })
+    }
+    const submittedHash = createHash('sha256').update(request.body.code).digest()
+    if (!timingSafeEqual(submittedHash, papyrusCodeHash)) {
+      return response.status(401).json({ error: 'Code incorrect. Réessaie.' })
+    }
+    response.json({ ok: true })
+  })
   let maintenanceEnabled = false
   const supportTickets = []
   const playActivity = new Map()
+  const adminSessions = new Map()
+  const adminPasswordHash = typeof adminPassword === 'string' && adminPassword.length > 0
+    ? createHash('sha256').update(adminPassword).digest()
+    : null
+
+  function getAdminSessionKey(request) {
+    const token = request.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1]
+    return token ? createHash('sha256').update(token).digest('hex') : null
+  }
+
+  function requireAdmin(request, response, next) {
+    response.setHeader('Cache-Control', 'no-store')
+    const sessionKey = getAdminSessionKey(request)
+    const session = sessionKey ? adminSessions.get(sessionKey) : null
+    if (!session || session.expiresAt <= Date.now()) {
+      if (sessionKey) adminSessions.delete(sessionKey)
+      return response.status(401).json({ error: 'Accès administrateur requis.' })
+    }
+    next()
+  }
 
   app.post('/api/admin/login', (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    if (!adminPasswordHash) {
+      return response.status(503).json({ error: 'L’accès administrateur n’est pas configuré.' })
+    }
     const { id, password } = request.body ?? {}
-    if (id !== '2008' || password !== '2008') {
+    const passwordHash = typeof password === 'string'
+      ? createHash('sha256').update(password).digest()
+      : Buffer.alloc(32)
+    if (id !== '2008' || !timingSafeEqual(passwordHash, adminPasswordHash)) {
       return response.status(401).json({ error: 'Identifiant ou mot de passe administrateur incorrect.' })
     }
-    response.json({ ok: true, token: 'chicago-admin-2008' })
+    const token = randomBytes(32).toString('base64url')
+    adminSessions.set(createHash('sha256').update(token).digest('hex'), {
+      expiresAt: Date.now() + ADMIN_SESSION_TTL_MS,
+    })
+    response.json({ ok: true, token })
   })
 
-  app.get('/api/admin/state', (_request, response) => {
+  app.get('/api/admin/state', requireAdmin, (_request, response) => {
     response.json({
       maintenanceEnabled,
       supportTickets,
@@ -74,11 +128,17 @@ export function createMosswingServer({
     })
   })
 
-  app.post('/api/admin/maintenance', (request, response) => {
-    const { token, enabled } = request.body ?? {}
-    if (token !== 'chicago-admin-2008') return response.status(401).json({ error: 'Accès administrateur requis.' })
-    maintenanceEnabled = Boolean(enabled)
+  app.post('/api/admin/maintenance', requireAdmin, (request, response) => {
+    const { enabled } = request.body ?? {}
+    if (typeof enabled !== 'boolean') return response.status(400).json({ error: 'Valeur de maintenance invalide.' })
+    maintenanceEnabled = enabled
     response.json({ ok: true, maintenanceEnabled })
+  })
+
+  app.post('/api/admin/logout', requireAdmin, (request, response) => {
+    const sessionKey = getAdminSessionKey(request)
+    if (sessionKey) adminSessions.delete(sessionKey)
+    response.sendStatus(204)
   })
 
   app.post('/api/support/tickets', (request, response) => {
@@ -118,6 +178,7 @@ export function createMosswingServer({
     }
     const account = accountAuth.getAccountForSocketCookie(socket.request.headers.cookie ?? '')
     socket.data.accountId = account?.id ?? null
+    socket.data.accountName = account?.name ?? null
     next()
   })
   const arenaManager = attachArenaManager(io, {
@@ -131,6 +192,7 @@ export function createMosswingServer({
     mazeDisconnectMs,
     mazeFinishedMs,
     recordNetGain: accountAuth.recordNetGain,
+    recordGameResult: accountAuth.recordGameResult,
   })
 
   const rooms = new Map()
@@ -390,11 +452,31 @@ export function createMosswingServer({
     if (index >= 0) matchmaking.splice(index, 1)
   }
 
-  function queueForMatch(socket, callback, name) {
+  function queueForMatch(socket, callback, name, stake, walletValue) {
+    if (findPlayer(socket)) return sendAck(callback, { ok: false, error: 'Vous êtes déjà dans une salle.' })
+    if (!Number.isSafeInteger(stake) || stake < 1 || stake > 1_000_000) {
+      return sendAck(callback, { ok: false, error: 'La mise de démonstration est invalide.' })
+    }
+
     removeFromMatchmaking(socket)
-    const opponentIndex = matchmaking.findIndex((entry) => io.sockets.sockets.has(entry.socketId))
+    const player = createPlayer(socket, 0, name, walletValue)
+    if (arenaManager.getDemoBalance(player.walletId) < stake) {
+      return sendAck(callback, { ok: false, error: 'Solde de démonstration insuffisant pour cette mise.' })
+    }
+
+    const accountId = typeof socket.data.accountId === 'string' ? socket.data.accountId : null
+    const alreadySearching = matchmaking.some((entry) => entry.stake === stake
+      && entry.accountId && entry.accountId === accountId)
+    if (alreadySearching) {
+      return sendAck(callback, { ok: false, error: 'Ce compte recherche déjà un adversaire pour cette mise.' })
+    }
+
+    const opponentIndex = matchmaking.findIndex((entry) => entry.stake === stake
+      && (!accountId || entry.accountId !== accountId)
+      && io.sockets.sockets.has(entry.socketId))
     if (opponentIndex < 0) {
-      matchmaking.push({ socketId: socket.id, name: playerName(name, 0) })
+      if (rooms.size >= 300) return sendAck(callback, { ok: false, error: 'Les salles sont temporairement complètes.' })
+      matchmaking.push({ socketId: socket.id, name: player.name, player, stake, accountId })
       sendAck(callback, { ok: true, queued: true })
       socket.emit('matchmaking:queued')
       return
@@ -402,15 +484,36 @@ export function createMosswingServer({
 
     const [opponentEntry] = matchmaking.splice(opponentIndex, 1)
     const opponentSocket = io.sockets.sockets.get(opponentEntry.socketId)
-    if (!opponentSocket) return queueForMatch(socket, callback)
+    if (!opponentSocket) return queueForMatch(socket, callback, name, stake, walletValue)
 
-    const players = [createPlayer(opponentSocket, 0, opponentEntry.name), createPlayer(socket, 1, playerName(name, 1))]
-    const room = createRoom(players)
+    if (rooms.size >= 300) {
+      matchmaking.push(opponentEntry)
+      return sendAck(callback, { ok: false, error: 'Les salles sont temporairement complètes.' })
+    }
+
+    const opponent = opponentEntry.player
+    opponent.slot = 0
+    player.slot = 1
+    if (!arenaManager.reserveDemoStake(opponent, stake)) {
+      opponentSocket.emit('matchmaking:error', { message: 'Solde de démonstration insuffisant pour cette mise.' })
+      return queueForMatch(socket, callback, name, stake, walletValue)
+    }
+    if (!arenaManager.reserveDemoStake(player, stake)) {
+      arenaManager.addDemoCredits(opponent.walletId, stake)
+      arenaManager.sendDemoBalance(opponent)
+      matchmaking.push(opponentEntry)
+      opponentSocket.emit('matchmaking:queued')
+      return sendAck(callback, { ok: false, error: 'Solde de démonstration insuffisant pour cette mise.' })
+    }
+
+    const players = [opponent, player]
+    const room = createRoom(players, { stake })
     for (const player of players) {
       const target = socketFor(player)
       if (target) {
         target.emit('match:found', { code: room.code, token: player.token })
         target.emit('room:state', roomSnapshot(room, player.token))
+        arenaManager.sendDemoBalance(player)
       }
     }
     sendAck(callback, { ok: true, queued: false, code: room.code })
@@ -563,7 +666,13 @@ export function createMosswingServer({
     })
 
     socket.on('network:ping', (_payload, callback) => sendAck(callback, { now: Date.now() }))
-    socket.on('matchmaking:join', (payload, callback) => queueForMatch(socket, callback, payload?.name))
+    socket.on('matchmaking:join', (payload, callback) => queueForMatch(
+      socket,
+      callback,
+      payload?.name,
+      payload?.stake,
+      payload?.walletId,
+    ))
     socket.on('matchmaking:leave', () => removeFromMatchmaking(socket))
 
     socket.on('room:leave', (_payload, callback) => {

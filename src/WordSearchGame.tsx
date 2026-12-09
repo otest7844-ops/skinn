@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import type { ArenaRoomView } from './ArenaRoom'
 import {
@@ -6,14 +6,13 @@ import {
   findWordSearchPath,
   submitWordSearchWord,
   tickWordSearchMatch,
-  WORD_SEARCH_CATEGORIES,
-  WORD_SEARCH_COUNT,
 } from '../shared/word-search.mjs'
 import type { WordSearchMatch } from '../shared/word-search.mjs'
 import './WordSearchGame.css'
 
 type GameMode = 'solo' | 'local'
-type HistoryEntry = { mode: string; score: number; opponentScore: number; words: string; result: 'V' | 'D' | 'N' }
+
+const AI_DELAY = 2500
 
 function selectionCells(start: number, end: number, size: number) {
   const startRow = Math.floor(start / size)
@@ -29,41 +28,8 @@ function selectionCells(start: number, end: number, size: number) {
   )
 }
 
-const AI_LEVELS = [
-  { label: 'Facile', value: 7000 },
-  { label: 'Moyen', value: 4500 },
-  { label: 'Difficile (rapide)', value: 2500 },
-]
-const CATEGORY_NAMES = Object.keys(WORD_SEARCH_CATEGORIES)
-
 function randomSeed() {
   return Math.floor(Math.random() * 0x7fffffff) || 1
-}
-
-function loadHistory(): HistoryEntry[] {
-  try {
-    const saved: unknown = JSON.parse(window.localStorage.getItem('mm') ?? '{"h":[]}')
-    if (!saved || typeof saved !== 'object' || !('h' in saved) || !Array.isArray(saved.h)) return []
-    return saved.h.filter((entry): entry is HistoryEntry =>
-      entry && typeof entry === 'object'
-      && typeof entry.mode === 'string'
-      && typeof entry.score === 'number'
-      && typeof entry.opponentScore === 'number'
-      && typeof entry.words === 'string'
-      && ['V', 'D', 'N'].includes(entry.result),
-    ).slice(-50)
-  } catch (error) {
-    console.warn('Could not read word-search statistics:', error)
-    return []
-  }
-}
-
-function recordResult(entry: HistoryEntry) {
-  try {
-    window.localStorage.setItem('mm', JSON.stringify({ h: [...loadHistory(), entry].slice(-50) }))
-  } catch (error) {
-    console.warn('Could not save word-search statistics:', error)
-  }
 }
 
 function speak(text: string, soundOn: boolean) {
@@ -86,12 +52,8 @@ export default function WordSearchGame({
   local?: boolean
   onAction?: (type: string, data?: object) => void
 }) {
-  const [soloSeed] = useState(randomSeed)
-  const [soloMatch, setSoloMatch] = useState(() => createWordSearchMatch(soloSeed))
-  const [category, setCategory] = useState('*')
-  const [aiDelay, setAiDelay] = useState(2500)
+  const [soloMatch, setSoloMatch] = useState(() => createWordSearchMatch(randomSeed()))
   const [mode, setMode] = useState<GameMode>(local ? 'local' : 'solo')
-  const [started, setStarted] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [selection, setSelection] = useState<number[]>([])
   const [wrongSelection, setWrongSelection] = useState<number[]>([])
@@ -99,19 +61,17 @@ export default function WordSearchGame({
   const [toast, setToast] = useState('')
   const [toastIsError, setToastIsError] = useState(false)
   const [soundOn, setSoundOn] = useState(false)
-  const [history, setHistory] = useState<HistoryEntry[]>(loadHistory)
   const gridRef = useRef<HTMLDivElement>(null)
   const dragStartRef = useRef<number | null>(null)
   const matchRef = useRef<WordSearchMatch>(soloMatch)
   const announcedFoundRef = useRef(0)
-  const endSavedRef = useRef(false)
   const toastTimerRef = useRef<number | null>(null)
   const wrongSelectionTimerRef = useRef<number | null>(null)
 
   const onlineMatch = room?.gameState?.wordSearch
   const match: WordSearchMatch = onlineMatch ?? soloMatch
   const online = Boolean(room)
-  const playing = online ? room?.phase === 'running' : started && countdown === null
+  const playing = online ? room?.phase === 'running' : countdown === null
   const finished = match.status === 'finished'
   const completedCells = useMemo(
     () => new Map(match.found.flatMap((entry) => entry.cells.map((cell) => [cell, entry.slot] as const))),
@@ -146,16 +106,14 @@ export default function WordSearchGame({
   }
 
   function startGame(nextMode: GameMode) {
-    const next = createWordSearchMatch(randomSeed(), Date.now(), category)
+    const next = createWordSearchMatch(randomSeed())
     setSoloMatch(next)
     matchRef.current = next
     setMode(nextMode)
-    setStarted(true)
     setCountdown(3)
     setSelection([])
     setWrongSelection([])
     setLocalTurn(0)
-    endSavedRef.current = false
     announcedFoundRef.current = 0
     speak('Bienvenue dans l’arène ! Trouvez les mots avant votre adversaire.', soundOn)
   }
@@ -276,29 +234,6 @@ export default function WordSearchGame({
     }
   }
 
-  const finishGame = useCallback((current: WordSearchMatch) => {
-    if (endSavedRef.current) return
-    endSavedRef.current = true
-    const mySlot = online ? room?.yourSlot ?? 0 : 0
-    const opponentSlot = 1 - mySlot
-    const myCount = current.foundCounts[mySlot]
-    const opponentCount = current.foundCounts[opponentSlot]
-    const result = myCount === opponentCount
-      ? current.scores[mySlot] === current.scores[opponentSlot]
-        ? 'N'
-        : current.scores[mySlot] > current.scores[opponentSlot] ? 'V' : 'D'
-      : myCount > opponentCount ? 'V' : 'D'
-    const entry: HistoryEntry = {
-      mode: online ? 'Multi' : mode === 'solo' ? 'IA' : 'Local',
-      score: current.scores[mySlot],
-      opponentScore: current.scores[opponentSlot],
-      words: `${myCount}/${current.words.length}`,
-      result,
-    }
-    recordResult(entry)
-    setHistory(loadHistory())
-  }, [mode, online, room?.yourSlot])
-
   useEffect(() => {
     matchRef.current = match
   }, [match])
@@ -356,9 +291,9 @@ export default function WordSearchGame({
       setSoloMatch(next)
       showToast(`L’IA trouve ${result.word} !`)
       speak(`L’intelligence artificielle trouve ${result.word} !`, soundOn)
-    }, aiDelay * (0.7 + Math.random() * 0.6))
+    }, AI_DELAY * (0.7 + Math.random() * 0.6))
     return () => window.clearInterval(timer)
-  }, [aiDelay, finished, mode, online, playing, soundOn])
+  }, [finished, mode, online, playing, soundOn])
 
   useEffect(() => {
     if (online && match.found.length > announcedFoundRef.current) {
@@ -366,50 +301,13 @@ export default function WordSearchGame({
       if (entry) speak(`${room?.players.find((player) => player.slot === entry.slot)?.name ?? `Joueur ${entry.slot + 1}`} trouve ${entry.word} !`, soundOn)
       announcedFoundRef.current = match.found.length
     }
-    if (finished) finishGame(match)
-  }, [finishGame, finished, match, online, room?.players, soundOn])
+  }, [match, online, room?.players, soundOn])
 
   useEffect(() => () => {
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
     if (wrongSelectionTimerRef.current !== null) window.clearTimeout(wrongSelectionTimerRef.current)
     if ('speechSynthesis' in window) window.speechSynthesis.cancel()
   }, [])
-
-  if (!online && !started) {
-    const wins = history.filter((entry) => entry.result === 'V').length
-    const best = Math.max(0, ...history.map((entry) => entry.score))
-    return (
-      <main className="word-search-menu">
-        <h1>MOTS <span>MÊLÉS</span></h1>
-        <section className="word-search-menu-card">
-          <label>Niveau<select value="8" disabled><option value="8">8 × 8 · {WORD_SEARCH_COUNT} mots</option></select></label>
-          <label>Catégorie<select value={category} onChange={(event) => setCategory(event.target.value)}>
-            <option value="*">Mixte</option>
-            {CATEGORY_NAMES.map((name) => <option key={name}>{name}</option>)}
-          </select></label>
-          <label>Difficulté de l’IA<select value={aiDelay} onChange={(event) => setAiDelay(Number(event.target.value))}>
-            {AI_LEVELS.map((level) => <option key={level.value} value={level.value}>{level.label}</option>)}
-          </select></label>
-          <button type="button" onClick={() => startGame('solo')}>Jouer contre l’IA</button>
-          <button type="button" className="is-secondary" onClick={() => startGame('local')}>Mode local · 2 joueurs</button>
-          <button type="button" className="is-secondary" onClick={onClose}>Retour aux jeux</button>
-        </section>
-        <section className="word-search-menu-card">
-          <strong>Statistiques</strong>
-          <p>{history.length} parties · {wins} victoires · meilleur score {best}</p>
-          <strong>Historique</strong>
-          {history.length === 0 ? <p>Aucune partie terminée.</p> : (
-            <div className="word-search-history">
-              <div><b>Mode</b><b>Score</b><b>Mots</b><b>Résultat</b></div>
-              {[...history].reverse().slice(0, 6).map((entry, index) => (
-                <div key={`${entry.mode}-${index}`}><span>{entry.mode}</span><span>{entry.score}–{entry.opponentScore}</span><span>{entry.words}</span><span>{entry.result === 'V' ? 'Victoire' : entry.result === 'N' ? 'Nul' : 'Défaite'}</span></div>
-              ))}
-            </div>
-          )}
-        </section>
-      </main>
-    )
-  }
 
   const playerNames = online
     ? [room?.players.find((player) => player.slot === room.yourSlot)?.name ?? 'Vous',

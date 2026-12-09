@@ -1,0 +1,174 @@
+body[data-appearance-theme="ios-light"] {
+  color-scheme: light;
+  --fantasy-canvas: #f4e9cc;
+  --fantasy-surface: #fff8e9;
+  --fantasy-raised: #f8edda;
+  --fantasy-border: #b79b6b;
+  --fantasy-ink: #302018;
+  --fantasy-muted: #70563a;
+  --fantasy-wood: #633719;
+  --fantasy-gold: #f6c52f;
+  --fantasy-gold-deep: #dfae32;
+  --fantasy-coral: #b94b39;
+  --fantasy-green: #24764c;
+  --bg: var(--fantasy-canvas);
+  --tile: var(--fantasy-surface);
+  --line: var(--fantasy-border);
+  --fg: var(--fantasy-ink);
+  --muted: var(--fantasy-muted);
+  --soft: var(--fantasy-muted);
+  --panel: var(--fantasy-surface);
+  --accent: var(--fantasy-gold);
+  --accent-ink: var(--fantasy-ink);
+  --btn: var(--fantasy-raised);
+  --btn-h: #f2dfb6;
+  --btn-a: #e8cf98;
+  --a: var(--fantasy-wood);
+  --b: var(--fantasy-coral);
+  --ai: var(--fantasy-coral);
+  --green: var(--fantasy-green);
+  --red: var(--fantasy-coral);
+  background-color: var(--fantasy-canvas) !important;
+  background-image:
+    radial-gradient(circle at 8px 8px, rgb(99 55 25 / 8%) 1px, transparent 1.5px),
+    linear-gradient(135deg, rgb(246 197 47 / 4%), transparent 58%) !important;
+  background-size: 24px 24px, 100% 100% !important;
+  color: var(--fantasy-ink) !important;
+  font-family: "Nunito", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+body[data-appearance-theme="ios-dark"] {
+  color-scheme: dark;
+  --fantasy-canvas: #302018;
+  --fantasy-surface: #3d2c20;
+  --fantasy-raised: #523a27;
+  --fantasy-border: #8b6744;
+  --fantasy-ink: #fff8e9;
+  --fantasy-muted: #e3cda6;
+  --fantasy-wood: #633719;
+  --fantasy-gold: #f6c52f;
+  --fantasy-gold-deep: #dfae32;
+  --fantasy-coral: #ee8b78;
+  --fantasy-green: #80b88b;
+  --bg: var(--fantasy-canvas);
+  --tile: var(--fantasy-surface);
+  --line: var(--fantasy-border);
+  --fg: var(--fantasy-ink);
+  --muted: var(--fantasy-muted);
+  --soft: var(--fantasy-muted);
+  --panel: var(--fantasy-surface);
+  --accent: var(--fantasy-gold);
+  --accent-ink: #302018;
+  --btn: var(--fantasy-raised);
+  --btn-h: #694b30;
+  --btn-a: #775638;
+  --a: var(--fantasy-gold);
+  --b: var(--fantasy-coral);
+  --ai: var(--fantasy-coral);
+  --green: var(--fantasy-green);
+  --red: var(--fantasy-coral);
+  background-color: var(--fantasy-canvas) !important;
+  background-image:
+    radial-gradient(circle at 8px 8px, rgb(246 197 47 / 7%) 1px, transparent 1.5px),
+    linear-gradient(135deg, rgb(246 197 47 / 4%), transparent 58%) !important;
+  background-size: 24px 24px, 100% 100% !important;
+  color: var(--fantasy-ink) !important;
+  font-family: "Nunito", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+body[data-appearance-theme^="ios-"] :is(
+  #ui,
+  #bar,
+  #overlay,
+  #ov,
+  #error,
+  .hud,
+  .card,
+  .stat,
+  .pl,
+  .score,
+  .panel,
+  .menu,
+  .overlay,
+  .ov,
+  .toolbar,
+  .topbar,
+  .controls,
+  .player-card
+) {
+  border-color: var(--fantasy-border) !important;
+  background-color: var(--fantasy-surface) !important;
+  color: var(--fantasy-ink) !important;
+  box-shadow: 0 3px 0 rgb(99 55 25 / 12%) !important;
+}
+
+body[data-appearance-theme^="ios-"] :is(h1, h2, h3, p, small, strong, label, .k, .v, .title, .eyebrow, .text, .lbl) {
+  color: var(--fantasy-ink);
+  text-shadow: none;
+}
+
+body[data-appearance-theme^="ios-"] button:not(.cell):not(.word-search-cell):not(.mv):not(.square):not(.tile):not([data-square]):not([data-move]) {
+  border: 1px solid var(--fantasy-wood) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, var(--fantasy-gold), var(--fantasy-gold-deep)) !important;
+  color: var(--fantasy-ink) !important;
+  box-shadow: 0 3px 0 var(--fantasy-wood) !important;
+  font-family: inherit;
+  text-shadow: none;
+}
+
+body[data-appearance-theme^="ios-"] button:not(:disabled):not(.cell):not(.word-search-cell):not(.mv):not(.square):not(.tile):not([data-square]):not([data-move]):hover {
+  filter: brightness(1.05);
+}
+
+body[data-appearance-theme^="ios-"] button:not(:disabled):not(.cell):not(.word-search-cell):not(.mv):not(.square):not(.tile):not([data-square]):not([data-move]):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--fantasy-wood) !important;
+}
+
+body[data-appearance-theme^="ios-"] :is(input, select, textarea) {
+  border: 1px solid var(--fantasy-border) !important;
+  border-radius: 10px !important;
+  background: var(--fantasy-surface) !important;
+  color: var(--fantasy-ink) !important;
+}
+
+body[data-appearance-theme^="ios-"] :is(.cell, .word-search-cell, .mv) {
+  border-color: var(--fantasy-border);
+}
+
+body[data-appearance-theme^="ios-"] #ov {
+  background: var(--fantasy-canvas) !important;
+}
+
+body[data-appearance-theme^="ios-"] #scope {
+  opacity: 0.3;
+}
+
+body[data-appearance-theme^="ios-"] :is(#ctl button, .orbit-controls button) {
+  min-height: 44px;
+}
+
+body[data-appearance-theme^="ios-"] :focus-visible {
+  outline: 3px solid var(--fantasy-coral) !important;
+  outline-offset: 3px;
+}
+
+body[data-appearance-theme^="ios-"] #webgl-unavailable {
+  background:
+    radial-gradient(circle at 8px 8px, rgb(99 55 25 / 8%) 1px, transparent 1.5px),
+    var(--fantasy-canvas) !important;
+  color: var(--fantasy-ink) !important;
+}
+
+body[data-appearance-theme^="ios-"] #webgl-unavailable > section {
+  border: 1px solid var(--fantasy-border) !important;
+  border-radius: 20px !important;
+  background: var(--fantasy-surface) !important;
+  color: var(--fantasy-ink) !important;
+  box-shadow: 0 14px 36px rgb(48 32 24 / 18%) !important;
+}
+
+body[data-appearance-theme^="ios-"] #webgl-unavailable h1 {
+  color: var(--fantasy-ink) !important;
+}

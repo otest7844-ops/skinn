@@ -13,6 +13,7 @@
 
 
 <title>Embuscade – Tireur d’élite</title>
+<script src="/games/webgl-fallback.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap">
 <style>
 :root{--ink:#ece6d0;--amber:#e8a93a;--bg:#0c0f0a;--panel:rgba(12,15,10,.72);color-scheme:dark;--r:min(45vh,45vw)}
@@ -76,7 +77,9 @@ h1{font-size:clamp(46px,13vw,96px);line-height:.9;font-weight:700}
 <script>
 (()=>{
 const $=id=>document.getElementById(id),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-const renderer=new THREE.WebGLRenderer({antialias:true});
+let renderer;
+try { renderer=new THREE.WebGLRenderer({antialias:true}); }
+catch (error) { window.showWebglFallback(); throw error; }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const cv=renderer.domElement;document.body.prepend(cv);

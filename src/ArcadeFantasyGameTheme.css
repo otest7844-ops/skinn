@@ -1,0 +1,419 @@
+body[data-theme][data-appearance-theme^="ios-"] :is(
+  .arcade-online-screen,
+  .standalone-game,
+  .memo-game,
+  .word-search-game,
+  .quiz-arena-online,
+  .mosswing-online
+) {
+  background-color: var(--ios-canvas) !important;
+  background-image:
+    radial-gradient(circle at 8px 8px, var(--fantasy-motif) 1px, transparent 1.5px),
+    var(--fantasy-wallpaper) !important;
+  background-size: 24px 24px, 56px 56px !important;
+  color: var(--ios-text) !important;
+  font-family: var(--fantasy-body-font) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell {
+  background-color: var(--ios-canvas) !important;
+  background-image:
+    radial-gradient(circle at 8px 8px, var(--fantasy-motif) 1px, transparent 1.5px),
+    var(--fantasy-wallpaper) !important;
+  background-size: 24px 24px, 56px 56px !important;
+  color: var(--ios-text) !important;
+  font-family: var(--fantasy-body-font) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell::before {
+  background-image: var(--fantasy-gem-trim) !important;
+  background-position: center bottom !important;
+  background-repeat: repeat-x !important;
+  background-size: 36px 12px !important;
+  opacity: 0.88 !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell::after {
+  display: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell .arcade-lobby-card {
+  border: 1px solid var(--ios-separator) !important;
+  border-radius: 20px !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+  box-shadow: 0 12px 30px rgb(48 32 24 / 12%) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell :is(
+  .arcade-lobby-eyebrow,
+  .arcade-lobby-card h1,
+  .arcade-matchmaking-masthead h1,
+  .arcade-matchmaking-masthead > span,
+  .arcade-matchmaking-profile-copy > strong,
+  .arcade-countdown-overlay-label,
+  .arcade-countdown-overlay-game
+) {
+  color: var(--ios-text) !important;
+  font-family: var(--fantasy-display-font) !important;
+  text-shadow: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell :is(
+  .arcade-mode-card,
+  .arcade-secondary-button,
+  .arcade-search-cancel,
+  .arcade-code-entry-button,
+  .arcade-back-button,
+  .arcade-matchmaking-status,
+  .arcade-room-code,
+  .arcade-player-list > div,
+  .game-controls-guide,
+  .arcade-field input,
+  .arcade-field select,
+  .arcade-public-toggle,
+  .arcade-matchmaking-profile,
+  .arcade-matchmaking-opponent,
+  .arcade-countdown-overlay-panel,
+  .arcade-countdown-player
+) {
+  border: 1px solid var(--ios-separator) !important;
+  border-radius: 14px !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell :is(
+  .arcade-lobby-hint,
+  .game-controls-guide,
+  .arcade-feedback,
+  .arcade-field,
+  .arcade-matchmaking-intro,
+  .arcade-matchmaking-profile-copy > span,
+  .arcade-matchmaking-profile-copy > small,
+  .arcade-matchmaking-status-line,
+  .arcade-countdown-player-copy > span,
+  .arcade-countdown-player-copy > small
+) {
+  color: var(--ios-secondary) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell .arcade-primary-button {
+  border: 1px solid var(--ios-separator) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, var(--fantasy-play-highlight), var(--fantasy-play)) !important;
+  color: #fff8e9 !important;
+  box-shadow: 0 4px 0 var(--fantasy-play-deep) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .arcade-countdown-overlay {
+  background: rgb(48 32 24 / 42%) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .standalone-game {
+  --standalone-toolbar-height: calc(3.5rem + env(safe-area-inset-top, 0px));
+  background-color: var(--ios-canvas) !important;
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .standalone-game-toolbar {
+  border-bottom: 1px solid var(--ios-separator) !important;
+  background: var(--ios-chrome) !important;
+  color: var(--ios-text) !important;
+  text-shadow: none !important;
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .standalone-game-toolbar button,
+body[data-theme][data-appearance-theme^="ios-"] .standalone-game-toolbar :is(strong, span) {
+  border: 1px solid var(--ios-separator) !important;
+  border-radius: 12px !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .game-safety-note {
+  border: 1px solid var(--ios-separator) !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .memo-game {
+  --memo-ink: var(--ios-text) !important;
+  --memo-panel: var(--ios-surface) !important;
+  --memo-face: var(--ios-raised) !important;
+  --memo-shadow: rgb(99 55 25 / 22%) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .memo-header h1 {
+  color: var(--ios-text) !important;
+  -webkit-text-stroke-color: var(--ios-canvas) !important;
+  text-shadow: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(.memo-stats, .memo-players span, .memo-win) {
+  border: 1px solid var(--ios-separator) !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+  box-shadow: 0 3px 0 rgb(99 55 25 / 14%) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .memo-players span.is-active {
+  border-color: var(--ios-success) !important;
+  background: color-mix(in srgb, var(--ios-success) 14%, var(--ios-surface)) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(.memo-restart, .memo-win button, .memo-close) {
+  border: 1px solid var(--ios-separator) !important;
+  background: linear-gradient(180deg, var(--fantasy-play-highlight), var(--fantasy-play)) !important;
+  color: #fff8e9 !important;
+  text-shadow: none !important;
+  box-shadow: 0 3px 0 var(--fantasy-play-deep) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .memo-card-back {
+  border-color: var(--ios-separator) !important;
+  background: linear-gradient(145deg, #d7a45e, #a66c36) !important;
+  color: #fff8e9 !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .memo-card-back i {
+  border-color: #633719 !important;
+  background: #f6c52f !important;
+  color: #302018 !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .quiz-arena-online {
+  background: var(--ios-canvas) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(
+  .quiz-arena-online-header,
+  .quiz-arena-online-meta,
+  .quiz-arena-question-box,
+  .quiz-arena-vs > div
+) {
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .quiz-arena-online-card {
+  border: 1px solid var(--ios-separator) !important;
+  border-radius: 20px !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+  box-shadow: 0 5px 0 rgb(99 55 25 / 14%) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(
+  .quiz-arena-question-box,
+  .quiz-arena-question-count,
+  .quiz-arena-vs > div,
+  .quiz-arena-options button
+) {
+  border: 1px solid var(--ios-separator) !important;
+  border-radius: 14px !important;
+  background: var(--ios-raised) !important;
+  color: var(--ios-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .quiz-arena-options button.is-selected {
+  border-color: var(--fantasy-play) !important;
+  background: color-mix(in srgb, var(--fantasy-play) 14%, var(--ios-surface)) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .quiz-arena-options button.is-correct {
+  border-color: var(--ios-success) !important;
+  background: color-mix(in srgb, var(--ios-success) 16%, var(--ios-surface)) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .quiz-arena-options button.is-wrong {
+  border-color: var(--fantasy-play) !important;
+  background: color-mix(in srgb, var(--fantasy-play) 14%, var(--ios-surface)) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .quiz-arena-question-box h1 {
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(.quiz-arena-back, .quiz-arena-joker) {
+  border-color: var(--ios-separator) !important;
+  background: linear-gradient(180deg, var(--fantasy-play-highlight), var(--fantasy-play)) !important;
+  color: #fff8e9 !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .word-search-game {
+  background: var(--ios-canvas) !important;
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(
+  .word-search-close,
+  .word-search-sound,
+  .word-search-clock,
+  .word-search-player,
+  .word-search-word-list
+) {
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(
+  .word-search-header p,
+  .word-search-player-label,
+  .word-search-player-points,
+  .word-search-player-points small,
+  .word-search-player-count
+) {
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .word-search-arena {
+  border-color: var(--ios-separator) !important;
+  border-radius: 18px !important;
+  background: var(--ios-surface) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .word-search-board {
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-raised) !important;
+  box-shadow: 0 5px 0 rgb(99 55 25 / 12%) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .word-search-cell {
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .word-search-cell.is-selected {
+  border-color: var(--fantasy-play) !important;
+  background: var(--fantasy-play) !important;
+  color: #fff8e9 !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(
+  .mosswing-topbar,
+  .mosswing-panel,
+  .mosswing-room-panel,
+  .mosswing-score-card,
+  .mosswing-result-panel,
+  .mosswing-player-slot
+) {
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(
+  .mosswing-wordmark,
+  .mosswing-eyebrow,
+  .mosswing-score-card strong,
+  .mosswing-panel h1,
+  .mosswing-panel p,
+  .mosswing-player-slot strong
+) {
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] :is(
+  .mosswing-primary,
+  .mosswing-secondary,
+  .mosswing-back,
+  .mosswing-panel-back,
+  .mosswing-room-code
+) {
+  border-color: var(--ios-separator) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, var(--fantasy-play-highlight), var(--fantasy-play)) !important;
+  color: #fff8e9 !important;
+  box-shadow: 0 3px 0 var(--fantasy-play-deep) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .ttt-online-game {
+  position: absolute;
+  z-index: 4;
+  inset: max(8rem, calc(env(safe-area-inset-top) + 7.5rem)) 1rem max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  color: var(--ios-text);
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .ttt-online-status {
+  margin: 0;
+  border: 1px solid var(--ios-separator);
+  border-radius: 999px;
+  background: var(--ios-surface);
+  padding: 0.55rem 1rem;
+  color: var(--ios-text);
+  font-weight: 800;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .ttt-online-board {
+  display: grid;
+  width: min(86vw, 42vh, 23rem);
+  aspect-ratio: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.35rem, 1.5vw, 0.7rem);
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .ttt-online-cell {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  border: 2px solid var(--ios-separator) !important;
+  border-radius: 16px !important;
+  background: var(--ios-surface) !important;
+  color: var(--fantasy-wood) !important;
+  box-shadow: 0 4px 0 rgb(99 55 25 / 15%) !important;
+  font-family: var(--fantasy-display-font);
+  font-size: clamp(2.5rem, 14vw, 5rem);
+  font-weight: 900;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .ttt-online-cell.is-circle {
+  color: var(--fantasy-coral) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .ttt-online-cell:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .tap-tape-arena {
+  background: var(--ios-canvas) !important;
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .tap-tape-arena > div:first-child {
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-chrome) !important;
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .tap-tape-arena > div:first-child button {
+  border: 1px solid var(--ios-separator) !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+  box-shadow: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .tap-tape-arena > div:first-child > div:nth-child(2) > span:first-child {
+  color: var(--fantasy-gold) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .tap-tape-arena > div:first-child > div:nth-child(2) > span:last-child {
+  color: var(--fantasy-coral) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] .tap-tape-arena > div:first-child > div:nth-child(2) > span:nth-child(2) {
+  color: var(--ios-text) !important;
+}

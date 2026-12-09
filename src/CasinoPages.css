@@ -1,0 +1,201 @@
+.desktop-app-shell.is-caveboy-app.is-compact-casino-page {
+  --casino-header-height: calc(64px + max(8px, env(safe-area-inset-top, 0px)));
+}
+
+.casino-header--compact {
+  grid-template-areas: "main";
+  grid-template-rows: auto;
+  gap: 0;
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+  padding-bottom: 8px;
+}
+
+.casino-header--compact .casino-wallet-summary,
+.casino-header--compact .casino-header-deposit-row {
+  display: none !important;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page-content--lobby-page {
+  position: relative;
+  display: block !important;
+  height: calc(100dvh - var(--casino-header-height, 5rem)) !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - var(--casino-header-height, 5rem)) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  isolation: isolate;
+  scrollbar-color: #777780 transparent;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(ellipse 34rem 28rem at 88% 4%, color-mix(in srgb, var(--casino-ambient-color) 12%, transparent), transparent 100%),
+    radial-gradient(circle, color-mix(in srgb, var(--casino-green-bright) 48%, transparent) 1.1px, transparent 1.6px) !important;
+  background-size: auto, 24px 24px !important;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page-content--lobby-page::-webkit-scrollbar {
+  width: 6px;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-page-content--lobby-page::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #777780;
+}
+
+body[data-appearance-theme] .desktop-app-shell.casino-platform.is-caveboy-app :is(
+  .casino-lobby--waves,
+  .desktop-page-content--lobby-page
+) {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(ellipse 34rem 28rem at 88% 4%, color-mix(in srgb, var(--casino-ambient-color) 12%, transparent), transparent 100%),
+    radial-gradient(circle, color-mix(in srgb, var(--casino-green-bright) 48%, transparent) 1.1px, transparent 1.6px) !important;
+  background-size: auto, 24px 24px !important;
+}
+
+.casino-lobby--waves,
+.desktop-page-content--lobby-page {
+  isolation: isolate;
+}
+
+.casino-lobby--waves::before,
+.desktop-page-content--lobby-page::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 78% 30% at 12% 100%, color-mix(in srgb, var(--casino-ambient-color) 16%, transparent), transparent 78%),
+    radial-gradient(ellipse 72% 27% at 88% 92%, color-mix(in srgb, var(--casino-ambient-color) 12%, transparent), transparent 76%);
+  background-size: 145% 90%, 145% 90%;
+  background-position: 0% 100%, 100% 100%;
+  animation: casino-lobby-wave 18s ease-in-out infinite alternate;
+}
+
+.desktop-page-content--lobby-page > .desktop-page {
+  position: relative;
+  z-index: 1;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+.invite-page--compact {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.invite-challenge-form {
+  gap: 0.7rem;
+}
+
+.invite-online-note {
+  margin: 0;
+  color: var(--casino-muted);
+  font-size: 0.65rem;
+  line-height: 1.4;
+}
+
+.notification-empty {
+  margin: 0;
+  border: 1px solid var(--premium-border);
+  border-radius: 1rem;
+  padding: 1rem;
+  color: var(--premium-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.challenge-notification {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--premium-border);
+  border-radius: 1rem;
+  padding: 0.9rem;
+  background: rgb(9 9 13 / 78%);
+}
+
+.challenge-notification-copy {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.challenge-notification-copy strong {
+  color: var(--premium-text);
+  font-size: 0.8rem;
+}
+
+.challenge-notification-copy span {
+  color: var(--premium-muted);
+  font-size: 0.7rem;
+}
+
+.challenge-notification-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.challenge-notification-actions button {
+  min-height: 2.25rem;
+  flex: 1 1 0;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  color: white;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.challenge-notification-actions .challenge-accept {
+  background: #17895f;
+}
+
+.challenge-notification-actions .challenge-decline {
+  border-color: var(--premium-border-strong);
+  background: var(--premium-raised);
+}
+
+@keyframes casino-lobby-wave {
+  from {
+    background-position: 0% 100%, 100% 100%;
+  }
+  to {
+    background-position: 100% 45%, 0% 35%;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 980px) {
+  .desktop-app-shell.is-caveboy-app.is-compact-casino-page {
+    --casino-header-height: calc(88px + max(10px, env(safe-area-inset-top, 0px)));
+  }
+}
+
+@media (max-width: 700px) {
+  .desktop-app-shell.is-caveboy-app.is-compact-casino-page {
+    --casino-header-height: calc(51px + max(8px, env(safe-area-inset-top, 0px)));
+  }
+
+  .desktop-page-content--lobby-page {
+    padding-bottom: calc(64px + max(8px, env(safe-area-inset-bottom, 0px)));
+  }
+
+  .casino-header--compact {
+    grid-template-areas: "brand actions";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.challenge-notification-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casino-lobby--waves::before,
+  .desktop-page-content--lobby-page::before {
+    animation: none;
+  }
+}

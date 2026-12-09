@@ -2,6 +2,7 @@ import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { applyAuthoritativeInput, createAuthoritativeGame, tickAuthoritativeGame } from './authoritative-arcade.mjs'
 import { createHeadFootballMatch, sanitizeHeadFootballInput, tickHeadFootballMatch } from './head-football.mjs'
 import { createMemoMatch, flipMemoCard, memoPlayerSnapshot, tickMemoMatch } from './memo-game.mjs'
+import { createClickColorMatch, tapClickColorCell, tickClickColorMatch } from './click-color.mjs'
 import {
   createWordSearchMatch,
   submitWordSearchWord,
@@ -70,7 +71,7 @@ import {
   updateSuppliedRunMatch,
 } from './supplied-run-games.mjs'
 
-const GAME_IDS = new Set(['tic-tac-toe', 'ping-pong', 'basketball-stars', 'cannon-duel', 'ball-rush', 'football-19', 'head-football', 'striker-3d', 'tap-tape-arena', 'memo-5x5', 'word-search', 'dictation-duel', 'quiz-arena', 'logo-quiz', 'forest-bridge', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'duel-de-troncs', 'chess-3d', 'embuscade', 'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'ghasaq', 'counter-siege', 'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono', 'dino-duel', 'kiko-quest', 'snake-ia'])
+const GAME_IDS = new Set(['tic-tac-toe', 'ping-pong', 'basketball-stars', 'cannon-duel', 'ball-rush', 'football-19', 'head-football', 'striker-3d', 'tap-tape-arena', 'memo-5x5', 'click-color', 'word-search', 'dictation-duel', 'quiz-arena', 'logo-quiz', 'forest-bridge', 'damned-maze', 'princess-race', 'grotte-aux-couteaux', 'colonnes-du-canyon', 'arena-helice', 'duel-de-troncs', 'chess-3d', 'embuscade', 'moto-taxi-afrique', 'chemin-de-couleurs', 'duel-de-cartes', 'ghasaq', 'counter-siege', 'dashbot', 'piaf-plume', 'lave-montante', 'mirror-run', 'cube-2x2-chrono', 'dino-duel', 'kiko-quest', 'snake-ia'])
 const GHASAQ_WEAPONS = {
   rifle: { damage: 34, rpm: 640 },
   smg: { damage: 29, rpm: 880 },
@@ -102,6 +103,13 @@ function playerName(value, slot) {
   const name = Array.from(value, (character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127 ? '' : character)
     .join('').trim().slice(0, 18)
   return name || `Joueur ${slot + 1}`
+}
+
+function playerAvatar(value) {
+  if (typeof value !== 'string' || value.length > 256_000) return '/images/extracted/avatar-light.png'
+  if (/^\/images\/[a-z0-9._/-]+\.(?:png|jpe?g|webp)$/i.test(value) && !value.split('/').includes('..')) return value
+  if (/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/]+={0,2}$/i.test(value)) return value
+  return '/images/extracted/avatar-light.png'
 }
 
 function sanitizeStrikerInput(value) {
@@ -232,10 +240,14 @@ export function attachArenaManager(io, {
   mazeDisconnectMs = 60_000,
   mazeFinishedMs = 2 * 60_000,
   recordNetGain,
+  recordGameResult,
 } = {}) {
   const rooms = new Map()
   const socketPlayers = new Map()
   const demoWallets = new Map()
+  const matchmakingQueue = []
+  const duelChallenges = new Map()
+  const duelChallengeTtlMs = 60_000
 
   function expireForestRoom(room, reason) {
     if (!isForestRace(room) || !rooms.has(room.code)) return
@@ -465,18 +477,39 @@ export function attachArenaManager(io, {
     return scores[0] > scores[1] ? 0 : 1
   }
 
+  function isFinishedDraw(room) {
+    if (room.phase !== 'finished' || room.players.length !== 2) return false
+    const state = room.gameState
+    if (!state) return false
+    if (state.resultStatus === 'draw' || state.winner === 'draw' || state.match?.winner === 'draw') return true
+    if (room.game === 'tic-tac-toe') {
+      return state.winner === null && Array.isArray(state.board) && state.board.every((cell) => cell !== 0)
+    }
+    if (room.game === 'ball-rush' && Array.isArray(state.players) && state.players.length === 2) {
+      const scores = state.players.map((player) => player?.score)
+      return scores.every(Number.isFinite) && scores[0] === scores[1]
+    }
+    return false
+  }
+
   function settleDemoPot(room) {
     if (room.phase !== 'finished' || room.settled) return
     const winnerSlot = finishedWinner(room)
-    if (room.stake > 0 && winnerSlot !== null && room.roundSettlementId) {
+    const outcome = winnerSlot !== null ? 'decided' : isFinishedDraw(room) ? 'draw' : null
+    if (outcome && room.roundSettlementId) {
       try {
         room.players.forEach((player, slot) => {
           if (!player.accountId) return
-          recordNetGain(
-            player.accountId,
-            `${room.roundSettlementId}:${slot}`,
-            slot === winnerSlot ? room.stake : -room.stake,
-          )
+          const opponent = room.players.find((candidate) => candidate.slot !== player.slot)
+          if (!opponent) return
+          const result = outcome === 'draw' ? 'draw' : slot === winnerSlot ? 'win' : 'loss'
+          const netAmount = result === 'draw' ? 0 : result === 'win' ? room.stake : -room.stake
+          const eventId = `${room.roundSettlementId}:${slot}`
+          if (recordGameResult) {
+            recordGameResult(player.accountId, eventId, room.game, opponent.name, result, netAmount)
+          } else if (room.stake > 0 && recordNetGain) {
+            recordNetGain(player.accountId, eventId, netAmount)
+          }
         })
       } catch (error) {
         console.error('Unable to record Chicago game settlement:', error)
@@ -484,7 +517,7 @@ export function attachArenaManager(io, {
           room.players.forEach((player) => {
             if (player.connected && player.socketId) {
               io.to(player.socketId).emit('arena:settlement-error', {
-                message: 'Le résultat est enregistré, mais la progression du compte est temporairement indisponible.',
+                message: 'Le résultat est enregistré, mais l’historique et la progression sont temporairement indisponibles.',
               })
             }
           })
@@ -523,6 +556,26 @@ export function attachArenaManager(io, {
     const room = rooms.get(current.code)
     const player = room?.players.find((item) => item.token === current.token)
     return room && player ? { room, player } : null
+  }
+
+  function hasActiveRoom(accountId) {
+    return [...rooms.values()].some((room) => room.phase !== 'finished'
+      && room.players.some((player) => player.accountId === accountId))
+  }
+
+  function emitToAccount(accountId, event, payload) {
+    for (const candidate of io.sockets.sockets.values()) {
+      if (candidate.data?.accountId === accountId) candidate.emit(event, payload)
+    }
+  }
+
+  function clearDuelChallenge(challenge, status) {
+    if (!duelChallenges.has(challenge.id)) return
+    clearTimeout(challenge.timer)
+    duelChallenges.delete(challenge.id)
+    const payload = { id: challenge.id, status }
+    emitToAccount(challenge.fromAccountId, 'arena:challenge:status', payload)
+    emitToAccount(challenge.toAccountId, 'arena:challenge:status', payload)
   }
 
   function snapshot(room, recipientToken) {
@@ -599,6 +652,7 @@ export function attachArenaManager(io, {
         slot,
         you: player.token === recipientToken,
         name: player.name,
+        avatar: player.avatar,
         connected: player.connected,
         ready: player.ready,
       })),
@@ -626,6 +680,42 @@ export function attachArenaManager(io, {
         players: room.players.length,
         stake: room.stake,
       }))
+  }
+
+  function compatibleProfiles(game, stake, excludedSocketId, excludedAccountId) {
+    const roomProfiles = publicRoomList()
+      .filter((room) => {
+        const host = rooms.get(room.code)?.players[0]
+        return room.game === game && room.stake === stake
+          && (!excludedAccountId || host?.accountId !== excludedAccountId)
+      })
+      .map((room) => ({ name: room.host }))
+    const queueProfiles = matchmakingQueue
+      .filter((entry) => entry.socketId !== excludedSocketId
+        && (!excludedAccountId || entry.accountId !== excludedAccountId)
+        && entry.game === game && entry.stake === stake)
+      .map((entry) => ({ name: entry.name }))
+    return [...roomProfiles, ...queueProfiles]
+  }
+
+  function publishMatchmakingProfiles(game, stake) {
+    for (const entry of matchmakingQueue) {
+      if (entry.game !== game || entry.stake !== stake) continue
+      io.to(entry.socketId).emit('arena:matchmaking:profiles', {
+        game,
+        stake,
+        profiles: compatibleProfiles(game, stake, entry.socketId, entry.accountId),
+      })
+    }
+  }
+
+  function removeFromMatchmaking(socket) {
+    const removed = matchmakingQueue.filter((entry) => entry.socketId === socket.id)
+    if (removed.length === 0) return
+    for (let index = matchmakingQueue.length - 1; index >= 0; index -= 1) {
+      if (matchmakingQueue[index].socketId === socket.id) matchmakingQueue.splice(index, 1)
+    }
+    for (const entry of removed) publishMatchmakingProfiles(entry.game, entry.stake)
   }
 
   function broadcastPublicRooms() {
@@ -691,6 +781,7 @@ export function attachArenaManager(io, {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTickAt) / 1000))
       lastTickAt = now
       if (room.game === 'memo-5x5') tickMemoMatch(room.gameState, now)
+      else if (room.game === 'click-color') tickClickColorMatch(room.gameState.clickColor, now)
       else if (room.game === 'word-search') tickWordSearchMatch(room.gameState, now)
       else if (room.game === 'dictation-duel') tickDictationMatch(room.gameState.dictation, now)
       else if (room.game === 'quiz-arena') tickQuizArenaMatch(room.gameState, now)
@@ -775,7 +866,7 @@ export function attachArenaManager(io, {
       wordSearchCategory,
       isPublic,
       stake,
-      escrowed: [stake, 0],
+      escrowed: [stake, players[1] ? stake : 0],
       settled: false,
       winnerSlot: null,
       payout: 0,
@@ -829,7 +920,7 @@ export function attachArenaManager(io, {
     return room
   }
 
-  function createPlayer(socket, slot, name, walletValue) {
+  function createPlayer(socket, slot, name, walletValue, avatarValue) {
     const accountId = typeof socket.data?.accountId === 'string' ? socket.data.accountId : null
     const walletId = accountId
       ? `account-${accountId}`
@@ -842,6 +933,7 @@ export function attachArenaManager(io, {
       accountId,
       socketId: socket.id,
       name: playerName(name, slot),
+      avatar: playerAvatar(avatarValue),
       connected: true,
       ready: false,
       roomCode: null,
@@ -920,6 +1012,9 @@ export function attachArenaManager(io, {
       startTapTimer(room)
     } else if (room.game === 'memo-5x5') {
       room.gameState = createMemoMatch(room.seed)
+      startAuthoritativeTimer(room)
+    } else if (room.game === 'click-color') {
+      room.gameState = { clickColor: createClickColorMatch(Date.now()) }
       startAuthoritativeTimer(room)
     } else if (room.game === 'word-search') {
       room.gameState = {
@@ -1004,6 +1099,24 @@ export function attachArenaManager(io, {
     broadcast(room)
   }
 
+  function notifyMatch(room, firstPlayer, secondPlayer) {
+    const firstSocket = io.sockets.sockets.get(firstPlayer.socketId)
+    const secondSocket = io.sockets.sockets.get(secondPlayer.socketId)
+    firstSocket?.emit('arena:matchmaking:found', {
+      code: room.code,
+      opponent: { name: secondPlayer.name, avatar: secondPlayer.avatar },
+    })
+    secondSocket?.emit('arena:matchmaking:found', {
+      code: room.code,
+      opponent: { name: firstPlayer.name, avatar: firstPlayer.avatar },
+    })
+    firstSocket?.emit('arena:room:joined', { code: room.code, token: firstPlayer.token })
+    secondSocket?.emit('arena:room:joined', { code: room.code, token: secondPlayer.token })
+    sendDemoBalance(firstPlayer)
+    sendDemoBalance(secondPlayer)
+    broadcast(room)
+  }
+
   function finishTicTacToe(room, winner) {
     const state = room.gameState
     state.winner = winner
@@ -1014,6 +1127,261 @@ export function attachArenaManager(io, {
   }
 
   io.on('connection', (socket) => {
+    socket.on('arena:challenge:send', (payload, callback) => {
+      const fromAccountId = socket.data?.accountId
+      const fromName = socket.data?.accountName
+      if (typeof fromAccountId !== 'string' || typeof fromName !== 'string') {
+        return callback?.({ ok: false, error: 'Connectez-vous pour lancer un défi.' })
+      }
+
+      const targetName = typeof payload?.targetName === 'string' ? payload.targetName.trim() : ''
+      const game = payload?.game
+      const stake = payload?.stake
+      if (targetName.length < 2 || targetName.length > 24) {
+        return callback?.({ ok: false, error: 'Le pseudo du joueur est invalide.' })
+      }
+      if (!GAME_IDS.has(game)) return callback?.({ ok: false, error: 'Jeu en ligne inconnu.' })
+      if (!Number.isSafeInteger(stake) || stake < 0 || stake > 1_000_000) {
+        return callback?.({ ok: false, error: 'La mise de démonstration est invalide.' })
+      }
+      if ((game === 'striker-3d' || ['ghasaq', 'counter-siege', 'dashbot'].includes(game)
+        || isSuppliedRunGame(game)) && stake !== 0) {
+        return callback?.({ ok: false, error: 'Ce jeu ne prend pas de mise.' })
+      }
+      if (lookup(socket) || hasActiveRoom(fromAccountId)) {
+        return callback?.({ ok: false, error: 'Quittez votre partie en cours avant de lancer un défi.' })
+      }
+
+      const targetSocket = [...io.sockets.sockets.values()].find((candidate) =>
+        candidate.data?.accountId !== fromAccountId
+        && typeof candidate.data?.accountName === 'string'
+        && candidate.data.accountName.toLocaleLowerCase() === targetName.toLocaleLowerCase())
+      if (!targetSocket || hasActiveRoom(targetSocket.data.accountId)) {
+        return callback?.({ ok: false, error: 'Joueur introuvable, hors ligne ou déjà en partie.' })
+      }
+      if ([...duelChallenges.values()].some((challenge) =>
+        challenge.fromAccountId === fromAccountId
+        && challenge.toAccountId === targetSocket.data.accountId)) {
+        return callback?.({ ok: false, error: 'Un défi est déjà en attente pour ce joueur.' })
+      }
+      if (duelChallenges.size >= 300) {
+        return callback?.({ ok: false, error: 'Les défis sont temporairement indisponibles.' })
+      }
+
+      const challenge = {
+        id: randomUUID(),
+        fromAccountId,
+        fromSocketId: socket.id,
+        fromName,
+        toAccountId: targetSocket.data.accountId,
+        game,
+        stake,
+        timer: null,
+      }
+      challenge.timer = setTimeout(() => clearDuelChallenge(challenge, 'expired'), duelChallengeTtlMs)
+      challenge.timer.unref?.()
+      duelChallenges.set(challenge.id, challenge)
+
+      emitToAccount(challenge.toAccountId, 'arena:challenge:incoming', {
+        id: challenge.id,
+        challengerName: fromName,
+        game,
+        stake,
+      })
+      callback?.({ ok: true, id: challenge.id })
+    })
+
+    socket.on('arena:challenge:respond', (payload, callback) => {
+      const challenge = typeof payload?.id === 'string' ? duelChallenges.get(payload.id) : null
+      const accountId = socket.data?.accountId
+      if (!challenge || challenge.toAccountId !== accountId) {
+        return callback?.({ ok: false, error: 'Ce défi n’est plus disponible.' })
+      }
+      if (payload?.decision !== 'accept' && payload?.decision !== 'decline') {
+        return callback?.({ ok: false, error: 'Réponse au défi invalide.' })
+      }
+      if (payload.decision === 'decline') {
+        clearDuelChallenge(challenge, 'declined')
+        return callback?.({ ok: true })
+      }
+
+      const senderSocket = io.sockets.sockets.get(challenge.fromSocketId)
+      if (!senderSocket || senderSocket.data?.accountId !== challenge.fromAccountId
+        || lookup(senderSocket) || lookup(socket)
+        || hasActiveRoom(challenge.fromAccountId) || hasActiveRoom(challenge.toAccountId)) {
+        clearDuelChallenge(challenge, 'expired')
+        return callback?.({ ok: false, error: 'Un joueur n’est plus disponible pour ce défi.' })
+      }
+      if (rooms.size >= 300) {
+        return callback?.({ ok: false, error: 'Les salles sont temporairement complètes.' })
+      }
+
+      const challenger = createPlayer(senderSocket, 0, challenge.fromName)
+      const opponent = createPlayer(socket, 1, socket.data.accountName)
+      if (!reserveDemoStake(challenger, challenge.stake)) {
+        clearDuelChallenge(challenge, 'expired')
+        return callback?.({ ok: false, error: 'Solde de démonstration insuffisant pour cette mise.' })
+      }
+      if (!reserveDemoStake(opponent, challenge.stake)) {
+        addDemoCredits(challenger.walletId, challenge.stake)
+        sendDemoBalance(challenger)
+        clearDuelChallenge(challenge, 'expired')
+        return callback?.({ ok: false, error: 'Votre solde de démonstration est insuffisant pour cette mise.' })
+      }
+
+      const room = makeRoom(challenge.game, [challenger, opponent], { stake: challenge.stake })
+      clearDuelChallenge(challenge, 'accepted')
+      notifyMatch(room, challenger, opponent)
+      senderSocket.emit('arena:challenge:accepted', {
+        id: challenge.id,
+        game: room.game,
+        stake: room.stake,
+        code: room.code,
+        token: challenger.token,
+      })
+      socket.emit('arena:challenge:accepted', {
+        id: challenge.id,
+        game: room.game,
+        stake: room.stake,
+        code: room.code,
+        token: opponent.token,
+      })
+      callback?.({ ok: true })
+    })
+
+    socket.on('arena:matchmaking:join', (payload, callback) => {
+      const game = payload?.game
+      const stake = payload?.stake ?? 0
+      if (!GAME_IDS.has(game)) return callback?.({ ok: false, error: 'Jeu en ligne inconnu.' })
+      if (!Number.isSafeInteger(stake) || stake < 0 || stake > 1_000_000) {
+        return callback?.({ ok: false, error: 'La mise de démonstration est invalide.' })
+      }
+      if (game === 'striker-3d' && stake !== 0
+        || ['ghasaq', 'counter-siege', 'dashbot'].includes(game) && stake !== 0
+        || isSuppliedRunGame(game) && stake !== 0) {
+        return callback?.({ ok: false, error: 'Ce jeu ne prend pas de mise.' })
+      }
+      if (lookup(socket)) return callback?.({ ok: false, error: 'Vous êtes déjà dans une salle.' })
+
+      const player = createPlayer(socket, 0, payload?.name, payload?.walletId, payload?.avatar)
+      if (getDemoBalance(player.walletId) < stake) {
+        return callback?.({ ok: false, error: 'Solde de démonstration insuffisant pour cette mise.' })
+      }
+      removeFromMatchmaking(socket)
+      const accountAlreadySearching = player.accountId && (
+        matchmakingQueue.some((entry) => entry.accountId === player.accountId
+          && entry.game === game && entry.stake === stake)
+        || [...rooms.values()].some((room) => room.isPublic && room.game === game && room.stake === stake
+          && room.players.length === 1 && room.players[0].accountId === player.accountId
+          && ['waiting', 'countdown'].includes(room.phase))
+      )
+      if (accountAlreadySearching) {
+        return callback?.({ ok: false, error: 'Ce compte recherche déjà un adversaire pour ce jeu et cette mise.' })
+      }
+
+      const compatibleRoom = [...rooms.values()].find((room) => room.isPublic
+        && room.game === game
+        && room.stake === stake
+        && room.players.length === 1
+        && (!player.accountId || room.players[0].accountId !== player.accountId)
+        && ['waiting', 'countdown'].includes(room.phase))
+      if (compatibleRoom) {
+        socket.emit('arena:matchmaking:profiles', {
+          game,
+          stake,
+          profiles: compatibleProfiles(game, stake, socket.id, player.accountId),
+        })
+        const joinedPlayer = createPlayer(socket, 1, payload?.name, payload?.walletId, payload?.avatar)
+        if (!reserveDemoStake(joinedPlayer, stake)) {
+          return callback?.({ ok: false, error: 'Solde de démonstration insuffisant pour cette mise.' })
+        }
+        compatibleRoom.players.push(joinedPlayer)
+        clearForestTimer(compatibleRoom, 'waitingTimer')
+        clearForestTimer(compatibleRoom, 'emptyTimer')
+        clearMazeTimer(compatibleRoom, 'waitingTimer')
+        clearMazeTimer(compatibleRoom, 'emptyTimer')
+        compatibleRoom.escrowed[joinedPlayer.slot] = compatibleRoom.stake
+        joinedPlayer.roomCode = compatibleRoom.code
+        socketPlayers.set(socket.id, { code: compatibleRoom.code, token: joinedPlayer.token })
+        socket.join(compatibleRoom.code)
+        socket.emit('arena:matchmaking:found', {
+          code: compatibleRoom.code,
+          opponent: {
+            name: compatibleRoom.players[0].name,
+            avatar: compatibleRoom.players[0].avatar,
+          },
+        })
+        broadcastPublicRooms()
+        acknowledge(socket, callback, compatibleRoom, joinedPlayer)
+        return
+      }
+
+      const queueEntry = {
+        socketId: socket.id,
+        game,
+        stake,
+        name: player.name,
+        walletId: player.walletId,
+        accountId: player.accountId,
+        avatar: player.avatar,
+      }
+      const opponentIndex = matchmakingQueue.findIndex((entry) => entry.game === game
+        && entry.stake === stake
+        && (!queueEntry.accountId || entry.accountId !== queueEntry.accountId))
+      if (opponentIndex < 0) {
+        if (rooms.size >= 300) return callback?.({ ok: false, error: 'Les salles sont temporairement complètes.' })
+        matchmakingQueue.push(queueEntry)
+        publishMatchmakingProfiles(game, stake)
+        return callback?.({ ok: true, queued: true })
+      }
+
+      const opponentEntry = matchmakingQueue[opponentIndex]
+      const opponentSocket = io.sockets.sockets.get(opponentEntry.socketId)
+      if (!opponentSocket) {
+        matchmakingQueue.splice(opponentIndex, 1)
+        return callback?.({ ok: false, error: 'Le joueur adverse n’est plus connecté. Relancez la recherche.' })
+      }
+
+      matchmakingQueue.push(queueEntry)
+      publishMatchmakingProfiles(game, stake)
+      matchmakingQueue.splice(matchmakingQueue.indexOf(opponentEntry), 1)
+      matchmakingQueue.splice(matchmakingQueue.indexOf(queueEntry), 1)
+      publishMatchmakingProfiles(game, stake)
+
+      const opponent = createPlayer(opponentSocket, 0, opponentEntry.name, opponentEntry.walletId, opponentEntry.avatar)
+      const challenger = createPlayer(socket, 1, payload?.name, payload?.walletId, payload?.avatar)
+      if (rooms.size >= 300) {
+        matchmakingQueue.push(opponentEntry)
+        publishMatchmakingProfiles(game, stake)
+        return callback?.({ ok: false, error: 'Les salles sont temporairement complètes.' })
+      }
+      if (!reserveDemoStake(opponent, stake)) {
+        opponentSocket.emit('arena:matchmaking:error', { message: 'Solde de démonstration insuffisant pour cette mise.' })
+        matchmakingQueue.push(queueEntry)
+        publishMatchmakingProfiles(game, stake)
+        return callback?.({ ok: true, queued: true })
+      }
+      if (!reserveDemoStake(challenger, stake)) {
+        demoWallets.set(opponent.walletId, getDemoBalance(opponent.walletId) + stake)
+        sendDemoBalance(opponent)
+        matchmakingQueue.push(opponentEntry)
+        publishMatchmakingProfiles(game, stake)
+        return callback?.({ ok: false, error: 'Solde de démonstration insuffisant pour cette mise.' })
+      }
+
+      const room = makeRoom(game, [opponent, challenger], { stake })
+      notifyMatch(room, opponent, challenger)
+      if (typeof callback === 'function') {
+        callback({ ok: true, queued: false, code: room.code, token: challenger.token, slot: challenger.slot })
+      }
+    })
+
+    socket.on('arena:matchmaking:cancel', (_payload, callback) => {
+      if (lookup(socket)) return callback?.({ ok: false, matched: true })
+      removeFromMatchmaking(socket)
+      callback?.({ ok: true })
+    })
+
     socket.on('arena:room:create', (payload, callback) => {
       if (!GAME_IDS.has(payload?.game)) return callback?.({ ok: false, error: 'Jeu en ligne inconnu.' })
       if (lookup(socket)) return callback?.({ ok: false, error: 'Vous êtes déjà dans une salle.' })
@@ -1037,7 +1405,8 @@ export function attachArenaManager(io, {
         && (stake !== 0 || payload?.isPublic === true && !isPublicSuppliedRunGame(payload?.game))) {
         return callback?.({ ok: false, error: 'Les courses gratuites ne prennent pas de mise.' })
       }
-      const player = createPlayer(socket, 0, payload?.name, payload?.walletId)
+      removeFromMatchmaking(socket)
+      const player = createPlayer(socket, 0, payload?.name, payload?.walletId, payload?.avatar)
       if (!reserveDemoStake(player, stake)) {
         return callback?.({ ok: false, error: 'Solde de démonstration insuffisant pour cette mise.' })
       }
@@ -1085,7 +1454,8 @@ export function attachArenaManager(io, {
       }
       if (room.players.length >= 2) return callback?.({ ok: false, error: 'Cette salle est déjà complète.' })
       if (lookup(socket)) return callback?.({ ok: false, error: 'Vous êtes déjà dans une salle.' })
-      const player = createPlayer(socket, 1, payload?.name, payload?.walletId)
+      removeFromMatchmaking(socket)
+      const player = createPlayer(socket, 1, payload?.name, payload?.walletId, payload?.avatar)
       if (!reserveDemoStake(player, room.stake)) {
         return callback?.({ ok: false, error: 'Solde de démonstration insuffisant pour cette mise.' })
       }
@@ -1107,8 +1477,16 @@ export function attachArenaManager(io, {
       const token = typeof payload?.token === 'string' ? payload.token : ''
       const room = rooms.get(code)
       const player = room?.players.find((item) => item.token === token)
-      if (!room || !player || player.connected) {
+      if (!room || !player || lookup(socket) && socket.id !== player.socketId) {
         return callback?.({ ok: false, error: 'Cette salle ou ce joueur est introuvable.' })
+      }
+      if (player.connected && player.socketId !== socket.id) {
+        if (!player.accountId || socket.data?.accountId !== player.accountId) {
+          return callback?.({ ok: false, error: 'Cette salle ou ce joueur est introuvable.' })
+        }
+        const previousSocket = io.sockets.sockets.get(player.socketId)
+        socketPlayers.delete(player.socketId)
+        previousSocket?.leave(code)
       }
       player.connected = true
       clearForestTimer(room, 'disconnectTimer')
@@ -1306,6 +1684,15 @@ export function attachArenaManager(io, {
       } else if (room.game === 'memo-5x5' && payload?.type === 'memory-flip') {
         const result = flipMemoCard(room.gameState, player.slot, payload.cardId)
         if (!result.ok) return callback?.(result)
+      } else if (room.game === 'click-color' && payload?.type === 'click-color:tap') {
+        const result = tapClickColorCell(room.gameState.clickColor, player.slot, payload.cell)
+        if (!result.ok) return callback?.(result)
+        if (result.finished) {
+          room.winnerSlot = room.gameState.clickColor.winner
+          room.phase = 'finished'
+          room.players.forEach((entry) => { entry.ready = false })
+          stopGameTimer(room)
+        }
       } else if (room.game === 'word-search' && payload?.type === 'word-search:select') {
         const result = submitWordSearchWord(room.gameState.wordSearch, player.slot, payload.start, payload.end)
         if (!result.ok) return callback?.(result)
@@ -1779,6 +2166,7 @@ export function attachArenaManager(io, {
     })
 
     socket.on('disconnect', () => {
+      removeFromMatchmaking(socket)
       const entry = lookup(socket)
       if (!entry) return
       const { room, player } = entry

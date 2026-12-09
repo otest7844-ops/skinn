@@ -6,4 +6,9 @@ export interface MultiplayerServer {
   stop(): Promise<void>
 }
 
-export function createMosswingServer(options?: { port?: number; authDatabasePath?: string }): MultiplayerServer
+export function createMosswingServer(options?: {
+  port?: number
+  authDatabasePath?: string
+  adminPassword?: string | null
+  robotPapyrusCodeHash?: string | null
+}): MultiplayerServer

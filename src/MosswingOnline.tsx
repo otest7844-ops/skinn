@@ -45,6 +45,7 @@ type RoomState = {
 }
 
 const socketUrl = getMultiplayerUrl()
+const DEFAULT_DEMO_STAKE = 500
 
 function emitAck(socket: Socket, event: string, payload: object = {}) {
   return new Promise<Ack>((resolve, reject) => {
@@ -255,8 +256,6 @@ export default function MosswingOnline({
   const [copied, setCopied] = useState(false)
   const [clock, setClock] = useState(0)
   const [nickname, setNickname] = useState('')
-  const [stake, setStake] = useState('500')
-  const [joinStake, setJoinStake] = useState('500')
   const [isPublic, setIsPublic] = useState(true)
   const socketRef = useRef<Socket | null>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -329,6 +328,7 @@ export default function MosswingOnline({
     })
     socket.on('disconnect', () => {
       setConnected(false)
+      setQueued(false)
       setFeedback('Connexion interrompue. Reconnexion automatique en cours…')
     })
     socket.on('connect_error', (error: Error) => {
@@ -352,9 +352,14 @@ export default function MosswingOnline({
     })
     socket.on('match:found', ({ code, token }: { code: string; token: string }) => {
       window.sessionStorage.setItem('mosswing-online-room', JSON.stringify({ code, token }))
+      setQueued(false)
       setFeedback(`Adversaire trouvé · salle ${code}`)
     })
     socket.on('matchmaking:queued', () => setQueued(true))
+    socket.on('matchmaking:error', ({ message }: { message?: string }) => {
+      setQueued(false)
+      setFeedback(message ?? 'La recherche de partie a échoué.')
+    })
     socket.on('room:closed', () => {
       window.sessionStorage.removeItem('mosswing-online-room')
       roomRef.current = null
@@ -414,7 +419,7 @@ export default function MosswingOnline({
 
   useEffect(() => {
     if (room?.phase !== 'countdown') return
-    const timer = window.setInterval(() => setClock(Date.now()), 200)
+    const timer = window.setInterval(() => setClock(Date.now()), 1000)
     return () => window.clearInterval(timer)
   }, [room?.phase])
 
@@ -457,13 +462,22 @@ export default function MosswingOnline({
     const result = await perform('room:create', {
       name: nickname,
       walletId: getDemoWalletId(),
-      stake: Number(stake),
+      stake: DEFAULT_DEMO_STAKE,
       isPublic,
     })
     if (result?.code && result.token) {
       window.sessionStorage.setItem('mosswing-online-room', JSON.stringify({ code: result.code, token: result.token }))
     }
-  }, [isPublic, nickname, perform, stake])
+  }, [isPublic, nickname, perform])
+
+  const searchOpponent = useCallback(async () => {
+    const result = await perform('matchmaking:join', {
+      name: nickname,
+      walletId: getDemoWalletId(),
+      stake: DEFAULT_DEMO_STAKE,
+    })
+    setQueued(result?.queued === true)
+  }, [nickname, perform])
 
   const joinRoom = useCallback(async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -471,12 +485,12 @@ export default function MosswingOnline({
       code: codeInput,
       name: nickname,
       walletId: getDemoWalletId(),
-      stake: Number(joinStake),
+      stake: DEFAULT_DEMO_STAKE,
     })
     if (result?.code && result.token) {
       window.sessionStorage.setItem('mosswing-online-room', JSON.stringify({ code: result.code, token: result.token }))
     }
-  }, [codeInput, joinStake, nickname, perform])
+  }, [codeInput, nickname, perform])
 
   const leaveRoom = useCallback(async () => {
     const socket = socketRef.current
@@ -569,10 +583,6 @@ export default function MosswingOnline({
                 <span>Votre pseudo</span>
                 <input maxLength={18} value={nickname} onChange={(event) => setNickname(event.target.value)} placeholder="Pilote" />
               </label>
-              <label className="mosswing-name-field">
-                <span>Mise en crédits démo</span>
-                <input type="number" min="1" max="1000000" step="1" value={stake} onChange={(event) => setStake(event.target.value)} />
-              </label>
               <label className="mosswing-setting">
                 <input type="checkbox" checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} />
                 <span>Afficher mon salon sur l’accueil</span>
@@ -589,8 +599,7 @@ export default function MosswingOnline({
                     socketRef.current?.emit('matchmaking:leave')
                     setQueued(false)
                   } else {
-                    setQueued(true)
-                    void perform('matchmaking:join', { name: nickname })
+                    void searchOpponent()
                   }
                 }} disabled={!connected}>
                   <Search size={18} /> {queued ? 'Annuler la recherche' : 'Rechercher un adversaire'}
@@ -632,18 +641,6 @@ export default function MosswingOnline({
                   onChange={(event) => setCodeInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                   placeholder="ABC123"
                 />
-                <label className="mosswing-name-field">
-                  <span>Mise identique en crédits démo</span>
-                  <input
-                    aria-label="Mise identique en crédits démo"
-                    type="number"
-                    min="0"
-                    max="1000000"
-                    step="1"
-                    value={joinStake}
-                    onChange={(event) => setJoinStake(event.target.value)}
-                  />
-                </label>
                 <button type="submit" className="mosswing-primary" disabled={!connected || codeInput.length !== 6}>Rejoindre</button>
               </form>
             </div>

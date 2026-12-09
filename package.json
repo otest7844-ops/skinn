@@ -10,7 +10,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint src server scripts",
     "preview": "vite preview --host 0.0.0.0",
-    "server": "node server/server.mjs",
+    "server": "node --env-file-if-exists=.env.local server/server.mjs",
     "test:server": "node --test server/*.test.mjs",
     "build:ghasaq": "npm run build --prefix games/ghasaq"
   },

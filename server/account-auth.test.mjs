@@ -90,6 +90,29 @@ test('creates a demo account with an eight-letter password and an HttpOnly sessi
   assert.equal((await session.json()).account.id, data.credentials.id)
 })
 
+test('lists all registered player profiles without exposing account details or the shared demo', async (context) => {
+  const server = createMosswingServer({ port: 0, authDatabasePath: ':memory:' })
+  const address = await server.start()
+  context.after(() => server.stop())
+  const baseUrl = `http://127.0.0.1:${address.port}`
+
+  for (const [name, deviceToken] of [['Profil Alpha', 'a'], ['Profil Beta', 'b']]) {
+    const challenge = await createChallenge(baseUrl)
+    const created = await registerAccount(baseUrl, challenge, {
+      captchaAnswer: captchaAnswer(challenge),
+      name,
+      deviceToken: deviceToken.repeat(64),
+    })
+    assert.equal(created.status, 201)
+  }
+
+  const response = await fetch(`${baseUrl}/api/auth/public-players`)
+  assert.equal(response.status, 200)
+  const data = await response.json()
+  assert.deepEqual(data.players.map(({ name }) => name).sort(), ['Profil Alpha', 'Profil Beta'])
+  assert.ok(data.players.every((player) => Object.keys(player).join(',') === 'name'))
+})
+
 test('rejects generated-password formats that are not eight alphabetic letters', async (context) => {
   const server = createMosswingServer({ port: 0, authDatabasePath: ':memory:' })
   const address = await server.start()
@@ -327,6 +350,8 @@ test('records authenticated game net gains once from the server-settled pot', { 
   const guestAccount = await createPlayer('b'.repeat(64))
   const unauthenticated = await fetch(`${baseUrl}/api/auth/progression`)
   assert.equal(unauthenticated.status, 401)
+  const unauthenticatedPerformance = await fetch(`${baseUrl}/api/auth/performance`)
+  assert.equal(unauthenticatedPerformance.status, 401)
 
   async function progression(sessionToken) {
     const response = await fetch(`${baseUrl}/api/auth/progression`, {
@@ -344,8 +369,8 @@ test('records authenticated game net gains once from the server-settled pot', { 
   })
   assert.equal(hostInitialResponse.status, 200)
   assert.equal(guestInitialResponse.status, 200)
-  assert.deepEqual(await hostInitialResponse.json(), { netGains: 0 })
-  assert.deepEqual(await guestInitialResponse.json(), { netGains: 0 })
+  assert.deepEqual(await hostInitialResponse.json(), { netGains: 0, peakNetGains: 0 })
+  assert.deepEqual(await guestInitialResponse.json(), { netGains: 0, peakNetGains: 0 })
   const hostSocketToken = cookieToken(hostInitialResponse.headers.get('set-cookie'), 'chicago_socket_session')
   const guestSocketToken = cookieToken(guestInitialResponse.headers.get('set-cookie'), 'chicago_socket_session')
 
@@ -413,11 +438,37 @@ test('records authenticated game net gains once from the server-settled pot', { 
   assert.equal((await emitAck(host, 'arena:ttt:move', { cell: 2 })).ok, true)
   assert.equal((await finished).winnerSlot, 0)
 
-  assert.deepEqual(await progression(hostAccount.sessionToken), { netGains: 500 })
-  assert.deepEqual(await progression(guestAccount.sessionToken), { netGains: -500 })
+  assert.deepEqual(await progression(hostAccount.sessionToken), { netGains: 500, peakNetGains: 500 })
+  assert.deepEqual(await progression(guestAccount.sessionToken), { netGains: -500, peakNetGains: 0 })
   const settledRoom = server.arenaRooms.get(created.code)
   assert.equal(server.accountAuth.recordNetGain(hostAccount.account.id, `${settledRoom.roundSettlementId}:0`, 500), false)
   assert.equal(server.accountAuth.recordNetGain(guestAccount.account.id, `${settledRoom.roundSettlementId}:1`, -500), false)
-  assert.deepEqual(await progression(hostAccount.sessionToken), { netGains: 500 })
-  assert.deepEqual(await progression(guestAccount.sessionToken), { netGains: -500 })
+
+  const hostPerformanceResponse = await fetch(`${baseUrl}/api/auth/performance`, {
+    headers: { Cookie: `chicago_session=${hostAccount.sessionToken}` },
+  })
+  const guestPerformanceResponse = await fetch(`${baseUrl}/api/auth/performance`, {
+    headers: { Cookie: `chicago_session=${guestAccount.sessionToken}` },
+  })
+  assert.equal(hostPerformanceResponse.status, 200)
+  assert.equal(guestPerformanceResponse.status, 200)
+  const hostPerformance = await hostPerformanceResponse.json()
+  const guestPerformance = await guestPerformanceResponse.json()
+  assert.deepEqual(hostPerformance.player, { rank: 1, played: 1, wins: 1, losses: 0, draws: 0 })
+  assert.deepEqual(guestPerformance.player, { rank: 2, played: 1, wins: 0, losses: 1, draws: 0 })
+  assert.deepEqual(hostPerformance.leaderboard.map(({ rank, name, wins, losses }) => ({ rank, name, wins, losses })), [
+    { rank: 1, name: 'Joueur Test', wins: 1, losses: 0 },
+    { rank: 2, name: 'Joueur Test', wins: 0, losses: 1 },
+  ])
+  assert.deepEqual(
+    (({ game, opponent, outcome, netAmount }) => ({ game, opponent, outcome, netAmount }))(hostPerformance.history[0]),
+    { game: 'tic-tac-toe', opponent: 'Invité', outcome: 'win', netAmount: 500 },
+  )
+  assert.deepEqual(
+    (({ game, opponent, outcome, netAmount }) => ({ game, opponent, outcome, netAmount }))(guestPerformance.history[0]),
+    { game: 'tic-tac-toe', opponent: 'Hôte', outcome: 'loss', netAmount: -500 },
+  )
+  assert.equal(hostPerformance.historyHasMore, false)
+  assert.equal(server.accountAuth.recordNetGain(hostAccount.account.id, 'later-loss', -700), true)
+  assert.deepEqual(await progression(hostAccount.sessionToken), { netGains: -200, peakNetGains: 500 })
 })

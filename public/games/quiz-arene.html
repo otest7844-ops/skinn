@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1a2a22">
+<meta name="theme-color" content="#25105f">
 <link rel="stylesheet" href="/ios-viewport.css">
 <script defer src="/ios-viewport.js"></script>
 
@@ -51,31 +51,52 @@ html,body{height:100%;margin:0;background:#050b2e;color:#fff;font-family:"Trebuc
 .go{border:4px solid #17843a;background:linear-gradient(#5be07a,#1f9d3c);color:#fff;font:inherit;font-size:24px;border-radius:36px;padding:12px 44px;box-shadow:0 5px 0 #0f5f27}
 </style>
 <style>
-html,body{background:#061821;color:#edf6f7}
-#app{background:radial-gradient(ellipse at 50% 35%,#0d3441 0,#061821 70%)}
-.rb{border:1px solid #194654;background:linear-gradient(#10313d,#0a222d);color:#edf6f7}
-.q{border:1px solid #8afaf3;background:linear-gradient(145deg,#66f4ed,#16c9d0);color:#042327}
-#hp{background:#0a222d;border:1px solid #194654;color:#edf6f7}
-#card{background:linear-gradient(145deg,#0e2b37,#071b25 72%);border:1px solid #1e6570;box-shadow:0 12px 30px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.05);color:#edf6f7}
-#tab{background:linear-gradient(135deg,#66f4ed,#16c9d0);border:1px solid #a3fffa;color:#042327;text-shadow:none}
-#big,#ov h1{color:#7af7f1;text-shadow:0 4px 20px rgba(37,227,223,.22)}
-#qt{border:1px solid #22606c;background:linear-gradient(145deg,#10313d,#0a222d);box-shadow:inset 0 1px rgba(255,255,255,.05),0 5px 16px rgba(0,0,0,.24)}
-#tm{background:#12333d;border:1px solid #1e5360}
-#tm i{background:linear-gradient(90deg,#16c9d0,#7af7f1)}
-#dots i{background:#183743;box-shadow:inset 0 0 0 1px #285764}
-#dots i.n{background:#25e3df}
-#cat{color:#a7c7ce}
-.a{border:1px solid #194654;background:linear-gradient(145deg,#10313d,#0a222d);box-shadow:0 5px 12px rgba(0,0,0,.22);color:#edf6f7}
-.a span{color:#7af7f1}
-.a.sel,.go{border-color:#a3fffa;background:linear-gradient(135deg,#66f4ed,#16c9d0);box-shadow:0 8px 22px rgba(37,227,223,.2);color:#042327}
-#vs div{border:1px solid #194654}
-#vs .m{background:#103842;color:#7af7f1}
-#vs .o{background:#19243a;color:#c9b6ff}
-#vs b{background:#071d27;border:1px solid #194654;color:#edf6f7}
-.j{border:1px solid #22606c;background:radial-gradient(circle at 35% 30%,#165667,#0a222d 70%);color:#7af7f1;box-shadow:0 5px 14px rgba(0,0,0,.3)}
-#jn{background:#b33d55;border:2px solid #edf6f7}
-#ov{background:rgba(4,17,24,.94)}
-.rb:focus-visible,.q:focus-visible,.a:focus-visible,.j:focus-visible,.go:focus-visible{outline:3px solid #7af7f1;outline-offset:3px}
+html,body{background:#170a3d;color:#fff}
+#app{background:radial-gradient(ellipse at 50% 25%,#6940ed 0,#382079 42%,#170a3d 100%)}
+#top{gap:8px}
+.rb{border:2px solid #aeb8ff;background:linear-gradient(145deg,#5540b5,#30206f);color:#fff;box-shadow:0 4px 12px rgba(10,4,36,.4)}
+.q{border:2px solid #fff;background:linear-gradient(145deg,#fff,#e9eaff);color:#5732bd;box-shadow:0 4px 12px rgba(10,4,36,.35)}
+#hp{background:linear-gradient(145deg,#fff,#e8eaff);border:2px solid #d5d9ff;border-radius:20px;color:#27134f;box-shadow:0 4px 12px rgba(10,4,36,.32)}
+#card{margin-top:30px;background:linear-gradient(145deg,#29185c,#17113d 76%);border:7px solid #aeb8ff;border-radius:30px;box-shadow:0 10px 0 #30206f,0 16px 30px rgba(10,4,36,.38),inset 0 0 0 2px rgba(255,255,255,.08);color:#fff}
+#tab{background:linear-gradient(145deg,#12c9ee,#1479dc);border:3px solid #bdeaff;box-shadow:0 4px 0 #2a2386,0 6px 12px rgba(9,7,38,.45);color:#fff;text-shadow:0 2px 0 rgba(5,38,116,.55)}
+#big{position:absolute;top:34px;left:24px;margin:0;color:#e8ddff;font-size:clamp(22px,6vw,32px);text-shadow:0 3px 16px rgba(167,142,255,.65)}
+#ov h1{color:#fff;text-shadow:0 3px 16px rgba(167,142,255,.65)}
+#qt{border:4px solid #aab3e4;border-radius:20px;background:linear-gradient(145deg,#21174e,#18113d);box-shadow:inset 0 0 0 2px rgba(255,255,255,.07),0 6px 0 #100b2e;color:#fff}
+#tm{background:#110d30;border:2px solid #7778a8}
+#tm i{background:linear-gradient(90deg,#13c7ee,#8a73ff)}
+#dots i{background:#575276;box-shadow:inset 0 -2px 2px #302a4c}
+#dots i.n{background:#28d4ff}
+#dots i.g{background:#60e99a}
+#dots i.r{background:#ff617a}
+#cat{color:#c6c3e6}
+.a{height:clamp(46px,7dvh,56px);border:2px solid #eeeaff;border-radius:34px;background:linear-gradient(#fff,#ecebfa);box-shadow:0 5px 0 #24184f,0 8px 12px rgba(12,5,39,.2);color:#1b1730}
+.a span{display:grid;width:30px;height:30px;flex:0 0 30px;place-items:center;border-radius:9px;background:#ffe0e4;color:#ca5260;font-size:1em}
+#ans .a:nth-child(2) span{background:#dcecff;color:#3184c5}
+#ans .a:nth-child(3) span{background:#ddf6e5;color:#2e9b55}
+#ans .a:nth-child(4) span{background:#f0e2ff;color:#8952c8}
+.a.sel,.go{border-color:#a9eaff;background:linear-gradient(145deg,#3fa9ff,#6843dc);box-shadow:0 5px 0 #28175b,0 0 18px rgba(64,183,255,.35);color:#fff}
+#vs div{border:2px solid #d9d3ff;border-radius:14px}
+#vs .m{background:linear-gradient(145deg,#fff,#e8eaff);color:#27134f}
+#vs .o{background:linear-gradient(145deg,#7051d6,#48329a);color:#fff}
+#vs b{background:#281956;border:1px solid #a69bdb;color:#fff}
+.a.ok{border-color:#60e99a;background:linear-gradient(#50cf88,#22885a);color:#fff}
+.a.ko{border-color:#ff93a1;background:linear-gradient(#ff748a,#c92e61);color:#fff;box-shadow:0 5px 0 #64153e}
+.a.off{opacity:.18}
+#jk{gap:18px}
+.j{border:3px solid #f59bd4;background:linear-gradient(145deg,#ff80c8,#7445d5);color:#fff;box-shadow:0 5px 0 #352073,0 0 12px rgba(242,117,220,.25)}
+#jn{background:#f33e70;border:2px solid #fff}
+.j.u{filter:grayscale(1) brightness(.65)}
+#ov{background:rgba(24,8,66,.94)}
+#ov h1{font-size:clamp(32px,9vw,42px)}
+.go{border:3px solid #bdeaff;background:linear-gradient(145deg,#17c6ed,#6443dc);padding:12px 44px}
+.rb:focus-visible,.q:focus-visible,.a:focus-visible,.j:focus-visible,.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#card{flex:0 1 36dvh;min-height:230px;padding:38px 16px}
+#vs .m{border-color:#d9d3ff}
+.a{height:clamp(44px,5.6dvh,50px);font-size:clamp(15px,4.4vw,20px);padding-inline:14px}
+#jk{gap:14px;margin-top:5px}
+.j{width:clamp(52px,14vw,64px)}
+#j1{width:clamp(62px,17vw,72px)}
+@media(max-height:720px){#app{padding-top:4px;padding-bottom:6px}#card{flex-basis:31dvh;min-height:205px;margin-top:24px;padding-top:34px;padding-bottom:34px}#jk{margin-top:4px}}
 </style>
 </head><body>
 <div id="app">

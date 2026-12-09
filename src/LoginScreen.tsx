@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import ChicagoWordmark from './ChicagoWordmark'
+import AppearanceThemeToggle from './AppearanceThemeToggle'
 import { getMultiplayerUrl } from './multiplayer-url'
 import './LoginScreen.css'
 
 type Props = {
   onUserLogin: (name: string, id: string) => void
-  onAdminLogin: () => void
+  onAccountCreated: (name: string, id: string) => void
+  onAdminLogin: (token: string) => void
 }
 
-export default function LoginScreen({ onUserLogin, onAdminLogin }: Props) {
+export default function LoginScreen({ onUserLogin, onAccountCreated, onAdminLogin }: Props) {
   const [mode, setMode] = useState<'login' | 'signup'>('signup')
   const [id, setId] = useState('')
   const [password, setPassword] = useState('')
@@ -24,17 +26,18 @@ export default function LoginScreen({ onUserLogin, onAdminLogin }: Props) {
     setError('')
     setLoading(true)
     try {
-      if (mode === 'login' && id.trim() === '2008' && password === '2008') {
+      if (mode === 'login' && id.trim() === '2008') {
         const response = await fetch(`${getMultiplayerUrl()}/api/admin/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: id.trim(), password }),
         })
+        const result = await response.json().catch(() => null) as { error?: string; token?: string } | null
         if (!response.ok) {
-          const result = await response.json().catch(() => null)
           throw new Error(result?.error ?? 'Accès administrateur refusé.')
         }
-        onAdminLogin()
+        if (typeof result?.token !== 'string') throw new Error('Réponse de connexion administrateur invalide.')
+        onAdminLogin(result.token)
         return
       }
       if (mode === 'signup') {
@@ -44,11 +47,21 @@ export default function LoginScreen({ onUserLogin, onAdminLogin }: Props) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw new Error('Saisissez une adresse e-mail valide.')
         if (password.length < 4) throw new Error('Le mot de passe doit contenir au moins 4 caractères.')
         if (password !== confirmPassword) throw new Error('Les mots de passe ne correspondent pas.')
-        const saved = JSON.parse(window.localStorage.getItem('chicago-user-accounts') ?? '{}') as Record<string, { password: string; name: string; email?: string }>
+        const saved = JSON.parse(window.localStorage.getItem('chicago-user-accounts') ?? '{}') as Record<string, {
+          password: string
+          name: string
+          email?: string
+          playerCard?: { displayName: string; issuedAt: string }
+        }>
         if (saved[cleanId]) throw new Error('Cet identifiant existe déjà.')
-        saved[cleanId] = { password, name: cleanId, email: cleanEmail }
+        saved[cleanId] = {
+          password,
+          name: cleanId,
+          email: cleanEmail,
+          playerCard: { displayName: cleanId, issuedAt: new Date().toISOString() },
+        }
         window.localStorage.setItem('chicago-user-accounts', JSON.stringify(saved))
-        onUserLogin(cleanId, cleanId)
+        onAccountCreated(cleanId, cleanId)
         return
       }
       if (id.trim() === '20008' && password.trim() === '20088') {
@@ -68,6 +81,7 @@ export default function LoginScreen({ onUserLogin, onAdminLogin }: Props) {
 
   return (
     <main className="auth-screen auth-screen--spider">
+      <AppearanceThemeToggle className="appearance-theme-toggle appearance-theme-toggle--auth" />
       <header className="auth-brand-panel">
         <ChicagoWordmark className="auth-brand-mark" />
       </header>

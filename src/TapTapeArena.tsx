@@ -47,7 +47,7 @@ html,body{height:100%;background:#7fdcfa url('/images/memo-sky.svg') center/100%
 #ov button{margin-top:10px;font:600 13px inherit;letter-spacing:.25em;text-transform:uppercase;padding:12px 36px;border-radius:40px;border:1.5px solid #1b2f7a;background:#fff;color:#1b2f7a;cursor:pointer}
 #ov.cd{background:transparent;backdrop-filter:none;pointer-events:none}
 #ov.cd h1{font-size:20vw;font-weight:100;letter-spacing:0;text-shadow:0 0 40px #000}
-</style></head>
+</style><script src="/games/webgl-fallback.js"></script></head>
 <body>
 <div id="app">
   <div class="zone p2"><div class="lbl">Joueur 2</div><div class="score" id="s1">0<small>/100</small></div><button class="btn" id="btn1">Tape</button></div>
@@ -62,7 +62,9 @@ const GOAL=100,COL=[0x4cc9f0,0xf72585],HEX=['#4cc9f0','#f72585'],LZ=[1.4,-1.4],R
 let state='idle',AC,shake=0,onlineSlot=null,onlineMode=false,startToken=0;
 const P=[{s:0,x:-X0,p:0,l:0,f:0},{s:0,x:X0,p:0,l:0,f:0}];
 const tx=(i,f)=>i?X0-f*2*X0:-X0+f*2*X0;
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+let R;
+try { R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}); }
+catch (error) { window.showWebglFallback(); throw error; }
 R.setClearColor(0x000000,0);
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.outputEncoding=THREE.sRGBEncoding;
@@ -237,7 +239,7 @@ loop();
   }, [frameReady, room])
 
   return (
-    <div ref={containerRef} className="fixed inset-0 z-[120] bg-[#7fdcfa] flex flex-col overflow-hidden">
+    <div ref={containerRef} className="tap-tape-arena fixed inset-0 z-[120] bg-[#7fdcfa] flex flex-col overflow-hidden">
       {/* Header bar */}
       <div className="flex-shrink-0 flex items-center justify-between px-3 py-2 bg-black border-b border-white/10">
         <button

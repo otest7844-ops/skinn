@@ -2,7 +2,7 @@ const CUBE_GAME_ID = 'cube-2x2-chrono'
 const KIKO_GAME_ID = 'kiko-quest'
 const RUN_GAME_IDS = new Set(['piaf-plume', 'lave-montante', 'mirror-run', CUBE_GAME_ID, 'dino-duel', KIKO_GAME_ID])
 const PUBLIC_RUN_GAME_IDS = new Set(['lave-montante', 'mirror-run', CUBE_GAME_ID, 'dino-duel', KIKO_GAME_ID])
-const PUBLIC_FREE_GAME_IDS = new Set([...PUBLIC_RUN_GAME_IDS, 'snake-ia'])
+const PUBLIC_FREE_GAME_IDS = new Set([...PUBLIC_RUN_GAME_IDS, 'snake-ia', 'tic-tac-toe'])
 const RUN_LIMIT_MS = 180_000
 const MAX_SCORE = 1_000_000
 

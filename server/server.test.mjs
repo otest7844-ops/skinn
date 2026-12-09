@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import test from 'node:test'
 import { io as createSocket } from 'socket.io-client'
@@ -23,6 +24,160 @@ function waitFor(socket, event, predicate = () => true, timeout = 3000) {
     socket.on(event, listener)
   })
 }
+
+test('verifies the NOX papyrus code on the server without returning its verifier', async (context) => {
+  const code = 'a-test-papyrus-code'
+  const codeHash = createHash('sha256').update(code).digest('hex')
+  const gameServer = createMosswingServer({
+    port: 0,
+    authDatabasePath: ':memory:',
+    robotPapyrusCodeHash: codeHash,
+  })
+  const address = await gameServer.start()
+  context.after(() => gameServer.stop())
+  const url = `http://127.0.0.1:${address.port}/api/robot/verify-code`
+  const headers = { 'Content-Type': 'application/json' }
+
+  const validCode = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ code }),
+  })
+  assert.equal(validCode.status, 200)
+  assert.deepEqual(await validCode.json(), { ok: true })
+  assert.equal(validCode.headers.get('cache-control'), 'no-store')
+
+  const invalidCode = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ code: 'wrong-code' }),
+  })
+  assert.equal(invalidCode.status, 401)
+  assert.equal((await invalidCode.json()).error, 'Code incorrect. Réessaie.')
+
+  const invalidPayload = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ code: 123 }),
+  })
+  assert.equal(invalidPayload.status, 400)
+})
+
+test('reports an unconfigured NOX papyrus code verifier', async (context) => {
+  const gameServer = createMosswingServer({
+    port: 0,
+    authDatabasePath: ':memory:',
+    robotPapyrusCodeHash: null,
+  })
+  const address = await gameServer.start()
+  context.after(() => gameServer.stop())
+
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/robot/verify-code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: 'anything' }),
+  })
+  assert.equal(response.status, 503)
+})
+
+test('requires a configured admin password before enabling admin login', async (context) => {
+  const gameServer = createMosswingServer({ port: 0, authDatabasePath: ':memory:', adminPassword: null })
+  const address = await gameServer.start()
+  context.after(() => gameServer.stop())
+
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: '2008', password: 'anything' }),
+  })
+
+  assert.equal(response.status, 503)
+  assert.match((await response.json()).error, /not configured|n’est pas configuré/i)
+})
+
+test('protects admin routes with revocable, server-issued sessions', async (context) => {
+  const gameServer = createMosswingServer({
+    port: 0,
+    authDatabasePath: ':memory:',
+    adminPassword: 'a-test-admin-password',
+  })
+  const address = await gameServer.start()
+  const url = `http://127.0.0.1:${address.port}`
+  context.after(() => gameServer.stop())
+
+  const stateWithoutAuth = await fetch(`${url}/api/admin/state`)
+  assert.equal(stateWithoutAuth.status, 401)
+
+  const maintenanceWithoutAuth = await fetch(`${url}/api/admin/maintenance`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled: true }),
+  })
+  assert.equal(maintenanceWithoutAuth.status, 401)
+
+  const invalidLogin = await fetch(`${url}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: '2008', password: 'wrong-password' }),
+  })
+  assert.equal(invalidLogin.status, 401)
+
+  const login = await fetch(`${url}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: '2008', password: 'a-test-admin-password' }),
+  })
+  assert.equal(login.status, 200)
+  const { token } = await login.json()
+  assert.match(token, /^[A-Za-z0-9_-]{43}$/)
+
+  const headers = { Authorization: `Bearer ${token}` }
+  const stateWithAuth = await fetch(`${url}/api/admin/state`, { headers })
+  assert.equal(stateWithAuth.status, 200)
+  assert.equal((await stateWithAuth.json()).maintenanceEnabled, false)
+
+  const maintenanceWithAuth = await fetch(`${url}/api/admin/maintenance`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled: true }),
+  })
+  assert.equal(maintenanceWithAuth.status, 200)
+  assert.equal((await maintenanceWithAuth.json()).maintenanceEnabled, true)
+
+  const invalidMaintenanceValue = await fetch(`${url}/api/admin/maintenance`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled: 'false' }),
+  })
+  assert.equal(invalidMaintenanceValue.status, 400)
+
+  const allowedPreflight = await fetch(`${url}/api/admin/state`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'http://localhost:5173',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'authorization,content-type',
+    },
+  })
+  assert.equal(allowedPreflight.status, 204)
+  assert.equal(allowedPreflight.headers.get('access-control-allow-headers'), 'Authorization, Content-Type')
+
+  const rejectedPreflight = await fetch(`${url}/api/admin/state`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://untrusted.example',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'authorization,content-type',
+    },
+  })
+  assert.equal(rejectedPreflight.status, 403)
+  assert.equal(rejectedPreflight.headers.get('access-control-allow-origin'), null)
+
+  const logout = await fetch(`${url}/api/admin/logout`, { method: 'POST', headers })
+  assert.equal(logout.status, 204)
+  const stateAfterLogout = await fetch(`${url}/api/admin/state`, { headers })
+  assert.equal(stateAfterLogout.status, 401)
+})
 
 test('creates two-player rooms, rejects a third player, and starts a shared round', async (context) => {
   const gameServer = createMosswingServer({ port: 0, countdownMs: 40, roundLimitMs: 100 })
@@ -149,6 +304,76 @@ test('lists public Mosswing rooms and requires matching demo stakes', async (con
   assert.equal((await emitAck(host, 'room:leave')).ok, true)
   await closed
   assert.equal((await returnedHostBalance).balance, 10_000)
+})
+
+test('matches Mosswing players only when their demo stakes are identical', async (context) => {
+  const gameServer = createMosswingServer({ port: 0 })
+  const address = await gameServer.start()
+  const url = `http://127.0.0.1:${address.port}`
+  const sockets = []
+  context.after(async () => {
+    sockets.forEach((socket) => socket.disconnect())
+    await gameServer.stop()
+  })
+
+  async function connect() {
+    const socket = createSocket(url, { transports: ['websocket'], reconnection: false })
+    sockets.push(socket)
+    await once(socket, 'connect')
+    return socket
+  }
+
+  const first = await connect()
+  const differentStake = await connect()
+  const matchingStake = await connect()
+  const otherMatchingStake = await connect()
+  const firstWallet = 'mosswing-queue-shared'
+  const secondWallet = 'mosswing-queue-b'
+  const thirdWallet = firstWallet
+  const fourthWallet = 'mosswing-queue-d'
+
+  assert.equal((await emitAck(first, 'matchmaking:join', {
+    name: 'Pilote A',
+    walletId: firstWallet,
+    stake: 100,
+  })).queued, true)
+  assert.equal((await emitAck(differentStake, 'matchmaking:join', {
+    name: 'Pilote B',
+    walletId: secondWallet,
+    stake: 200,
+  })).queued, true)
+
+  const firstRoom = waitFor(first, 'room:state', (room) => room.players.length === 2)
+  const thirdRoom = waitFor(matchingStake, 'room:state', (room) => room.players.length === 2)
+  const firstBalance = waitFor(first, 'arena:demo-wallet', (wallet) => wallet.balance === 9_800)
+  const thirdBalance = waitFor(matchingStake, 'arena:demo-wallet', (wallet) => wallet.balance === 9_800)
+  const firstMatch = await emitAck(matchingStake, 'matchmaking:join', {
+    name: 'Pilote C',
+    walletId: thirdWallet,
+    stake: 100,
+  })
+  assert.equal(firstMatch.queued, false)
+  const [firstState, thirdState] = await Promise.all([firstRoom, thirdRoom])
+  assert.equal(firstState.stake, 100)
+  assert.deepEqual(firstState.players.map((player) => player.name), ['Pilote A', 'Pilote C'])
+  assert.equal(thirdState.code, firstState.code)
+  await Promise.all([firstBalance, thirdBalance])
+
+  const secondRoom = waitFor(differentStake, 'room:state', (room) => room.players.length === 2)
+  const fourthRoom = waitFor(otherMatchingStake, 'room:state', (room) => room.players.length === 2)
+  const secondBalance = waitFor(differentStake, 'arena:demo-wallet', (wallet) => wallet.balance === 9_800)
+  const fourthBalance = waitFor(otherMatchingStake, 'arena:demo-wallet', (wallet) => wallet.balance === 9_800)
+  const secondMatch = await emitAck(otherMatchingStake, 'matchmaking:join', {
+    name: 'Pilote D',
+    walletId: fourthWallet,
+    stake: 200,
+  })
+  assert.equal(secondMatch.queued, false)
+  const [secondState, fourthState] = await Promise.all([secondRoom, fourthRoom])
+  assert.equal(secondState.stake, 200)
+  assert.deepEqual(secondState.players.map((player) => player.name), ['Pilote B', 'Pilote D'])
+  assert.equal(fourthState.code, secondState.code)
+  await Promise.all([secondBalance, fourthBalance])
 })
 
 test('keeps the round active after one player is eliminated and broadcasts both creatures', async (context) => {

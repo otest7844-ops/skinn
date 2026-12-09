@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react'
 
-export type AppearanceTheme = 'classic' | 'casino-teal' | 'white-orange' | 'dark-gold'
+export type AppearanceTheme = 'ios-dark' | 'ios-light'
 
-export const APPEARANCE_THEME_STORAGE_KEY = 'chicago-appearance-theme-v2'
+export const APPEARANCE_THEME_STORAGE_KEY = 'chicago-appearance-theme-v5'
 
 export type AppearanceThemeContextValue = {
   appearanceTheme: AppearanceTheme
@@ -12,10 +12,14 @@ export type AppearanceThemeContextValue = {
 export const AppearanceThemeContext = createContext<AppearanceThemeContextValue | null>(null)
 
 export function getStoredAppearanceTheme(): AppearanceTheme {
+  if (typeof window === 'undefined') return 'ios-light'
+
   const storedTheme = window.localStorage.getItem(APPEARANCE_THEME_STORAGE_KEY)
-  return storedTheme === 'classic' || storedTheme === 'white-orange' || storedTheme === 'dark-gold'
-    ? storedTheme
-    : 'casino-teal'
+  if (storedTheme === 'ios-dark' || storedTheme === 'ios-light') {
+    return storedTheme
+  }
+
+  return 'ios-light'
 }
 
 export function useAppearanceTheme() {

@@ -12,7 +12,7 @@ type Ticket = {
   createdAt: string
 }
 
-type Props = { onLogout: () => void }
+type Props = { adminToken: string; onLogout: () => void }
 
 const users = [
   { name: 'Amina Kouassi', id: '20008', balance: 12450 },
@@ -46,33 +46,54 @@ const games = [
   { name: 'Chemin de couleurs 3D', level: 32, plays: '3.5k' },
 ]
 
-export default function AdminDashboard({ onLogout }: Props) {
+export default function AdminDashboard({ adminToken, onLogout }: Props) {
   const [maintenance, setMaintenance] = useState(false)
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [activeSection, setActiveSection] = useState<'overview' | 'users' | 'support' | 'games'>('overview')
+  const [adminError, setAdminError] = useState('')
 
   useEffect(() => {
-    fetch(`${getMultiplayerUrl()}/api/admin/state`)
-      .then((response) => response.ok ? response.json() : null)
-      .then((state) => {
-        if (!state) return
+    let active = true
+    async function loadAdminState() {
+      try {
+        const response = await fetch(`${getMultiplayerUrl()}/api/admin/state`, {
+          headers: { Authorization: `Bearer ${adminToken}` },
+        })
+        if (!response.ok) {
+          throw new Error(response.status === 401
+            ? 'La session administrateur a expiré. Déconnectez-vous puis reconnectez-vous.'
+            : 'Impossible de charger les données administrateur.')
+        }
+        const state = await response.json() as { maintenanceEnabled?: boolean; supportTickets?: Ticket[] }
+        if (!active) return
         setMaintenance(Boolean(state.maintenanceEnabled))
         setTickets(Array.isArray(state.supportTickets) ? state.supportTickets : [])
-      })
-      .catch(() => undefined)
-  }, [])
+        setAdminError('')
+      } catch (error) {
+        if (active) setAdminError(error instanceof Error ? error.message : 'Impossible de charger les données administrateur.')
+      }
+    }
+    void loadAdminState()
+    return () => { active = false }
+  }, [adminToken])
 
   async function toggleMaintenance() {
     const enabled = !maintenance
     try {
       const response = await fetch(`${getMultiplayerUrl()}/api/admin/maintenance`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: 'chicago-admin-2008', enabled }),
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ enabled }),
       })
-      if (response.ok) setMaintenance(enabled)
-    } catch {
-      setMaintenance(enabled)
+      const result = await response.json().catch(() => null) as { error?: string; maintenanceEnabled?: boolean } | null
+      if (!response.ok) throw new Error(result?.error ?? 'Impossible de modifier la maintenance.')
+      setMaintenance(result?.maintenanceEnabled === true)
+      setAdminError('')
+    } catch (error) {
+      setAdminError(error instanceof Error ? error.message : 'Impossible de modifier la maintenance.')
     }
   }
 
@@ -106,6 +127,8 @@ export default function AdminDashboard({ onLogout }: Props) {
             <button className="admin-avatar" type="button" onClick={onLogout} aria-label="Se déconnecter"><LogOut size={16} /><span>Quitter</span></button>
           </div>
         </header>
+
+        {adminError && <p className="admin-api-error" role="alert">{adminError}</p>}
 
         {activeSection === 'overview' && (
           <div className="admin-content">

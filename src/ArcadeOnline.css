@@ -2325,6 +2325,48 @@ body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button 
 .arcade-lobby-game-art span:nth-child(2) { z-index: 2; }
 .arcade-lobby-game-art span:nth-child(3) { transform: rotate(18deg); }
 
+.arcade-compact-lobby {
+  display: grid;
+  width: 100%;
+  gap: 0.7rem;
+  justify-items: stretch;
+}
+
+.arcade-compact-lobby > .arcade-lobby-eyebrow {
+  justify-self: start;
+  color: #ff536a;
+  letter-spacing: 0.04em;
+}
+
+.arcade-compact-lobby .arcade-lobby-game-art {
+  margin: -0.15rem auto -0.05rem;
+}
+
+.arcade-compact-lobby-actions {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.arcade-compact-lobby-actions > :is(.arcade-secondary-button, .arcade-code-entry-button) {
+  width: 100%;
+  min-height: 3rem;
+  justify-content: center;
+  margin: 0;
+}
+
+.arcade-compact-lobby .arcade-mode-card--solo {
+  justify-self: start;
+  margin: 0;
+}
+
+.arcade-compact-lobby .arcade-field {
+  margin: 0;
+}
+
+.arcade-compact-lobby .arcade-join-form {
+  margin-top: 0;
+}
+
 .arcade-theme-switcher {
   display: flex;
   gap: .32rem;
@@ -2353,4 +2395,2112 @@ body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button 
   background: var(--lobby-primary, #ff7a1a);
   color: #111;
   box-shadow: 0 0 14px color-mix(in srgb, var(--lobby-primary, #ff7a1a) 38%, transparent);
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgb(91 48 143 / 0.13), transparent 38rem),
+    #07080d !important;
+  color: #f4f2fb !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  background: transparent !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block !important;
+  background-image:
+    linear-gradient(rgb(147 113 190 / 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(147 113 190 / 0.055) 1px, transparent 1px);
+  background-position: center top;
+  background-size: 42px 42px;
+  content: "";
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 60%, transparent 100%);
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby-header {
+  color: #c4c0d0 !important;
+  font-family: "Courier New", monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-back-button {
+  min-height: 2.65rem;
+  border: 1px solid #383744 !important;
+  border-radius: 0 !important;
+  background: #171721 !important;
+  box-shadow: 3px 3px 0 #090a10;
+  color: #f2effa !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-connection {
+  color: #c3bdd2 !important;
+  font-family: "Courier New", monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.03em;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-connection.is-connected {
+  color: #c49aff !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby-card {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 29rem);
+  border: 2px solid #383644 !important;
+  border-radius: 0 !important;
+  background: linear-gradient(145deg, #12121b, #0d0e15) !important;
+  padding: clamp(1.1rem, 5vw, 1.65rem);
+  box-shadow: 4px 4px 0 #090a10, 0 18px 56px rgb(0 0 0 / 0.42) !important;
+  color: #f4f2fb !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby-eyebrow {
+  width: fit-content;
+  border: 1px solid #51426d;
+  border-radius: 0;
+  background: #171420;
+  padding: 0.42rem 0.62rem;
+  color: #d3b8ff !important;
+  font-family: "Courier New", monospace;
+  font-size: 0.67rem;
+  letter-spacing: 0.11em;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby-card h1 {
+  margin: 0.7rem 0 1rem;
+  color: #f7f4fc !important;
+  font-family: Impact, "Arial Narrow", sans-serif !important;
+  font-size: clamp(2.35rem, 11vw, 3.25rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 #7548aa !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby-game-art span {
+  border: 2px solid #754ca8;
+  border-radius: 0;
+  background: #171421;
+  box-shadow: 3px 3px 0 #08090e;
+  image-rendering: pixelated;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .game-controls-guide,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-field input,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-field select,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-public-toggle {
+  border: 1px solid #353340 !important;
+  border-radius: 0 !important;
+  background: #101018 !important;
+  color: #e5e0ed !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-field {
+  color: #e7e1ef !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-field input,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-field select {
+  min-height: 2.9rem;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-field :is(input, select):focus {
+  border-color: #aa72ed !important;
+  box-shadow: 0 0 0 2px rgb(170 114 237 / 0.25);
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-public-toggle input {
+  accent-color: #a76ce8;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-mode-card,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-secondary-button,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-search-cancel {
+  border: 1px solid #393643 !important;
+  border-radius: 0 !important;
+  background: #181720 !important;
+  box-shadow: 3px 3px 0 #090a10 !important;
+  color: #f0edf5 !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-mode-card:hover {
+  border-color: #a76ce8 !important;
+  box-shadow: 3px 3px 0 #5c397d !important;
+  transform: translate(-1px, -1px);
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-mode-icon {
+  border-radius: 0;
+  background: #30213e;
+  box-shadow: 2px 2px 0 #090a10;
+  color: #d6b3ff;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby-actions {
+  gap: 0.65rem;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-primary-button,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-secondary-button,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-code-entry-button {
+  min-height: 3rem;
+  border-radius: 0 !important;
+  font-family: "Courier New", monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-primary-button {
+  border: 1px solid #a56de0 !important;
+  background: #8352bb !important;
+  box-shadow: 3px 3px 0 #4e326d !important;
+  color: #fff !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-primary-button:not(:disabled):hover {
+  background: #9563d0 !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-primary-button:focus-visible,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-secondary-button:focus-visible,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-code-entry-button:focus-visible,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-back-button:focus-visible,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-search-cancel:focus-visible {
+  outline: 2px solid #d5b3ff;
+  outline-offset: 3px;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-code-entry-button {
+  border: 1px dashed #9f72c9;
+  background: #171420;
+  color: #d4b8f5;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby-hint,
+body .arcade-online-screen.arcade-online-screen--pixel .game-controls-guide,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-feedback {
+  color: #c6c1d0 !important;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-matchmaking-status {
+  border: 1px solid #4f3e68;
+  border-radius: 0;
+  background: #171320;
+  box-shadow: 3px 3px 0 #090a10;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-matchmaking-spinner {
+  color: #c09aff;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-room-code,
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-player-list > div {
+  border: 1px solid #383644;
+  border-radius: 0;
+  background: #101018;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-countdown b {
+  color: #d0a8ff;
+}
+
+@media (max-width: 440px) {
+  body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby-header {
+    font-size: 0.58rem;
+    letter-spacing: 0.07em;
+  }
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-matchmaking-page {
+  box-sizing: border-box;
+  width: min(100%, 66rem);
+  margin: 0 auto;
+  border: 0;
+  background: transparent;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  color: #f4f2fb;
+  text-align: center;
+}
+
+.arcade-matchmaking-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid #55436b;
+  background: #171420;
+  padding: 0.48rem 0.7rem;
+  color: #d3b8ff;
+  font-family: "Courier New", monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.arcade-matchmaking-page h1 {
+  margin: 0.85rem 0 0.4rem;
+  color: #f7f4fc;
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(1.7rem, 5vw, 2.5rem);
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 #7548aa;
+}
+
+.arcade-matchmaking-intro {
+  margin: 0 auto 1.35rem;
+  color: #c6c1d0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.arcade-matchmaking-players {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(0.55rem, 2.4vw, 1.5rem);
+}
+
+.arcade-matchmaking-player {
+  display: flex;
+  min-width: 0;
+  min-height: 14rem;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  border: 2px solid #383644;
+  background: linear-gradient(145deg, #15141f, #0d0e15);
+  padding: clamp(0.75rem, 3vw, 1.4rem);
+  box-shadow: 4px 4px 0 #090a10;
+}
+
+.arcade-matchmaking-player--you {
+  border-color: #3d8990;
+}
+
+.arcade-matchmaking-player--opponent {
+  border-color: #564279;
+}
+
+.arcade-matchmaking-player--opponent.is-found {
+  border-color: #a65bff;
+  box-shadow: 4px 4px 0 #090a10, 0 0 18px rgb(166 91 255 / 0.18);
+}
+
+.arcade-matchmaking-player-label {
+  color: #bfb9cb;
+  font-family: "Courier New", monospace;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.arcade-matchmaking-player > img,
+.arcade-matchmaking-opponent-avatar,
+.arcade-matchmaking-search-icon {
+  display: grid;
+  width: clamp(4.5rem, 11vw, 6rem);
+  height: clamp(4.5rem, 11vw, 6rem);
+  box-sizing: border-box;
+  place-items: center;
+  border: 3px solid #36c9d0;
+  background: #101018;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.arcade-matchmaking-opponent-avatar {
+  border-color: #a65bff;
+  color: #e8d7ff;
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-size: 2rem;
+}
+
+.arcade-matchmaking-search-icon {
+  border-style: dashed;
+  border-color: #604d78;
+  color: #c09aff;
+}
+
+.arcade-matchmaking-search-icon svg {
+  animation: arcade-matchmaking-spin 1.4s linear infinite;
+}
+
+.arcade-matchmaking-player > strong {
+  max-width: 100%;
+  color: #f4f2fb;
+  font-size: clamp(0.88rem, 2vw, 1.08rem);
+  overflow-wrap: anywhere;
+}
+
+.arcade-matchmaking-player > small {
+  color: #b8b2c4;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.arcade-matchmaking-versus {
+  align-self: center;
+  color: #f8d33f;
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(1.2rem, 3.2vw, 1.75rem);
+  text-shadow: 2px 2px 0 #543e11;
+}
+
+.arcade-matchmaking-candidates {
+  margin: 1.1rem auto 0;
+  border: 1px solid #383644;
+  background: #101018;
+  padding: 0.75rem;
+  text-align: left;
+}
+
+.arcade-matchmaking-candidates > span {
+  color: #c8b3e3;
+  font-family: "Courier New", monospace;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.arcade-matchmaking-candidates ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arcade-matchmaking-candidates li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.1rem 0.55rem;
+  min-width: 0;
+  border: 1px solid #393643;
+  background: #171620;
+  padding: 0.5rem;
+}
+
+.arcade-matchmaking-candidates li > span {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  grid-row: span 2;
+  place-items: center;
+  border: 1px solid #6f5590;
+  color: #e3d3f5;
+  font-weight: 800;
+}
+
+.arcade-matchmaking-candidates li > strong,
+.arcade-matchmaking-candidates li > small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.arcade-matchmaking-candidates li > strong {
+  color: #f4f2fb;
+  font-size: 0.76rem;
+}
+
+.arcade-matchmaking-candidates li > small {
+  color: #b8b2c4;
+  font-size: 0.65rem;
+}
+
+.arcade-matchmaking-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: 42rem;
+  margin: 1.1rem auto 0;
+  border: 1px solid #4f3e68;
+  background: #171320;
+  padding: 0.8rem 1rem;
+  text-align: left;
+  box-shadow: 3px 3px 0 #090a10;
+}
+
+.arcade-matchmaking-progress > span {
+  display: grid;
+  min-width: 0;
+  gap: 0.22rem;
+}
+
+.arcade-matchmaking-progress strong {
+  color: #e9ddf7;
+  font-size: 0.83rem;
+}
+
+.arcade-matchmaking-progress small {
+  color: #b8b2c4;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.arcade-matchmaking-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.arcade-matchmaking-actions .arcade-primary-button,
+.arcade-matchmaking-actions .arcade-secondary-button {
+  min-width: min(100%, 14rem);
+}
+
+@media (max-width: 560px) {
+  body .arcade-online-screen.arcade-online-screen--pixel .arcade-matchmaking-page {
+    padding-right: 0.2rem;
+    padding-left: 0.2rem;
+  }
+
+  .arcade-matchmaking-players {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+
+  .arcade-matchmaking-player {
+    min-height: 12.5rem;
+    padding: 0.65rem 0.4rem;
+  }
+
+  .arcade-matchmaking-player > small {
+    font-size: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-matchmaking-search-icon svg {
+    animation-duration: 1ms;
+  }
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby--matchmaking {
+  background-color: #090910;
+  background-image:
+    linear-gradient(rgb(166 91 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(166 91 255 / 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 38%, rgb(38 61 91 / 0.2), transparent 68%);
+  background-position: center center;
+  background-size: 32px 32px, 32px 32px, auto;
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-matchmaking-page {
+  width: min(100%, 42rem);
+}
+
+body .arcade-online-screen.arcade-online-screen--pixel .arcade-matchmaking-topbar {
+  min-height: 3.5rem;
+  border-bottom: 1px solid #252431;
+  background: #090910;
+  padding-right: max(1rem, env(safe-area-inset-right));
+  padding-left: max(1rem, env(safe-area-inset-left));
+}
+
+.arcade-matchmaking-ticker {
+  display: flex;
+  width: min(100%, 38rem);
+  min-height: 2.3rem;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 0 auto;
+  border-top: 1px solid #292735;
+  border-bottom: 1px solid #292735;
+  color: #b7b2c2;
+  font-family: "Courier New", monospace;
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.arcade-matchmaking-ticker > span {
+  color: #a65bff;
+  font-size: 0.75rem;
+  text-shadow: 0 0 8px rgb(166 91 255 / 0.65);
+}
+
+.arcade-matchmaking-masthead {
+  margin: clamp(2.2rem, 8vh, 4.2rem) 0 2.1rem;
+  text-align: center;
+}
+
+.arcade-matchmaking-masthead > span {
+  color: #aaa5b7;
+  font-family: "Courier New", monospace;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+}
+
+.arcade-matchmaking-masthead > span::before {
+  content: "// ";
+  color: #817c8c;
+}
+
+.arcade-matchmaking-masthead h1 {
+  margin: 0.65rem 0 0.25rem;
+  color: #f3f2f7;
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(2.65rem, 10.2vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+  text-shadow: 3px 4px 0 #292631;
+  text-transform: uppercase;
+}
+
+.arcade-matchmaking-masthead > p {
+  margin: 0.45rem 0 0;
+  color: #b581f1;
+  font-family: "Courier New", monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+}
+
+.arcade-matchmaking-profile {
+  display: grid;
+  width: min(100%, 38rem);
+  min-height: 13.6rem;
+  box-sizing: border-box;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  margin: 0 auto;
+  border: 1px solid #3c3a49;
+  background: #11121a;
+  clip-path: polygon(0.7rem 0, calc(100% - 1.1rem) 0, 100% 1.1rem, 100% calc(100% - 0.7rem), calc(100% - 0.7rem) 100%, 1rem 100%, 0 calc(100% - 1rem), 0 0.7rem);
+  filter: drop-shadow(4px 4px 0 #050509);
+  isolation: isolate;
+  position: relative;
+  text-align: left;
+}
+
+.arcade-matchmaking-profile::before,
+.arcade-matchmaking-profile::after {
+  position: absolute;
+  z-index: 2;
+  width: 1rem;
+  height: 1rem;
+  content: "";
+  pointer-events: none;
+}
+
+.arcade-matchmaking-profile::before {
+  top: 0.45rem;
+  left: 0.45rem;
+  border-top: 2px solid #a65bff;
+  border-left: 2px solid #a65bff;
+}
+
+.arcade-matchmaking-profile::after {
+  right: 0.45rem;
+  bottom: 0.45rem;
+  border-right: 2px solid #a65bff;
+  border-bottom: 2px solid #a65bff;
+}
+
+.arcade-matchmaking-profile-main {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: clamp(0.65rem, 3vw, 1.2rem);
+  padding: clamp(0.8rem, 3vw, 1.25rem);
+  position: relative;
+  z-index: 3;
+}
+
+.arcade-matchmaking-avatar-frame {
+  display: grid;
+  width: clamp(4.4rem, 19vw, 6.2rem);
+  height: clamp(4.4rem, 19vw, 6.2rem);
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid #a65bff;
+  background: #090910;
+  box-shadow: 3px 3px 0 #332146;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+
+.arcade-matchmaking-avatar-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.arcade-matchmaking-profile-copy {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.arcade-matchmaking-profile-copy > span {
+  color: #b9b4c5;
+  font-family: "Courier New", monospace;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.arcade-matchmaking-profile-copy > strong {
+  max-width: 100%;
+  color: #f4f2f8;
+  font-size: clamp(1.05rem, 4.4vw, 1.65rem);
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arcade-matchmaking-profile-copy > small {
+  color: #aaa5b7;
+  font-family: "Courier New", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+}
+
+.arcade-matchmaking-opponent {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-left: 1px solid #2e2c39;
+  background: #0e0f16;
+  padding: 0.55rem 0.4rem;
+  overflow: hidden;
+  position: relative;
+  z-index: 3;
+  isolation: isolate;
+  text-align: center;
+}
+
+.arcade-matchmaking-opponent.is-found {
+  border-left-color: #a65bff;
+  background: #15101f;
+  box-shadow: inset 0 0 1.2rem rgb(166 91 255 / 0.1);
+}
+
+.arcade-matchmaking-opponent > strong {
+  position: relative;
+  z-index: 1;
+  color: #c4c0ca;
+  font-family: "Courier New", monospace;
+  font-size: clamp(0.58rem, 2.3vw, 0.74rem);
+  font-weight: 900;
+  letter-spacing: 0.09em;
+}
+
+.arcade-matchmaking-reel-window {
+  width: 100%;
+  height: 5.2rem;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.arcade-matchmaking-reel {
+  display: flex;
+  flex-direction: column;
+  transition: transform 80ms steps(2, end);
+  will-change: transform;
+}
+
+.arcade-matchmaking-reel-card {
+  display: flex;
+  width: 100%;
+  height: 5.2rem;
+  box-sizing: border-box;
+  flex: 0 0 5.2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.35rem;
+  text-align: left;
+}
+
+.arcade-matchmaking-opponent-avatar {
+  display: grid;
+  width: clamp(2.4rem, 7vw, 4.1rem);
+  height: clamp(2.4rem, 7vw, 4.1rem);
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid #36c9d0;
+  background: #101820;
+  box-shadow: 3px 3px 0 #12343a;
+  overflow: hidden;
+  color: #b7fbff;
+  font-family: "Courier New", monospace;
+  font-size: 1.6rem;
+  font-weight: 900;
+  image-rendering: pixelated;
+}
+
+.arcade-matchmaking-opponent-avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.arcade-matchmaking-opponent-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  justify-items: start;
+  gap: 0.2rem;
+}
+
+.arcade-matchmaking-opponent-name {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  color: #f4f2f8;
+  font-family: "Courier New", monospace;
+  font-size: clamp(0.58rem, 2.2vw, 0.72rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arcade-matchmaking-opponent-copy > small {
+  max-width: 100%;
+  overflow: hidden;
+  color: #8e91a3;
+  font-family: "Courier New", monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arcade-matchmaking-hourglass {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.arcade-matchmaking-opponent.is-searching .arcade-matchmaking-hourglass {
+  animation: arcade-matchmaking-hourglass-turn 2.4s ease-in-out infinite;
+}
+
+@keyframes arcade-matchmaking-hourglass-turn {
+  0%, 40% { transform: rotate(0deg); }
+  50%, 90% { transform: rotate(180deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.arcade-matchmaking-opponent.is-found .arcade-matchmaking-opponent-avatar {
+  border-color: #a65bff;
+  background: #21142c;
+  box-shadow: 3px 3px 0 #332146, 0 0 0.8rem rgb(166 91 255 / 0.45);
+  color: #dfc5ff;
+}
+
+.arcade-matchmaking-opponent > small {
+  max-width: 8rem;
+  color: #868795;
+  font-family: "Courier New", monospace;
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  line-height: 1.45;
+}
+
+.arcade-matchmaking-status-line {
+  display: flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.8rem auto 0.5rem;
+  color: #d1ced8;
+  font-size: 0.84rem;
+  letter-spacing: 0.13em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.arcade-matchmaking-status-dot {
+  width: 0.72rem;
+  height: 0.72rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #696777;
+}
+
+.arcade-matchmaking-status-dot.is-active {
+  background: #a65bff;
+  box-shadow: 0 0 0.8rem rgb(166 91 255 / 0.65);
+}
+
+.arcade-matchmaking-found {
+  margin: 0.1rem 0 0;
+  color: #36c9d0;
+  font-family: "Courier New", monospace;
+  font-size: 0.73rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.arcade-matchmaking-actions {
+  margin-top: 1rem;
+}
+
+.arcade-matchmaking-actions .arcade-secondary-button {
+  min-width: 7rem;
+  min-height: 2.9rem;
+  border: 0 !important;
+  background: #171923 !important;
+  box-shadow: none !important;
+  color: #c7c5cf !important;
+  letter-spacing: 0.16em;
+}
+
+.arcade-matchmaking-actions .arcade-secondary-button:hover {
+  border: 1px solid #565263 !important;
+  color: #fff !important;
+}
+
+@media (max-width: 440px) {
+  .arcade-matchmaking-masthead {
+    margin-top: clamp(1.4rem, 5vh, 2.4rem);
+    margin-bottom: 1.6rem;
+  }
+
+  .arcade-matchmaking-masthead > p {
+    letter-spacing: 0.28em;
+  }
+
+  .arcade-matchmaking-profile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 11.7rem;
+  }
+
+  .arcade-matchmaking-profile-main {
+    gap: 0.65rem;
+    padding: 0.7rem;
+  }
+
+  .arcade-matchmaking-opponent {
+    padding-right: 0.25rem;
+    padding-left: 0.25rem;
+  }
+
+  .arcade-matchmaking-opponent-avatar {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+
+  .arcade-matchmaking-reel-card {
+    gap: 0.4rem;
+    padding-right: 0.2rem;
+    padding-left: 0.2rem;
+  }
+
+  .arcade-matchmaking-opponent-copy > small {
+    font-size: 0.45rem;
+  }
+
+  .arcade-matchmaking-status-line {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-matchmaking-opponent.is-searching .arcade-matchmaking-hourglass {
+    animation: none;
+  }
+}
+
+.arcade-match-result {
+  position: fixed;
+  z-index: 10020;
+  inset: 0;
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  overflow: hidden;
+  padding:
+    max(1.25rem, env(safe-area-inset-top))
+    max(1.25rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+  color: #f8f6ff;
+}
+
+.arcade-match-result--win {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgb(28 139 68 / 0.3), transparent 58%),
+    #06130a;
+}
+
+.arcade-match-result--loss {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgb(171 43 75 / 0.28), transparent 58%),
+    #16080e;
+}
+
+.arcade-match-result-rain {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.arcade-match-result-particle {
+  position: absolute;
+  top: -12vh;
+  display: block;
+  width: var(--pixel-size);
+  height: var(--pixel-size);
+  filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.55));
+  image-rendering: pixelated;
+  animation: arcade-match-result-rain var(--pixel-duration, 4s) linear infinite;
+}
+
+.arcade-match-result-particle svg,
+.arcade-match-result-emblem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+.arcade-match-result-card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(100%, 34rem);
+  justify-items: center;
+  gap: clamp(0.7rem, 2.4vh, 1.15rem);
+  box-sizing: border-box;
+  border: 2px solid #554963;
+  background: rgb(9 9 16 / 0.94);
+  padding: clamp(1.4rem, 5vw, 2.5rem);
+  clip-path: polygon(1rem 0, calc(100% - 1rem) 0, 100% 1rem, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 1rem 100%, 0 calc(100% - 1rem), 0 1rem);
+  box-shadow: 8px 8px 0 rgb(0 0 0 / 0.58);
+  text-align: center;
+}
+
+.arcade-match-result--win .arcade-match-result-card {
+  border-color: #31c567;
+  box-shadow: 0 0 2rem rgb(42 217 104 / 0.16), 8px 8px 0 rgb(0 0 0 / 0.58);
+}
+
+.arcade-match-result--loss .arcade-match-result-card {
+  border-color: #d84a70;
+  box-shadow: 0 0 2rem rgb(233 76 120 / 0.14), 8px 8px 0 rgb(0 0 0 / 0.58);
+}
+
+.arcade-match-result-eyebrow {
+  color: #b6afc3;
+  font-family: "Courier New", monospace;
+  font-size: clamp(0.6rem, 2.4vw, 0.75rem);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.arcade-match-result-emblem {
+  width: clamp(3.2rem, 16vw, 5rem);
+  height: clamp(3.2rem, 16vw, 5rem);
+  image-rendering: pixelated;
+  animation: arcade-match-result-pop 500ms steps(5, end) both;
+}
+
+.arcade-match-result h1 {
+  margin: 0;
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(2.8rem, 12vw, 5rem);
+  letter-spacing: 0.08em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.arcade-match-result--win h1 {
+  color: #55ed88;
+  text-shadow: 4px 4px 0 #12552b, 0 0 1rem rgb(62 234 119 / 0.55);
+}
+
+.arcade-match-result--loss h1 {
+  color: #ff6a8b;
+  text-shadow: 4px 4px 0 #5e1a31, 0 0 1rem rgb(233 76 120 / 0.4);
+}
+
+.arcade-match-result-card > p {
+  max-width: 28rem;
+  margin: 0;
+  color: #d4cedc;
+  font-family: "Courier New", monospace;
+  font-size: clamp(0.76rem, 3vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+
+.arcade-match-result-score {
+  color: #f9f4ff;
+  font-family: "Courier New", monospace;
+  font-size: clamp(1.6rem, 7vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.arcade-match-result-reward {
+  color: #f8d33f;
+  font-family: "Courier New", monospace;
+  font-size: clamp(0.8rem, 3.2vw, 1.05rem);
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 0.8rem rgb(248 211 63 / 0.38);
+}
+
+.arcade-match-result-actions {
+  display: grid;
+  width: min(100%, 23rem);
+  gap: 0.7rem;
+  margin-top: 0.45rem;
+}
+
+.arcade-match-result-actions button {
+  min-height: 3.25rem;
+  border: 1px solid #777083;
+  background: #17141e;
+  padding: 0.75rem 1rem;
+  color: #f8f6ff;
+  cursor: pointer;
+  font-family: "Courier New", monospace;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: transform 120ms steps(2, end), filter 120ms linear;
+}
+
+.arcade-match-result-actions button:hover:not(:disabled) {
+  filter: brightness(1.2);
+  transform: translate(-2px, -2px);
+}
+
+.arcade-match-result-actions button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.arcade-match-result-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.arcade-match-result--win .arcade-match-result-rematch {
+  border-color: #53eb87;
+  background: #15723a;
+  box-shadow: 4px 4px 0 #07381a;
+}
+
+.arcade-match-result--loss .arcade-match-result-rematch {
+  border-color: #f06c8b;
+  background: #74223b;
+  box-shadow: 4px 4px 0 #35101c;
+}
+
+.arcade-match-result-return {
+  color: #cbc5d3 !important;
+}
+
+@keyframes arcade-match-result-rain {
+  from {
+    transform: translate3d(0, -12vh, 0) rotate(0);
+  }
+  to {
+    transform: translate3d(var(--pixel-drift), 118vh, 0) rotate(var(--pixel-rotation));
+  }
+}
+
+@keyframes arcade-match-result-pop {
+  0% { opacity: 0; transform: scale(0.55); }
+  70% { opacity: 1; transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 420px) {
+  .arcade-match-result-card {
+    gap: 0.8rem;
+    padding: 1.25rem 1rem;
+  }
+
+  .arcade-match-result-actions button {
+    min-height: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-match-result-particle {
+    top: var(--pixel-static-y);
+    animation: none;
+  }
+
+  .arcade-match-result-emblem {
+    animation: none;
+  }
+
+  .arcade-match-result-actions button {
+    transition: none;
+  }
+}
+
+.arcade-countdown-overlay {
+  position: fixed;
+  z-index: 10010;
+  inset: 0;
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: rgb(5 5 10 / 58%);
+  pointer-events: none;
+}
+
+.arcade-countdown-overlay-panel {
+  display: grid;
+  width: min(100%, 58rem);
+  box-sizing: border-box;
+  justify-items: center;
+  gap: clamp(0.75rem, 2.5vh, 1.4rem);
+  border: 2px solid #a65bff;
+  background: linear-gradient(108deg, #090910 0 49.5%, #1a1b25 50% 100%);
+  padding: clamp(1.1rem, 5vw, 2.5rem);
+  clip-path: polygon(0.8rem 0, calc(100% - 1.2rem) 0, 100% 1.2rem, 100% calc(100% - 0.8rem), calc(100% - 0.8rem) 100%, 1.2rem 100%, 0 calc(100% - 1.2rem), 0 0.8rem);
+  box-shadow: 0 0 0 3px #090910, 0 0 2rem rgb(166 91 255 / 0.38);
+  text-align: center;
+}
+
+.arcade-countdown-players {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, 1.2rem);
+}
+
+.arcade-countdown-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: clamp(0.55rem, 2vw, 1rem);
+  border: 1px solid rgb(166 91 255 / 30%);
+  background: rgb(5 5 10 / 48%);
+  padding: clamp(0.55rem, 2vw, 1rem);
+}
+
+.arcade-countdown-player.is-opponent {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.arcade-countdown-player > img {
+  width: clamp(3.2rem, 9vw, 5rem);
+  height: clamp(3.2rem, 9vw, 5rem);
+  flex: 0 0 auto;
+  border: 2px solid #a65bff;
+  background: #15151f;
+  object-fit: cover;
+}
+
+.arcade-countdown-player-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+.arcade-countdown-player-copy > span {
+  color: #b9b4c5;
+  font-family: "Courier New", monospace;
+  font-size: clamp(0.52rem, 1.6vw, 0.68rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.arcade-countdown-player-copy > strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: #f4f2f8;
+  font-size: clamp(0.82rem, 2.6vw, 1.35rem);
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arcade-countdown-player-copy > small {
+  color: #36c9d0;
+  font-size: 0.68rem;
+}
+
+.arcade-countdown-versus {
+  color: #f8d33f;
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(1.1rem, 4vw, 1.8rem);
+  text-shadow: 0 0 0.8rem rgb(248 211 63 / 38%);
+}
+
+.arcade-countdown-clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.arcade-countdown-overlay-label {
+  color: #36c9d0;
+  font-family: "Courier New", monospace;
+  font-size: clamp(0.8rem, 3vw, 1.15rem);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.arcade-countdown-hourglass {
+  width: clamp(4rem, 18vw, 6rem);
+  height: clamp(4rem, 18vw, 6rem);
+  color: #f8d33f;
+  filter: drop-shadow(0 0 1rem rgb(248 211 63 / 0.45));
+  animation: arcade-hourglass-turn 1.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.arcade-countdown-seconds {
+  color: #f8d33f;
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 1rem rgb(248 211 63 / 0.42);
+}
+
+.arcade-countdown-overlay-game {
+  max-width: 100%;
+  overflow: hidden;
+  color: #d3b8ff;
+  font-family: "Courier New", monospace;
+  font-size: clamp(0.68rem, 2.5vw, 0.85rem);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .arcade-countdown-overlay-panel {
+    gap: 1rem;
+    padding: 1rem 0.8rem;
+  }
+
+  .arcade-countdown-players {
+    grid-template-columns: minmax(0, 1fr) 1.6rem minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .arcade-countdown-player {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0.55rem 0.4rem;
+  }
+
+  .arcade-countdown-player.is-opponent {
+    align-items: flex-end;
+  }
+
+  .arcade-countdown-player > img {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .arcade-countdown-player-copy {
+    width: 100%;
+  }
+
+  .arcade-countdown-player-copy > span {
+    letter-spacing: 0.04em;
+  }
+
+  .arcade-countdown-player-copy > strong {
+    font-size: 0.78rem;
+  }
+
+  .arcade-countdown-player-copy > small {
+    font-size: 0.62rem;
+  }
+}
+
+@keyframes arcade-hourglass-turn {
+  0%, 40% { transform: rotate(0deg); }
+  50%, 90% { transform: rotate(180deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-countdown-hourglass {
+    animation: none;
+  }
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby,
+body[data-theme="melbet"] .arcade-online-screen .arcade-lobby {
+  justify-content: safe center;
+  padding: max(4.5rem, calc(env(safe-area-inset-top) + 3.75rem)) 1rem max(1.25rem, env(safe-area-inset-bottom));
+}
+
+body:not([data-theme="melbet"]) .arcade-online-screen .arcade-lobby-card,
+body[data-theme="melbet"] .arcade-online-screen .arcade-lobby-card {
+  margin: auto 0;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino {
+  isolation: isolate;
+  background: var(--casino-bg, #070a09) !important;
+  color: var(--casino-ink, #edf4f0) !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino-shell {
+  position: fixed !important;
+  z-index: 19 !important;
+  top: var(--casino-header-height, 98px) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: calc(100dvh - var(--casino-header-height, 98px)) !important;
+  overflow: hidden;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino::before,
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  content: "";
+  pointer-events: none;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino::before {
+  background-image: radial-gradient(circle, rgb(32 216 156 / 38%) 1px, transparent 1.5px);
+  background-position: var(--dot-offset-x, 0px) var(--dot-offset-y, 0px);
+  background-size: 24px 24px;
+  opacity: 0.55;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino::after {
+  background:
+    radial-gradient(20rem 18rem at var(--pointer-x, 50%) var(--pointer-y, 35%), color-mix(in srgb, var(--casino-ambient-color, #20d89c) 20%, transparent), transparent 100%),
+    radial-gradient(48rem 38rem at 12% 24%, color-mix(in srgb, var(--casino-ambient-color, #20d89c) 12%, transparent), transparent 100%),
+    radial-gradient(30rem 24rem at 76% 74%, color-mix(in srgb, var(--casino-ambient-color, #20d89c) 10%, transparent), transparent 100%);
+  background-size: 100% 100%, 150% 145%, 170% 160%;
+  mix-blend-mode: screen;
+  animation: casino-ambient-drift 20s ease-in-out infinite alternate;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino *,
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(h1, h2, h3, button, input, select) {
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino > .arcade-lobby {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino-shell > .arcade-lobby {
+  min-height: 0;
+  justify-content: center;
+  padding: clamp(1rem, 3vh, 2rem) 1rem max(1rem, env(safe-area-inset-bottom));
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby::before {
+  display: none !important;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino-shell :is(.arcade-lobby-header, .arcade-game-topbar) {
+  display: none !important;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-card {
+  box-sizing: border-box;
+  width: min(100%, 26rem);
+  margin: auto 0;
+  border: 1px solid var(--casino-line, rgb(151 191 172 / 14%)) !important;
+  border-radius: 1.25rem !important;
+  background: linear-gradient(145deg, rgb(10 17 14 / 94%), rgb(7 10 9 / 97%)) !important;
+  padding: clamp(1rem, 3vw, 1.35rem);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 38%), 0 0 40px color-mix(in srgb, var(--casino-ambient-color, #20d89c) 9%, transparent) !important;
+  color: var(--casino-ink, #edf4f0) !important;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(.arcade-lobby-eyebrow, .arcade-lobby-card h1) {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--casino-green-bright, #69f2bf) !important;
+  font-family: inherit !important;
+  letter-spacing: normal;
+  text-shadow: none !important;
+  text-transform: none;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-header {
+  color: var(--casino-muted, #93a69d) !important;
+  font-family: inherit !important;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(.arcade-lobby-game-art span, .arcade-mode-card, .arcade-secondary-button, .arcade-search-cancel, .arcade-code-entry-button, .arcade-back-button, .arcade-matchmaking-status, .arcade-room-code, .arcade-player-list > div, .game-controls-guide, .arcade-field input, .arcade-field select, .arcade-public-toggle) {
+  border: 1px solid var(--casino-line, rgb(151 191 172 / 14%)) !important;
+  border-radius: 0.8rem !important;
+  background: rgb(18 27 22 / 88%) !important;
+  box-shadow: none !important;
+  color: var(--casino-ink, #edf4f0) !important;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
+  min-height: 2.8rem;
+  border: 1px solid color-mix(in srgb, var(--casino-green, #20d89c) 56%, transparent) !important;
+  border-radius: 0.8rem !important;
+  background: linear-gradient(135deg, #20d89c, #13a976) !important;
+  box-shadow: 0 8px 22px rgb(32 216 156 / 18%) !important;
+  color: #04120c !important;
+  font-family: inherit !important;
+  font-weight: 750;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(.arcade-lobby-hint, .game-controls-guide, .arcade-feedback, .arcade-field) {
+  color: var(--casino-muted, #93a69d) !important;
+}
+
+body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-game-frame {
+  z-index: 1;
+}
+
+.arcade-match-result--casino {
+  position: fixed;
+  z-index: 10020;
+  top: var(--casino-header-height, 99px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: clamp(0.75rem, 2vw, 1.75rem);
+  isolation: isolate;
+  background: var(--casino-bg, #070a09);
+  color: var(--casino-ink, #edf4f0);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.arcade-match-result--casino::before,
+.arcade-match-result--casino::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.arcade-match-result--casino::before {
+  background:
+    radial-gradient(circle, rgb(32 216 156 / 30%) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  opacity: 0.55;
+}
+
+.arcade-match-result--casino::after {
+  background:
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--result-accent, #20d89c) 20%, transparent), transparent 62%),
+    radial-gradient(32rem 26rem at 12% 86%, color-mix(in srgb, var(--casino-ambient-color, #20d89c) 12%, transparent), transparent 100%);
+  animation: casino-ambient-drift 20s ease-in-out infinite alternate;
+}
+
+.arcade-match-result--casino.arcade-match-result--win {
+  --result-accent: #20d89c;
+}
+
+.arcade-match-result--casino.arcade-match-result--loss {
+  --result-accent: #ff657c;
+}
+
+.arcade-match-result--casino .arcade-match-result-rain {
+  z-index: 1;
+}
+
+.arcade-match-result--casino .arcade-match-result-particle {
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+  font-size: var(--pixel-size);
+  line-height: 1;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 45%));
+  image-rendering: auto;
+}
+
+.arcade-result-versus,
+.arcade-match-result--casino .arcade-match-result-card {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  width: min(100%, 76rem);
+  border: 1px solid var(--casino-line, rgb(151 191 172 / 14%));
+  border-radius: 1.5rem;
+  background: linear-gradient(145deg, rgb(10 17 14 / 94%), rgb(7 10 9 / 94%));
+  padding: clamp(1rem, 2.5vw, 2.25rem);
+  box-shadow: 0 28px 90px rgb(0 0 0 / 52%), 0 0 48px color-mix(in srgb, var(--result-accent) 9%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.arcade-result-versus {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: clamp(0.8rem, 2vh, 1.4rem);
+  max-height: 100%;
+}
+
+.arcade-result-versus-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--casino-muted, #93a69d);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.arcade-result-countdown {
+  display: inline-flex;
+  min-width: 3.25rem;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  border: 1px solid color-mix(in srgb, var(--result-accent) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--result-accent) 10%, transparent);
+  color: var(--result-accent);
+  letter-spacing: normal;
+}
+
+.arcade-result-countdown strong {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-result-versus-heading {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  text-align: center;
+}
+
+.arcade-result-versus-heading > span {
+  color: var(--casino-muted, #93a69d);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.arcade-result-versus-heading h1,
+.arcade-match-result--casino .arcade-match-result-card h1 {
+  margin: 0;
+  color: var(--result-accent);
+  font-family: inherit;
+  font-size: clamp(2.4rem, 8vw, 6.5rem);
+  font-weight: 950;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+  text-align: center;
+  text-shadow: 0 0 2.4rem color-mix(in srgb, var(--result-accent) 36%, transparent);
+  text-transform: uppercase;
+}
+
+.arcade-result-profiles {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(0.7rem, 2vw, 1.5rem);
+}
+
+.arcade-result-profile {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: auto 1fr auto auto;
+  gap: clamp(0.6rem, 1.5vh, 1rem);
+  border: 1px solid var(--casino-line, rgb(151 191 172 / 14%));
+  border-radius: 1.2rem;
+  background: rgb(12 19 16 / 88%);
+  padding: clamp(0.85rem, 2vw, 1.5rem);
+  text-align: center;
+}
+
+.arcade-result-profile.is-winner {
+  border-color: color-mix(in srgb, #20d89c 52%, transparent);
+  background: linear-gradient(155deg, rgb(17 54 38 / 74%), rgb(10 17 14 / 90%));
+}
+
+.arcade-result-profile:not(.is-winner) {
+  border-color: color-mix(in srgb, #ff657c 30%, var(--casino-line, transparent));
+}
+
+.arcade-result-profile-label {
+  color: var(--casino-muted, #93a69d);
+  font-size: 0.66rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.arcade-result-profile-identity {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.arcade-result-profile-avatar {
+  display: grid;
+  width: clamp(4.5rem, 10vw, 8rem);
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--result-accent) 55%, transparent);
+  border-radius: 50%;
+  background: var(--casino-panel-strong, #0b110e);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--result-accent) 16%, transparent);
+}
+
+.arcade-result-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.arcade-result-profile-identity h2 {
+  max-width: 100%;
+  overflow: hidden;
+  margin: 0;
+  color: var(--casino-ink, #edf4f0);
+  font-size: clamp(1rem, 2.5vw, 2rem);
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arcade-result-profile-rank {
+  justify-self: center;
+  border: 1px solid var(--casino-line, rgb(151 191 172 / 14%));
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  color: var(--casino-muted, #93a69d);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.arcade-result-profile-performance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--casino-line, rgb(151 191 172 / 14%));
+  padding-top: 0.8rem;
+  color: var(--casino-muted, #93a69d);
+  font-size: 0.72rem;
+  text-align: left;
+}
+
+.arcade-result-profile-performance strong {
+  color: var(--result-accent);
+  font-size: clamp(1.25rem, 3vw, 2.35rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-result-profile.is-winner .arcade-result-profile-performance strong {
+  color: var(--casino-green-bright, #69f2bf);
+}
+
+.arcade-result-versus-mark {
+  align-self: center;
+  color: var(--casino-muted, #93a69d);
+  font-size: clamp(1.1rem, 2vw, 1.75rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.arcade-result-countdown-track {
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(147 166 157 / 16%);
+}
+
+.arcade-result-countdown-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--result-accent);
+  transition: width 100ms linear;
+}
+
+.arcade-result-continue {
+  min-height: 2.9rem;
+  justify-self: center;
+  border: 1px solid color-mix(in srgb, var(--result-accent) 48%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--result-accent) 12%, var(--casino-panel-strong, #0b110e));
+  padding: 0.7rem 1.4rem;
+  color: var(--casino-ink, #edf4f0);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.arcade-result-continue:hover {
+  background: color-mix(in srgb, var(--result-accent) 20%, var(--casino-panel-strong, #0b110e));
+}
+
+.arcade-result-continue:focus-visible,
+.arcade-match-result--casino .arcade-match-result-actions button:focus-visible {
+  outline: 2px solid var(--result-accent);
+  outline-offset: 3px;
+}
+
+.arcade-match-result--casino .arcade-match-result-card {
+  display: grid;
+  width: min(100%, 42rem);
+  justify-items: center;
+  gap: clamp(0.65rem, 2vh, 1rem);
+  text-align: center;
+}
+
+.arcade-match-result--casino .arcade-match-result-eyebrow {
+  color: var(--casino-muted, #93a69d);
+  font-family: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+}
+
+.arcade-match-result--casino .arcade-match-result-emblem {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  font-size: 2.5rem;
+  animation: arcade-match-result-pop 500ms ease-out both;
+}
+
+.arcade-match-result--casino .arcade-match-result-card h1 {
+  font-size: clamp(2.4rem, 7vw, 5rem);
+}
+
+.arcade-match-result--casino .arcade-match-result-card > p {
+  margin: 0;
+  color: var(--casino-muted, #93a69d);
+  font-family: inherit;
+  font-size: 0.95rem;
+  letter-spacing: normal;
+}
+
+.arcade-result-compact-profiles {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.arcade-result-profile.is-compact {
+  grid-template-rows: auto 1fr auto;
+  justify-items: stretch;
+  gap: 0.4rem;
+  padding: 0.7rem;
+  text-align: left;
+}
+
+.arcade-result-profile.is-compact .arcade-result-profile-label {
+  font-size: 0.56rem;
+}
+
+.arcade-result-profile.is-compact .arcade-result-profile-identity {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.55rem;
+}
+
+.arcade-result-profile.is-compact .arcade-result-profile-avatar {
+  flex: 0 0 2.4rem;
+  width: 2.4rem;
+}
+
+.arcade-result-profile.is-compact .arcade-result-profile-identity h2 {
+  font-size: 0.9rem;
+}
+
+.arcade-result-profile.is-compact .arcade-result-profile-rank {
+  justify-self: start;
+  font-size: 0.52rem;
+}
+
+.arcade-result-profile.is-compact .arcade-result-profile-performance {
+  grid-column: 1 / -1;
+  padding-top: 0.45rem;
+  font-size: 0.62rem;
+}
+
+.arcade-result-profile.is-compact .arcade-result-profile-performance strong {
+  font-size: 1.1rem;
+}
+
+.arcade-match-result--casino .arcade-match-result-score {
+  color: var(--casino-ink, #edf4f0);
+  font-family: inherit;
+  letter-spacing: 0.04em;
+}
+
+.arcade-match-result--casino .arcade-match-result-reward {
+  color: var(--casino-green-bright, #69f2bf);
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.arcade-match-result--casino .arcade-match-result-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
+.arcade-match-result--casino .arcade-match-result-actions button {
+  min-height: 3rem;
+  border: 1px solid var(--casino-line, rgb(151 191 172 / 14%));
+  border-radius: 0.8rem;
+  background: rgb(18 27 22 / 88%);
+  color: var(--casino-ink, #edf4f0);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.arcade-match-result--casino .arcade-match-result-rematch {
+  border-color: color-mix(in srgb, var(--casino-green) 56%, transparent);
+  background: linear-gradient(135deg, #20d89c, #13a976);
+  color: #04120c;
+}
+
+.arcade-match-result--casino.arcade-match-result--loss .arcade-match-result-rematch {
+  border-color: color-mix(in srgb, #ff657c 56%, transparent);
+  background: color-mix(in srgb, #ff657c 18%, var(--casino-panel-strong, #0b110e));
+  color: var(--casino-ink, #edf4f0);
+}
+
+.arcade-match-result--casino .arcade-match-result-return {
+  color: var(--casino-muted, #93a69d) !important;
+}
+
+@media (max-width: 700px) {
+  .arcade-match-result--casino {
+    top: var(--casino-header-height, 130px);
+  }
+
+  .arcade-result-versus {
+    gap: 0.75rem;
+    overflow-y: auto;
+    padding: 0.85rem;
+  }
+
+  .arcade-result-profiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .arcade-result-profile {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    padding: 0.7rem;
+  }
+
+  .arcade-result-profile-label {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .arcade-result-profile-identity {
+    display: flex;
+    justify-content: flex-start;
+    gap: 0.65rem;
+  }
+
+  .arcade-result-profile-avatar {
+    flex: 0 0 3.25rem;
+    width: 3.25rem;
+  }
+
+  .arcade-result-profile-identity h2 {
+    font-size: 1rem;
+  }
+
+  .arcade-result-profile-rank {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .arcade-result-profile-performance {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 0.1rem;
+    border: 0;
+    padding: 0;
+    text-align: right;
+  }
+
+  .arcade-result-profile-performance strong {
+    font-size: 1.4rem;
+  }
+
+  .arcade-result-versus-mark {
+    justify-self: center;
+    font-size: 0.9rem;
+  }
+
+  .arcade-result-compact-profiles {
+    gap: 0.45rem;
+  }
+
+  .arcade-result-profile.is-compact {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.55rem;
+  }
+
+  .arcade-match-result--casino .arcade-match-result-card {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .arcade-result-compact-profiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-match-result--casino::after,
+  .arcade-match-result--casino .arcade-match-result-particle,
+  .arcade-match-result--casino .arcade-match-result-emblem {
+    animation: none;
+  }
+
+  .arcade-result-countdown-track span {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  #root > .casino-header {
+    position: fixed !important;
+    z-index: 20 !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    left: 0 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-sizing: border-box;
+    background: rgb(9 9 13 / 92%) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino-shell {
+    bottom: 0 !important;
+    height: calc(100vh - var(--casino-header-height, 98px)) !important;
+    height: calc(100dvh - var(--casino-header-height, 98px)) !important;
+  }
+
+  body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino-shell > .arcade-lobby {
+    justify-content: flex-start;
+    justify-content: safe center;
+    padding: clamp(0.75rem, 2vh, 1.25rem)
+      max(0.75rem, env(safe-area-inset-right, 0px))
+      max(0.75rem, env(safe-area-inset-bottom, 0px))
+      max(0.75rem, env(safe-area-inset-left, 0px));
+  }
+
+  body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino-shell .arcade-game-frame {
+    bottom: env(safe-area-inset-bottom, 0px);
+    height: calc(100% - env(safe-area-inset-bottom, 0px));
+  }
+
+  .arcade-match-result--casino {
+    bottom: 0;
+    padding:
+      max(0.75rem, env(safe-area-inset-top, 0px))
+      max(0.75rem, env(safe-area-inset-right, 0px))
+      max(0.75rem, env(safe-area-inset-bottom, 0px))
+      max(0.75rem, env(safe-area-inset-left, 0px));
+  }
 }

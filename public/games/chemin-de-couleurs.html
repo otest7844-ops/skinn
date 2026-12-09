@@ -46,10 +46,13 @@ button{pointer-events:auto;padding:13px 32px;font-size:1rem;font-weight:700;bord
   <div id="msg">Mémorise l’ordre des cases !</div>
 </div>
 <div id="bar"><button id="go">Jouer</button></div>
+<script src="/games/webgl-fallback.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const N=5, GAP=.12, HARD_FROM=6;
-const renderer=new THREE.WebGLRenderer({antialias:true});
+let renderer;
+try { renderer=new THREE.WebGLRenderer({antialias:true}); }
+catch (error) { window.showWebglFallback(); throw error; }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;

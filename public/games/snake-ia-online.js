@@ -22,6 +22,11 @@
 
   window.addEventListener('keydown', (event) => {
     if (!online) return
+    if (event.code === 'Space') {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      return
+    }
     const directions = {
       ArrowUp: 'u', KeyW: 'u', KeyZ: 'u',
       ArrowDown: 'd', KeyS: 'd',
@@ -33,8 +38,7 @@
     event.preventDefault()
     event.stopImmediatePropagation()
     if (!event.repeat) {
-      window.__snake?.turn(direction, slot)
-      window.parent.postMessage({ type: `${gameId}:input`, input: { direction, slot } }, window.location.origin)
+      window.__snake?.input(direction, slot)
     }
   }, true)
 
@@ -46,7 +50,7 @@
       slot = message.slot === 1 ? 1 : 0
       window.__snake?.startOnline(slot)
       setOnline(true)
-    } else if (message.type === `${gameId}:state`) {
+    } else if (message.type === `${gameId}:state` && slot === 1) {
       window.__snake?.applySnapshot(message.state)
     } else if (message.type === `${gameId}:remote-input`) {
       if (slot === 0 && message.input?.direction) {
