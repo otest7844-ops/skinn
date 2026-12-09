@@ -10,6 +10,7 @@ import { getDemoWalletId } from './demo-wallet'
 import ArcadeCountdownOverlay from './ArcadeCountdownOverlay'
 import { getSafeMatchmakingAvatar } from './matchmaking-profile'
 import { useLocalization } from './useLocalization'
+import RadioPlayerButton from './RadioPlayerButton'
 
 type Player = { slot: number; you: boolean; name: string; avatar?: string; connected: boolean; ready: boolean }
 type Room = {
@@ -291,6 +292,7 @@ export default function TicTacToeOnline({
               <ArrowLeft size={20} />
             </button>
             <div className="mosswing-wordmark"><span className="mosswing-mark">Q</span><span>QUANTUM DUEL</span></div>
+            <RadioPlayerButton className="mosswing-radio-toggle" />
             <span className={`mosswing-connection ${connected ? 'is-online' : ''}`}>
               {connected ? <Wifi size={18} /> : <WifiOff size={18} />}
               <span>{connected ? 'En ligne' : 'Hors ligne'}</span>
@@ -302,6 +304,9 @@ export default function TicTacToeOnline({
 
       {['menu', 'join', 'waiting'].includes(view) && (
         <section className={`mosswing-lobby${['menu', 'join'].includes(view) ? ' mosswing-lobby--compact' : ''}`} aria-label="Salon Tic-Tac-Toe">
+          {['menu', 'join'].includes(view) && (
+            <RadioPlayerButton className="mosswing-radio-toggle mosswing-radio-toggle--lobby" />
+          )}
           {view === 'waiting' && room ? (
             <div className="mosswing-panel mosswing-room-panel">
               <button type="button" className="mosswing-panel-back" onClick={() => void leaveRoom()}><ArrowLeft size={17} /> Retour</button>

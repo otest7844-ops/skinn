@@ -572,8 +572,12 @@ export default function ArcadeOnline({
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (event.source !== frameRef.current?.contentWindow || event.origin !== window.location.origin) return
-      const message = event.data as { type?: unknown; state?: unknown; input?: unknown } | null
+      const message = event.data as { type?: unknown; state?: unknown; input?: unknown; message?: unknown } | null
       if (!message || typeof message.type !== 'string') return
+      if (game === 'chess-3d' && message.type === 'chess-3d:bridge-error') {
+        setFeedback(typeof message.message === 'string' ? message.message : 'Le pont multijoueur des échecs est indisponible.')
+        return
+      }
       const current = roomRef.current
       const socket = socketRef.current
       if (!current || !socket) return

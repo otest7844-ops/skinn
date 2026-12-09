@@ -179,6 +179,90 @@ test('protects admin routes with revocable, server-issued sessions', async (cont
   assert.equal(stateAfterLogout.status, 401)
 })
 
+test('shares seasonal event configuration through the public and protected admin API', async (context) => {
+  const gameServer = createMosswingServer({
+    port: 0,
+    authDatabasePath: ':memory:',
+    seasonalDatabasePath: ':memory:',
+    adminPassword: 'a-test-admin-password',
+  })
+  const address = await gameServer.start()
+  const url = `http://127.0.0.1:${address.port}`
+  const sockets = []
+  context.after(async () => {
+    sockets.forEach((socket) => socket.disconnect())
+    await gameServer.stop()
+  })
+
+  const publicInitial = await fetch(`${url}/api/seasonal-events`)
+  assert.equal(publicInitial.status, 200)
+  assert.deepEqual(await publicInitial.json(), { events: null, updatedAt: null })
+
+  const denied = await fetch(`${url}/api/admin/seasonal-events`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ events: [] }),
+  })
+  assert.equal(denied.status, 401)
+
+  const login = await fetch(`${url}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: '2008', password: 'a-test-admin-password' }),
+  })
+  const { token } = await login.json()
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+
+  const invalid = await fetch(`${url}/api/admin/seasonal-events`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({ events: [{ id: 'winter', schedule: { type: 'annual', startMonthDay: '13-40', endMonthDay: '12-31' } }] }),
+  })
+  assert.equal(invalid.status, 400)
+
+  const allowedPreflight = await fetch(`${url}/api/admin/seasonal-events`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'http://localhost:5173',
+      'Access-Control-Request-Method': 'PUT',
+      'Access-Control-Request-Headers': 'authorization,content-type',
+    },
+  })
+  assert.equal(allowedPreflight.status, 204)
+  assert.match(allowedPreflight.headers.get('access-control-allow-methods') ?? '', /\bPUT\b/)
+
+  const socket = createSocket(url, { transports: ['websocket'], reconnection: false })
+  sockets.push(socket)
+  await once(socket, 'connect')
+  const eventUpdate = waitFor(socket, 'seasonal-events:updated')
+  const events = [{
+    id: 'winter',
+    title: 'Noël',
+    kind: 'christmas',
+    enabled: true,
+    forceActive: false,
+    priority: 90,
+    schedule: { type: 'annual', startMonthDay: '12-01', endMonthDay: '12-26' },
+    decorations: ['snow'],
+    reward: { enabled: false, label: 'Cadeau', amount: 0 },
+  }]
+  const saved = await fetch(`${url}/api/admin/seasonal-events`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({ events }),
+  })
+  assert.equal(saved.status, 200)
+  const savedConfiguration = await saved.json()
+  assert.deepEqual(savedConfiguration.events, events)
+  assert.equal(typeof savedConfiguration.updatedAt, 'string')
+  assert.deepEqual(await eventUpdate, savedConfiguration)
+
+  const publicUpdated = await fetch(`${url}/api/seasonal-events`)
+  assert.deepEqual(await publicUpdated.json(), savedConfiguration)
+  const adminRead = await fetch(`${url}/api/admin/seasonal-events`, { headers: { Authorization: `Bearer ${token}` } })
+  assert.deepEqual(await adminRead.json(), savedConfiguration)
+})
+
 test('creates two-player rooms, rejects a third player, and starts a shared round', async (context) => {
   const gameServer = createMosswingServer({ port: 0, countdownMs: 40, roundLimitMs: 100 })
   const address = await gameServer.start()

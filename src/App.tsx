@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  Gamepad2,
   HelpCircle,
   Home,
   LifeBuoy,
@@ -17,7 +18,9 @@ import {
   ScanLine,
   Settings,
   Sparkles,
+  Store,
   Swords,
+  Trophy,
   User,
   Wallet,
   Wrench,
@@ -31,12 +34,15 @@ import PublicRooms from './PublicRooms'
 import { getAuthApiBaseUrl, getMultiplayerUrl } from './multiplayer-url'
 import { getResponsiveImageProps, hideBrokenImage } from './responsive-image'
 import { useLocalization } from './useLocalization'
+import type { Currency, MessageKey } from './localization'
 import LoginScreen from './LoginScreen'
 import CasinoLobby, { CasinoHeader } from './CasinoLobby'
 import PerformanceDashboard from './PerformanceDashboard'
 import { useAppearanceTheme } from './AppearanceThemeContext'
+import AppearanceThemeToggle from './AppearanceThemeToggle'
 import SimpleIntro from './SimpleIntro'
-import CasinoAssistantLauncher from './CasinoAssistantLauncher'
+import RadioPlayerButton from './RadioPlayerButton'
+import { useRadioPlayer } from './RadioPlayerContext'
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'))
 const PlayerCardReveal = lazy(() => import('./PlayerCardReveal'))
@@ -100,7 +106,12 @@ type ChicagoAccount = {
 }
 
 function GameLoadingFallback() {
-  return null
+  return (
+    <div className="game-loading-fallback" role="status" aria-live="polite">
+      <span className="game-loading-spinner" aria-hidden="true" />
+      <span>Chargement du jeu…</span>
+    </div>
+  )
 }
 
 function IntroLoadingFallback() {
@@ -117,6 +128,17 @@ function IntroLoadingFallback() {
 }
 
 const PROFILE_PHOTO_STORAGE_KEY = 'chicago-profile-photo'
+const sidebarCurrencyOptions: Array<{ value: Currency; label: MessageKey }> = [
+  { value: 'XOF', label: 'currency.fcfa' },
+  { value: 'USD', label: 'currency.dollar' },
+  { value: 'NGN', label: 'currency.naira' },
+  { value: 'EUR', label: 'currency.euro' },
+  { value: 'GBP', label: 'currency.pound' },
+]
+
+function isCurrency(value: string): value is Currency {
+  return sidebarCurrencyOptions.some((option) => option.value === value)
+}
 
 // List only distinct, playable games so each game appears once in the platform.
 const allGames = [
@@ -216,8 +238,9 @@ const allGames = [
 ]
 
 export default function App() {
-  const { t, gameTitle, formatAmount, formatAccountAmount } = useLocalization()
+  const { t, gameTitle, formatAmount, formatAccountAmount, currency, setCurrency } = useLocalization()
   const { appearanceTheme, setAppearanceTheme } = useAppearanceTheme()
+  const { play: playRadio } = useRadioPlayer()
 
   const [showIntro, setShowIntro] = useState(true)
   const [appSession, setAppSession] = useState(() => window.localStorage.getItem('chicago-app-session'))
@@ -248,8 +271,18 @@ export default function App() {
   const [page, setPage] = useState<Page>('popular')
   const [accountView, setAccountView] = useState<'home' | 'cards' | 'settings'>('home')
   const [account, setAccount] = useState<ChicagoAccount | null>(null)
-  const [sidebarCompact, setSidebarCompact] = useState(false)
+  const [sidebarCompact, setSidebarCompact] = useState(true)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [profilePhoto] = useState(() => window.localStorage.getItem(PROFILE_PHOTO_STORAGE_KEY))
+
+  useEffect(() => {
+    if (!sidebarOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSidebarOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [sidebarOpen])
 
   useEffect(() => {
     if (!appSession) return
@@ -330,6 +363,11 @@ export default function App() {
 
   function openAccount() {
     setAccountView('home')
+    setPage('account')
+  }
+
+  function openAccountSettings() {
+    setAccountView('settings')
     setPage('account')
   }
 
@@ -568,51 +606,7 @@ export default function App() {
       window.clearTimeout(setupTimer)
       observer?.disconnect()
     }
-  }, [page, accountView])
-
-  useEffect(() => {
-    let revealObserver: IntersectionObserver | null = null
-
-    const setupScrollReveal = () => {
-      const content = document.querySelector<HTMLElement>('.desktop-page-content')
-      const revealRoot = content && getComputedStyle(content).display !== 'contents'
-        ? content
-        : null
-      const targets = Array.from(document.querySelectorAll<HTMLElement>(
-        '.desktop-page > *:not(.arcade-global-nav):not(.desktop-bottom-nav), .arcade-home-content > *, .account-reference-tabs, .cb-home > *, .cb-games-list > *, .cb-upcoming > *',
-      ))
-
-      targets.forEach((target) => target.classList.add('site-scroll-reveal'))
-      if (!targets.length) return
-
-      revealObserver?.disconnect()
-      revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          entry.target.classList.add('is-scroll-revealed')
-          revealObserver?.unobserve(entry.target)
-        })
-      }, {
-        root: revealRoot,
-        threshold: 0.08,
-        rootMargin: '0px 0px 8% 0px',
-      })
-
-      targets.forEach((target, index) => {
-        target.style.setProperty('--reveal-index', String(Math.min(index, 8)))
-        revealObserver?.observe(target)
-      })
-    }
-
-    setupScrollReveal()
-    const mutationObserver = new MutationObserver(() => setupScrollReveal())
-    mutationObserver.observe(document.body, { childList: true, subtree: true })
-
-    return () => {
-      mutationObserver.disconnect()
-      revealObserver?.disconnect()
-    }
-  }, [])
+  }, [page, accountView, appSession, appStylesResult?.session, appStylesResult?.ok])
 
   useEffect(() => {
     if (!toolMenuOpen) return
@@ -1045,6 +1039,7 @@ export default function App() {
     return (
       <Suspense fallback={<IntroLoadingFallback />}>
         <SimpleIntro onEnter={() => {
+          playRadio()
           setShowIntro(false)
         }} />
       </Suspense>
@@ -1061,22 +1056,25 @@ export default function App() {
 
   if (!appSession) {
     return (
-      <LoginScreen
-        onUserLogin={(name, id) => {
-          window.localStorage.setItem('chicago-app-session', `${id}:${name}`)
-          window.localStorage.setItem('chicago-app-user-name', name)
-          setAppSession(`${id}:${name}`)
-        }}
-        onAccountCreated={(name, id) => {
-          window.localStorage.setItem('chicago-app-session', `${id}:${name}`)
-          window.localStorage.setItem('chicago-app-user-name', name)
-          setAppSession(`${id}:${name}`)
-          setNewPlayerCardName(name)
-        }}
-        onAdminLogin={(token) => {
-          setAdminSession(token)
-        }}
-      />
+      <>
+        <RadioPlayerButton className="radio-player-floating" />
+        <LoginScreen
+          onUserLogin={(name, id) => {
+            window.localStorage.setItem('chicago-app-session', `${id}:${name}`)
+            window.localStorage.setItem('chicago-app-user-name', name)
+            setAppSession(`${id}:${name}`)
+          }}
+          onAccountCreated={(name, id) => {
+            window.localStorage.setItem('chicago-app-session', `${id}:${name}`)
+            window.localStorage.setItem('chicago-app-user-name', name)
+            setAppSession(`${id}:${name}`)
+            setNewPlayerCardName(name)
+          }}
+          onAdminLogin={(token) => {
+            setAdminSession(token)
+          }}
+        />
+      </>
     )
   }
 
@@ -1157,6 +1155,7 @@ export default function App() {
           notificationsCount={notificationsCount}
           balance={balance}
           showMobileNav={false}
+          showNavigation={false}
         />
         {renderChallengeNotifications()}
       </>
@@ -1413,14 +1412,15 @@ export default function App() {
 
   const desktopNavigation: Array<{ page: Page; label: string; icon: typeof Home }> = [
     { page: 'popular', label: t('nav.home'), icon: Home },
-    { page: 'performance', label: t('nav.performance'), icon: BarChart3 },
+    { page: 'games', label: t('nav.games'), icon: Gamepad2 },
+    { page: 'performance', label: t('nav.performance'), icon: Trophy },
+    { page: 'invite', label: t('nav.invite'), icon: Plus },
     { page: 'bonus', label: t('nav.bonus'), icon: Sparkles },
-    { page: 'account', label: t('nav.account'), icon: User },
   ]
   return (
     <>
     <div
-      className={`chicago-world desktop-app-shell casino-platform is-caveboy-app app-layout-${appThemes.indexOf(theme)} ${sidebarCompact ? 'is-sidebar-compact' : ''} ${page === 'popular' ? 'is-caveboy-home is-cloudbet-home' : ''} ${page === 'account' ? 'is-wallet-account' : ''} ${page === 'performance' || page === 'invite' ? 'is-compact-casino-page' : ''} relative isolate min-h-screen w-full transition-colors duration-200 overflow-x-clip bg-[#0b0813] text-[#f5f3ff]`}
+      className={`chicago-world desktop-app-shell casino-platform is-caveboy-app app-layout-${appThemes.indexOf(theme)} ${sidebarCompact ? 'is-sidebar-compact' : ''} ${sidebarOpen ? 'is-mobile-sidebar-open' : ''} ${page === 'popular' ? 'is-caveboy-home is-cloudbet-home' : ''} ${page === 'account' ? 'is-wallet-account' : ''} ${page === 'performance' || page === 'invite' ? 'is-compact-casino-page' : ''} relative isolate min-h-screen w-full transition-colors duration-200 overflow-x-clip bg-[#0b0813] text-[#f5f3ff]`}
     >
       {/* Toast Popup */}
       {toast && (
@@ -1429,20 +1429,29 @@ export default function App() {
         </div>
       )}
 
-      <aside className={`desktop-sidebar ${sidebarCompact ? 'is-compact' : ''}`} aria-label="Navigation principale">
-        <button type="button" className="desktop-sidebar-brand" onClick={() => setPage('popular')} aria-label="Accueil Chicago">
+      <aside
+        id="chicago-primary-navigation"
+        className={`desktop-sidebar ${sidebarCompact ? 'is-compact' : ''} ${sidebarOpen ? 'is-mobile-open' : ''}`}
+        aria-label={t('sidebar.mainMenu')}
+      >
+        <button
+          type="button"
+          className="desktop-sidebar-brand"
+          onClick={() => { setPage('popular'); setSidebarOpen(false) }}
+          aria-label="Accueil Chicago"
+        >
           <ChicagoWordmark className="desktop-brand-mark" />
-          <span className="desktop-brand-copy"><small>ARCADE</small></span>
+          <span className="desktop-brand-copy"><small>CHICAGO</small></span>
         </button>
         <div className="desktop-sidebar-label">{t('sidebar.mainMenu')}</div>
-        <nav className="desktop-sidebar-nav">
+        <nav className="desktop-sidebar-nav" aria-label={t('sidebar.mainMenu')}>
           {desktopNavigation.map(({ page: targetPage, label, icon: Icon }) => (
             <button
               type="button"
               key={`${targetPage}-${label}`}
-              onClick={() => setPage(targetPage)}
+              onClick={() => { setPage(targetPage); setSidebarOpen(false) }}
               className={`desktop-sidebar-link ${page === targetPage ? 'is-active' : ''}`}
-              title={sidebarCompact ? label : undefined}
+              title={sidebarCompact && !sidebarOpen ? label : undefined}
               aria-current={page === targetPage ? 'page' : undefined}
             >
               <Icon size={19} />
@@ -1450,13 +1459,87 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <div className="desktop-sidebar-label desktop-sidebar-account-label">{t('account.title')}</div>
+        <nav className="desktop-sidebar-nav" aria-label={t('account.title')}>
+          <button
+            type="button"
+            className={`desktop-sidebar-link ${page === 'account' && accountView !== 'settings' ? 'is-active' : ''}`}
+            onClick={() => { openAccount(); setSidebarOpen(false) }}
+            title={sidebarCompact && !sidebarOpen ? t('nav.account') : undefined}
+            aria-current={page === 'account' && accountView !== 'settings' ? 'page' : undefined}
+          >
+            <User size={19} aria-hidden="true" />
+            <span>{t('nav.account')}</span>
+          </button>
+          <button
+            type="button"
+            className={`desktop-sidebar-link ${page === 'account' && accountView === 'settings' ? 'is-active' : ''}`}
+            onClick={() => { openAccountSettings(); setSidebarOpen(false) }}
+            title={sidebarCompact && !sidebarOpen ? t('sidebar.settings') : undefined}
+            aria-current={page === 'account' && accountView === 'settings' ? 'page' : undefined}
+          >
+            <Settings size={19} aria-hidden="true" />
+            <span>{t('sidebar.settings')}</span>
+          </button>
+          <button
+            type="button"
+            className="desktop-sidebar-link"
+            onClick={() => { setNotificationsOpen(true); setSidebarOpen(false) }}
+            title={sidebarCompact && !sidebarOpen ? t('account.notifications') : undefined}
+            aria-label={notificationsCount > 0 ? `${t('account.notifications')}, ${notificationsCount}` : t('account.notifications')}
+          >
+            <Bell size={19} aria-hidden="true" />
+            <span>{t('account.notifications')}</span>
+            {notificationsCount > 0 && <b>{notificationsCount}</b>}
+          </button>
+          <button
+            type="button"
+            className="desktop-sidebar-link"
+            onClick={() => { openWalletTransaction('deposit'); setSidebarOpen(false) }}
+            title={sidebarCompact && !sidebarOpen ? t('sidebar.store') : undefined}
+            aria-label={`${t('sidebar.store')} · ${t('wallet.depositFunds')}`}
+          >
+            <Store size={19} aria-hidden="true" />
+            <span>{t('sidebar.store')}</span>
+          </button>
+        </nav>
         <div className="desktop-sidebar-spacer" />
-        <div className="desktop-sidebar-promo">
-          <Sparkles size={17} />
-          <strong>{t('sidebar.ready')}</strong>
-          <span>{t('sidebar.multiplayer')}</span>
-          <button type="button" onClick={() => setPage('games')}>{t('sidebar.explore')}</button>
+        <div className="desktop-sidebar-controls">
+          <AppearanceThemeToggle className="desktop-sidebar-link desktop-sidebar-control desktop-sidebar-theme-toggle" />
+          <div className="desktop-sidebar-radio-row">
+            <RadioPlayerButton className="desktop-sidebar-link desktop-sidebar-control desktop-sidebar-radio-control" />
+            <span>{t('sidebar.music')}</span>
+          </div>
         </div>
+        <section className="desktop-sidebar-wallet" aria-label={t('account.title')}>
+          <div className="desktop-sidebar-balance">
+            <span>{t('wallet.moneyAndWinnings')}</span>
+            <strong>{formatAccountAmount(balance)}</strong>
+          </div>
+          <label className="desktop-sidebar-currency">
+            <span className="sr-only">{t('wallet.currency')}</span>
+            <select
+              value={currency}
+              onChange={(event) => {
+                const nextCurrency = event.currentTarget.value
+                if (isCurrency(nextCurrency)) setCurrency(nextCurrency)
+              }}
+              aria-describedby="desktop-sidebar-currency-note"
+            >
+              {sidebarCurrencyOptions.map(({ value, label }) => (
+                <option key={value} value={value} title={t(label)}>{value}</option>
+              ))}
+            </select>
+            <span id="desktop-sidebar-currency-note" className="sr-only">{t('wallet.currencyNote')}</span>
+          </label>
+          <button
+            type="button"
+            className="desktop-sidebar-wallet-action"
+            onClick={() => { openWalletTransaction('deposit'); setSidebarOpen(false) }}
+          >
+            <Plus size={16} aria-hidden="true" /> {t('wallet.depositFunds')}
+          </button>
+        </section>
         <button
           type="button"
           className="desktop-sidebar-toggle"
@@ -1467,18 +1550,39 @@ export default function App() {
           {sidebarCompact ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
           <span>{t('sidebar.collapse')}</span>
         </button>
+        <button
+          type="button"
+          className="desktop-sidebar-mobile-close"
+          onClick={() => setSidebarOpen(false)}
+        >
+          <X size={17} aria-hidden="true" />
+          <span>{t('sidebar.close')}</span>
+        </button>
       </aside>
 
-      {/* Fluid main app container; the desktop sidebar is handled by its layout styles. */}
-      <div className="desktop-content-shell relative z-10 min-h-screen flex flex-col shadow-2xl">
-        <CasinoHeader
-          page={page}
-          onNavigate={(targetPage) => targetPage === 'account' ? openAccount() : setPage(targetPage)}
-          onTopUp={() => openWalletTransaction('deposit')}
-          onNotifications={() => setNotificationsOpen(true)}
-          notificationsCount={notificationsCount}
-          balance={balance}
+      {sidebarOpen && (
+        <button
+          type="button"
+          className="desktop-sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-label={t('sidebar.close')}
         />
+      )}
+
+      <div className="desktop-content-shell relative z-10 min-h-screen flex flex-col shadow-2xl">
+        <div className="desktop-mobile-menu-bar">
+          <button
+            type="button"
+            className="desktop-mobile-menu-toggle"
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-label={sidebarOpen ? t('sidebar.close') : t('sidebar.open')}
+            aria-expanded={sidebarOpen}
+            aria-controls="chicago-primary-navigation"
+          >
+            {sidebarOpen ? <X size={20} aria-hidden="true" /> : <PanelLeftOpen size={20} aria-hidden="true" />}
+          </button>
+          <span>CHICAGO ARCADE</span>
+        </div>
 
         <div className={`desktop-page-content${page === 'performance' || page === 'invite' ? ' desktop-page-content--lobby-page' : ''}`}>
         {/* ========================================================
@@ -2127,7 +2231,6 @@ export default function App() {
         {renderChallengeNotifications()}
       </div>
     </div>
-    <CasinoAssistantLauncher />
     </>
   )
 }

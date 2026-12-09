@@ -503,3 +503,202 @@
     min-height: 2.9rem;
   }
 }
+
+.quiz-arena-frame {
+  background: #f4e9cc;
+}
+
+.quiz-arena-online {
+  background-color: #f4e9cc;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(99 55 25 / 10%) 1px, transparent 1.5px),
+    linear-gradient(135deg, rgb(246 197 47 / 5%), transparent 50%);
+  background-size: 24px 24px, 100% 100%;
+  color: #302018;
+}
+
+.quiz-arena-online-header {
+  width: min(680px, calc(100% - 1rem));
+  border-radius: 0 0 1rem 1rem;
+  background: linear-gradient(180deg, #76502c, #633719);
+  color: #fff8e9;
+  box-shadow: 0 4px 12px rgb(48 32 24 / 18%);
+}
+
+.quiz-arena-back,
+.quiz-arena-mode-mark {
+  border: 2px solid #dfaE32;
+  border-radius: 0.85rem;
+  background: linear-gradient(180deg, #f6c52f, #dfae32);
+  color: #302018;
+  box-shadow: 0 3px 0 #633719;
+}
+
+.quiz-arena-question-count {
+  border: 2px solid #dfae32;
+  background: #fff8e9;
+  color: #302018;
+  box-shadow: 0 3px 0 rgb(99 55 25 / 18%);
+}
+
+.quiz-arena-online-card {
+  width: min(680px, calc(100% - 1rem));
+  gap: 0.7rem;
+  border: 3px solid #633719;
+  border-radius: 1.4rem;
+  background: #fff8e9;
+  color: #302018;
+  box-shadow: 0 6px 0 #dfaE32, 0 14px 28px rgb(48 32 24 / 14%);
+}
+
+.quiz-arena-online-meta {
+  color: #633719;
+}
+
+.quiz-arena-online-meta span:first-child {
+  border: 1px solid #633719;
+  background: #f6c52f;
+  color: #302018;
+  box-shadow: 0 2px 0 #dfae32;
+}
+
+.quiz-arena-online-meta span:last-child {
+  color: #633719;
+}
+
+.quiz-arena-progress {
+  background: #ead9b5;
+  box-shadow: inset 0 0 0 1px rgb(99 55 25 / 20%);
+}
+
+.quiz-arena-progress span {
+  background: linear-gradient(90deg, #24764c, #f6c52f, #b94b39);
+}
+
+.quiz-arena-timer {
+  color: #24764c;
+  text-shadow: 0 2px 0 rgb(36 118 76 / 14%);
+}
+
+.quiz-arena-question-box {
+  border: 2px solid #dfaE32;
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #fffdf7, #f4e9cc);
+  box-shadow: inset 0 0 0 2px rgb(246 197 47 / 15%), 0 4px 0 rgb(99 55 25 / 14%);
+}
+
+.quiz-arena-question-box h1 {
+  color: #302018;
+}
+
+.quiz-arena-options button {
+  min-height: 3rem;
+  flex-wrap: nowrap;
+  border: 2px solid #633719;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #fffdf7, #f4e9cc);
+  color: #302018;
+  box-shadow: 0 4px 0 rgb(99 55 25 / 25%);
+}
+
+.quiz-arena-options button > b {
+  display: grid;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex: 0 0 1.85rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: #633719;
+  color: #fff8e9;
+}
+
+.quiz-arena-options button:nth-child(n) > b {
+  background: #633719;
+  color: #fff8e9;
+}
+
+.quiz-arena-options button:disabled:not(.is-correct, .is-selected, .is-wrong) {
+  opacity: 0.72;
+}
+
+.quiz-arena-options button.is-selected {
+  border-color: #633719;
+  background: #f6c52f;
+  color: #302018;
+  box-shadow: 0 4px 0 #a47712, 0 0 0 2px #fff8e9;
+  outline: 2px solid #633719;
+  outline-offset: 1px;
+  transform: translateX(3px);
+}
+
+.quiz-arena-options button.is-correct {
+  border-color: #185a39;
+  background: #24764c;
+  color: #fff8e9;
+  box-shadow: 0 4px 0 #174b32;
+}
+
+.quiz-arena-options button.is-wrong {
+  border-color: #843326;
+  background: #b94b39;
+  color: #fff8e9;
+  box-shadow: 0 4px 0 #7e3026;
+}
+
+.quiz-arena-vs div {
+  border: 2px solid #633719;
+  border-radius: 0.85rem;
+}
+
+.quiz-arena-vs .is-you {
+  background: #f6c52f;
+  color: #302018;
+}
+
+.quiz-arena-vs .is-opponent {
+  background: #b94b39;
+  color: #fff8e9;
+}
+
+.quiz-arena-vs b {
+  border: 1px solid #633719;
+  background: #fff8e9;
+  color: #302018;
+}
+
+.quiz-arena-joker {
+  min-height: 2.85rem;
+  border: 2px solid #633719;
+  background: linear-gradient(180deg, #f6c52f, #dfae32);
+  color: #302018;
+  box-shadow: 0 4px 0 #8c6313;
+}
+
+.quiz-arena-joker b {
+  background: #b94b39;
+  color: #fff8e9;
+}
+
+.quiz-arena-joker:disabled {
+  opacity: 0.58;
+}
+
+.quiz-arena-feedback {
+  color: #633719;
+}
+
+.quiz-arena-online :is(button):focus-visible {
+  outline: 3px solid #b94b39;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .quiz-arena-online-card {
+    gap: 0.5rem;
+    border-width: 2px;
+  }
+
+  .quiz-arena-options button {
+    min-height: 2.8rem;
+  }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { X } from 'lucide-react'
+import { Bot, X } from 'lucide-react'
 import * as THREE from 'three'
 import { getMultiplayerUrl } from './multiplayer-url'
 
@@ -684,8 +684,7 @@ export default function CasinoRobotAssistant() {
         hidden={isOpen}
         style={position ? { left: position.left, top: position.top, right: 'auto', bottom: 'auto' } : undefined}
       >
-        {!hasBroken && (
-          <button
+        <button
             ref={robotButtonRef}
             type="button"
             className="casino-assistant-toggle"
@@ -732,10 +731,10 @@ export default function CasinoRobotAssistant() {
               keyboardPressRef.current = null
             }}
           >
-            <span ref={miniCanvasRef} className="casino-assistant-robot" aria-hidden="true" />
-          </button>
-        )}
-        {hasBroken && <span ref={miniCanvasRef} className="casino-assistant-robot" aria-hidden="true" hidden />}
+            <span ref={miniCanvasRef} className="casino-assistant-robot" aria-hidden="true">
+              {(hasBroken || renderUnavailable) && <Bot size={48} />}
+            </span>
+        </button>
       </div>
     </>
   )

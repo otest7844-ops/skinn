@@ -4464,6 +4464,7 @@ body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-scre
     bottom: auto !important;
     left: 0 !important;
     flex: 0 0 auto !important;
+    align-self: flex-start !important;
     width: auto !important;
     height: auto !important;
     min-height: 0 !important;
@@ -4502,5 +4503,23 @@ body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-scre
       max(0.75rem, env(safe-area-inset-right, 0px))
       max(0.75rem, env(safe-area-inset-bottom, 0px))
       max(0.75rem, env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (min-width: 981px) {
+  body[data-theme][data-appearance-theme^="ios-"] #root {
+    --casino-header-height: max(70px, calc(55px + max(10px, env(safe-area-inset-top, 0px))));
+  }
+}
+
+@media (min-width: 701px) and (max-width: 980px) {
+  body[data-theme][data-appearance-theme^="ios-"] #root {
+    --casino-header-height: calc(111px + max(10px, env(safe-area-inset-top, 0px)));
+  }
+}
+
+@media (max-width: 700px) {
+  body[data-theme][data-appearance-theme^="ios-"] #root {
+    --casino-header-height: calc(53px + max(8px, env(safe-area-inset-top, 0px)));
   }
 }

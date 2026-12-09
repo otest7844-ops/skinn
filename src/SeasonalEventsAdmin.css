@@ -1,0 +1,291 @@
+.seasonal-admin {
+  color: #f4ead8;
+}
+
+.seasonal-admin-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.seasonal-admin-heading > div:first-child {
+  max-width: 760px;
+}
+
+.seasonal-admin-heading span,
+.seasonal-event-kind {
+  color: #d7b86d;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+
+.seasonal-admin-heading h2 {
+  margin: 4px 0;
+  color: #fff5df;
+  font-size: 22px;
+}
+
+.seasonal-admin-heading p {
+  margin: 0;
+  color: #b7a990;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.seasonal-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seasonal-admin-actions button,
+.seasonal-event-footer button {
+  min-height: 38px;
+  border: 1px solid #735b32;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  color: #f8e9c5;
+  background: #35291b;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.seasonal-admin-actions .seasonal-save {
+  border-color: #9c782c;
+  color: #281d0f;
+  background: linear-gradient(135deg, #f3d37c, #c99b3a);
+}
+
+.seasonal-admin-actions button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.seasonal-admin-notice,
+.seasonal-admin-error,
+.seasonal-admin-saved,
+.seasonal-admin-loading,
+.seasonal-admin-empty {
+  margin: 10px 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.seasonal-admin-notice {
+  color: #f2d89e;
+  background: #3a2f1e;
+}
+
+.seasonal-admin-error {
+  color: #ffd8d8;
+  background: #4a2020;
+}
+
+.seasonal-admin-saved,
+.seasonal-admin-loading,
+.seasonal-admin-empty {
+  color: #c9bea9;
+  background: #1b1a17;
+}
+
+.seasonal-admin-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.seasonal-event-card {
+  min-width: 0;
+  border: 1px solid #4b3b27;
+  border-radius: 12px;
+  padding: 14px;
+  background: linear-gradient(145deg, #211d18, #171615);
+}
+
+.seasonal-event-card.is-previewing {
+  border-color: #d4ae54;
+  box-shadow: 0 0 0 1px rgb(212 174 84 / 20%);
+}
+
+.seasonal-event-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seasonal-event-card-header > div {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+}
+
+.seasonal-event-card-header input {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #514534;
+  border-radius: 7px;
+  padding: 6px 9px;
+  color: #fff2d6;
+  background: #171512;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.seasonal-event-card-header small {
+  color: #a99a80;
+  font-size: 10px;
+}
+
+.seasonal-delete {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #57352f;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #e6a394;
+  background: #321f1b;
+  cursor: pointer;
+}
+
+.seasonal-event-toggles,
+.seasonal-schedule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.seasonal-event-toggles label,
+.seasonal-schedule label,
+.seasonal-reward-settings label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #d9cdb7;
+  font-size: 11px;
+}
+
+.seasonal-admin input[type="checkbox"] {
+  accent-color: #d3a941;
+}
+
+.seasonal-event-toggles .seasonal-priority {
+  margin-left: auto;
+}
+
+.seasonal-priority input,
+.seasonal-schedule input,
+.seasonal-schedule select,
+.seasonal-reward-settings input:not([type="checkbox"]) {
+  min-width: 100px;
+  min-height: 34px;
+  border: 1px solid #514534;
+  border-radius: 7px;
+  padding: 5px 8px;
+  color: #f4e7ce;
+  background: #171512;
+  font-size: 12px;
+}
+
+.seasonal-schedule > label {
+  flex: 1 1 130px;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.seasonal-schedule select {
+  width: 100%;
+}
+
+.seasonal-decoration-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 14px 0 0;
+  border: 1px solid #493a29;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.seasonal-decoration-options legend {
+  padding: 0 5px;
+  color: #d6b66b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.seasonal-decoration-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #d9cdb7;
+  font-size: 10px;
+}
+
+.seasonal-reward-settings {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+  color: #d9cdb7;
+  font-size: 11px;
+}
+
+.seasonal-reward-settings summary {
+  cursor: pointer;
+  color: #d6b66b;
+  font-weight: 800;
+}
+
+.seasonal-reward-settings label:not(:first-of-type) {
+  justify-content: space-between;
+}
+
+.seasonal-event-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  border-top: 1px solid #40382d;
+  padding-top: 10px;
+}
+
+.seasonal-event-footer > span {
+  color: #aa9b83;
+  font-size: 10px;
+}
+
+.seasonal-event-footer button {
+  min-height: 32px;
+  font-size: 11px;
+}
+
+@media (max-width: 560px) {
+  .seasonal-admin-heading {
+    flex-direction: column;
+  }
+
+  .seasonal-admin-actions {
+    width: 100%;
+  }
+
+  .seasonal-admin-actions button {
+    flex: 1;
+  }
+
+  .seasonal-event-card {
+    padding: 11px;
+  }
+}

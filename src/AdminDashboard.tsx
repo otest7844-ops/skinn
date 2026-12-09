@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Activity, Bell, Gamepad2, Headphones, LogOut, Search, ShieldCheck, UserRound, Wrench } from 'lucide-react'
+import { Activity, Bell, Gamepad2, Headphones, LogOut, Search, ShieldCheck, Sparkles, UserRound, Wrench } from 'lucide-react'
 import { getMultiplayerUrl } from './multiplayer-url'
+import SeasonalEventsAdmin from './SeasonalEventsAdmin'
 import './AdminDashboard.css'
 
 type Ticket = {
@@ -49,7 +50,7 @@ const games = [
 export default function AdminDashboard({ adminToken, onLogout }: Props) {
   const [maintenance, setMaintenance] = useState(false)
   const [tickets, setTickets] = useState<Ticket[]>([])
-  const [activeSection, setActiveSection] = useState<'overview' | 'users' | 'support' | 'games'>('overview')
+  const [activeSection, setActiveSection] = useState<'overview' | 'users' | 'support' | 'games' | 'seasonal'>('overview')
   const [adminError, setAdminError] = useState('')
 
   useEffect(() => {
@@ -106,6 +107,7 @@ export default function AdminDashboard({ adminToken, onLogout }: Props) {
           <button className={activeSection === 'users' ? 'is-active' : ''} onClick={() => setActiveSection('users')}><UserRound size={18} /> Utilisateurs</button>
           <button className={activeSection === 'games' ? 'is-active' : ''} onClick={() => setActiveSection('games')}><Gamepad2 size={18} /> Jeux</button>
           <button className={activeSection === 'support' ? 'is-active' : ''} onClick={() => setActiveSection('support')}><Headphones size={18} /> Support {tickets.length > 0 && <b>{tickets.length}</b>}</button>
+          <button className={activeSection === 'seasonal' ? 'is-active' : ''} onClick={() => setActiveSection('seasonal')}><Sparkles size={18} /> Événements</button>
         </nav>
         <button className="admin-maintenance" onClick={toggleMaintenance}>
           <Wrench size={17} /><span>Maintenance</span><i className={maintenance ? 'is-on' : ''}><b /></i>
@@ -119,7 +121,7 @@ export default function AdminDashboard({ adminToken, onLogout }: Props) {
         <header className="admin-header">
           <div>
             <small>TABLEAU DE CONTRÔLE</small>
-            <h1>{activeSection === 'overview' ? 'Vue générale' : activeSection === 'users' ? 'Utilisateurs' : activeSection === 'games' ? 'Jeux les plus joués' : 'Demandes support'}</h1>
+            <h1>{activeSection === 'overview' ? 'Vue générale' : activeSection === 'users' ? 'Utilisateurs' : activeSection === 'games' ? 'Jeux les plus joués' : activeSection === 'seasonal' ? 'Événements saisonniers' : 'Demandes support'}</h1>
           </div>
           <div className="admin-header-actions">
             <label><Search size={16} /><input placeholder="Rechercher" /></label>
@@ -196,6 +198,7 @@ export default function AdminDashboard({ adminToken, onLogout }: Props) {
             </article>
           </div>
         )}
+        {activeSection === 'seasonal' && <SeasonalEventsAdmin adminToken={adminToken} />}
       </section>
       <div className="admin-mobile-actions" aria-label="Actions administrateur">
         <button type="button" className="admin-mobile-maintenance" onClick={toggleMaintenance} aria-label="Activer ou désactiver la maintenance">

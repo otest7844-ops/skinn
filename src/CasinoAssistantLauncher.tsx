@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Bot } from 'lucide-react'
 
 const CasinoRobotAssistant = lazy(() => import('./CasinoRobotAssistant'))
@@ -6,29 +6,34 @@ const CasinoRobotAssistant = lazy(() => import('./CasinoRobotAssistant'))
 export default function CasinoAssistantLauncher() {
   const [shouldLoadAssistant, setShouldLoadAssistant] = useState(false)
 
-  if (shouldLoadAssistant) {
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShouldLoadAssistant(true), 1200)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  if (!shouldLoadAssistant) {
     return (
-      <Suspense
-        fallback={
-          <div className="ios-assistant-launch ios-assistant-loading" role="status">
-            Chargement de NOX…
-          </div>
-        }
+      <button
+        type="button"
+        className="ios-assistant-launch"
+        aria-label="Ouvrir l’assistant NOX"
+        title="Ouvrir l’assistant NOX"
+        onClick={() => setShouldLoadAssistant(true)}
       >
-        <CasinoRobotAssistant />
-      </Suspense>
+        <Bot size={24} aria-hidden="true" />
+      </button>
     )
   }
 
   return (
-    <button
-      type="button"
-      className="ios-assistant-launch"
-      aria-label="Ouvrir l’assistant NOX"
-      title="Ouvrir l’assistant NOX"
-      onClick={() => setShouldLoadAssistant(true)}
+    <Suspense
+      fallback={
+        <div className="ios-assistant-launch ios-assistant-loading" role="status" aria-label="Chargement de NOX">
+          <Bot size={28} aria-hidden="true" />
+        </div>
+      }
     >
-      <Bot size={21} aria-hidden="true" />
-    </button>
+      <CasinoRobotAssistant />
+    </Suspense>
   )
 }

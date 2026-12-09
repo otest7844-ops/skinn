@@ -1,0 +1,70 @@
+body[data-seasonal-event]::before {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--seasonal-accent), transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.seasonal-decoration-layer {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.seasonal-decoration {
+  position: absolute;
+  top: -3rem;
+  left: var(--seasonal-left);
+  color: var(--seasonal-accent);
+  font-size: clamp(1rem, 2.2vw, 1.8rem);
+  opacity: 0;
+  user-select: none;
+  filter: drop-shadow(0 2px 6px rgb(33 20 8 / 18%));
+  animation: seasonal-drift 14s linear infinite;
+  animation-delay: var(--seasonal-delay);
+}
+
+body[data-seasonal-event] .desktop-app-shell .desktop-sidebar {
+  border-right-color: color-mix(in srgb, var(--seasonal-accent) 32%, transparent);
+}
+
+body[data-seasonal-event] .desktop-app-shell .desktop-sidebar-link.is-active {
+  box-shadow: inset 2px 0 var(--seasonal-accent);
+}
+
+body[data-seasonal-event] .casino-header {
+  border-bottom-color: color-mix(in srgb, var(--seasonal-accent) 28%, transparent);
+}
+
+body[data-seasonal-event] .casino-game-card.is-featured {
+  outline: 1px solid color-mix(in srgb, var(--seasonal-accent) 40%, transparent);
+  outline-offset: -1px;
+}
+
+@keyframes seasonal-drift {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(-12deg);
+    opacity: 0;
+  }
+  12%,
+  76% {
+    opacity: 0.38;
+  }
+  100% {
+    transform: translate3d(2vw, 112vh, 0) rotate(34deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-decoration-layer {
+    display: none;
+  }
+}

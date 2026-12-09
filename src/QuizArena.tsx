@@ -55,7 +55,7 @@ export default function QuizArena({ room, onClose, onAction }: QuizArenaProps) {
         <section className="quiz-arena-online-card">
           <div className="quiz-arena-online-meta">
             <span>{gameState.question?.category ?? 'Quiz Arène'}</span>
-            <span>{isRevealing ? 'Bonne réponse révélée' : hasAnswered ? 'Réponse enregistrée' : 'À vous de jouer'}</span>
+            <span>{isRevealing ? 'Bonne réponse révélée' : hasAnswered || selectedAnswer !== null ? 'Réponse enregistrée' : 'À vous de jouer'}</span>
           </div>
           <div className="quiz-arena-progress" aria-label={`${Math.ceil((questionActive ? remaining : revealRemaining) / 1000)} secondes restantes`}>
             <span style={{ width: `${Math.min(100, questionActive ? remaining / 150 : revealRemaining / 50)}%` }} />
@@ -84,6 +84,7 @@ export default function QuizArena({ room, onClose, onAction }: QuizArenaProps) {
                   type="button"
                   key={`${gameState.round}-${index}`}
                   className={className}
+                  aria-pressed={selectedAnswer === index}
                   disabled={!questionActive || hasAnswered || selectedAnswer !== null || gameState.eliminated?.includes(index)}
                   onClick={() => {
                     if (submittedRoundRef.current === round) return

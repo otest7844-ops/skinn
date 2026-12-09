@@ -84,6 +84,20 @@ test('scores the cube room by first solution and validates its synchronized move
   assert.equal(state.winner, 0)
 })
 
+test('breaks same-millisecond cube finish ties by accepted report order', () => {
+  const state = createSuppliedRunMatch('cube-2x2-chrono', 1000)
+  const completedCube = (moves) => ({
+    progress: 100,
+    score: moves.length,
+    finished: true,
+    position: { x: 2, y: 2, z: 0, moves, solved: true },
+  })
+
+  assert.equal(updateSuppliedRunMatch(state, 0, completedCube(['R', "U'"]), 1500).ok, true)
+  assert.equal(updateSuppliedRunMatch(state, 1, completedCube(['F', 'B']), 1500).ok, true)
+  assert.equal(state.winner, 0)
+})
+
 test('rejects invalid cube camera views', () => {
   const state = createSuppliedRunMatch('cube-2x2-chrono', 1000)
   const input = {

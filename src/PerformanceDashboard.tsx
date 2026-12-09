@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Medal, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { getAuthApiBaseUrl } from './multiplayer-url'
 import { useLocalization } from './useLocalization'
 import './PerformanceDashboard.css'
@@ -40,6 +40,12 @@ type PerformanceState =
   | { status: 'ready'; data: PerformanceData; isDemo: boolean }
 
 type LeaderboardView = 'all' | 'mine'
+
+const podiumTrophyImages: Record<number, string> = {
+  1: '/images/trophies/trophy-gold.jpg',
+  2: '/images/trophies/trophy-silver.jpg',
+  3: '/images/trophies/trophy-bronze.jpg',
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -348,8 +354,14 @@ export default function PerformanceDashboard({ profileName, profileImage }: Perf
                 {podiumPlayers.map((player) => (
                   <li className={`performance-podium-player is-rank-${player.rank}`} key={player.rank}>
                     <span className="performance-podium-medal" aria-hidden="true">
-                      <Medal size={32} strokeWidth={2.2} />
-                      <span>{player.rank}</span>
+                      <img
+                        src={podiumTrophyImages[player.rank]}
+                        alt=""
+                        width={48}
+                        height={68}
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </span>
                     <strong className="performance-podium-name">{player.name}</strong>
                     <span className="performance-podium-score">

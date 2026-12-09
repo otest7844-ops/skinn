@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import ChicagoWordmark from './ChicagoWordmark'
 import AppearanceThemeToggle from './AppearanceThemeToggle'
+import RadioPlayerButton from './RadioPlayerButton'
+import { useRadioPlayer } from './RadioPlayerContext'
 import type { Currency, MessageKey } from './localization'
 import { hideBrokenImage } from './responsive-image'
 import { useLocalization } from './useLocalization'
@@ -44,6 +46,7 @@ type CasinoHeaderProps = {
   notificationsCount: number
   balance: number
   showMobileNav?: boolean
+  showNavigation?: boolean
 }
 
 const currencyOptions: Array<{ value: Currency; label: MessageKey }> = [
@@ -121,6 +124,7 @@ export function CasinoHeader({
   notificationsCount,
   balance,
   showMobileNav = true,
+  showNavigation = true,
 }: CasinoHeaderProps) {
   const { currency, setCurrency, formatAccountAmount, t } = useLocalization()
   const [isScrolled, setIsScrolled] = useState(false)
@@ -146,12 +150,14 @@ export function CasinoHeader({
             <span className="casino-brand-caption">ARCADE CLUB</span>
           </button>
 
-          <CasinoNavigation
-            className="casino-header-nav"
-            ariaLabel="Navigation principale"
-            page={page}
-            onNavigate={onNavigate}
-          />
+          {showNavigation && (
+            <CasinoNavigation
+              className="casino-header-nav"
+              ariaLabel="Navigation principale"
+              page={page}
+              onNavigate={onNavigate}
+            />
+          )}
 
           <div className="casino-header-actions">
             <AppearanceThemeToggle className="casino-icon-button casino-theme-toggle" />
@@ -164,6 +170,7 @@ export function CasinoHeader({
             >
               <UserRound size={18} aria-hidden="true" />
             </button>
+            <RadioPlayerButton className="casino-icon-button casino-radio-button" />
             <button
               type="button"
               className="casino-icon-button casino-notifications-button"
@@ -225,7 +232,7 @@ export function CasinoHeader({
           </button>
         </div>
       </header>
-      {showMobileNav && (
+      {showMobileNav && showNavigation && (
         <CasinoNavigation
           className="casino-mobile-bottom-nav"
           ariaLabel="Navigation mobile"
@@ -244,7 +251,9 @@ export default function CasinoLobby<G extends LobbyGame>({
   gameTitle,
 }: Props<G>) {
   const [category, setCategory] = useState<GameCategory>('all')
+  const { status: radioStatus, currentTrackTitle, toggle: toggleRadio } = useRadioPlayer()
   const gameGridRef = useRef<HTMLUListElement>(null)
+  const radioFrameRef = useRef<HTMLIFrameElement>(null)
   const pointerFrameRef = useRef<number | null>(null)
   const pointerPositionRef = useRef({ clientX: 0, clientY: 0, localX: 0, localY: 0 })
   const featuredGame = games[0]
@@ -256,6 +265,60 @@ export default function CasinoLobby<G extends LobbyGame>({
   useEffect(() => () => {
     if (pointerFrameRef.current !== null) window.cancelAnimationFrame(pointerFrameRef.current)
   }, [])
+
+  useEffect(() => {
+    const frame = radioFrameRef.current
+    if (!frame) return
+
+    let soundButton: HTMLButtonElement | null = null
+
+    const updateSoundButton = () => {
+      if (!soundButton) return
+      const isPlaying = radioStatus === 'playing'
+      const label = isPlaying ? 'Couper le son' : 'Activer le son'
+      soundButton.textContent = isPlaying ? '🔇' : '🔊'
+      soundButton.setAttribute('aria-label', label)
+      soundButton.setAttribute('aria-pressed', String(isPlaying))
+      soundButton.title = label
+      soundButton.style.width = '40px'
+      soundButton.style.minWidth = '40px'
+      soundButton.style.height = '40px'
+      soundButton.style.boxSizing = 'border-box'
+      soundButton.style.display = 'grid'
+      soundButton.style.alignItems = 'center'
+      soundButton.style.justifyContent = 'center'
+      soundButton.style.padding = '0'
+      soundButton.style.borderRadius = '50%'
+      soundButton.style.fontSize = '18px'
+      soundButton.style.lineHeight = '1'
+    }
+
+    const handleSoundButtonClick = (event: MouseEvent) => {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      toggleRadio()
+    }
+
+    const bindSoundButton = () => {
+      soundButton?.removeEventListener('click', handleSoundButtonClick, true)
+      const candidate = frame.contentDocument?.querySelector<HTMLButtonElement>('#son')
+      if (!candidate || candidate.tagName !== 'BUTTON') {
+        soundButton = null
+        return
+      }
+      soundButton = candidate
+      soundButton.addEventListener('click', handleSoundButtonClick, true)
+      updateSoundButton()
+    }
+
+    frame.addEventListener('load', bindSoundButton)
+    bindSoundButton()
+
+    return () => {
+      frame.removeEventListener('load', bindSoundButton)
+      soundButton?.removeEventListener('click', handleSoundButtonClick, true)
+    }
+  }, [radioStatus, toggleRadio])
 
   useEffect(() => {
     const grid = gameGridRef.current
@@ -311,6 +374,7 @@ export default function CasinoLobby<G extends LobbyGame>({
         {featuredGame ? (
           <section className="casino-hero" aria-label="Taxi radio – embouteillage au Togo">
             <iframe
+              ref={radioFrameRef}
               className="casino-hero-animation"
               src="/taxi-radio.html"
               title="Taxi radio – embouteillage au Togo"
@@ -325,6 +389,17 @@ export default function CasinoLobby<G extends LobbyGame>({
                 Explorer les jeux
               </button>
             </div>
+            <span className="casino-radio-announcement" role="status" aria-live="polite">
+              {radioStatus === 'playing' && currentTrackTitle
+                ? `Radio captée : ${currentTrackTitle}`
+                : radioStatus === 'blocked'
+                  ? 'Touchez l’icône du son pour démarrer la radio.'
+                  : radioStatus === 'error'
+                    ? 'La radio ne peut pas lire ce morceau. Réessayez avec l’icône du son.'
+                    : radioStatus === 'paused'
+                      ? 'Radio en pause.'
+                      : ''}
+            </span>
           </section>
         ) : (
           <section className="casino-empty-hero" aria-labelledby="casino-empty-title">
@@ -354,7 +429,7 @@ export default function CasinoLobby<G extends LobbyGame>({
                 aria-pressed={category === id}
                 onClick={() => setCategory(id)}
               >
-                <Icon size={15} aria-hidden="true" />
+                <Icon size={14} aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -381,7 +456,7 @@ export default function CasinoLobby<G extends LobbyGame>({
                           onError={hideBrokenImage}
                         />
                         <span className="casino-game-play" aria-hidden="true">
-                          <ArrowRight size={19} />
+                          <ArrowRight size={16} />
                         </span>
                         <span className="casino-game-type">{getCategory(game) === 'duel' ? 'DÉFI' : getCategory(game) === 'puzzle' ? 'RÉFLEXION' : 'ARCADE'}</span>
                       </span>

@@ -7,6 +7,7 @@ import { Server } from 'socket.io'
 import { FlightModel, seededRandom } from './flight-model.mjs'
 import { attachArenaManager } from './arena-manager.mjs'
 import { attachAccountAuth } from './account-auth.mjs'
+import { createSeasonalEventStore, validateSeasonalEventConfiguration } from './seasonal-event-store.mjs'
 
 const PORT = Number(process.env.PORT) || 3001
 const ROUND_LIMIT_MS = 120_000
@@ -30,12 +31,15 @@ export function createMosswingServer({
   mazeDisconnectMs,
   mazeFinishedMs,
   authDatabasePath,
+  seasonalDatabasePath = process.env.SEASONAL_DATABASE_PATH
+    ?? (authDatabasePath === ':memory:' ? ':memory:' : resolve('server', 'data', 'seasonal-events.sqlite')),
   adminPassword = process.env.ADMIN_PASSWORD,
   robotPapyrusCodeHash = process.env.ROBOT_PAPYRUS_CODE_HASH,
 } = {}) {
   const app = express()
   app.use(express.json({ limit: '128kb' }))
   const accountAuth = attachAccountAuth(app, { databasePath: authDatabasePath })
+  const seasonalEventStore = createSeasonalEventStore({ databasePath: seasonalDatabasePath })
   app.use((request, response, next) => {
     const origin = request.get('Origin')
     if (origin && accountAuth.isAllowedOrigin(origin)) {
@@ -43,7 +47,7 @@ export function createMosswingServer({
       response.setHeader('Access-Control-Allow-Credentials', 'true')
       response.setHeader('Vary', 'Origin')
       response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type')
-      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
     }
     if (request.method === 'OPTIONS') {
       if (origin && !accountAuth.isAllowedOrigin(origin)) return response.sendStatus(403)
@@ -112,6 +116,16 @@ export function createMosswingServer({
     response.json({ ok: true, token })
   })
 
+  app.get('/api/seasonal-events', (_request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    try {
+      response.json(seasonalEventStore.get() ?? { events: null, updatedAt: null })
+    } catch (error) {
+      console.error('Unable to read seasonal event configuration:', error)
+      response.status(500).json({ error: 'Impossible de charger la configuration saisonnière.' })
+    }
+  })
+
   app.get('/api/admin/state', requireAdmin, (_request, response) => {
     response.json({
       maintenanceEnabled,
@@ -126,6 +140,28 @@ export function createMosswingServer({
         totalSessionHours: 1836,
       },
     })
+  })
+
+  app.get('/api/admin/seasonal-events', requireAdmin, (_request, response) => {
+    try {
+      response.json(seasonalEventStore.get() ?? { events: null, updatedAt: null })
+    } catch (error) {
+      console.error('Unable to read admin seasonal event configuration:', error)
+      response.status(500).json({ error: 'Impossible de charger la configuration saisonnière.' })
+    }
+  })
+
+  app.put('/api/admin/seasonal-events', requireAdmin, (request, response) => {
+    const validation = validateSeasonalEventConfiguration(request.body)
+    if (!validation.ok) return response.status(400).json({ error: validation.error })
+    try {
+      const configuration = seasonalEventStore.set(request.body.events)
+      io.emit('seasonal-events:updated', configuration)
+      response.json(configuration)
+    } catch (error) {
+      console.error('Unable to save admin seasonal event configuration:', error)
+      response.status(500).json({ error: 'Impossible d’enregistrer la configuration saisonnière.' })
+    }
   })
 
   app.post('/api/admin/maintenance', requireAdmin, (request, response) => {
@@ -777,11 +813,15 @@ export function createMosswingServer({
         })
       }
     } finally {
-      accountAuth.close()
+      try {
+        accountAuth.close()
+      } finally {
+        seasonalEventStore.close()
+      }
     }
   }
 
-  return { app, httpServer, io, rooms, arenaRooms: arenaManager.rooms, accountAuth, start, stop }
+  return { app, httpServer, io, rooms, arenaRooms: arenaManager.rooms, accountAuth, seasonalEventStore, start, stop }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

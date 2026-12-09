@@ -98,12 +98,61 @@ html,body{background:#170a3d;color:#fff}
 #j1{width:clamp(62px,17vw,72px)}
 @media(max-height:720px){#app{padding-top:4px;padding-bottom:6px}#card{flex-basis:31dvh;min-height:205px;margin-top:24px;padding-top:34px;padding-bottom:34px}#jk{margin-top:4px}}
 </style>
+<style>
+:root{--parchment:#f4e9cc;--card:#fff8e9;--ink:#302018;--wood:#633719;--gold:#f6c52f;--gold-dark:#dfae32;--red:#b94b39;--green:#24764c}
+html,body{background:var(--parchment);color:var(--ink)}
+#app{background:radial-gradient(circle at 1px 1px,rgba(99,55,25,.1) 1px,transparent 1.5px) 0 0/24px 24px,var(--parchment)}
+#top{gap:8px}
+.rb{border:2px solid var(--gold-dark);background:linear-gradient(180deg,#76502c,var(--wood));color:var(--card);box-shadow:0 3px 0 #442714}
+.q{border:2px solid var(--wood);background:linear-gradient(180deg,var(--gold),var(--gold-dark));color:var(--ink);box-shadow:0 3px 0 #8c6313}
+#hp{background:var(--card);border:2px solid var(--gold-dark);border-radius:14px;color:var(--ink);box-shadow:0 3px 0 rgba(99,55,25,.18)}
+#hp b{background:var(--red)}
+#card{margin-top:30px;background:var(--card);border:4px solid var(--wood);border-radius:24px;box-shadow:0 6px 0 var(--gold-dark),0 12px 24px rgba(48,32,24,.14);color:var(--ink)}
+#tab{background:linear-gradient(180deg,var(--gold),var(--gold-dark));border:2px solid var(--wood);box-shadow:0 3px 0 #8c6313;color:var(--ink);text-shadow:none}
+#big{position:absolute;top:34px;left:24px;margin:0;color:var(--wood);font-size:clamp(22px,6vw,32px);text-shadow:0 2px 0 rgba(99,55,25,.15)}
+#ov{background:rgba(48,32,24,.82)}
+#ov h1{color:var(--gold);text-shadow:0 3px 0 var(--wood)}
+#ov p{color:var(--card)}
+#qt{border:2px solid var(--gold-dark);border-radius:16px;background:linear-gradient(145deg,#fffdf7,var(--parchment));box-shadow:inset 0 0 0 2px rgba(246,197,47,.15),0 4px 0 rgba(99,55,25,.15);color:var(--ink)}
+#tm{background:#ead9b5;border:1px solid rgba(99,55,25,.3)}
+#tm i{background:var(--green)}
+#dots i{background:#d6c6a5;box-shadow:inset 0 -2px 2px rgba(99,55,25,.25)}
+#dots i.n{background:var(--gold-dark)}
+#dots i.g{background:var(--green)}
+#dots i.r{background:var(--red)}
+#cat{color:var(--wood)}
+.a{height:clamp(44px,5.6dvh,50px);border:2px solid var(--wood);border-radius:14px;background:linear-gradient(180deg,#fffdf7,var(--parchment));box-shadow:0 4px 0 rgba(99,55,25,.25);color:var(--ink);font-size:clamp(15px,4.4vw,20px);padding-inline:14px}
+.a span{display:grid;width:30px;height:30px;flex:0 0 30px;place-items:center;border-radius:9px;background:var(--wood);color:var(--card);font-size:1em}
+#ans .a:nth-child(n) span{background:var(--wood);color:var(--card)}
+.a.sel,.a[aria-pressed="true"]:not(.ok):not(.ko){border-color:var(--wood);background:var(--gold);box-shadow:0 4px 0 #8c6313,0 0 0 2px var(--card);color:var(--ink);outline:2px solid var(--wood);outline-offset:1px;transform:translateX(4px)}
+.a.ok{border-color:#185a39;background:var(--green);color:var(--card);box-shadow:0 4px 0 #174b32}
+.a.ko{border-color:#843326;background:var(--red);color:var(--card);box-shadow:0 4px 0 #7e3026}
+.a.off{opacity:.22}
+#feedback{z-index:1;min-height:1.2em;margin-top:4px;color:var(--wood);font-size:clamp(12px,3.4vw,16px);font-weight:900;line-height:1.2;text-align:center}
+#feedback.is-selected{color:var(--wood)}
+#feedback.is-correct{color:var(--green)}
+#feedback.is-wrong{color:var(--red)}
+#vs{gap:8px}
+#vs div{border:2px solid var(--wood);border-radius:12px}
+#vs .m{border-color:var(--gold-dark);background:var(--gold);color:var(--ink)}
+#vs .o{border-color:var(--wood);background:var(--red);color:var(--card)}
+#vs b{background:var(--card);color:var(--ink)}
+#jk{gap:14px;margin-top:5px}
+.j{width:clamp(52px,14vw,64px);border:3px solid var(--wood);background:linear-gradient(180deg,var(--gold),var(--gold-dark));color:var(--ink);box-shadow:0 4px 0 #8c6313}
+#j1{width:clamp(62px,17vw,72px)}
+#jn{background:var(--red);color:var(--card)}
+.j.u{filter:grayscale(1) brightness(.72)}
+.go{border:3px solid var(--wood);background:linear-gradient(180deg,var(--gold),var(--gold-dark));color:var(--ink);box-shadow:0 5px 0 #8c6313}
+.rb:focus-visible,.q:focus-visible,.a:focus-visible,.j:focus-visible,.go:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(max-height:720px){#card{flex-basis:31dvh;min-height:205px;margin-top:24px;padding-top:34px;padding-bottom:34px}#jk{margin-top:4px}}
+</style>
 </head><body>
 <div id="app">
 <div id="top"><button class="rb" id="bk">←</button><div id="hp"><span id="lv">Vous 0 · Adv. 0</span></div><button class="q" id="vc">🔊</button></div>
 <div id="card"><div id="tab"></div><div id="tm"><i></i></div><div id="cat"></div><div id="big">15</div><div id="qt"></div><div id="dots"></div></div>
 <div id="vs"></div>
 <div id="ans"></div>
+<div id="feedback" aria-live="polite" role="status"></div>
 <div id="jk"><button class="j" id="j1">⚡<b id="jn">3</b></button><button class="j" id="j4">↻</button></div>
 <div id="ov"><h1>QUIZ ARÈNE</h1><p id="ovt"></p><button class="go" id="go">Jouer</button></div>
 </div>
@@ -173,16 +222,16 @@ function tone(f,d,ty="sine",v=.15){if(!voice)return;try{AC=AC||new AudioContext(
 function dots(){$("dots").innerHTML=Array.from({length:15},(_,k)=>`<i class="${st.res[k]||(k===st.i?"n":"")}"></i>`).join("")}
 function score(){$("lv").textContent=`Vous ${st.me} · Adv. ${st.ad}`}
 function newGame(){SFX.go();st={i:0,me:0,ad:0,j:3,res:[],tm:null,topics:sh([...QUIZ_TOPIC_CATEGORIES])};used.clear();$("ov").style.display="none";$("j1").classList.remove("u");$("jn").textContent=3;score();show()}
-function mark(){[...document.querySelectorAll(".a")].forEach((b,k)=>b.classList.toggle("sel",k===st.pc&&!st.rv));$("j1").classList.toggle("u",st.pc>=0||st.j<1);$("vs").innerHTML=`<div class="m"><span>Vous</span><b>${st.me}</b></div><div class="o"><span>Adversaire</span><b>${st.ad}</b></div>`}
-function pk(k){if(busy||st.pc>=0)return;st.pc=k;document.querySelectorAll(".a").forEach(b=>b.disabled=true);SFX.clk();mark()}
+function mark(){[...document.querySelectorAll(".a")].forEach((b,k)=>{const selected=k===st.pc;b.classList.toggle("sel",selected&&!st.rv);b.setAttribute("aria-pressed",String(selected))});$("j1").classList.toggle("u",st.pc>=0||st.j<1);$("vs").innerHTML=`<div class="m"><span>Vous</span><b>${st.me}</b></div><div class="o"><span>Adversaire</span><b>${st.ad}</b></div>`}
+function pk(k){if(busy||st.pc>=0)return;st.pc=k;document.querySelectorAll(".a").forEach(b=>b.disabled=true);$("feedback").textContent=`Réponse sélectionnée : ${"ABCD"[k]}`;$("feedback").className="is-selected";SFX.clk();mark()}
 function show(){SFX.nq();st.q=nextQ();const o=sh([st.q.c,...st.q.w]);st.o=o;busy=false;st.rv=0;st.pc=-1;st.oc=-1;$("qt").textContent=st.q.q;$("tab").textContent=st.q.cat+" · "+(st.i+1)+"/15";
- $("ans").innerHTML=o.map((t,k)=>`<button class="a" data-k="${k}"><span>${"ABCD"[k]}:</span>${t}</button>`).join("");
+ $("feedback").textContent="";$("feedback").className="";$("ans").innerHTML=o.map((t,k)=>`<button type="button" class="a" aria-pressed="false" data-k="${k}"><span>${"ABCD"[k]}:</span>${t}</button>`).join("");
  [...document.querySelectorAll(".a")].forEach(b=>b.onclick=()=>pk(+b.dataset.k));dots();mark();
  const ci=o.indexOf(st.q.c),oT=1.5+Math.random()*10,oc=Math.random()<.55+st.i*.01?ci:pick([0,1,2,3].filter(x=>x!==ci));
  clearInterval(st.tm);const t0=performance.now();st.lb=0;$("big").textContent=15;
- st.tm=setInterval(()=>{const e=(performance.now()-t0)/1000;st.t=Math.max(0,15-e);if(st.oc<0&&e>=oT){st.oc=oc;SFX.clk();mark()}const lo=st.t<=5,c=Math.ceil(st.t);$("tm").firstChild.style.width=st.t/15*100+"%";$("tm").firstChild.style.background=lo?"#e8213a":"#2fbf4a";$("big").style.color=lo?"#e8213a":"#2fbf4a";$("big").textContent=c;if(c!==st.lb&&c>0){st.lb=c;lo?tone(900,.1,"square",.1):SFX.tick()}if(st.t<=0){clearInterval(st.tm);reveal()}},50)}
-function reveal(){busy=true;st.rv=1;clearInterval(st.tm);const bs=[...document.querySelectorAll(".a")],ci=st.o.indexOf(st.q.c);bs.forEach(b=>b.classList.remove("off","sel","ko"));bs[ci].classList.add("ok");if(st.pc>=0&&st.pc!==ci)bs[st.pc].classList.add("ko");
- const a=st.pc===ci,b=st.oc===ci;if(a)st.me+=100;if(b)st.ad+=100;st.res[st.i]=a?"g":"r";score();mark();$("tm").firstChild.style.width="0%";$("big").textContent=a?"✔":"✘";$("big").style.color=a?"#2fbf4a":"#e8213a";a?SFX.ok():SFX.ko();dots();
+ st.tm=setInterval(()=>{const e=(performance.now()-t0)/1000;st.t=Math.max(0,15-e);if(st.oc<0&&e>=oT){st.oc=oc;SFX.clk();mark()}const lo=st.t<=5,c=Math.ceil(st.t);$("tm").firstChild.style.width=st.t/15*100+"%";$("tm").firstChild.style.background=lo?"#b94b39":"#24764c";$("big").style.color=lo?"#b94b39":"#24764c";$("big").textContent=c;if(c!==st.lb&&c>0){st.lb=c;lo?tone(900,.1,"square",.1):SFX.tick()}if(st.t<=0){clearInterval(st.tm);reveal()}},50)}
+function reveal(){busy=true;st.rv=1;clearInterval(st.tm);const bs=[...document.querySelectorAll(".a")],ci=st.o.indexOf(st.q.c);bs.forEach(b=>{b.disabled=true;b.classList.remove("off","sel","ko")});bs[ci].classList.add("ok");if(st.pc>=0&&st.pc!==ci)bs[st.pc].classList.add("ko");
+ const a=st.pc===ci,b=st.oc===ci;if(a)st.me+=100;if(b)st.ad+=100;st.res[st.i]=a?"g":"r";$("feedback").textContent=a?`Bonne réponse ! La réponse ${"ABCD"[ci]} était correcte.`:st.pc>=0?`Mauvaise réponse. La bonne réponse était ${"ABCD"[ci]}.`:`Temps écoulé. La bonne réponse était ${"ABCD"[ci]}.`;$("feedback").className=a?"is-correct":"is-wrong";score();mark();$("tm").firstChild.style.width="0%";$("big").textContent=a?"✔":"✘";$("big").style.color=a?"#24764c":"#b94b39";a?SFX.ok():SFX.ko();dots();
  setTimeout(()=>{st.i++;if(st.i>=15)end();else show()},2400)}
 function end(){const w=st.me>st.ad,e=st.me===st.ad;w?SFX.win():SFX.lose();$("ov").style.display="flex";$("ov").querySelector("h1").textContent=w?"VICTOIRE !":e?"ÉGALITÉ":"DÉFAITE";$("ovt").textContent=`Vous : ${st.me} points · Adversaire : ${st.ad} points`;$("go").textContent="Rejouer"}
 function joker(){if(busy||st.pc>=0||st.j<1)return;const bs=[...document.querySelectorAll(".a")],ci=st.o.indexOf(st.q.c),w=sh([0,1,2,3].filter(x=>x!==ci&&!bs[x].classList.contains("off")));if(w.length<2)return;st.j--;$("jn").textContent=st.j;if(!st.j)$("j1").classList.add("u");SFX.jk();w.slice(0,2).forEach(x=>bs[x].classList.add("off"));mark()}

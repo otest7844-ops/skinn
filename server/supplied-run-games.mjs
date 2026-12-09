@@ -95,7 +95,10 @@ export function updateSuppliedRunMatch(state, slot, input, now = Date.now()) {
   state.completed[slot] = input.finished
   if (isCubeGame) {
     state.solved[slot] = position.solved
-    if (input.finished) state.completedAt[slot] = now
+    if (input.finished) {
+      const previousCompletionAt = Math.max(...state.completedAt.filter((time) => time !== null), -1)
+      state.completedAt[slot] = Math.max(now, previousCompletionAt + 1)
+    }
   }
   if (state.game === KIKO_GAME_ID && input.finished) {
     state.status = 'finished'

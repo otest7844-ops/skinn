@@ -952,8 +952,8 @@ body[data-theme][data-appearance-theme^="ios-"] #root .casino-game-type {
 body[data-theme][data-appearance-theme^="ios-"] #root .casino-game-play {
   right: 9px !important;
   bottom: 9px !important;
-  width: 34px !important;
-  height: 34px !important;
+  width: 32px !important;
+  height: 32px !important;
   border: 0 !important;
   background: rgb(28 28 30 / 82%) !important;
   color: #fff !important;

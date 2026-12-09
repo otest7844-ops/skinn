@@ -424,7 +424,7 @@
 .performance-podium-player {
   display: grid;
   min-width: 0;
-  grid-template-rows: 2.4rem minmax(1.5rem, auto) auto auto;
+  grid-template-rows: 3.6rem minmax(1.5rem, auto) auto auto;
   justify-items: center;
   align-items: end;
   gap: 0.22rem;
@@ -447,45 +447,16 @@
 }
 
 .performance-podium-medal {
-  position: relative;
   display: grid;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.7rem;
+  height: 3.5rem;
   place-items: center;
-  color: #f0b92f;
 }
 
-.performance-podium-medal svg {
+.performance-podium-medal img {
   width: 100%;
   height: 100%;
-  fill: #f6c52f;
-  stroke: #633719;
-}
-
-.is-rank-2 .performance-podium-medal {
-  color: #9aa2ab;
-}
-
-.is-rank-2 .performance-podium-medal svg {
-  fill: #d7dce1;
-}
-
-.is-rank-3 .performance-podium-medal {
-  color: #b87940;
-}
-
-.is-rank-3 .performance-podium-medal svg {
-  fill: #d9985e;
-}
-
-.performance-podium-medal > span {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  color: #302018;
-  font-size: 0.8rem;
-  font-weight: 900;
-  transform: translate(-50%, -50%);
+  object-fit: contain;
 }
 
 .performance-podium-name {

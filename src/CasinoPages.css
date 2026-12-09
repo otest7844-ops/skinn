@@ -2,6 +2,12 @@
   --casino-header-height: calc(64px + max(8px, env(safe-area-inset-top, 0px)));
 }
 
+@media (max-width: 700px) {
+  .desktop-app-shell.is-caveboy-app.is-compact-casino-page {
+    --casino-header-height: calc(41px + max(8px, env(safe-area-inset-top, 0px)));
+  }
+}
+
 .casino-header--compact {
   grid-template-areas: "main";
   grid-template-rows: auto;
