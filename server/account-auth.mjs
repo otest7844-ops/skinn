@@ -82,6 +82,47 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
     );
     CREATE INDEX IF NOT EXISTS account_game_results_account_played
       ON account_game_results(account_id, played_at DESC);
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS admin_bonus_campaigns (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      amount_points INTEGER NOT NULL CHECK (amount_points > 0),
+      enabled INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS admin_bonus_links (
+      id TEXT PRIMARY KEY,
+      account_id TEXT NOT NULL REFERENCES accounts(id),
+      campaign_id TEXT NOT NULL REFERENCES admin_bonus_campaigns(id),
+      created_at TEXT NOT NULL,
+      expires_at TEXT,
+      status TEXT NOT NULL CHECK (status IN ('active', 'expired', 'disconnected')),
+      UNIQUE(account_id, campaign_id)
+    );
+    CREATE INDEX IF NOT EXISTS admin_bonus_links_status_expiry
+      ON admin_bonus_links(status, expires_at);
+    CREATE TABLE IF NOT EXISTS account_bonus_awards (
+      id TEXT PRIMARY KEY,
+      account_id TEXT NOT NULL REFERENCES accounts(id),
+      campaign_id TEXT NOT NULL REFERENCES admin_bonus_campaigns(id),
+      link_id TEXT NOT NULL UNIQUE REFERENCES admin_bonus_links(id),
+      amount_points INTEGER NOT NULL CHECK (amount_points > 0),
+      created_at TEXT NOT NULL,
+      UNIQUE(account_id, campaign_id)
+    );
+    CREATE TABLE IF NOT EXISTS admin_audit_events (
+      id TEXT PRIMARY KEY,
+      actor TEXT NOT NULL,
+      action TEXT NOT NULL,
+      target_id TEXT,
+      details TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS admin_audit_events_created
+      ON admin_audit_events(created_at DESC);
   `)
   const progressionColumns = new Set(
     database.prepare('PRAGMA table_info(account_game_progress)').all().map((column) => column.name),
@@ -118,6 +159,17 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
   }
   if (!accountColumns.has('is_shared_demo')) {
     database.exec('ALTER TABLE accounts ADD COLUMN is_shared_demo INTEGER NOT NULL DEFAULT 0')
+  }
+  for (const [column, definition] of [
+    ['is_suspended', 'INTEGER NOT NULL DEFAULT 0'],
+    ['profile_nickname', 'TEXT'],
+    ['profile_gender', 'TEXT'],
+    ['profile_age', 'INTEGER'],
+    ['profile_avatar', 'TEXT'],
+  ]) {
+    if (!accountColumns.has(column)) {
+      database.exec(`ALTER TABLE accounts ADD COLUMN ${column} ${definition}`)
+    }
   }
   const sharedDemoDeviceHash = hash('chicago-shared-demo-device')
   const sharedDemoAccount = database.prepare(`
@@ -262,6 +314,370 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
     `)
       .get(accountId)
     return { netGains: record?.netGains ?? 0, peakNetGains: record?.peakNetGains ?? 0 }
+  }
+
+  function getAdminAnalytics() {
+    const now = Date.now()
+    const userCounts = database.prepare(`
+      SELECT
+        COUNT(*) AS total,
+        COALESCE(SUM(CASE WHEN EXISTS (
+          SELECT 1 FROM account_sessions
+          WHERE account_sessions.account_id = accounts.id
+            AND account_sessions.expires_at > ?
+        ) THEN 1 ELSE 0 END), 0) AS active
+      FROM accounts
+      WHERE is_shared_demo = 0
+    `).get(now)
+    const users = database.prepare(`
+      SELECT
+        accounts.id,
+        accounts.display_name AS name,
+        accounts.created_at AS createdAt,
+        CASE WHEN EXISTS (
+          SELECT 1 FROM account_sessions
+          WHERE account_sessions.account_id = accounts.id
+            AND account_sessions.expires_at > ?
+        ) THEN 1 ELSE 0 END AS active
+      FROM accounts
+      WHERE accounts.is_shared_demo = 0
+      ORDER BY accounts.created_at DESC, accounts.id DESC
+      LIMIT 100
+    `).all(now).map((user) => ({ ...user, active: user.active === 1 }))
+
+    const today = new Date()
+    const thisWeek = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
+    thisWeek.setUTCDate(thisWeek.getUTCDate() - ((thisWeek.getUTCDay() + 6) % 7))
+    const weekStarts = Array.from({ length: 12 }, (_, index) => {
+      const start = new Date(thisWeek)
+      start.setUTCDate(start.getUTCDate() - (11 - index) * 7)
+      return start
+    })
+    const registrationsByWeek = new Map(weekStarts.map((start) => [start.toISOString().slice(0, 10), 0]))
+    const firstWeek = weekStarts[0]?.toISOString()
+    if (firstWeek) {
+      const registrations = database.prepare(`
+        SELECT created_at AS createdAt
+        FROM accounts
+        WHERE is_shared_demo = 0 AND created_at >= ?
+      `).all(firstWeek)
+      for (const registration of registrations) {
+        const registeredAt = new Date(registration.createdAt)
+        if (Number.isNaN(registeredAt.getTime())) continue
+        const weekStart = new Date(Date.UTC(
+          registeredAt.getUTCFullYear(),
+          registeredAt.getUTCMonth(),
+          registeredAt.getUTCDate(),
+        ))
+        weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7))
+        const key = weekStart.toISOString().slice(0, 10)
+        if (registrationsByWeek.has(key)) {
+          registrationsByWeek.set(key, (registrationsByWeek.get(key) ?? 0) + 1)
+        }
+      }
+    }
+
+    return {
+      totalUsers: Number(userCounts.total),
+      activeUsers: Number(userCounts.active),
+      inactiveUsers: Number(userCounts.total) - Number(userCounts.active),
+      users,
+      registrationTrend: weekStarts.map((start) => {
+        const week = start.toISOString().slice(0, 10)
+        return { week, count: registrationsByWeek.get(week) ?? 0 }
+      }),
+    }
+  }
+
+  function getAdminBranchState() {
+      const now = new Date().toISOString()
+      database.prepare(`
+        UPDATE admin_bonus_links
+        SET status = 'expired'
+        WHERE status = 'active' AND expires_at IS NOT NULL AND expires_at <= ?
+      `).run(now)
+
+      const users = database.prepare(`
+        SELECT
+          accounts.id,
+          COALESCE(accounts.profile_nickname, accounts.display_name) AS name,
+          accounts.created_at AS createdAt,
+          accounts.profile_gender AS gender,
+          accounts.profile_age AS age,
+          accounts.profile_avatar AS avatar,
+          accounts.is_suspended AS suspended,
+          CASE WHEN EXISTS (
+            SELECT 1 FROM account_sessions
+            WHERE account_sessions.account_id = accounts.id
+              AND account_sessions.expires_at > ?
+          ) THEN 1 ELSE 0 END AS active,
+          COALESCE(account_game_progress.net_gains, 0) AS netGains,
+          COALESCE(game_totals.played, 0) AS gamesPlayed,
+          COALESCE(game_totals.wins, 0) AS gamesWon,
+          COALESCE(game_totals.losses, 0) AS gamesLost,
+          COALESCE(bonus_totals.balance, 0) AS bonusBalance,
+          COALESCE(bonus_totals.awarded, 0) AS totalBonusAwarded,
+          (
+            SELECT account_game_results.game
+            FROM account_game_results
+            WHERE account_game_results.account_id = accounts.id
+              AND date(account_game_results.played_at) = date(accounts.created_at)
+            GROUP BY account_game_results.game
+            ORDER BY COUNT(*) DESC, account_game_results.game ASC
+            LIMIT 1
+          ) AS registrationDayTopGame
+        FROM accounts
+        LEFT JOIN account_game_progress
+          ON account_game_progress.account_id = accounts.id
+        LEFT JOIN (
+          SELECT account_id, COUNT(*) AS played,
+            SUM(CASE WHEN outcome = 'win' THEN 1 ELSE 0 END) AS wins,
+            SUM(CASE WHEN outcome = 'loss' THEN 1 ELSE 0 END) AS losses
+          FROM account_game_results
+          GROUP BY account_id
+        ) AS game_totals ON game_totals.account_id = accounts.id
+        LEFT JOIN (
+          SELECT account_id, SUM(amount_points) AS balance, SUM(amount_points) AS awarded
+          FROM account_bonus_awards
+          GROUP BY account_id
+        ) AS bonus_totals ON bonus_totals.account_id = accounts.id
+        WHERE accounts.is_shared_demo = 0
+        ORDER BY accounts.created_at DESC, accounts.id DESC
+      `).all(Date.now()).map((user) => ({
+        ...user,
+        age: user.age === null ? null : Number(user.age),
+        active: user.active === 1,
+        suspended: user.suspended === 1,
+        netGains: Number(user.netGains),
+        gamesPlayed: Number(user.gamesPlayed),
+        gamesWon: Number(user.gamesWon),
+        gamesLost: Number(user.gamesLost),
+        bonusBalance: Number(user.bonusBalance),
+        totalBonusAwarded: Number(user.totalBonusAwarded),
+        withdrawalCount: null,
+        walletBalance: null,
+      }))
+
+      const campaigns = database.prepare(`
+        SELECT id, name, amount_points AS amountPoints, enabled, created_at AS createdAt
+        FROM admin_bonus_campaigns
+        ORDER BY created_at DESC, id DESC
+      `).all().map((campaign) => ({ ...campaign, amountPoints: Number(campaign.amountPoints), enabled: campaign.enabled === 1 }))
+
+      const links = database.prepare(`
+        SELECT admin_bonus_links.id, admin_bonus_links.account_id AS accountId,
+          COALESCE(accounts.profile_nickname, accounts.display_name) AS accountName,
+          accounts.profile_avatar AS accountAvatar,
+          admin_bonus_links.campaign_id AS campaignId,
+          admin_bonus_campaigns.name AS campaignName,
+          admin_bonus_campaigns.amount_points AS amountPoints,
+          admin_bonus_links.created_at AS createdAt,
+          admin_bonus_links.expires_at AS expiresAt,
+          admin_bonus_links.status
+        FROM admin_bonus_links
+        JOIN accounts ON accounts.id = admin_bonus_links.account_id
+        JOIN admin_bonus_campaigns ON admin_bonus_campaigns.id = admin_bonus_links.campaign_id
+        WHERE accounts.is_shared_demo = 0
+        ORDER BY admin_bonus_links.created_at DESC
+      `).all().map((link) => ({ ...link, amountPoints: Number(link.amountPoints) }))
+
+      const audit = database.prepare(`
+        SELECT id, actor, action, target_id AS targetId, details, created_at AS createdAt
+        FROM admin_audit_events
+        ORDER BY created_at DESC, id DESC
+        LIMIT 50
+      `).all().map((event) => ({ ...event, details: JSON.parse(event.details) }))
+      const totalUsers = Number(database.prepare('SELECT COUNT(*) AS total FROM accounts WHERE is_shared_demo = 0').get().total)
+
+      return { users, campaigns, links, audit, totalUsers }
+    }
+
+    function recordAdminAudit(actor, action, targetId, details) {
+      database.prepare(`
+        INSERT INTO admin_audit_events(id, actor, action, target_id, details, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `).run(randomBytes(16).toString('hex'), actor, action, targetId, JSON.stringify(details), new Date().toISOString())
+    }
+
+    function createAdminBonusCampaign({ name, amountPoints }, actor = '2008') {
+      const normalizedName = typeof name === 'string'
+        ? Array.from(name, (character) => {
+          const code = character.codePointAt(0) ?? 0
+          return code < 32 || code === 127 ? '' : character
+        }).join('').trim().slice(0, 60)
+        : ''
+      if (normalizedName.length < 2 || !Number.isSafeInteger(amountPoints) || amountPoints < 1 || amountPoints > 1_000_000) {
+        throw new TypeError('Nom ou montant du bonus invalide.')
+      }
+
+      const id = randomBytes(16).toString('hex')
+      const createdAt = new Date().toISOString()
+      database.exec('BEGIN IMMEDIATE')
+      try {
+        database.prepare(`
+          INSERT INTO admin_bonus_campaigns(id, name, amount_points, enabled, created_at)
+          VALUES (?, ?, ?, 1, ?)
+        `).run(id, normalizedName, amountPoints, createdAt)
+        recordAdminAudit(actor, 'bonus_campaign_created', id, { name: normalizedName, amountPoints })
+        database.exec('COMMIT')
+      } catch (error) {
+        database.exec('ROLLBACK')
+        throw error
+      }
+
+      return { id, name: normalizedName, amountPoints, enabled: true, createdAt }
+    }
+
+    function linkAdminBonusToAccount({ accountId, campaignId, durationSeconds = null }, actor = '2008') {
+      if (typeof accountId !== 'string' || !/^[0-9]{1,20}$/.test(accountId)
+        || typeof campaignId !== 'string' || !/^[a-f0-9]{32}$/.test(campaignId)
+        || (durationSeconds !== null
+          && (!Number.isSafeInteger(durationSeconds) || durationSeconds < 10 || durationSeconds > 2_592_000))) {
+        throw new TypeError('Lien ou durée du bonus invalide.')
+      }
+
+      const account = database.prepare(`
+        SELECT COALESCE(profile_nickname, display_name) AS name
+        FROM accounts
+        WHERE id = ? AND is_shared_demo = 0
+      `).get(accountId)
+      if (!account) return { ok: false, reason: 'account-not-found' }
+      const campaign = database.prepare(`
+        SELECT id, name, amount_points AS amountPoints
+        FROM admin_bonus_campaigns
+        WHERE id = ? AND enabled = 1
+      `).get(campaignId)
+      if (!campaign) return { ok: false, reason: 'campaign-not-found' }
+
+      const createdAt = new Date()
+      const expiresAt = durationSeconds === null
+        ? null
+        : new Date(createdAt.getTime() + durationSeconds * 1000).toISOString()
+      const linkId = randomBytes(16).toString('hex')
+      const awardId = randomBytes(16).toString('hex')
+      const amountPoints = Number(campaign.amountPoints)
+      database.exec('BEGIN IMMEDIATE')
+      try {
+        const existing = database.prepare(`
+          SELECT 1 FROM admin_bonus_links WHERE account_id = ? AND campaign_id = ?
+        `).get(accountId, campaignId)
+        if (existing) {
+          database.exec('ROLLBACK')
+          return { ok: false, reason: 'already-linked' }
+        }
+
+        database.prepare(`
+          INSERT INTO admin_bonus_links(id, account_id, campaign_id, created_at, expires_at, status)
+          VALUES (?, ?, ?, ?, ?, 'active')
+        `).run(linkId, accountId, campaignId, createdAt.toISOString(), expiresAt)
+        database.prepare(`
+          INSERT INTO account_bonus_awards(id, account_id, campaign_id, link_id, amount_points, created_at)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `).run(awardId, accountId, campaignId, linkId, amountPoints, createdAt.toISOString())
+        recordAdminAudit(actor, 'bonus_awarded', accountId, { campaignId, campaignName: campaign.name, amountPoints, expiresAt })
+        database.exec('COMMIT')
+      } catch (error) {
+        database.exec('ROLLBACK')
+        throw error
+      }
+
+      const balance = Number(database.prepare(`
+        SELECT COALESCE(SUM(amount_points), 0) AS balance
+        FROM account_bonus_awards WHERE account_id = ?
+      `).get(accountId).balance)
+      return {
+        ok: true,
+        link: {
+          id: linkId,
+          accountId,
+          accountName: account.name,
+          campaignId,
+          campaignName: campaign.name,
+          amountPoints,
+          createdAt: createdAt.toISOString(),
+          expiresAt,
+          status: 'active',
+        },
+        award: { id: awardId, amountPoints, balance },
+      }
+    }
+
+    function setAccountSuspended(accountId, suspended, actor = '2008') {
+      if (typeof accountId !== 'string' || !/^[0-9]{1,20}$/.test(accountId) || typeof suspended !== 'boolean') {
+        throw new TypeError('Statut de suspension invalide.')
+      }
+      const account = database.prepare(`
+        SELECT id FROM accounts WHERE id = ? AND is_shared_demo = 0
+      `).get(accountId)
+      if (!account) return false
+
+      database.exec('BEGIN IMMEDIATE')
+      try {
+        database.prepare('UPDATE accounts SET is_suspended = ? WHERE id = ?').run(suspended ? 1 : 0, accountId)
+        recordAdminAudit(actor, suspended ? 'account_suspended' : 'account_reinstated', accountId, { suspended })
+        database.exec('COMMIT')
+        return true
+      } catch (error) {
+        database.exec('ROLLBACK')
+        throw error
+      }
+    }
+
+    function disconnectAdminBonusLink(linkId, actor = '2008') {
+      if (typeof linkId !== 'string' || !/^[a-f0-9]{32}$/.test(linkId)) return false
+      database.exec('BEGIN IMMEDIATE')
+      try {
+        const link = database.prepare(`
+          SELECT id FROM admin_bonus_links WHERE id = ? AND status = 'active'
+        `).get(linkId)
+        if (!link) {
+          database.exec('ROLLBACK')
+          return false
+        }
+        database.prepare("UPDATE admin_bonus_links SET status = 'disconnected' WHERE id = ?").run(linkId)
+        recordAdminAudit(actor, 'bonus_link_disconnected', linkId, {})
+        database.exec('COMMIT')
+        return true
+      } catch (error) {
+        database.exec('ROLLBACK')
+        throw error
+      }
+    }
+
+    function getAccountBonuses(accountId) {
+      const rows = database.prepare(`
+        SELECT account_bonus_awards.id, account_bonus_awards.amount_points AS amountPoints,
+          account_bonus_awards.created_at AS createdAt,
+          admin_bonus_campaigns.name AS campaignName
+        FROM account_bonus_awards
+        JOIN admin_bonus_campaigns ON admin_bonus_campaigns.id = account_bonus_awards.campaign_id
+        WHERE account_bonus_awards.account_id = ?
+        ORDER BY account_bonus_awards.created_at DESC
+        LIMIT 25
+      `).all(accountId).map((award) => ({ ...award, amountPoints: Number(award.amountPoints) }))
+      const totals = database.prepare(`
+        SELECT COALESCE(SUM(amount_points), 0) AS balance,
+          COALESCE(SUM(amount_points), 0) AS totalAwarded
+        FROM account_bonus_awards WHERE account_id = ?
+      `).get(accountId)
+      return {
+        balancePoints: Number(totals.balance),
+        totalAwardedPoints: Number(totals.totalAwarded),
+        awards: rows,
+      }
+    }
+
+  function getMaintenanceEnabled() {
+    return database.prepare('SELECT value FROM site_settings WHERE key = ?').get('maintenance')?.value === 'true'
+  }
+
+  function setMaintenanceEnabled(enabled) {
+    if (typeof enabled !== 'boolean') throw new TypeError('Maintenance value must be boolean.')
+    database.prepare(`
+      INSERT INTO site_settings(key, value) VALUES ('maintenance', ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value
+    `).run(enabled ? 'true' : 'false')
+    return enabled
   }
 
   function refreshSocketSessionCookie(request, response, account) {
@@ -567,10 +983,17 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
       || typeof deviceToken !== 'string' || !/^[a-f0-9]{64}$/.test(deviceToken)) {
       return response.status(400).json({ error: 'Identifiants ou appareil invalides.' })
     }
-    const account = database.prepare('SELECT id, display_name AS name, country, device_hash, password_salt, password_hash FROM accounts WHERE id = ?').get(id)
+    const account = database.prepare(`
+      SELECT id, display_name AS name, country, device_hash, password_salt, password_hash,
+        is_suspended AS suspended
+      FROM accounts WHERE id = ?
+    `).get(id)
     const suppliedHash = scryptSync(password, account?.password_salt ?? randomBytes(16), 64)
     if (!account || !timingSafeEqual(suppliedHash, account.password_hash)) {
       return response.status(401).json({ error: 'Identifiant ou mot de passe incorrect.' })
+    }
+    if (account.suspended === 1) {
+      return response.status(403).json({ error: 'Ce compte est suspendu. Contactez le support.' })
     }
     const deviceHash = hash(deviceToken)
     let sessionCookie
@@ -612,6 +1035,35 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
     response.json(getProgression(account.id))
   })
 
+  app.put('/api/auth/profile', (request, response) => {
+    const account = getAccountForSession(request)
+    if (!account) return response.status(401).json({ error: 'Session expirée.' })
+
+    const { nickname, gender, age, avatar } = request.body ?? {}
+    const normalizedNickname = normalizePlayerName(nickname)
+    if (!normalizedNickname
+      || !['femme', 'homme', 'autre', 'prefer-not-to-say'].includes(gender)
+      || !Number.isSafeInteger(age) || age < 18 || age > 100
+      || typeof avatar !== 'string' || !/^\/images\/profile-avatars\/avatar-(?:0[1-9]|[1-3][0-9]|4[0-6])\.webp$/.test(avatar)) {
+      return response.status(400).json({ error: 'Les informations du profil sont invalides.' })
+    }
+
+    database.prepare(`
+      UPDATE accounts
+      SET display_name = ?, profile_nickname = ?, profile_gender = ?, profile_age = ?, profile_avatar = ?
+      WHERE id = ?
+    `).run(normalizedNickname, normalizedNickname, gender, age, avatar, account.id)
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ ok: true, profile: { nickname: normalizedNickname, gender, age, avatar } })
+  })
+
+  app.get('/api/auth/bonuses', (request, response) => {
+    const account = getAccountForSession(request)
+    if (!account) return response.status(401).json({ error: 'Session expirée.' })
+    response.setHeader('Cache-Control', 'no-store')
+    response.json(getAccountBonuses(account.id))
+  })
+
   app.get('/api/auth/performance', (request, response) => {
     const account = getAccountForSession(request)
     if (!account) return response.status(401).json({ error: 'Session expirée.' })
@@ -646,11 +1098,20 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
   return {
     close: () => database.close(),
     getAccountForSocketCookie,
+    getAccountBonuses,
+    getAdminBranchState,
+    getAdminAnalytics,
+    createAdminBonusCampaign,
+    disconnectAdminBonusLink,
+    getMaintenanceEnabled,
     getProgression,
     getPerformance,
     isAllowedOrigin,
+    linkAdminBonusToAccount,
     recordNetGain,
     recordGameResult,
+    setAccountSuspended,
+    setMaintenanceEnabled,
   }
 }
 

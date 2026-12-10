@@ -95,6 +95,17 @@ html {
   height: 100%;
 }
 
+@media (min-width: 981px) {
+  .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-hero {
+    width: min(100%, 760px);
+    aspect-ratio: 16 / 9;
+  }
+
+  .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-games-section {
+    padding-top: 4px;
+  }
+}
+
 .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-hero-overlay-actions {
   top: clamp(8px, 1.2vw, 14px);
   left: clamp(8px, 1.2vw, 14px);
@@ -305,7 +316,18 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
   height: auto !important;
   border: 0 !important;
   border-radius: 0 !important;
-  aspect-ratio: 16 / 9 !important;
+}
+
+@media (max-width: 980px) {
+  body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-hero {
+    aspect-ratio: 16 / 9 !important;
+  }
+}
+
+@media (min-width: 981px) {
+  body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-hero {
+    aspect-ratio: 16 / 9 !important;
+  }
 }
 
 body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-hero-overlay-actions button {
@@ -750,11 +772,18 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
 }
 
 .desktop-app-shell.is-caveboy-app .desktop-sidebar-nav {
-  gap: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0.45rem;
 }
 
 .desktop-app-shell.is-caveboy-app .desktop-sidebar-link {
+  width: 100%;
   min-height: 2.85rem;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
   gap: 0.72rem;
   border-radius: 0.8rem;
   color: #f5e6c6 !important;
@@ -762,9 +791,14 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
   text-decoration: none;
 }
 
-.desktop-app-shell.is-caveboy-app .desktop-sidebar-link:hover,
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-link:hover:not(.is-active) {
+  border-color: rgb(246 197 47 / 35%) !important;
+  background: rgb(246 197 47 / 10%) !important;
+  color: #fff3d4 !important;
+}
+
 .desktop-app-shell.is-caveboy-app .desktop-sidebar-link.is-active {
-  border-color: rgb(246 197 47 / 52%) !important;
+  border-color: rgb(246 197 47 / 75%) !important;
   background: linear-gradient(180deg, #f3d48f, #d6aa5d) !important;
   color: #47371f !important;
   box-shadow: inset 0 -2px 0 rgb(103 73 35 / 38%), 0 2px 0 rgb(43 32 20 / 18%) !important;

@@ -18,7 +18,8 @@ import AppearanceThemeToggle from './AppearanceThemeToggle'
 import RadioPlayerButton from './RadioPlayerButton'
 import { useRadioPlayer } from './RadioPlayerContext'
 import type { Currency, MessageKey } from './localization'
-import { hideBrokenImage } from './responsive-image'
+import GameCategoryCarousel from './GameCategoryCarousel'
+import { gameShelves, getGameShelfId, type GameShelfId } from './game-categories'
 import { useLocalization } from './useLocalization'
 
 type LobbyGame = {
@@ -29,12 +30,15 @@ type LobbyGame = {
 }
 
 type LobbyPage = 'popular' | 'games' | 'performance' | 'invite' | 'bonus' | 'account'
-type GameCategory = 'all' | 'arcade' | 'duel' | 'puzzle'
+type GameCategory = 'all' | GameShelfId
 
 type Props<G extends LobbyGame> = {
   games: G[]
+  onlineCounts: Record<string, number>
+  onlineCountsStatus: 'loading' | 'ready' | 'unavailable'
   onLaunch: (game: G) => void
   onNavigate: (page: LobbyPage) => void
+  onViewAllCategory: (category: GameShelfId) => void
   gameTitle: (id: string, fallback: string) => string
 }
 
@@ -106,15 +110,6 @@ const categories: Array<{ id: GameCategory; label: string; icon: typeof Gamepad2
   { id: 'duel', label: 'Duels', icon: Trophy },
   { id: 'puzzle', label: 'Casse-tête', icon: Gem },
 ]
-
-const duelGames = new Set(['quantum-duel', 'tap-tape-arena', 'snake-ia', 'quiz-arena'])
-const puzzleGames = new Set(['memo-5x5', 'word-search', 'chess-3d', 'cube-2x2-chrono'])
-
-function getCategory(game: LobbyGame): Exclude<GameCategory, 'all'> {
-  if (duelGames.has(game.id)) return 'duel'
-  if (puzzleGames.has(game.id)) return 'puzzle'
-  return 'arcade'
-}
 
 export function CasinoHeader({
   page,
@@ -246,20 +241,33 @@ export function CasinoHeader({
 
 export default function CasinoLobby<G extends LobbyGame>({
   games,
+  onlineCounts,
+  onlineCountsStatus,
   onLaunch,
   onNavigate,
+  onViewAllCategory,
   gameTitle,
 }: Props<G>) {
   const [category, setCategory] = useState<GameCategory>('all')
   const { status: radioStatus, currentTrackTitle, toggle: toggleRadio } = useRadioPlayer()
-  const gameGridRef = useRef<HTMLUListElement>(null)
+  const gameGridRef = useRef<HTMLDivElement>(null)
   const radioFrameRef = useRef<HTMLIFrameElement>(null)
   const pointerFrameRef = useRef<number | null>(null)
   const pointerPositionRef = useRef({ clientX: 0, clientY: 0, localX: 0, localY: 0 })
   const featuredGame = games[0]
   const filteredGames = useMemo(
-    () => category === 'all' ? games : games.filter((game) => getCategory(game) === category),
+    () => category === 'all' ? games : games.filter((game) => getGameShelfId(game.id) === category),
     [category, games],
+  )
+  const visibleShelves = useMemo(
+    () => gameShelves
+      .filter((shelf) => category === 'all' || shelf.id === category)
+      .map((shelf) => ({
+        ...shelf,
+        games: filteredGames.filter((game) => getGameShelfId(game.id) === shelf.id),
+      }))
+      .filter((shelf) => shelf.games.length > 0),
+    [category, filteredGames],
   )
 
   useEffect(() => () => {
@@ -325,7 +333,8 @@ export default function CasinoLobby<G extends LobbyGame>({
     if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!('IntersectionObserver' in window)) return
 
-    const items = Array.from(grid.querySelectorAll<HTMLLIElement>(':scope > li'))
+    const tracks = Array.from(grid.querySelectorAll<HTMLUListElement>('.game-category-carousel-track'))
+    const items = Array.from(grid.querySelectorAll<HTMLLIElement>('.game-category-carousel-track > li'))
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return
@@ -337,11 +346,11 @@ export default function CasinoLobby<G extends LobbyGame>({
       })
     }, { threshold: 0.12, rootMargin: '0px 0px -4% 0px' })
 
-    grid.classList.add('is-reveal-ready')
+    tracks.forEach((track) => track.classList.add('is-reveal-ready'))
     items.forEach((item) => observer.observe(item))
     return () => {
       observer.disconnect()
-      grid.classList.remove('is-reveal-ready')
+      tracks.forEach((track) => track.classList.remove('is-reveal-ready'))
     }
   }, [filteredGames])
 
@@ -436,37 +445,20 @@ export default function CasinoLobby<G extends LobbyGame>({
           </div>
 
           {filteredGames.length > 0 ? (
-            <ul className="casino-game-grid" ref={gameGridRef}>
-              {filteredGames.map((game, index) => {
-                const title = gameTitle(game.id, game.title)
-                return (
-                  <li key={game.id}>
-                    <button
-                      type="button"
-                      className={`casino-game-card ${index === 0 ? 'is-featured' : ''}`}
-                      onClick={() => onLaunch(game)}
-                      aria-label={`Jouer à ${title}`}
-                    >
-                      <span className="casino-game-art">
-                        <img
-                          src={game.image}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                          onError={hideBrokenImage}
-                        />
-                        <span className="casino-game-play" aria-hidden="true">
-                          <ArrowRight size={16} />
-                        </span>
-                        <span className="casino-game-type">{getCategory(game) === 'duel' ? 'DÉFI' : getCategory(game) === 'puzzle' ? 'RÉFLEXION' : 'ARCADE'}</span>
-                      </span>
-                      <span className="casino-game-name">{title}</span>
-                      <span className="casino-game-caption">Jouer maintenant</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
+            <div className="casino-game-shelves" ref={gameGridRef}>
+              {visibleShelves.map((shelf) => (
+                <GameCategoryCarousel<G>
+                  key={shelf.id}
+                  title={shelf.label}
+                  games={shelf.games}
+                  onlineCounts={onlineCounts}
+                  onlineCountsStatus={onlineCountsStatus}
+                  gameTitle={gameTitle}
+                  onLaunch={onLaunch}
+                  onShowAll={() => onViewAllCategory(shelf.id)}
+                />
+              ))}
+            </div>
           ) : (
             <p className="casino-empty-games" role="status">Aucun jeu dans cette catégorie pour le moment.</p>
           )}

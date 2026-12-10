@@ -498,16 +498,16 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 .casino-content {
   position: relative;
   z-index: 1;
-  width: min(100% - 40px, 1440px);
+  width: min(100% - 24px, 1680px);
   margin-inline: auto;
-  padding: 30px 0 48px;
+  padding: 18px 0 24px;
 }
 
 .casino-hero {
   position: relative;
   display: flex;
   container-type: size;
-  min-height: clamp(320px, 34vw, 460px);
+  min-height: clamp(300px, 32vw, 420px);
   align-items: center;
   overflow: hidden;
   border: 0;
@@ -707,7 +707,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 }
 
 .casino-games-section {
-  padding-top: clamp(34px, 5vw, 58px);
+  padding-top: clamp(14px, 2vw, 26px);
 }
 
 .casino-section-heading {
@@ -748,7 +748,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  margin: 20px 0 17px;
+  margin: 14px 0 10px;
   padding: 2px 2px 5px;
   scrollbar-width: thin;
   scrollbar-color: rgb(32 216 156 / 30%) transparent;
@@ -786,6 +786,13 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.casino-game-shelves {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: clamp(14px, 1.8vw, 22px);
 }
 
 .casino-game-grid li {
@@ -1084,7 +1091,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   }
 
   .casino-content {
-    width: min(100% - 32px, 1440px);
+    width: min(100% - 24px, 1680px);
   }
 }
 
@@ -1135,12 +1142,12 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 
 @media (min-width: 701px) and (max-height: 950px) {
   .casino-content {
-    padding-top: clamp(16px, 2.4vh, 24px);
-    padding-bottom: clamp(24px, 3vh, 32px);
+    padding-top: clamp(10px, 1.5vh, 16px);
+    padding-bottom: clamp(16px, 2vh, 22px);
   }
 
   .casino-hero {
-    min-height: clamp(220px, 30vh, 280px);
+    min-height: clamp(200px, 27vh, 250px);
   }
 
   .casino-hero-content {
@@ -1169,11 +1176,11 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   }
 
   .casino-games-section {
-    padding-top: clamp(18px, 2.6vh, 26px);
+    padding-top: clamp(12px, 2vh, 18px);
   }
 
   .casino-category-bar {
-    margin: 12px 0 10px;
+    margin: 9px 0 7px;
   }
 
   .casino-game-grid {
@@ -1341,7 +1348,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   }
 
   .casino-content {
-    width: min(100% - 24px, 1440px);
+    width: min(100% - 24px, 1680px);
     padding-top: clamp(6px, 2vw, 10px);
     padding-bottom: max(90px, calc(28px + env(safe-area-inset-bottom)));
   }
@@ -1352,7 +1359,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   }
 
   .casino-hero {
-    min-height: clamp(320px, 42vh, 350px);
+    min-height: clamp(210px, 32vh, 280px);
     align-items: end;
   }
 
@@ -1643,7 +1650,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   }
 
   .casino-hero {
-    min-height: 350px;
+    min-height: 240px;
   }
 
   .casino-hero-actions {
@@ -2830,4 +2837,100 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app:not(.i
 #root:has(.performance-page--arcade) .arcade-utility-tools {
   visibility: hidden;
   pointer-events: none;
+}
+
+.casino-assistant-float,
+#root > .casino-assistant-float {
+  width: 160px !important;
+  height: 200px !important;
+  min-height: 200px !important;
+  max-height: 200px !important;
+}
+
+.casino-assistant-toggle {
+  width: 152px !important;
+  height: 188px !important;
+}
+
+.casino-assistant-robot {
+  width: 146px !important;
+  height: 176px !important;
+}
+
+body[data-appearance-theme^="ios-"] .casino-assistant-toggle::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ios-primary) 40%, transparent), transparent 72%);
+}
+
+body[data-appearance-theme^="ios-"] .casino-assistant-label {
+  border-color: var(--ios-separator);
+  background: var(--ios-surface);
+  color: var(--ios-primary);
+}
+
+body[data-appearance-theme^="ios-"] .casino-assistant-panel {
+  border-color: var(--ios-separator);
+  background: var(--ios-surface);
+  color: var(--ios-text);
+}
+
+body[data-appearance-theme^="ios-"] .casino-assistant-scene-wrap {
+  border-color: var(--ios-separator);
+  background:
+    radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--ios-primary) 14%, transparent), transparent 68%),
+    var(--ios-canvas);
+}
+
+#root .casino-assistant-creator-credit {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 10px 16px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--ios-separator, rgb(240 187 98 / 45%));
+  border-radius: 999px;
+  color: var(--ios-text, #fff8e9);
+  background: color-mix(in srgb, var(--ios-surface, #18140f) 90%, transparent);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 35%);
+  font-size: clamp(12px, 1.4vw, 17px);
+  text-align: center;
+  pointer-events: none;
+}
+
+#root .casino-assistant-creator-credit strong {
+  color: var(--ios-primary, #f6c52f);
+  font-weight: 800;
+}
+
+body[data-theme][data-appearance-theme] #root > .casino-assistant-float {
+  transition: left .45s cubic-bezier(.22,.75,.25,1), top .45s cubic-bezier(.22,.75,.25,1) !important;
+}
+
+@media (max-width: 700px) {
+  .casino-assistant-float,
+  #root > .casino-assistant-float {
+    width: 124px !important;
+    height: 152px !important;
+    min-height: 152px !important;
+    max-height: 152px !important;
+    inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto !important;
+  }
+
+  .casino-assistant-toggle {
+    width: 118px !important;
+    height: 144px !important;
+  }
+
+  .casino-assistant-robot {
+    width: 112px !important;
+    height: 132px !important;
+  }
+
+  body[data-theme][data-appearance-theme] #root > .casino-assistant-float {
+    transition-duration: .2s !important;
+  }
 }

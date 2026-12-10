@@ -22,9 +22,9 @@ export default function TapTapeArena({ onClose, room = null, onAction }: TapTape
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tape-Tape Arena 3D</title>
 <style>
-:root{color-scheme:light;--bg:#7fdcfa;--mut:#1b2f7a;--a:#1b2f7a;--b:#f72585}
+:root{color-scheme:light;--bg:#f4c879;--mut:#fff0cf;--a:#75401f;--b:#c64e2d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;margin:0;padding:0}
-html,body{height:100%;background:#7fdcfa url('/images/memo-sky.svg') center/100% 100% fixed;color:#1b2f7a;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none}
+html,body{height:100%;background:#f5ead1 url('/images/game-parchment-pattern.png') repeat;color:#75401f;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none}
 #app{height:100%;display:flex;flex-direction:column}
 .zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
 .zone.p2{transform:rotate(180deg)}
@@ -37,14 +37,14 @@ html,body{height:100%;background:#7fdcfa url('/images/memo-sky.svg') center/100%
 @keyframes fl{from{opacity:.3}to{opacity:0}}
 .btn:active,.btn.down{transform:scale(.95)}
 .p1{--c:var(--a)}.p2{--c:var(--b)}
-.p1 .btn{box-shadow:0 0 0 8px #4cc9f00d,0 0 50px #4cc9f022}
-.p2 .btn{box-shadow:0 0 0 8px #f725850d,0 0 50px #f7258522}
+.p1 .btn{box-shadow:0 0 0 8px #e8c85e1f,0 0 50px #e8c85e38}
+.p2 .btn{box-shadow:0 0 0 8px #c64e2d1f,0 0 50px #c64e2d38}
 #arena{flex:0 0 38%;position:relative;border-block:1px solid #ffffff1a}
 #cv{width:100%;height:100%;display:block}
-#ov{position:fixed;inset:0;background:#7fdcfa;backdrop-filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;z-index:5;padding:24px}
+#ov{position:fixed;inset:0;background:linear-gradient(180deg,#49301b55,#49301b99);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;z-index:5;padding:24px;color:#fff4dc}
 #ov h1{margin:0;font-size:clamp(24px,6vw,40px);font-weight:300;letter-spacing:.2em;text-transform:uppercase}
 #ov p{margin:0;color:var(--mut);font-size:13px;letter-spacing:.08em}
-#ov button{margin-top:10px;font:600 13px inherit;letter-spacing:.25em;text-transform:uppercase;padding:12px 36px;border-radius:40px;border:1.5px solid #1b2f7a;background:#fff;color:#1b2f7a;cursor:pointer}
+#ov button{margin-top:10px;font:600 13px inherit;letter-spacing:.25em;text-transform:uppercase;padding:12px 36px;border-radius:40px;border:1.5px solid #f3d48f;background:#f3d48f;color:#49301b;cursor:pointer}
 #ov.cd{background:transparent;backdrop-filter:none;pointer-events:none}
 #ov.cd h1{font-size:20vw;font-weight:100;letter-spacing:0;text-shadow:0 0 40px #000}
 </style><script src="/games/webgl-fallback.js"></script></head>
@@ -58,7 +58,7 @@ html,body{height:100%;background:#7fdcfa url('/images/memo-sky.svg') center/100%
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),cv=$('#cv'),ov=$('#ov');
-const GOAL=100,COL=[0x4cc9f0,0xf72585],HEX=['#4cc9f0','#f72585'],LZ=[1.4,-1.4],RAD=.55,X0=7;
+const GOAL=100,COL=[0xe8c85e,0xc64e2d],HEX=['#e8c85e','#c64e2d'],LZ=[1.4,-1.4],RAD=.55,X0=7;
 let state='idle',AC,shake=0,onlineSlot=null,onlineMode=false,startToken=0;
 const P=[{s:0,x:-X0,p:0,l:0,f:0},{s:0,x:X0,p:0,l:0,f:0}];
 const tx=(i,f)=>i?X0-f*2*X0:-X0+f*2*X0;
@@ -68,7 +68,7 @@ catch (error) { window.showWebglFallback(); throw error; }
 R.setClearColor(0x000000,0);
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.outputEncoding=THREE.sRGBEncoding;
-const S=new THREE.Scene();S.background=null;S.fog=new THREE.FogExp2(0x4fcaf5,.035);
+const S=new THREE.Scene();S.background=null;S.fog=new THREE.FogExp2(0xf4c879,.035);
 const cam=new THREE.PerspectiveCamera(38,1.3,.1,100);
 function rs(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
   cam.userData.d=Math.max(11,9.6/(Math.tan(cam.fov*Math.PI/360)*cam.aspect));cam.updateProjectionMatrix()}
@@ -239,7 +239,7 @@ loop();
   }, [frameReady, room])
 
   return (
-    <div ref={containerRef} className="tap-tape-arena fixed inset-0 z-[120] bg-[#7fdcfa] flex flex-col overflow-hidden">
+    <div ref={containerRef} className="tap-tape-arena fixed inset-0 z-[120] bg-[#f4c879] flex flex-col overflow-hidden">
       {/* Header bar */}
       <div className="flex-shrink-0 flex items-center justify-between px-3 py-2 bg-black border-b border-white/10">
         <button

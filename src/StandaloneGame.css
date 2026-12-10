@@ -6,7 +6,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #070a18;
+  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
   --standalone-toolbar-height: calc(3.25rem + env(safe-area-inset-top, 0px));
 }
 
@@ -32,7 +32,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: #070a18;
+  background: rgb(37 29 24 / 88%);
   padding: env(safe-area-inset-top, 0px) max(0.75rem, env(safe-area-inset-right, 0px)) 0.25rem
     max(0.75rem, env(safe-area-inset-left, 0px));
   pointer-events: none;

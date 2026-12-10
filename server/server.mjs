@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, randomInt, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto'
 import { resolve } from 'node:path'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +16,35 @@ const STEP_SECONDS = 1 / 120
 const TICK_MS = 1000 / 60
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000
+const ADMIN_LOGIN_WINDOW_MS = 15 * 60 * 1000
+const ADMIN_LOGIN_ATTEMPT_LIMIT = 5
+
+const simulatedWeeklyTraffic = [420_000, 460_000, 510_000, 490_000, 550_000, 610_000, 580_000, 640_000, 700_000, 690_000, 760_000, 820_000]
+const simulatedWeeklyWithdrawals = [195_000, 210_000, 230_000, 220_000, 250_000, 275_000, 260_000, 295_000, 310_000, 305_000, 340_000, 365_000]
+const simulatedWeeklyBalances = [5_200_000, 5_260_000, 5_330_000, 5_380_000, 5_440_000, 5_500_000, 5_560_000, 5_630_000, 5_700_000, 5_770_000, 5_840_000, 5_920_000]
+
+function createSimulatedFinancials(registrationTrend) {
+  const totalWithdrawals = simulatedWeeklyWithdrawals.reduce((total, amount) => total + amount, 0)
+  const averageWeeklyTraffic = Math.round(
+    simulatedWeeklyTraffic.reduce((total, amount) => total + amount, 0) / simulatedWeeklyTraffic.length,
+  )
+
+  return {
+    simulated: true,
+    currency: 'XOF',
+    tsp: simulatedWeeklyBalances.at(-1) ?? 0,
+    ssp: Math.round(totalWithdrawals * 0.1),
+    mrr: averageWeeklyTraffic,
+    totalWithdrawals,
+    series: registrationTrend.map((registration, index) => ({
+      week: registration.week,
+      registrations: registration.count,
+      ssp: Math.round((simulatedWeeklyWithdrawals[index] ?? 0) * 0.1),
+      mrr: simulatedWeeklyTraffic[index] ?? 0,
+      tsp: simulatedWeeklyBalances[index] ?? 0,
+    })),
+  }
+}
 
 export function createMosswingServer({
   port = PORT,
@@ -73,17 +102,37 @@ export function createMosswingServer({
     }
     response.json({ ok: true })
   })
-  let maintenanceEnabled = false
   const supportTickets = []
   const playActivity = new Map()
   const adminSessions = new Map()
-  const adminPasswordHash = typeof adminPassword === 'string' && adminPassword.length > 0
-    ? createHash('sha256').update(adminPassword).digest()
+  const adminLoginAttempts = new Map()
+  const adminPasswordSalt = typeof adminPassword === 'string' && adminPassword.length > 0
+    ? randomBytes(16)
     : null
+  const adminPasswordHash = adminPasswordSalt
+    ? scryptSync(adminPassword, adminPasswordSalt, 64, { N: 32_768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 })
+    : null
+
+  adminPassword = undefined
 
   function getAdminSessionKey(request) {
     const token = request.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1]
     return token ? createHash('sha256').update(token).digest('hex') : null
+  }
+
+  function allowAdminLogin(request, response) {
+    const now = Date.now()
+    const ip = request.ip ?? request.socket.remoteAddress ?? 'unknown'
+    const recent = (adminLoginAttempts.get(ip) ?? [])
+      .filter((timestamp) => now - timestamp < ADMIN_LOGIN_WINDOW_MS)
+    if (recent.length >= ADMIN_LOGIN_ATTEMPT_LIMIT) {
+      response.setHeader('Retry-After', String(Math.ceil((ADMIN_LOGIN_WINDOW_MS - (now - recent[0])) / 1000)))
+      response.status(429).json({ error: 'Trop de tentatives de connexion. Réessayez plus tard.' })
+      return false
+    }
+    recent.push(now)
+    adminLoginAttempts.set(ip, recent)
+    return true
   }
 
   function requireAdmin(request, response, next) {
@@ -102,18 +151,30 @@ export function createMosswingServer({
     if (!adminPasswordHash) {
       return response.status(503).json({ error: 'L’accès administrateur n’est pas configuré.' })
     }
+    if (!allowAdminLogin(request, response)) return
     const { id, password } = request.body ?? {}
-    const passwordHash = typeof password === 'string'
-      ? createHash('sha256').update(password).digest()
-      : Buffer.alloc(32)
+    const submittedPassword = typeof password === 'string' && password.length <= 256 ? password : ''
+    const passwordHash = scryptSync(
+      submittedPassword,
+      adminPasswordSalt,
+      64,
+      { N: 32_768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 },
+    )
     if (id !== '2008' || !timingSafeEqual(passwordHash, adminPasswordHash)) {
       return response.status(401).json({ error: 'Identifiant ou mot de passe administrateur incorrect.' })
     }
+    const ip = request.ip ?? request.socket.remoteAddress ?? 'unknown'
+    adminLoginAttempts.delete(ip)
     const token = randomBytes(32).toString('base64url')
     adminSessions.set(createHash('sha256').update(token).digest('hex'), {
       expiresAt: Date.now() + ADMIN_SESSION_TTL_MS,
     })
     response.json({ ok: true, token })
+  })
+
+  app.get('/api/site/status', (_request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ maintenanceEnabled: accountAuth.getMaintenanceEnabled() })
   })
 
   app.get('/api/seasonal-events', (_request, response) => {
@@ -127,19 +188,102 @@ export function createMosswingServer({
   })
 
   app.get('/api/admin/state', requireAdmin, (_request, response) => {
+    const analytics = accountAuth.getAdminAnalytics()
     response.json({
-      maintenanceEnabled,
+      maintenanceEnabled: accountAuth.getMaintenanceEnabled(),
       supportTickets,
       playActivity: Object.fromEntries(playActivity),
-      stats: {
-        totalBalance: 124320,
-        activeUsers: 1284,
-        totalUsers: 1284,
-        transactions: 124,
-        averageSessionMinutes: 42,
-        totalSessionHours: 1836,
-      },
+      analytics,
+      finance: createSimulatedFinancials(analytics.registrationTrend),
     })
+  })
+
+  app.get('/api/admin/branches', requireAdmin, (_request, response) => {
+    try {
+      response.json(accountAuth.getAdminBranchState())
+    } catch (error) {
+      console.error('Unable to load admin branch workspace:', error)
+      response.status(500).json({ error: 'Impossible de charger le menu Branches.' })
+    }
+  })
+
+  app.post('/api/admin/branches/bonuses', requireAdmin, (request, response) => {
+    const body = request.body ?? {}
+    if (typeof body.name !== 'string' || !Number.isSafeInteger(body.amountPoints)) {
+      return response.status(400).json({ error: 'Nom et montant du bonus requis.' })
+    }
+    try {
+      response.status(201).json(accountAuth.createAdminBonusCampaign({
+        name: body.name,
+        amountPoints: body.amountPoints,
+      }))
+    } catch (error) {
+      if (error instanceof TypeError) return response.status(400).json({ error: error.message })
+      console.error('Unable to create admin bonus campaign:', error)
+      response.status(500).json({ error: 'Impossible de créer le bonus.' })
+    }
+  })
+
+  app.post('/api/admin/branches/links', requireAdmin, (request, response) => {
+    const body = request.body ?? {}
+    if (typeof body.accountId !== 'string' || typeof body.campaignId !== 'string'
+      || (body.durationSeconds !== undefined && body.durationSeconds !== null
+        && !Number.isSafeInteger(body.durationSeconds))) {
+      return response.status(400).json({ error: 'Profil, bonus ou chrono invalide.' })
+    }
+    try {
+      const result = accountAuth.linkAdminBonusToAccount({
+        accountId: body.accountId,
+        campaignId: body.campaignId,
+        durationSeconds: body.durationSeconds ?? null,
+      })
+      if (!result.ok) {
+        const status = result.reason === 'already-linked' ? 409 : 404
+        const error = result.reason === 'already-linked'
+          ? 'Ce profil a déjà reçu ce bonus.'
+          : 'Profil ou bonus introuvable.'
+        return response.status(status).json({ error })
+      }
+
+      const accountRoom = `account:${result.link.accountId}`
+      io.to(accountRoom).emit('bonus:awarded', {
+        amountPoints: result.award.amountPoints,
+        balancePoints: result.award.balance,
+        campaignName: result.link.campaignName,
+      })
+      response.status(201).json(result)
+    } catch (error) {
+      if (error instanceof TypeError) return response.status(400).json({ error: error.message })
+      console.error('Unable to link admin bonus to player:', error)
+      response.status(500).json({ error: 'Impossible d’attribuer ce bonus.' })
+    }
+  })
+
+  app.post('/api/admin/branches/links/:linkId/disconnect', requireAdmin, (request, response) => {
+    try {
+      const disconnected = accountAuth.disconnectAdminBonusLink(request.params.linkId)
+      if (!disconnected) return response.status(404).json({ error: 'Cette liaison active est introuvable.' })
+      response.json({ ok: true })
+    } catch (error) {
+      console.error('Unable to disconnect admin bonus link:', error)
+      response.status(500).json({ error: 'Impossible de rompre cette liaison.' })
+    }
+  })
+
+  app.post('/api/admin/branches/users/:accountId/suspension', requireAdmin, (request, response) => {
+    const { suspended } = request.body ?? {}
+    if (typeof suspended !== 'boolean') {
+      return response.status(400).json({ error: 'Statut de suspension invalide.' })
+    }
+    try {
+      const updated = accountAuth.setAccountSuspended(request.params.accountId, suspended)
+      if (!updated) return response.status(404).json({ error: 'Profil introuvable.' })
+      response.json({ ok: true, accountId: request.params.accountId, suspended })
+    } catch (error) {
+      if (error instanceof TypeError) return response.status(400).json({ error: error.message })
+      console.error('Unable to change player suspension state:', error)
+      response.status(500).json({ error: 'Impossible de modifier la suspension.' })
+    }
   })
 
   app.get('/api/admin/seasonal-events', requireAdmin, (_request, response) => {
@@ -167,8 +311,14 @@ export function createMosswingServer({
   app.post('/api/admin/maintenance', requireAdmin, (request, response) => {
     const { enabled } = request.body ?? {}
     if (typeof enabled !== 'boolean') return response.status(400).json({ error: 'Valeur de maintenance invalide.' })
-    maintenanceEnabled = enabled
-    response.json({ ok: true, maintenanceEnabled })
+    try {
+      accountAuth.setMaintenanceEnabled(enabled)
+      io.emit('site:maintenance', { enabled })
+      response.json({ ok: true, maintenanceEnabled: enabled })
+    } catch (error) {
+      console.error('Unable to update site maintenance mode:', error)
+      response.status(500).json({ error: 'Impossible de modifier le mode maintenance.' })
+    }
   })
 
   app.post('/api/admin/logout', requireAdmin, (request, response) => {
@@ -235,6 +385,13 @@ export function createMosswingServer({
   const matchmaking = []
   const playerRooms = new Map()
   let tickTimer
+
+  app.get('/api/arcade/online', (_request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const counts = arenaManager.getOnlineCounts()
+    counts['quantum-duel'] = counts['tic-tac-toe'] ?? 0
+    response.json({ counts })
+  })
 
   function makeCode() {
     let code
@@ -556,6 +713,10 @@ export function createMosswingServer({
   }
 
   io.on('connection', (socket) => {
+    if (typeof socket.data.accountId === 'string') {
+      socket.join(`account:${socket.data.accountId}`)
+    }
+
     socket.on('room:create', (payload, callback) => {
       if (findPlayer(socket)) return sendAck(callback, { ok: false, error: 'Vous êtes déjà dans une salle.' })
       if (rooms.size >= 300) return sendAck(callback, { ok: false, error: 'Les salles sont temporairement complètes.' })

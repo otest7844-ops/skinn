@@ -25,6 +25,54 @@ function waitFor(socket, event, predicate = () => true, timeout = 3000) {
   })
 }
 
+test('reports live online player counts per game without exposing player profiles', async (context) => {
+  const server = createMosswingServer({ port: 0, authDatabasePath: ':memory:' })
+  const address = await server.start()
+  const sockets = []
+  context.after(async () => {
+    sockets.forEach((socket) => socket.disconnect())
+    await server.stop()
+  })
+
+  async function connect() {
+    const socket = createSocket(`http://127.0.0.1:${address.port}`, {
+      transports: ['websocket'],
+      reconnection: false,
+    })
+    sockets.push(socket)
+    await once(socket, 'connect')
+    return socket
+  }
+
+  const first = await connect()
+  const second = await connect()
+  const created = await emitAck(first, 'arena:room:create', { game: 'ping-pong', name: 'Joueur A' })
+  assert.equal(created.ok, true)
+  const joined = await emitAck(second, 'arena:room:join', {
+    game: 'ping-pong',
+    code: created.code,
+    name: 'Joueur B',
+  })
+  assert.equal(joined.ok, true)
+
+  const aliasPlayer = await connect()
+  const aliasRoom = await emitAck(aliasPlayer, 'arena:room:create', {
+    game: 'tic-tac-toe',
+    name: 'Joueur C',
+  })
+  assert.equal(aliasRoom.ok, true)
+
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/arcade/online`)
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  const payload = await response.json()
+  assert.deepEqual(Object.keys(payload), ['counts'])
+  assert.equal(payload.counts['ping-pong'], 2)
+  assert.equal(payload.counts['tic-tac-toe'], 1)
+  assert.equal(payload.counts['quantum-duel'], 1)
+  assert.equal(payload.counts['kiko-quest'], 0)
+})
+
 test('verifies the NOX papyrus code on the server without returning its verifier', async (context) => {
   const code = 'a-test-papyrus-code'
   const codeHash = createHash('sha256').update(code).digest('hex')
@@ -93,6 +141,81 @@ test('requires a configured admin password before enabling admin login', async (
 
   assert.equal(response.status, 503)
   assert.match((await response.json()).error, /not configured|n’est pas configuré/i)
+})
+
+test('limits repeated admin login failures by client address', async (context) => {
+  const gameServer = createMosswingServer({
+    port: 0,
+    authDatabasePath: ':memory:',
+    adminPassword: 'a-test-admin-password',
+  })
+  const address = await gameServer.start()
+  context.after(() => gameServer.stop())
+  const url = `http://127.0.0.1:${address.port}/api/admin/login`
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: '2008', password: 'wrong-password' }),
+    })
+    assert.equal(response.status, 401)
+  }
+
+  const limited = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: '2008', password: 'a-test-admin-password' }),
+  })
+  assert.equal(limited.status, 429)
+  assert.ok(Number(limited.headers.get('retry-after')) > 0)
+})
+
+test('publishes maintenance status and labels admin financial metrics as simulated', async (context) => {
+  const gameServer = createMosswingServer({
+    port: 0,
+    authDatabasePath: ':memory:',
+    seasonalDatabasePath: ':memory:',
+    adminPassword: 'a-test-admin-password',
+  })
+  const address = await gameServer.start()
+  const url = `http://127.0.0.1:${address.port}`
+  const socket = createSocket(url, { transports: ['websocket'], reconnection: false })
+  context.after(async () => {
+    socket.disconnect()
+    await gameServer.stop()
+  })
+  await once(socket, 'connect')
+
+  const publicInitial = await fetch(`${url}/api/site/status`)
+  assert.equal(publicInitial.status, 200)
+  assert.equal(publicInitial.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await publicInitial.json(), { maintenanceEnabled: false })
+
+  const login = await fetch(`${url}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: '2008', password: 'a-test-admin-password' }),
+  })
+  const { token } = await login.json()
+  const headers = { Authorization: `Bearer ${token}` }
+  const stateResponse = await fetch(`${url}/api/admin/state`, { headers })
+  const state = await stateResponse.json()
+  assert.equal(stateResponse.status, 200)
+  assert.equal(state.finance.simulated, true)
+  assert.equal(state.analytics.totalUsers, 0)
+  assert.equal(state.analytics.inactiveUsers, 0)
+  assert.equal(state.analytics.registrationTrend.length, 12)
+
+  const maintenanceEvent = waitFor(socket, 'site:maintenance')
+  const changed = await fetch(`${url}/api/admin/maintenance`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled: true }),
+  })
+  assert.equal(changed.status, 200)
+  assert.deepEqual(await maintenanceEvent, { enabled: true })
+  assert.deepEqual(await (await fetch(`${url}/api/site/status`)).json(), { maintenanceEnabled: true })
 })
 
 test('protects admin routes with revocable, server-issued sessions', async (context) => {

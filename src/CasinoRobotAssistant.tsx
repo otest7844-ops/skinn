@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Bot, X } from 'lucide-react'
 import * as THREE from 'three'
 import { getMultiplayerUrl } from './multiplayer-url'
+import { createAfricanRoyalWarrior } from './AfricanRoyalWarrior'
 
 type Position = { left: number; top: number }
 type RobotActions = {
@@ -13,9 +14,16 @@ function randomBetween(min: number, max: number) {
   return min + Math.random() * (max - min)
 }
 
+function getRobotBounds() {
+  return window.matchMedia('(max-width: 700px)').matches
+    ? { width: 124, height: 152 }
+    : { width: 160, height: 200 }
+}
+
 function randomRobotPosition(): Position {
-  const maxLeft = Math.max(16, window.innerWidth - 112)
-  const maxTop = Math.max(16, window.innerHeight - 132)
+  const { width, height } = getRobotBounds()
+  const maxLeft = Math.max(16, window.innerWidth - width - 16)
+  const maxTop = Math.max(16, window.innerHeight - height - 16)
   const minTop = Math.min(136, maxTop)
   return {
     left: 16 + Math.random() * Math.max(0, maxLeft - 16),
@@ -79,135 +87,24 @@ export default function CasinoRobotAssistant() {
     camera.lookAt(0, 1.75, 0)
     cameraRef.current = camera
 
-    scene.add(new THREE.HemisphereLight(0xaab4d0, 0x222230, 0.7))
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.1)
+    scene.add(new THREE.HemisphereLight(0xffe5b5, 0x39251c, 1))
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.45)
     keyLight.position.set(3, 5, 5)
     scene.add(keyLight)
-    const rimLeft = new THREE.PointLight(0x7a8cff, 2.2, 14)
+    const frontFill = new THREE.PointLight(0xffd27a, 3.4, 12)
+    frontFill.position.set(0, 2.7, 4.5)
+    scene.add(frontFill)
+    const rimLeft = new THREE.PointLight(0xff7b36, 1.8, 14)
     rimLeft.position.set(-4, 2.5, -3)
     scene.add(rimLeft)
     const rimRight = new THREE.PointLight(0xffffff, 1.6, 14)
     rimRight.position.set(4, 3, -3)
     scene.add(rimRight)
 
-    const shell = new THREE.MeshStandardMaterial({ color: 0x0b0c0f, metalness: 0.75, roughness: 0.28 })
-    const trim = new THREE.MeshStandardMaterial({ color: 0x1b1d24, metalness: 0.8, roughness: 0.38 })
-    const visor = new THREE.MeshStandardMaterial({ color: 0x020203, metalness: 1, roughness: 0.08 })
-    const eyeMaterial = new THREE.MeshBasicMaterial({ color: '#ffb347' })
-    const coreMaterial = new THREE.MeshBasicMaterial({ color: 0xff8a1f })
-    const flameMaterial = new THREE.MeshBasicMaterial({
-      color: 0xffb347,
-      transparent: true,
-      opacity: 0.9,
-    })
     const textures = new Set<THREE.Texture>()
 
-    function addMesh(
-      geometry: THREE.BufferGeometry,
-      material: THREE.Material,
-      parent: THREE.Object3D,
-      x = 0,
-      y = 0,
-      z = 0,
-    ) {
-      const mesh = new THREE.Mesh(geometry, material)
-      mesh.position.set(x, y, z)
-      parent.add(mesh)
-      return mesh
-    }
-
-    function sphere(radius: number) {
-      return new THREE.SphereGeometry(radius, 32, 24)
-    }
-
-    function cylinder(top: number, bottom: number, height: number) {
-      return new THREE.CylinderGeometry(top, bottom, height, 28)
-    }
-
-    const robot = new THREE.Group()
-    const body = new THREE.Group()
-    robot.add(body)
+    const robot = createAfricanRoyalWarrior()
     scene.add(robot)
-
-    for (const side of [-1, 1]) {
-      const x = side * 0.3
-      addMesh(new THREE.BoxGeometry(0.38, 0.15, 0.6), shell, body, x, 0.075, 0.08)
-      addMesh(cylinder(0.1, 0.12, 0.6), trim, body, x, 0.5, 0)
-      addMesh(sphere(0.14), shell, body, x, 0.85, 0)
-      addMesh(cylinder(0.14, 0.12, 0.5), shell, body, x, 1.1, 0)
-    }
-
-    addMesh(cylinder(0.3, 0.3, 0.3), trim, body, 0, 1.42, 0)
-    const torso = addMesh(sphere(1), shell, body, 0, 1.98, 0)
-    torso.scale.set(0.64, 0.76, 0.46)
-    addMesh(new THREE.BoxGeometry(0.5, 0.34, 0.05), trim, body, 0, 2, 0.43)
-    const coreRing = addMesh(new THREE.TorusGeometry(0.12, 0.028, 16, 40), coreMaterial, body, 0, 2, 0.465)
-    const coreDot = addMesh(sphere(0.065), coreMaterial, body, 0, 2, 0.465)
-
-    addMesh(cylinder(0.1, 0.12, 0.22), trim, body, 0, 2.72, 0)
-
-    const flames: THREE.Mesh[] = []
-    const flameGeometry = new THREE.ConeGeometry(0.09, 0.5, 16)
-    flameGeometry.rotateX(Math.PI)
-    flameGeometry.translate(0, -0.25, 0)
-    addMesh(new THREE.BoxGeometry(0.56, 0.12, 0.12), trim, body, 0, 2, -0.56)
-    for (const side of [-1, 1]) {
-      const x = side * 0.2
-      addMesh(cylinder(0.13, 0.13, 0.8), trim, body, x, 1.95, -0.62)
-      addMesh(new THREE.ConeGeometry(0.13, 0.3, 24), shell, body, x, 2.5, -0.62)
-      addMesh(cylinder(0.136, 0.136, 0.08), coreMaterial, body, x, 2.2, -0.62)
-      addMesh(cylinder(0.1, 0.15, 0.16), shell, body, x, 1.47, -0.62)
-      flames.push(addMesh(flameGeometry, flameMaterial, body, x, 1.39, -0.62))
-    }
-    const fireLight = new THREE.PointLight(0xff8a1f, 1.4, 5)
-    fireLight.position.set(0, 1.3, -0.8)
-    body.add(fireLight)
-
-    type Arm = { shoulder: THREE.Group; forearm: THREE.Group; side: number }
-    function createArm(side: number): Arm {
-      const shoulder = new THREE.Group()
-      shoulder.position.set(side * 0.8, 2.4, 0)
-      body.add(shoulder)
-      addMesh(sphere(0.2), trim, shoulder)
-      addMesh(cylinder(0.09, 0.08, 0.55), shell, shoulder, 0, -0.3, 0)
-      const forearm = new THREE.Group()
-      forearm.position.set(0, -0.6, 0)
-      shoulder.add(forearm)
-      addMesh(sphere(0.11), trim, forearm)
-      addMesh(cylinder(0.08, 0.07, 0.5), shell, forearm, 0, -0.28, 0)
-      addMesh(sphere(0.13), shell, forearm, 0, -0.6, 0)
-      shoulder.rotation.z = side * 0.12
-      forearm.rotation.x = -0.2
-      return { shoulder, forearm, side }
-    }
-    const leftArm = createArm(-1)
-    const rightArm = createArm(1)
-
-    const head = new THREE.Group()
-    head.position.set(0, 3.12, 0)
-    body.add(head)
-    const helmet = addMesh(sphere(1), shell, head)
-    helmet.scale.set(0.64, 0.52, 0.54)
-    const face = addMesh(sphere(1), visor, head, 0, 0, 0.27)
-    face.scale.set(0.52, 0.34, 0.3)
-    const eyes = new THREE.Group()
-    eyes.position.set(0, 0.02, 0)
-    head.add(eyes)
-    const leftEye = addMesh(sphere(1), eyeMaterial, eyes, -0.2, 0, 0.54)
-    const rightEye = addMesh(sphere(1), eyeMaterial, eyes, 0.2, 0, 0.54)
-    for (const eye of [leftEye, rightEye]) eye.scale.set(0.085, 0.12, 0.05)
-
-    for (const side of [-1, 1]) {
-      const ear = addMesh(cylinder(0.15, 0.15, 0.14), trim, head, side * 0.64, 0, 0)
-      ear.rotation.z = Math.PI / 2
-      const earRing = addMesh(new THREE.TorusGeometry(0.09, 0.015, 12, 30), eyeMaterial, head, side * 0.72, 0, 0)
-      earRing.rotation.y = Math.PI / 2
-    }
-    addMesh(cylinder(0.012, 0.012, 0.3), trim, head, 0.18, 0.62, 0)
-    addMesh(sphere(0.045), eyeMaterial, head, 0.18, 0.79, 0)
-    const headGlow = new THREE.PointLight(0xffb347, 0.9, 4)
-    headGlow.position.set(0, 0, 0.9)
-    head.add(headGlow)
 
     const shadowCanvas = document.createElement('canvas')
     shadowCanvas.width = 128
@@ -283,15 +180,13 @@ export default function CasinoRobotAssistant() {
     scene.add(papyrus)
 
     let broken = false
-    let baseDistance = 7.4
+    let baseDistance = 5.3
     let cameraDistance = baseDistance
     let theta = 0.5
     let phi = 0.1
     let yaw = 0
     let lastFrame = 0
     let nextPathAt = 0
-    let nextBlink = 2
-    let blinkAt = -1
     const robotPosition = new THREE.Vector3()
     const targetPosition = new THREE.Vector3()
     const cameraTarget = new THREE.Vector3(0, 1.75, 0)
@@ -323,36 +218,12 @@ export default function CasinoRobotAssistant() {
         shadow.position.set(robotPosition.x, 0.01, robotPosition.z)
         shadow.scale.setScalar(Math.max(0.4, 1 - robotPosition.y * 0.16))
         shadowMaterial.opacity = Math.max(0.3, 1 - robotPosition.y * 0.18)
-        torso.scale.y = 0.76 + Math.sin(seconds * 1.6) * 0.01 * motion
-        head.rotation.y += (-Math.sin(seconds * 0.5) * 0.12 * motion - head.rotation.y) * 0.08
-
-        if (seconds > nextBlink) {
-          blinkAt = seconds
-          nextBlink = seconds + randomBetween(2.5, 5.5)
-        }
-        const blinkProgress = (seconds - blinkAt) / 0.16
-        const blink = blinkProgress >= 0 && blinkProgress <= 1 ? Math.sin(blinkProgress * Math.PI) : 0
-        leftEye.scale.y = rightEye.scale.y = 0.12 * (1 - 0.9 * blink)
-
-        const pulse = 1 + Math.sin(seconds * 3) * 0.1 * motion
-        coreRing.scale.setScalar(pulse)
-        coreDot.scale.setScalar(pulse)
-        rightArm.shoulder.rotation.z += (0.12 - rightArm.shoulder.rotation.z) * 0.1
-        rightArm.forearm.rotation.z += (0 - rightArm.forearm.rotation.z) * 0.2
-        rightArm.forearm.rotation.x += (-0.2 - rightArm.forearm.rotation.x) * 0.1
-        leftArm.shoulder.rotation.z = -0.12 + Math.sin(seconds * 1.6) * 0.03 * motion
-
-        flames.forEach((flame, index) => {
-          const flicker = 0.9 + Math.sin(seconds * 13 + index) * 0.12 * motion
-          flame.scale.set(0.9, flicker, 0.9)
-        })
-        fireLight.intensity = 0.9 + Math.sin(seconds * 11) * 0.3 * motion
       }
 
       if (broken) {
         papyrus.position.set(cameraTarget.x, 2.4, cameraTarget.z + 0.3)
         papyrus.rotation.y = theta
-        cameraDistance = camera.aspect < 0.8 ? 10 : 5.4
+        cameraDistance = camera.aspect < 0.8 ? 9 : 5.4
       } else {
         cameraDistance += (baseDistance - cameraDistance) * 0.08
       }
@@ -394,7 +265,9 @@ export default function CasinoRobotAssistant() {
         renderer.setSize(width, height, false)
         camera.aspect = width / height
         camera.updateProjectionMatrix()
-        baseDistance = expanded ? (width / height < 0.8 ? 11 : 8.5) : 7.4
+        baseDistance = expanded
+          ? (width / height < 0.8 ? 8.2 : 6.5)
+          : (height < 160 ? 4.9 : 5.3)
         cameraDistance = baseDistance
         render()
       },
@@ -475,9 +348,10 @@ export default function CasinoRobotAssistant() {
 
   useEffect(() => {
     function moveToBottomCorner() {
+      const { width, height } = getRobotBounds()
       setPosition({
-        left: Math.max(16, window.innerWidth - 112),
-        top: Math.max(16, window.innerHeight - 132),
+        left: Math.max(16, window.innerWidth - width - 16),
+        top: Math.max(16, window.innerHeight - height - 16),
       })
     }
 
@@ -491,7 +365,7 @@ export default function CasinoRobotAssistant() {
     if (window.matchMedia('(max-width: 700px)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const timer = window.setTimeout(() => setPosition(randomRobotPosition()), 2_000)
+    const timer = window.setTimeout(() => setPosition(randomRobotPosition()), 7_000)
 
     return () => window.clearTimeout(timer)
   }, [position, isOpen, isCodeOpen, isPaused])
@@ -575,7 +449,7 @@ export default function CasinoRobotAssistant() {
       suppressNextClickRef.current = false
       return
     }
-    setPosition(randomRobotPosition())
+    openCodeDialog()
   }
 
   async function submitCode(event: FormEvent<HTMLFormElement>) {
@@ -627,6 +501,9 @@ export default function CasinoRobotAssistant() {
         <div className="casino-assistant-scene-wrap">
           <div ref={expandedCanvasRef} className="casino-assistant-scene">
             {renderUnavailable && <p className="casino-assistant-render-error">Le robot 3D n’est pas disponible sur cet appareil.</p>}
+            <p className="casino-assistant-creator-credit">
+              Créateur <strong>AMOUAN.Kossi.Abel.Israel</strong>
+            </p>
           </div>
         </div>
         <button
@@ -662,6 +539,7 @@ export default function CasinoRobotAssistant() {
                 id="casino-assistant-code"
                 type="password"
                 autoComplete="off"
+                placeholder="Saisis le code"
                 value={code}
                 onChange={(event) => setCode(event.target.value)}
                 aria-invalid={Boolean(codeMessage)}
@@ -688,7 +566,7 @@ export default function CasinoRobotAssistant() {
             ref={robotButtonRef}
             type="button"
             className="casino-assistant-toggle"
-            aria-label="Déplacer NOX. Maintenir appuyé pour saisir le code secret."
+            aria-label="Ouvrir le secret de NOX et saisir le code d’accès."
             onClick={handleRobotClick}
             onPointerDown={(event) => {
               if (!event.isPrimary || event.button !== 0) return
@@ -716,7 +594,7 @@ export default function CasinoRobotAssistant() {
               endCodeLongPress()
               if (!suppressNextClickRef.current) {
                 suppressNextClickRef.current = true
-                setPosition(randomRobotPosition())
+                openCodeDialog()
               }
             }}
             onPointerEnter={() => setIsPaused(true)}

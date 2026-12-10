@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import {
   BarChart3,
@@ -22,6 +22,7 @@ import {
   Swords,
   Trophy,
   User,
+  UserRound,
   Wallet,
   Wrench,
   X,
@@ -32,17 +33,26 @@ import type { PublicRoom } from './PublicRooms'
 import ChicagoWordmark from './ChicagoWordmark'
 import PublicRooms from './PublicRooms'
 import { getAuthApiBaseUrl, getMultiplayerUrl } from './multiplayer-url'
-import { getResponsiveImageProps, hideBrokenImage } from './responsive-image'
 import { useLocalization } from './useLocalization'
 import type { Currency, MessageKey } from './localization'
 import LoginScreen from './LoginScreen'
 import CasinoLobby, { CasinoHeader } from './CasinoLobby'
+import GameCategoryCarousel from './GameCategoryCarousel'
+import { gameShelves, getGameShelfId, type GameShelfId } from './game-categories'
 import PerformanceDashboard from './PerformanceDashboard'
 import { useAppearanceTheme } from './AppearanceThemeContext'
 import AppearanceThemeToggle from './AppearanceThemeToggle'
+import BonusChestCelebration from './BonusChestCelebration'
+import './BonusChestCelebration.css'
 import SimpleIntro from './SimpleIntro'
 import RadioPlayerButton from './RadioPlayerButton'
 import { useRadioPlayer } from './RadioPlayerContext'
+import OnboardingExperience, {
+  ProfilePage,
+  readStoredPlayerProfile,
+  type OnboardingMode,
+  type PlayerProfile,
+} from './OnboardingExperience'
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'))
 const PlayerCardReveal = lazy(() => import('./PlayerCardReveal'))
@@ -65,7 +75,7 @@ const QuizArena = lazy(() => import('./QuizArena'))
 const LogoQuiz = lazy(() => import('./LogoQuiz'))
 
 type ArenaGameId = 'tic-tac-toe' | ArcadeGameId
-type Page = 'popular' | 'games' | 'performance' | 'invite' | 'bonus' | 'account'
+type Page = 'popular' | 'games' | 'performance' | 'invite' | 'bonus' | 'account' | 'profile'
 type ThemeMode =
   | 'theme-neon'
   | 'theme-casino'
@@ -105,6 +115,8 @@ type ChicagoAccount = {
   country: string
 }
 
+type BonusReward = { accountId: string; amountPoints: number; campaignName: string }
+
 function GameLoadingFallback() {
   return (
     <div className="game-loading-fallback" role="status" aria-live="polite">
@@ -138,6 +150,15 @@ const sidebarCurrencyOptions: Array<{ value: Currency; label: MessageKey }> = [
 
 function isCurrency(value: string): value is Currency {
   return sidebarCurrencyOptions.some((option) => option.value === value)
+}
+
+function isOnlineGameCountsPayload(value: unknown): value is { counts: Record<string, number> } {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !('counts' in value)) return false
+  const counts = value.counts
+  return typeof counts === 'object' && counts !== null && !Array.isArray(counts)
+    && Object.values(counts).every((count) => (
+      typeof count === 'number' && Number.isSafeInteger(count) && count >= 0
+    ))
 }
 
 // List only distinct, playable games so each game appears once in the platform.
@@ -248,6 +269,7 @@ export default function App() {
   const [adminSession, setAdminSession] = useState<string | null>(null)
   const [newPlayerCardName, setNewPlayerCardName] = useState<string | null>(null)
   const [maintenanceEnabled, setMaintenanceEnabled] = useState(false)
+  const [maintenanceAdminAccess, setMaintenanceAdminAccess] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
   const [supportName, setSupportName] = useState('')
   const [supportSubject, setSupportSubject] = useState('')
@@ -269,11 +291,23 @@ export default function App() {
   )
 
   const [page, setPage] = useState<Page>('popular')
+  const [selectedGameShelf, setSelectedGameShelf] = useState<GameShelfId | null>(null)
+  const [gameOnlineCounts, setGameOnlineCounts] = useState<Record<string, number>>({})
+  const [gameOnlineCountsStatus, setGameOnlineCountsStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
+  const onlineCountsErrorLogged = useRef(false)
   const [accountView, setAccountView] = useState<'home' | 'cards' | 'settings'>('home')
   const [account, setAccount] = useState<ChicagoAccount | null>(null)
   const [sidebarCompact, setSidebarCompact] = useState(true)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [profilePhoto] = useState(() => window.localStorage.getItem(PROFILE_PHOTO_STORAGE_KEY))
+  const [playerProfile, setPlayerProfile] = useState(readStoredPlayerProfile)
+  const [profilePhoto, setProfilePhoto] = useState(() => (
+    playerProfile?.avatar ?? window.localStorage.getItem(PROFILE_PHOTO_STORAGE_KEY)
+  ))
+  const [onboardingMode, setOnboardingMode] = useState<OnboardingMode | null>(() => (
+    window.localStorage.getItem('chicago-onboarding-complete') === 'true' ? null : 'first-run'
+  ))
+  const [profileSaveError, setProfileSaveError] = useState('')
+  const profileDisplayName = playerProfile?.nickname || account?.name || 'Votre compte Chicago'
 
   useEffect(() => {
     if (!sidebarOpen) return
@@ -312,14 +346,15 @@ export default function App() {
   const [walletTransactionMode, setWalletTransactionMode] = useState<'deposit' | 'withdraw' | 'send' | null>(null)
   const [walletAmount, setWalletAmount] = useState('1500')
   const [walletNotice, setWalletNotice] = useState('')
+  const [accountAnimationTrigger, setAccountAnimationTrigger] = useState(0)
   const walletCloseButtonRef = useRef<HTMLButtonElement>(null)
   const walletOriginRef = useRef<HTMLElement | null>(null)
   const walletHoldTimeoutRef = useRef<number | null>(null)
   const [toolMenuOpen, setToolMenuOpen] = useState(false)
-  const [bonusBalance, setBonusBalance] = useState(() => {
-    const saved = Number(window.localStorage.getItem('chicago-bonus-balance'))
-    return Number.isFinite(saved) && saved >= 0 ? saved : 0
-  })
+  const [bonusBalance, setBonusBalance] = useState<{ accountId: string | null; value: number }>({ accountId: null, value: 0 })
+  const [bonusReward, setBonusReward] = useState<BonusReward | null>(null)
+  const [bonusLoadError, setBonusLoadError] = useState('')
+  const dismissBonusReward = useCallback(() => setBonusReward(null), [])
   const [wheelRotation, setWheelRotation] = useState(0)
   const [wheelSpinning, setWheelSpinning] = useState(false)
   const [wheelPrize, setWheelPrize] = useState<number | null>(null)
@@ -357,11 +392,58 @@ export default function App() {
   const showToastRef = useRef<(message: string) => void>(() => undefined)
   const notificationsCount = incomingChallenges.length
   const accountId = account?.id
+  const catalogShelves = useMemo(
+    () => gameShelves
+      .filter((shelf) => selectedGameShelf === null || shelf.id === selectedGameShelf)
+      .map((shelf) => ({
+        ...shelf,
+        games: allGames.filter((game) => getGameShelfId(game.id) === shelf.id),
+      }))
+      .filter((shelf) => shelf.games.length > 0),
+    [selectedGameShelf],
+  )
+  const selectedShelf = gameShelves.find((shelf) => shelf.id === selectedGameShelf)
+  const visibleGameCount = catalogShelves.reduce((total, shelf) => total + shelf.games.length, 0)
+
+  useEffect(() => {
+    if (page !== 'popular' && page !== 'games') return
+
+    let active = true
+
+    const loadOnlineCounts = async () => {
+      try {
+        const response = await fetch(`${getMultiplayerUrl()}/api/arcade/online`, { cache: 'no-store' })
+        if (!response.ok) throw new Error(`Online game counts returned HTTP ${response.status}.`)
+        const payload: unknown = await response.json()
+        if (!isOnlineGameCountsPayload(payload)) throw new Error('Online game counts response is invalid.')
+        if (!active) return
+        setGameOnlineCounts(payload.counts)
+        setGameOnlineCountsStatus('ready')
+        onlineCountsErrorLogged.current = false
+      } catch (error) {
+        if (!active) return
+        setGameOnlineCounts({})
+        setGameOnlineCountsStatus('unavailable')
+        if (!onlineCountsErrorLogged.current) {
+          console.error('Unable to load online game counts:', error)
+          onlineCountsErrorLogged.current = true
+        }
+      }
+    }
+
+    void loadOnlineCounts()
+    const timer = window.setInterval(() => { void loadOnlineCounts() }, 15_000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [page])
 
   // Toast notification
   const [toast, setToast] = useState<string | null>(null)
 
   function openAccount() {
+    setAccountAnimationTrigger((trigger) => trigger + 1)
     setAccountView('home')
     setPage('account')
   }
@@ -369,6 +451,44 @@ export default function App() {
   function openAccountSettings() {
     setAccountView('settings')
     setPage('account')
+  }
+
+  async function savePlayerProfile(profile: PlayerProfile) {
+    setProfileSaveError('')
+    try {
+      if (account) {
+        const response = await fetch(`${getAuthApiBaseUrl()}/api/auth/profile`, {
+          method: 'PUT',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(profile),
+        })
+        const payload: unknown = await response.json().catch(() => null)
+        if (!response.ok) {
+          throw new Error(typeof payload === 'object' && payload !== null && 'error' in payload
+            && typeof payload.error === 'string'
+            ? payload.error
+            : 'Le serveur n’a pas pu enregistrer le profil.')
+        }
+      }
+      window.localStorage.setItem('chicago-player-profile', JSON.stringify(profile))
+      window.localStorage.setItem(PROFILE_PHOTO_STORAGE_KEY, profile.avatar)
+      window.localStorage.setItem('chicago-onboarding-complete', 'true')
+      setPlayerProfile(profile)
+      setProfilePhoto(profile.avatar)
+      setOnboardingMode(null)
+    } catch (error) {
+      console.error('Unable to save the Chicago player profile:', error)
+      setProfileSaveError(error instanceof Error
+        ? error.message
+        : 'Le profil n’a pas pu être enregistré. Vérifie ta connexion puis réessaie.')
+      throw error
+    }
+  }
+
+  function reopenOnboarding(mode: OnboardingMode) {
+    setProfileSaveError('')
+    setOnboardingMode(mode)
   }
 
   function openWalletTransaction(mode: 'deposit' | 'withdraw' | 'send') {
@@ -454,7 +574,10 @@ export default function App() {
     window.setTimeout(() => {
       setWheelSpinning(false)
       setWheelPrize(prize)
-      setBonusBalance((current) => current + prize)
+      setBonusBalance((current) => ({
+        accountId: accountId ?? null,
+        value: (current.accountId === accountId ? current.value : 0) + prize,
+      }))
       setBalance((current) => current + prize)
       showToast(`Bonus gagné : ${formatAmount(prize)}`)
     }, 3200)
@@ -683,16 +806,106 @@ export default function App() {
   }, [balance])
 
   useEffect(() => {
-    window.localStorage.setItem('chicago-bonus-balance', String(bonusBalance))
-  }, [bonusBalance])
+    if (!accountId) return
+
+    const currentAccountId = accountId
+    let active = true
+    const controller = new AbortController()
+    const socket = io(getMultiplayerUrl(), { withCredentials: true })
+
+    async function refreshBonusBalance() {
+      try {
+        const response = await fetch(`${getAuthApiBaseUrl()}/api/auth/bonuses`, {
+          credentials: 'include',
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+        const payload: unknown = await response.json().catch(() => null)
+        if (!response.ok) {
+          throw new Error(typeof payload === 'object' && payload !== null && 'error' in payload
+            && typeof payload.error === 'string'
+            ? payload.error
+            : 'Impossible de charger le solde bonus.')
+        }
+        if (typeof payload !== 'object' || payload === null || !('balancePoints' in payload)
+          || typeof payload.balancePoints !== 'number' || !Number.isSafeInteger(payload.balancePoints)) {
+          throw new Error('Le serveur a renvoyé un solde bonus invalide.')
+        }
+        if (active) {
+          setBonusBalance({ accountId: currentAccountId, value: payload.balancePoints })
+          setBonusLoadError('')
+        }
+      } catch (error) {
+        if (active && !controller.signal.aborted) {
+          console.error('Unable to load the account bonus balance:', error)
+          setBonusLoadError(error instanceof Error ? error.message : 'Impossible de charger le solde bonus.')
+        }
+      }
+    }
+
+    socket.on('bonus:awarded', (payload: unknown) => {
+      if (typeof payload !== 'object' || payload === null || !('amountPoints' in payload)
+        || typeof payload.amountPoints !== 'number' || !Number.isSafeInteger(payload.amountPoints)
+        || !('balancePoints' in payload) || typeof payload.balancePoints !== 'number'
+        || !Number.isSafeInteger(payload.balancePoints)
+        || !('campaignName' in payload) || typeof payload.campaignName !== 'string') {
+        console.error('The server sent an invalid bonus award notification.')
+        void refreshBonusBalance()
+        return
+      }
+      setBonusBalance({ accountId: currentAccountId, value: payload.balancePoints })
+      setBonusLoadError('')
+      setBonusReward({ accountId: currentAccountId, amountPoints: payload.amountPoints, campaignName: payload.campaignName })
+    })
+    socket.on('connect', () => void refreshBonusBalance())
+
+    void refreshBonusBalance()
+    return () => {
+      active = false
+      controller.abort()
+      socket.disconnect()
+    }
+  }, [accountId])
 
   useEffect(() => {
-    fetch(`${getMultiplayerUrl()}/api/admin/state`)
-      .then((response) => response.ok ? response.json() : null)
-      .then((state) => {
-        if (state) setMaintenanceEnabled(Boolean(state.maintenanceEnabled))
-      })
-      .catch(() => undefined)
+    const controller = new AbortController()
+    let active = true
+    const socket = io(getMultiplayerUrl(), { withCredentials: true })
+
+    async function refreshMaintenanceStatus() {
+      try {
+        const response = await fetch(`${getMultiplayerUrl()}/api/site/status`, {
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+        if (!response.ok) throw new Error(`Maintenance status request failed (${response.status}).`)
+        const status: unknown = await response.json()
+        if (typeof status !== 'object' || status === null || !('maintenanceEnabled' in status)
+          || typeof status.maintenanceEnabled !== 'boolean') {
+          throw new Error('The server returned an invalid maintenance status.')
+        }
+        if (active) setMaintenanceEnabled(status.maintenanceEnabled)
+      } catch (error) {
+        if (active && !controller.signal.aborted) {
+          console.warn('Unable to load site maintenance status:', error)
+        }
+      }
+    }
+
+    socket.on('site:maintenance', (status: unknown) => {
+      if (typeof status === 'object' && status !== null && 'enabled' in status && typeof status.enabled === 'boolean') {
+        setMaintenanceEnabled(status.enabled)
+      }
+    })
+    void refreshMaintenanceStatus()
+    const interval = window.setInterval(() => void refreshMaintenanceStatus(), 30_000)
+
+    return () => {
+      active = false
+      controller.abort()
+      window.clearInterval(interval)
+      socket.disconnect()
+    }
   }, [])
 
   useEffect(() => {
@@ -1016,7 +1229,7 @@ export default function App() {
   if (adminSession) {
     return (
       <Suspense fallback={<IntroLoadingFallback />}>
-        <AdminDashboard adminToken={adminSession} onLogout={() => {
+        <AdminDashboard adminToken={adminSession} games={allGames} onLogout={() => {
           void fetch(`${getMultiplayerUrl()}/api/admin/logout`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${adminSession}` },
@@ -1029,9 +1242,33 @@ export default function App() {
           window.sessionStorage.removeItem('chicago-app-session')
           setAdminSession(null)
           setAppSession(null)
+          setMaintenanceAdminAccess(false)
           setShowIntro(true)
         }} />
       </Suspense>
+    )
+  }
+
+  if (maintenanceEnabled && (!maintenanceAdminAccess || Boolean(appSession))) {
+    return (
+      <main className="maintenance-screen">
+        <div className="maintenance-card">
+          <span className="maintenance-icon"><Wrench size={28} /></span>
+          <span className="maintenance-eyebrow">CHICAGO ARCADE</span>
+          <h1>Site en réparation</h1>
+          <p>Nous effectuons quelques améliorations. Veuillez patienter et réessayer un peu plus tard.</p>
+          <button type="button" onClick={() => window.location.reload()}>Réessayer</button>
+          <button type="button" className="maintenance-admin-access" onClick={() => {
+            window.localStorage.removeItem('chicago-app-session')
+            window.sessionStorage.removeItem('chicago-app-session')
+            setAppSession(null)
+            setMaintenanceAdminAccess(true)
+            setShowIntro(false)
+          }}>
+            Accès administration
+          </button>
+        </div>
+      </main>
     )
   }
 
@@ -1101,16 +1338,15 @@ export default function App() {
     )
   }
 
-  if (maintenanceEnabled) {
+  if (onboardingMode && appSession && appStylesResult?.session === appSession && appStylesResult.ok) {
     return (
-      <main className="maintenance-screen">
-        <div className="maintenance-card">
-          <span className="maintenance-icon"><Wrench size={28} /></span>
-          <h1>Maintenance en cours</h1>
-          <p>Chicago Arcade prépare une nouvelle expérience. Réessayez dans quelques instants.</p>
-          <button type="button" onClick={() => window.location.reload()}>Rafraîchir</button>
-        </div>
-      </main>
+      <OnboardingExperience
+        mode={onboardingMode}
+        initialProfile={playerProfile}
+        saveError={profileSaveError}
+        onComplete={savePlayerProfile}
+        onClose={() => setOnboardingMode(null)}
+      />
     )
   }
 
@@ -1386,7 +1622,7 @@ export default function App() {
         <Suspense fallback={<GameLoadingFallback />}>
           <TicTacToeOnline
             publicJoin={publicRoomJoin}
-            profileName={account?.name}
+            profileName={profileDisplayName}
             profileImage={profilePhoto}
             onClose={() => { setActiveArcadeGame(null); setPublicRoomJoin(null) }}
           />
@@ -1401,7 +1637,7 @@ export default function App() {
             game={activeArcadeGame}
             publicJoin={publicRoomJoin}
             onWalletBalance={updateDemoBalance}
-            profileName={account?.name}
+            profileName={profileDisplayName}
             profileImage={profilePhoto}
             onClose={() => { setActiveArcadeGame(null); setPublicRoomJoin(null) }}
           />
@@ -1420,7 +1656,7 @@ export default function App() {
   return (
     <>
     <div
-      className={`chicago-world desktop-app-shell casino-platform is-caveboy-app app-layout-${appThemes.indexOf(theme)} ${sidebarCompact ? 'is-sidebar-compact' : ''} ${sidebarOpen ? 'is-mobile-sidebar-open' : ''} ${page === 'popular' ? 'is-caveboy-home is-cloudbet-home' : ''} ${page === 'account' ? 'is-wallet-account' : ''} ${page === 'performance' || page === 'invite' ? 'is-compact-casino-page' : ''} relative isolate min-h-screen w-full transition-colors duration-200 overflow-x-clip bg-[#0b0813] text-[#f5f3ff]`}
+      className={`chicago-world desktop-app-shell casino-platform is-caveboy-app app-layout-${appThemes.indexOf(theme)} ${sidebarCompact ? 'is-sidebar-compact' : ''} ${sidebarOpen ? 'is-mobile-sidebar-open' : ''} ${page === 'popular' ? 'is-caveboy-home is-cloudbet-home' : ''} ${page === 'account' ? 'is-wallet-account' : ''} ${page === 'performance' || page === 'invite' || page === 'profile' ? 'is-compact-casino-page' : ''} relative isolate min-h-screen w-full transition-colors duration-200 overflow-x-clip bg-[#0b0813] text-[#f5f3ff]`}
     >
       {/* Toast Popup */}
       {toast && (
@@ -1444,7 +1680,7 @@ export default function App() {
           <span className="desktop-brand-copy"><small>CHICAGO</small></span>
         </button>
         <div className="desktop-sidebar-label">{t('sidebar.mainMenu')}</div>
-        <nav className="desktop-sidebar-nav" aria-label={t('sidebar.mainMenu')}>
+        <nav className="desktop-sidebar-nav desktop-sidebar-nav-main" aria-label={t('sidebar.mainMenu')}>
           {desktopNavigation.map(({ page: targetPage, label, icon: Icon }) => (
             <button
               type="button"
@@ -1454,13 +1690,13 @@ export default function App() {
               title={sidebarCompact && !sidebarOpen ? label : undefined}
               aria-current={page === targetPage ? 'page' : undefined}
             >
-              <Icon size={19} />
+              <Icon size={19} aria-hidden="true" />
               <span>{label}</span>
             </button>
           ))}
         </nav>
         <div className="desktop-sidebar-label desktop-sidebar-account-label">{t('account.title')}</div>
-        <nav className="desktop-sidebar-nav" aria-label={t('account.title')}>
+        <nav className="desktop-sidebar-nav desktop-sidebar-nav-account" aria-label={t('account.title')}>
           <button
             type="button"
             className={`desktop-sidebar-link ${page === 'account' && accountView !== 'settings' ? 'is-active' : ''}`}
@@ -1480,6 +1716,16 @@ export default function App() {
           >
             <Settings size={19} aria-hidden="true" />
             <span>{t('sidebar.settings')}</span>
+          </button>
+          <button
+            type="button"
+            className={`desktop-sidebar-link ${page === 'profile' ? 'is-active' : ''}`}
+            onClick={() => { setPage('profile'); setSidebarOpen(false) }}
+            title={sidebarCompact && !sidebarOpen ? 'Profil' : undefined}
+            aria-current={page === 'profile' ? 'page' : undefined}
+          >
+            <UserRound size={19} aria-hidden="true" />
+            <span>Profil</span>
           </button>
           <button
             type="button"
@@ -1584,15 +1830,24 @@ export default function App() {
           <span>CHICAGO ARCADE</span>
         </div>
 
-        <div className={`desktop-page-content${page === 'performance' || page === 'invite' ? ' desktop-page-content--lobby-page' : ''}`}>
+        <div className={`desktop-page-content${page === 'performance' || page === 'invite' || page === 'profile' ? ' desktop-page-content--lobby-page' : ''}`}>
         {/* ========================================================
             MAIN PAGE CONTENT SWITCHER
            ======================================================== */}
         {page === 'popular' && (
           <CasinoLobby
             games={allGames}
+            onlineCounts={gameOnlineCounts}
+            onlineCountsStatus={gameOnlineCountsStatus}
             onLaunch={handleLaunchGame}
-            onNavigate={setPage}
+            onNavigate={(targetPage) => {
+              if (targetPage === 'games') setSelectedGameShelf(null)
+              setPage(targetPage)
+            }}
+            onViewAllCategory={(category) => {
+              setSelectedGameShelf(category)
+              setPage('games')
+            }}
             gameTitle={gameTitle}
           />
         )}
@@ -1602,13 +1857,16 @@ export default function App() {
             <div className="flex items-center justify-between">
               <button
                 type="button"
-                onClick={() => setPage('popular')}
+                onClick={() => {
+                  setSelectedGameShelf(null)
+                  setPage('popular')
+                }}
                 className="rounded-xl border border-white/10 px-3 py-2 text-xs font-bold text-[#8B5CF6]"
               >
-                â† {t('game.back')}
+                <ChevronLeft size={14} aria-hidden="true" /> {t('game.back')}
               </button>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-400">{allGames.length} {t('game.gamesCount')}</span>
+                <span className="text-xs font-bold text-slate-400">{visibleGameCount} {t('game.gamesCount')}</span>
                 <button
                   type="button"
                   onClick={() => setPage('performance')}
@@ -1618,37 +1876,52 @@ export default function App() {
                 </button>
               </div>
             </div>
-            <h1 className={`text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('game.all')}</h1>
-            <div
-              className="desktop-games-catalog no-scrollbar flex flex-col gap-4"
-            >
-              <div className="home-games-row">
-                {allGames.map((game) => (
-                  <button
-                    type="button"
-                    key={game.id}
-                    onClick={() => handleLaunchGame(game)}
-                    aria-label={`${t('game.launch')} ${gameTitle(game.id, game.title)}`}
-                    className="game-category-tile"
-                  >
-                    <img
-                      {...getResponsiveImageProps(game.image, '152px', [64, 128, 320, 400, 640])}
-                      alt=""
-                      className="sports-category-image"
-                      width={152}
-                      height={208}
-                      loading="lazy"
-                      decoding="async"
-                      onError={hideBrokenImage}
-                    />
-                    <span className="sports-category-label">{gameTitle(game.id, game.title)}</span>
-                    <span className="sports-category-status">{t('game.available')}</span>
-                  </button>
-                ))}
-              </div>
+            <div className="flex items-center justify-between gap-3">
+              <h1 className={`text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                {selectedShelf?.label ?? t('game.all')}
+              </h1>
+              {selectedShelf && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedGameShelf(null)}
+                  className="rounded-xl border border-white/10 px-3 py-2 text-xs font-bold"
+                >
+                  Toutes les catégories
+                </button>
+              )}
+            </div>
+            <div className="desktop-games-catalog no-scrollbar flex flex-col gap-5">
+              {catalogShelves.map((shelf) => (
+                <GameCategoryCarousel
+                  key={shelf.id}
+                  title={shelf.label}
+                  games={shelf.games}
+                  onlineCounts={gameOnlineCounts}
+                  onlineCountsStatus={gameOnlineCountsStatus}
+                  gameTitle={gameTitle}
+                  onLaunch={handleLaunchGame}
+                  onShowAll={() => {
+                    setSelectedGameShelf((current) => current === shelf.id ? null : shelf.id)
+                  }}
+                />
+              ))}
+              {catalogShelves.length === 0 && (
+                <p role="status">Aucun jeu n’est disponible pour le moment.</p>
+              )}
             </div>
             <PublicRooms onJoin={joinPublicRoom} onWalletBalance={updateDemoBalance} />
           </div>
+        )}
+
+        {/* ========================================================
+            PAGE: PROFIL JOUEUR
+           ======================================================== */}
+        {page === 'profile' && (
+          <ProfilePage
+            profile={playerProfile}
+            onEdit={() => reopenOnboarding('edit-profile')}
+            onBack={() => setPage('popular')}
+          />
         )}
 
         {/* ========================================================
@@ -1656,7 +1929,7 @@ export default function App() {
            ======================================================== */}
         {page === 'performance' && (
           <PerformanceDashboard
-            profileName={account?.name}
+            profileName={profileDisplayName}
             profileImage={profilePhoto}
           />
         )}
@@ -1793,10 +2066,12 @@ export default function App() {
           accountView === 'home' ? (
             <Suspense fallback={<p role="status">Chargement du compte…</p>}>
               <AccountHomeDashboard
-                profileName={account?.name || 'Votre compte Chicago'}
+                profileName={profileDisplayName}
                 profileImage={profilePhoto}
-                balance={Math.trunc(balance).toLocaleString('fr-FR')}
-                bonusBalance={Math.trunc(bonusBalance).toLocaleString('fr-FR')}
+                balance={Math.trunc(balance)}
+                animationTrigger={accountAnimationTrigger}
+                bonusBalance={Math.trunc(bonusBalance.accountId === accountId ? bonusBalance.value : 0).toLocaleString('fr-FR')}
+                bonusError={accountId ? bonusLoadError : ''}
                 onDeposit={() => openWalletTransaction('deposit')}
                 onWithdraw={() => openWalletTransaction('withdraw')}
                 onOpenSettings={() => setAccountView('settings')}
@@ -1811,7 +2086,7 @@ export default function App() {
                 </span>
                 <span>
                   <small>Bonjour</small>
-                  <strong>{account?.name || 'Votre compte Chicago'}</strong>
+                  <strong>{profileDisplayName}</strong>
                 </span>
               </div>
               <div className="wallet-account-toolbar-actions">
@@ -1861,7 +2136,7 @@ export default function App() {
                     <span>CHICAGO</span>
                     <strong>CRÉDIT DÉMO</strong>
                   </div>
-                  <strong className="account-reference-card-name">{account?.name || 'Votre compte Chicago'}</strong>
+                  <strong className="account-reference-card-name">{profileDisplayName}</strong>
                   <div className="account-reference-card-number" aria-label="Carte de démonstration, aucun numéro réel">
                     •••• •••• •••• DÉMO
                   </div>
@@ -1914,6 +2189,16 @@ export default function App() {
                       onSelect={setAppearanceTheme}
                     />
                   </Suspense>
+                </div>
+                <div className="account-reference-settings-section onboarding-settings-section">
+                  <h2>Mon profil</h2>
+                  <p>Consulte ton pseudo, ton portrait et tes informations personnelles.</p>
+                  <button type="button" onClick={() => setPage('profile')}>Ouvrir mon profil</button>
+                </div>
+                <div className="account-reference-settings-section onboarding-settings-section">
+                  <h2>Présentation de l’application</h2>
+                  <p>Revoir les principales fonctionnalités de Chicago Arcade.</p>
+                  <button type="button" onClick={() => reopenOnboarding('replay')}>Revoir le guide</button>
                 </div>
               </section>
             )}
@@ -2230,6 +2515,14 @@ export default function App() {
 
         {renderChallengeNotifications()}
       </div>
+      {bonusReward && bonusReward.accountId === accountId && (
+        <BonusChestCelebration
+          playerName={profileDisplayName}
+          campaignName={bonusReward.campaignName}
+          amountPoints={bonusReward.amountPoints}
+          onClose={dismissBonusReward}
+        />
+      )}
     </div>
     </>
   )

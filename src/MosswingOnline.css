@@ -792,9 +792,9 @@
 }
 
 .mosswing-online {
-  --mosswing-arcade-blue: #12b9e8;
-  --mosswing-arcade-lime: #a4df42;
-  background: #7fdcfa url('/images/memo-sky.svg') center / 100% 100% fixed;
+  --mosswing-arcade-blue: #d78a37;
+  --mosswing-arcade-lime: #e8c85e;
+  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
 }
 
 .mosswing-topbar {
@@ -834,9 +834,7 @@
 }
 
 .mosswing-lobby {
-  background:
-    radial-gradient(ellipse at 50% 20%, rgba(18, 185, 232, 0.3), transparent 46%),
-    linear-gradient(180deg, rgba(4, 44, 64, 0.92), rgba(6, 70, 87, 0.96));
+  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
 }
 
 .mosswing-panel {

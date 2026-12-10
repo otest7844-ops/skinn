@@ -80,9 +80,9 @@ function makeMultiplayerSource(html: string) {
   const limitSource = 'model.limit=worldH*.5/Math.cos(Math.atan(.14));'
   const limitReplacement = 'model.limit=mosswingOnlineMode?5.555:worldH*.5/Math.cos(Math.atan(.14));'
   const originalSky = "background:#7fdcfa url('/images/memo-sky.svg') center/100% 100%"
-  const arcadeSky = originalSky
+  const arcadeSky = "background:#f4c879 url('/images/savanna-nimba-run.webp') center/cover"
   const originalFog = 'new THREE.Fog(0x9bdff3,42,105)'
-  const arcadeFog = 'new THREE.Fog(0x9bdff3,48,120)'
+  const arcadeFog = 'new THREE.Fog(0xf0c477,48,120)'
   const stateAnchor = 'let best=0,muted=false,audio=null,oldBest=0,readyPhase=0;'
   const startAnchor = 'oldBest=best;model.reset(-worldW*.23);'
   const renderStartAnchor = "if(state==='playing'){\n   runAge+=dt;"

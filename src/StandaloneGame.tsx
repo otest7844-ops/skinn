@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import RadioPlayerButton from './RadioPlayerButton'
+import { applyGameWallpaper } from './game-wallpaper'
 import './StandaloneGame.css'
 
 export type StandaloneGameId =
@@ -26,6 +27,7 @@ export default function StandaloneGame({ game, title, onClose }: StandaloneGameP
         src={`/games/${game}.html`}
         title={title}
         allow="autoplay; fullscreen"
+        onLoad={(event) => applyGameWallpaper(event.currentTarget)}
       />
       <header className="standalone-game-toolbar">
         <button type="button" onClick={onClose} aria-label={`Quitter ${title}`}>

@@ -560,20 +560,20 @@ button:not(:disabled):active, a:active {
   display: grid;
   place-items: center;
   padding: 20px;
-  color: #fff;
+  color: #f5eee1;
   background:
-    radial-gradient(circle at 50% 100%, rgba(239, 91, 115, .25), transparent 38%),
-    linear-gradient(145deg, #11195f, #25206d);
+    radial-gradient(circle at 50% 100%, rgba(224, 169, 57, .2), transparent 40%),
+    linear-gradient(145deg, #17130f, #292117);
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 .maintenance-card {
   width: min(420px, 100%);
-  border: 1px solid rgba(255,255,255,.14);
+  border: 1px solid rgba(255, 246, 223, .14);
   border-radius: 24px;
   padding: 34px 28px;
   text-align: center;
-  background: rgba(10,15,55,.84);
-  box-shadow: 0 24px 80px rgba(4,7,35,.48);
+  background: rgba(33, 29, 24, .9);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .48);
 }
 .maintenance-icon {
   width: 64px;
@@ -582,21 +582,33 @@ button:not(:disabled):active, a:active {
   border-radius: 18px;
   display: grid;
   place-items: center;
-  color: #fff;
-  background: #6979ef;
-  box-shadow: 0 14px 34px rgba(105,121,239,.38);
+  color: #f2c94c;
+  background: rgba(242, 201, 76, .12);
+  box-shadow: 0 14px 34px rgba(242, 201, 76, .14);
 }
-.maintenance-card h1 { margin: 0 0 8px; font-size: 30px; }
-.maintenance-card p { margin: 0 auto 22px; max-width: 330px; color: #b8c0e4; line-height: 1.6; }
+.maintenance-eyebrow { display: block; margin-bottom: 8px; color: #a79d8d; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.maintenance-card h1 { margin: 0 0 8px; font-size: 28px; }
+.maintenance-card p { margin: 0 auto 22px; max-width: 330px; color: #bdb3a3; line-height: 1.6; }
 .maintenance-card button {
   min-width: 150px;
   height: 48px;
   border: 0;
   border-radius: 12px;
-  color: #171c55;
-  background: #fff;
+  color: #211a10;
+  background: #f2c94c;
   font-weight: 900;
   cursor: pointer;
+}
+.maintenance-card .maintenance-admin-access {
+  display: block;
+  min-width: 0;
+  height: auto;
+  margin: 15px auto 0;
+  padding: 7px 10px;
+  color: #a79d8d;
+  background: transparent;
+  font-size: 10px;
+  font-weight: 600;
 }
 .support-modal {
   width: min(460px, 100%);

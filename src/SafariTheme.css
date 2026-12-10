@@ -99,8 +99,7 @@ body[data-appearance-theme] :is(
   .bonus-page,
   .invite-page,
   .performance-page,
-  .login-screen,
-  .admin-dashboard
+  .login-screen
 ) {
   background: var(--safari-cream) !important;
   background-image: none !important;
@@ -409,14 +408,6 @@ body[data-appearance-theme] .desktop-app-shell button:not(:disabled) {
 body[data-appearance-theme] :where(.desktop-app-shell .desktop-page button:not(:disabled):not(.cb-tile):not(.arcade-primary-button):not(.fortune-wheel-spin)) {
   border-color: var(--safari-green) !important;
   background-color: var(--safari-green-light) !important;
-  color: var(--safari-forest) !important;
-  box-shadow: none !important;
-}
-
-body[data-appearance-theme] :is(.admin-sidebar, .admin-header, .admin-panel, .admin-stat, .admin-stat-card) {
-  border-color: var(--safari-green) !important;
-  border-radius: 22px !important;
-  background: #fff !important;
   color: var(--safari-forest) !important;
   box-shadow: none !important;
 }

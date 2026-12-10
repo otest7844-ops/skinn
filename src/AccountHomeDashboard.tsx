@@ -5,8 +5,10 @@ import { getAuthApiBaseUrl } from './multiplayer-url'
 type AccountHomeDashboardProps = {
   profileName: string
   profileImage: string | null
-  balance: string
+  balance: number
+  animationTrigger: number
   bonusBalance: string
+  bonusError: string
   onDeposit: () => void
   onWithdraw: () => void
   onOpenSettings: () => void
@@ -35,13 +37,19 @@ export default function AccountHomeDashboard({
   profileName,
   profileImage,
   balance,
+  animationTrigger,
   bonusBalance,
+  bonusError,
   onDeposit,
   onWithdraw,
   onOpenSettings,
 }: AccountHomeDashboardProps) {
   const [progression, setProgression] = useState<ProgressionState>({ status: 'loading' })
   const [retryCount, setRetryCount] = useState(0)
+  const animationKey = `${animationTrigger}:${balance}`
+  const [balanceAnimation, setBalanceAnimation] = useState({ key: '', progress: 0 })
+  const animationProgress = balanceAnimation.key === animationKey ? balanceAnimation.progress : 0
+  const animatedBalance = Math.round(balance * (1 - Math.pow(1 - animationProgress, 3)))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -93,6 +101,22 @@ export default function AccountHomeDashboard({
     setRetryCount((count) => count + 1)
   }
 
+  useEffect(() => {
+    let frame = 0
+    let startTime: number | null = null
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const animateBalance = (now: number) => {
+      startTime ??= now
+      const progress = reduceMotion ? 1 : Math.min(1, (now - startTime) / 1900)
+      setBalanceAnimation({ key: animationKey, progress })
+      if (progress < 1) frame = window.requestAnimationFrame(animateBalance)
+    }
+
+    frame = window.requestAnimationFrame(animateBalance)
+    return () => window.cancelAnimationFrame(frame)
+  }, [animationKey])
+
   return (
     <main className="account-home-dashboard-page">
       <div className="account-home-dashboard-content">
@@ -121,11 +145,29 @@ export default function AccountHomeDashboard({
             <span>Solde disponible</span>
             <span className="account-home-live-indicator"><i /> Mode démo</span>
           </div>
-          <p className="account-home-balance-value">{balance}<span> XOF</span></p>
+          <div className="account-home-balance-hero">
+            <svg className="account-home-balance-coins" viewBox="0 0 130 150" aria-hidden="true">
+              {[100, 68, 36, 4].map((y, index) => (
+                <g
+                  key={y}
+                  transform={`translate(0 ${y})`}
+                  className={index < 3 && animationProgress > (index + 0.2) / 3.1 - 0.02 ? 'is-filled' : ''}
+                >
+                  <path className="account-home-coin-side" d="M15 0v20c0 7 22 12 50 12s50-5 50-12V0z" />
+                  <path d="M40 12v20M65 14v19M90 12v20" />
+                  <ellipse className="account-home-coin-top" cx="65" cy="0" rx="50" ry="12" />
+                </g>
+              ))}
+            </svg>
+            <p className="account-home-balance-value">
+              {formatXof(animatedBalance)}<span> XOF</span>
+            </p>
+          </div>
           <div className="account-home-bonus-line">
             <span>Bonus disponible</span>
-            <strong>{bonusBalance} XOF</strong>
+            <strong>{bonusBalance} pts</strong>
           </div>
+          {bonusError && <p className="account-home-bonus-error" role="alert">{bonusError}</p>}
         </section>
 
         <div className="account-home-actions">

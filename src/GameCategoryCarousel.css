@@ -1,0 +1,193 @@
+.game-category-carousel {
+  --game-carousel-card-size: clamp(7rem, 18vw, 10rem);
+  min-width: 0;
+  width: 100%;
+}
+
+.desktop-games-page .desktop-games-catalog {
+  overflow: visible;
+}
+
+.game-category-carousel-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.game-category-carousel-heading h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.game-category-carousel-heading button {
+  flex: none;
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  margin-left: auto;
+  padding: 0.45rem 1rem;
+  background: rgb(127 127 127 / 14%);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-category-carousel-heading button:focus-visible,
+.game-category-carousel-track:focus-visible,
+.game-category-carousel-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.game-category-carousel-track {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: clamp(0.75rem, 1.8vw, 1.25rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0;
+  padding: 0 0 0.65rem;
+  list-style: none;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  cursor: grab;
+}
+
+.game-category-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.game-category-carousel-track.is-dragging {
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.game-category-carousel-track > li {
+  flex: 0 0 var(--game-carousel-card-size);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.game-category-carousel-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.game-category-carousel-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 1.1rem;
+  object-fit: cover;
+  object-position: center;
+}
+
+.game-category-carousel-title {
+  display: -webkit-box;
+  width: 100%;
+  min-height: 2.4em;
+  overflow: hidden;
+  color: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.game-category-carousel-online {
+  display: inline-flex;
+  min-height: 1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  color: var(--casino-muted, #a5ada6);
+  font-size: clamp(0.62rem, 0.85vw, 0.72rem);
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.game-category-carousel-online-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: none;
+  border-radius: 50%;
+  background: #89918c;
+}
+
+.game-category-carousel-online.is-online {
+  color: var(--casino-green-bright, #72e8a9);
+}
+
+.game-category-carousel-online.is-online .game-category-carousel-online-dot {
+  background: var(--casino-green, #35d879);
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--casino-green, #35d879) 75%, transparent);
+}
+
+.game-category-carousel-online.is-unavailable .game-category-carousel-online-dot {
+  background: #deaa4f;
+}
+
+.game-category-carousel-online.is-loading .game-category-carousel-online-dot {
+  animation: game-online-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes game-online-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.game-category-carousel-track.is-reveal-ready > li {
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: opacity 400ms ease var(--reveal-delay, 0ms), transform 400ms ease var(--reveal-delay, 0ms);
+}
+
+.game-category-carousel-track.is-reveal-ready > li.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-category-carousel-track {
+    scroll-behavior: auto;
+  }
+
+  .game-category-carousel-track.is-reveal-ready > li {
+    transition: none;
+  }
+
+  .game-category-carousel-online.is-loading .game-category-carousel-online-dot {
+    animation: none;
+  }
+}

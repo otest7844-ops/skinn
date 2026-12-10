@@ -98,7 +98,6 @@ body[data-appearance-theme] :is(
   .bonus-page,
   .invite-page,
   .performance-page,
-  .admin-dashboard,
   .maintenance-screen
 ) {
   background-color: var(--premium-bg) !important;
@@ -368,20 +367,20 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform.is-ca
 }
 
 body[data-appearance-theme] .casino-assistant-robot {
-  width: 70px !important;
-  height: 78px !important;
-  filter: grayscale(1) drop-shadow(0 8px 18px rgb(0 0 0 / 48%)) !important;
-  opacity: 0.78;
+  width: 146px !important;
+  height: 176px !important;
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 48%)) !important;
+  opacity: 1;
 }
 
 body[data-appearance-theme] .casino-assistant-toggle:hover .casino-assistant-robot {
-  filter: grayscale(1) drop-shadow(0 0 14px rgb(220 220 225 / 24%)) !important;
+  filter: drop-shadow(0 0 14px rgb(220 220 225 / 24%)) !important;
 }
 
 body[data-appearance-theme] .casino-assistant-robot canvas {
   width: 100% !important;
   height: 100% !important;
-  filter: grayscale(1) !important;
+  filter: none !important;
 }
 
 body[data-appearance-theme] .casino-assistant-float::before {
@@ -863,15 +862,15 @@ body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-m
   }
 
   body[data-appearance-theme] .casino-assistant-robot {
-    width: 48px !important;
-    height: 54px !important;
+    width: 112px !important;
+    height: 132px !important;
   }
 
   body[data-appearance-theme] #root > .casino-assistant-float {
-    width: 64px !important;
-    height: 72px !important;
-    min-height: 72px !important;
-    max-height: 72px !important;
+    width: 124px !important;
+    height: 152px !important;
+    min-height: 152px !important;
+    max-height: 152px !important;
   }
 
   body[data-appearance-theme] #root > .casino-assistant-float > .casino-assistant-toggle {

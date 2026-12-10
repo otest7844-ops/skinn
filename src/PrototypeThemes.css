@@ -842,6 +842,47 @@ body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .acc
   background: var(--appearance-ui-surface-glass);
 }
 
+.account-home-balance-hero {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 0.85rem 0 1rem;
+}
+
+.account-home-balance-coins {
+  width: 7rem;
+  height: 7.5rem;
+  overflow: visible;
+  filter: drop-shadow(0 0.55rem 0.7rem rgb(89 54 24 / 24%));
+}
+
+.account-home-balance-coins path {
+  fill: none;
+  stroke: #754a22;
+  stroke-width: 2;
+}
+
+.account-home-balance-coins .account-home-coin-side {
+  fill: #827765;
+}
+
+.account-home-balance-coins .account-home-coin-top {
+  fill: #b6aa93;
+}
+
+.account-home-balance-coins .is-filled .account-home-coin-side {
+  fill: #c98424;
+}
+
+.account-home-balance-coins .is-filled .account-home-coin-top {
+  fill: #f3cf61;
+}
+
+.account-home-balance-coins .account-home-coin-side,
+.account-home-balance-coins .account-home-coin-top {
+  transition: fill 180ms ease-out;
+}
+
 .account-home-panel-label {
   color: var(--appearance-ui-muted);
   font-size: 0.78rem;
@@ -868,13 +909,15 @@ body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .acc
 }
 
 .account-home-balance-value {
-  margin: 1.15rem 0 1.35rem;
+  max-width: 100%;
+  margin: 0;
   color: var(--appearance-ui-text) !important;
-  font-size: clamp(2rem, 10vw, 3rem);
+  font-size: clamp(2rem, 10vw, 3.25rem);
   font-weight: 780;
   letter-spacing: -0.06em;
   line-height: 1;
   overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .account-home-balance-value span {
@@ -882,6 +925,13 @@ body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .acc
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-home-balance-coins .account-home-coin-side,
+  .account-home-balance-coins .account-home-coin-top {
+    transition: none;
+  }
 }
 
 .account-home-bonus-line {
@@ -894,6 +944,13 @@ body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .acc
 .account-home-bonus-line strong {
   color: var(--appearance-ui-text);
   font-weight: 650;
+}
+
+.account-home-bonus-error {
+  margin: 0.55rem 0 0;
+  color: #b94b39;
+  font-size: 0.72rem;
+  line-height: 1.4;
 }
 
 body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .account-home-actions {

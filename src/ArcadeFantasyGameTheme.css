@@ -9,8 +9,9 @@ body[data-theme][data-appearance-theme^="ios-"] :is(
   background-color: var(--ios-canvas) !important;
   background-image:
     radial-gradient(circle at 8px 8px, var(--fantasy-motif) 1px, transparent 1.5px),
+    var(--fantasy-nature-wallpaper),
     var(--fantasy-wallpaper) !important;
-  background-size: 24px 24px, 56px 56px !important;
+  background-size: 24px 24px, 560px 440px, 56px 56px !important;
   color: var(--ios-text) !important;
   font-family: var(--fantasy-body-font) !important;
 }
@@ -19,8 +20,9 @@ body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-onl
   background-color: var(--ios-canvas) !important;
   background-image:
     radial-gradient(circle at 8px 8px, var(--fantasy-motif) 1px, transparent 1.5px),
+    var(--fantasy-nature-wallpaper),
     var(--fantasy-wallpaper) !important;
-  background-size: 24px 24px, 56px 56px !important;
+  background-size: 24px 24px, 560px 440px, 56px 56px !important;
   color: var(--ios-text) !important;
   font-family: var(--fantasy-body-font) !important;
 }

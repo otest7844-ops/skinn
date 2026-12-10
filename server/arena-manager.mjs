@@ -718,6 +718,27 @@ export function attachArenaManager(io, {
     for (const entry of removed) publishMatchmakingProfiles(entry.game, entry.stake)
   }
 
+  function getOnlineCounts() {
+    const counts = Object.fromEntries([...GAME_IDS].map((game) => [game, 0]))
+    const countedSockets = new Set()
+    const addPlayer = (game, socketId) => {
+      if (!GAME_IDS.has(game) || typeof socketId !== 'string'
+        || countedSockets.has(socketId) || !io.sockets.sockets.has(socketId)) return
+      countedSockets.add(socketId)
+      counts[game] += 1
+    }
+
+    for (const room of rooms.values()) {
+      if (room.phase === 'finished') continue
+      for (const player of room.players) {
+        if (player.connected) addPlayer(room.game, player.socketId)
+      }
+    }
+    for (const entry of matchmakingQueue) addPlayer(entry.game, entry.socketId)
+
+    return counts
+  }
+
   function broadcastPublicRooms() {
     io.emit('arena:public-rooms', publicRoomList())
   }
@@ -2198,5 +2219,5 @@ export function attachArenaManager(io, {
     })
   })
 
-  return { rooms, getDemoBalance, reserveDemoStake, addDemoCredits, sendDemoBalance }
+  return { rooms, getOnlineCounts, getDemoBalance, reserveDemoStake, addDemoCredits, sendDemoBalance }
 }

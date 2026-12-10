@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import test from 'node:test'
 import { io as createSocket } from 'socket.io-client'
 import { createMosswingServer } from './server.mjs'
@@ -111,6 +112,135 @@ test('lists all registered player profiles without exposing account details or t
   const data = await response.json()
   assert.deepEqual(data.players.map(({ name }) => name).sort(), ['Profil Alpha', 'Profil Beta'])
   assert.ok(data.players.every((player) => Object.keys(player).join(',') === 'name'))
+})
+
+test('admin branch links award virtual points once and suspensions block only later logins', async (context) => {
+  const server = createMosswingServer({
+    port: 0,
+    authDatabasePath: ':memory:',
+    adminPassword: 'a-test-admin-password',
+  })
+  const address = await server.start()
+  context.after(() => server.stop())
+  const baseUrl = `http://127.0.0.1:${address.port}`
+
+  const challenge = await createChallenge(baseUrl)
+  const deviceToken = 'c'.repeat(64)
+  const registered = await registerAccount(baseUrl, challenge, {
+    captchaAnswer: captchaAnswer(challenge),
+    name: 'Profil Branches',
+    deviceToken,
+  })
+  assert.equal(registered.status, 201)
+  const createdAccount = await registered.json()
+  const cookieHeader = registered.headers.get('set-cookie')
+  const userCookie = cookieHeader.match(/chicago_session=[a-f0-9]{64}/)?.[0]
+  const socketCookie = cookieHeader.match(/chicago_socket_session=[a-f0-9]{64}/)?.[0]
+  assert.ok(userCookie)
+  assert.ok(socketCookie)
+
+  const login = await fetch(`${baseUrl}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ id: '2008', password: 'a-test-admin-password' }),
+  })
+  const { token } = await login.json()
+  const adminHeaders = { Authorization: `Bearer ${token}`, 'content-type': 'application/json' }
+
+  const unauthorized = await fetch(`${baseUrl}/api/admin/branches`)
+  assert.equal(unauthorized.status, 401)
+
+  const profile = await fetch(`${baseUrl}/api/auth/profile`, {
+    method: 'PUT',
+    headers: { Cookie: userCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      nickname: 'Profil Branches',
+      gender: 'autre',
+      age: 25,
+      avatar: '/images/profile-avatars/avatar-01.webp',
+    }),
+  })
+  assert.equal(profile.status, 200)
+
+  const campaignResponse = await fetch(`${baseUrl}/api/admin/branches/bonuses`, {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({ name: 'Bonus test', amountPoints: 500 }),
+  })
+  assert.equal(campaignResponse.status, 201)
+  const campaign = await campaignResponse.json()
+
+  const socket = createSocket(baseUrl, {
+    transports: ['websocket'],
+    reconnection: false,
+    extraHeaders: { Cookie: socketCookie },
+  })
+  context.after(() => socket.disconnect())
+  await once(socket, 'connect')
+
+  const awardEvent = waitFor(socket, 'bonus:awarded')
+  const linkResponse = await fetch(`${baseUrl}/api/admin/branches/links`, {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({
+      accountId: createdAccount.credentials.id,
+      campaignId: campaign.id,
+      durationSeconds: 10,
+    }),
+  })
+  assert.equal(linkResponse.status, 201)
+  const linkResult = await linkResponse.json()
+  assert.equal(linkResult.award.amountPoints, 500)
+  assert.equal(linkResult.award.balance, 500)
+  assert.equal((await awardEvent).balancePoints, 500)
+
+  const bonusResponse = await fetch(`${baseUrl}/api/auth/bonuses`, { headers: { Cookie: userCookie } })
+  assert.equal(bonusResponse.status, 200)
+  assert.equal((await bonusResponse.json()).balancePoints, 500)
+
+  const duplicateLink = await fetch(`${baseUrl}/api/admin/branches/links`, {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({
+      accountId: createdAccount.credentials.id,
+      campaignId: campaign.id,
+      durationSeconds: 10,
+    }),
+  })
+  assert.equal(duplicateLink.status, 409)
+
+  const suspended = await fetch(`${baseUrl}/api/admin/branches/users/${createdAccount.credentials.id}/suspension`, {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({ suspended: true }),
+  })
+  assert.equal(suspended.status, 200)
+  assert.equal((await (await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: userCookie } })).json()).account.id, createdAccount.credentials.id)
+
+  const loginChallenge = await createChallenge(baseUrl)
+  const blockedLogin = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      id: createdAccount.credentials.id,
+      password: createdAccount.credentials.password,
+      challengeId: loginChallenge.challengeId,
+      captchaAnswer: captchaAnswer(loginChallenge),
+      deviceType: 'phone',
+      deviceToken,
+    }),
+  })
+  assert.equal(blockedLogin.status, 403)
+
+  const stateResponse = await fetch(`${baseUrl}/api/admin/branches`, { headers: adminHeaders })
+  const state = await stateResponse.json()
+  const user = state.users.find(({ id }) => id === createdAccount.credentials.id)
+  assert.equal(user.name, 'Profil Branches')
+  assert.equal(user.age, 25)
+  assert.equal(user.avatar, '/images/profile-avatars/avatar-01.webp')
+  assert.equal(user.bonusBalance, 500)
+  assert.equal(user.suspended, true)
+  assert.equal(state.audit.some(({ action }) => action === 'bonus_awarded'), true)
 })
 
 test('rejects generated-password formats that are not eight alphabetic letters', async (context) => {

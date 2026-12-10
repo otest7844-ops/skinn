@@ -1,8 +1,8 @@
 .memo-game {
-  --memo-ink: #1b2f7a;
-  --memo-panel: #fff;
+  --memo-ink: #6b3b20;
+  --memo-panel: #fff3d8;
   --memo-face: #fff;
-  --memo-shadow: rgb(10 40 90 / 35%);
+  --memo-shadow: rgb(74 37 15 / 35%);
   position: fixed;
   inset: 0;
   z-index: 160;
@@ -12,7 +12,7 @@
   overflow: auto;
   padding: max(10px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
   color: var(--memo-ink);
-  background: #7fdcfa url('/images/memo-sky.svg') center / 100% 100% fixed;
+  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
   font-family: "Trebuchet MS", system-ui, sans-serif;
 }
 
@@ -64,9 +64,9 @@
   font-size: clamp(1.7rem, 8vw, 2rem);
   font-weight: 900;
   letter-spacing: 1px;
-  -webkit-text-stroke: 5px #1b2f7a;
+  -webkit-text-stroke: 5px #6b3b20;
   paint-order: stroke fill;
-  text-shadow: 0 4px 0 rgb(27 47 122 / 35%);
+  text-shadow: 0 4px 0 rgb(74 37 15 / 35%);
 }
 
 .memo-close {
@@ -79,8 +79,8 @@
   border: 2px solid #fff;
   border-radius: 50%;
   color: #fff;
-  background: #1b2f7a;
-  box-shadow: 0 3px 0 #12235f;
+  background: #6b3b20;
+  box-shadow: 0 3px 0 #3f2414;
   font-size: 28px;
   line-height: 1;
 }
@@ -125,8 +125,8 @@
 }
 
 .memo-players span.is-active {
-  border-color: #47bc58;
-  box-shadow: 0 4px 0 #267b32, 0 0 12px rgb(71 188 88 / 55%);
+  border-color: #d7a93e;
+  box-shadow: 0 4px 0 #8e5e21, 0 0 12px rgb(231 187 76 / 55%);
 }
 
 .memo-players b {
@@ -138,20 +138,20 @@
   padding: 8px 14px;
   border: 3px solid #fff;
   border-radius: 14px;
-  outline: 2px solid #14501f;
-  color: #fff;
-  background: linear-gradient(180deg, #7be887, #3fb94f);
-  box-shadow: 0 4px 0 #14501f;
+  outline: 2px solid #6b3b20;
+  color: #49301b;
+  background: linear-gradient(180deg, #f3d48f, #d6aa5d);
+  box-shadow: 0 4px 0 #6b3b20;
   font: inherit;
   font-size: 0.9rem;
   font-weight: 900;
-  text-shadow: 0 2px 3px #14501f;
+  text-shadow: 0 1px 2px rgb(255 246 216 / 45%);
 }
 
 .memo-restart:active,
 .memo-win button:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #14501f;
+  box-shadow: 0 1px 0 #6b3b20;
 }
 
 .memo-scene {
@@ -175,7 +175,7 @@
 }
 
 .memo-card {
-  --memo-card-ink: #1b2f7a;
+  --memo-card-ink: #784321;
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -219,7 +219,7 @@
 }
 
 .memo-card-back {
-  background: linear-gradient(145deg, #7aa2ff, #3f66e0);
+  background: linear-gradient(145deg, #f5cf78, #bb692d);
   box-shadow: inset 0 3px 0 rgb(255 255 255 / 45%), 0 1px 0 var(--memo-card-ink), 0 2px 0 var(--memo-card-ink), 0 4px 0 var(--memo-card-ink), 0 8px 8px var(--memo-shadow);
 }
 
@@ -232,7 +232,7 @@
   border: 3px solid var(--memo-card-ink);
   border-radius: 50%;
   color: var(--memo-card-ink);
-  background: radial-gradient(circle at 35% 30%, #a9c1ff, #4f74e8);
+  background: radial-gradient(circle at 35% 30%, #ffe6a4, #cf8739);
   font-size: clamp(0.9rem, 6vw, 1.4rem);
   font-style: normal;
   font-weight: 900;
@@ -241,7 +241,7 @@
 .memo-card-face {
   transform: rotateY(180deg);
   color: #252525;
-  background: linear-gradient(145deg, #fff, #edf2ff);
+  background: linear-gradient(145deg, #fff9e9, #f2dfb6);
   font-size: clamp(1.15rem, 8vw, 2.5rem);
   text-shadow: 0 3px 3px rgb(0 0 0 / 20%);
 }
@@ -272,8 +272,8 @@
   font-size: 1.3rem;
   font-weight: 900;
   text-align: center;
-  -webkit-text-stroke: 1px #1b2f7a;
-  text-shadow: 0 3px 0 #1b2f7a;
+  -webkit-text-stroke: 1px #6b3b20;
+  text-shadow: 0 3px 0 #6b3b20;
 }
 
 @media (max-height: 700px) {

@@ -13,7 +13,8 @@ body[data-appearance-theme="ios-dark"] {
   --fantasy-success: #80b88b;
   --fantasy-danger: #ee8b78;
   --fantasy-motif: rgb(246 197 47 / 5%);
-  --fantasy-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none' stroke='%23F6C52F' stroke-opacity='.13' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3Cpath d='M29 5l8 8m0-8-8 8M1 30l5-4 5 4 5-4 5 4M34 28l5-5 5 5-5 5zM49 32h5m-2.5-2.5v5'/%3E%3C/svg%3E");
+  --fantasy-nature-wallpaper: url('/images/savanna-nature-dark.svg');
+  --fantasy-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none' stroke='%23F6C52F' stroke-opacity='.07' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3Cpath d='M29 5l8 8m0-8-8 8M1 30l5-4 5 4 5-4 5 4M34 28l5-5 5 5-5 5zM49 32h5m-2.5-2.5v5'/%3E%3C/svg%3E");
   --ios-canvas: var(--fantasy-canvas);
   --ios-surface: var(--fantasy-surface);
   --ios-raised: var(--fantasy-raised);
@@ -48,7 +49,8 @@ body[data-appearance-theme="ios-light"] {
   --fantasy-success: #24764c;
   --fantasy-danger: #b94b39;
   --fantasy-motif: rgb(99 55 25 / 5%);
-  --fantasy-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none' stroke='%23633719' stroke-opacity='.14' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3Cpath d='M29 5l8 8m0-8-8 8M1 30l5-4 5 4 5-4 5 4M34 28l5-5 5 5-5 5zM49 32h5m-2.5-2.5v5'/%3E%3C/svg%3E");
+  --fantasy-nature-wallpaper: url('/images/savanna-nature-light.svg');
+  --fantasy-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none' stroke='%23633719' stroke-opacity='.07' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3Cpath d='M29 5l8 8m0-8-8 8M1 30l5-4 5 4 5-4 5 4M34 28l5-5 5 5-5 5zM49 32h5m-2.5-2.5v5'/%3E%3C/svg%3E");
   --ios-canvas: var(--fantasy-canvas);
   --ios-surface: var(--fantasy-surface);
   --ios-raised: var(--fantasy-raised);
@@ -1773,15 +1775,15 @@ body[data-appearance-theme^="ios-"] #root .casino-assistant-code-actions button[
 
 body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell {
   background-color: var(--ios-canvas) !important;
-  background-image: var(--fantasy-wallpaper) !important;
-  background-size: 56px 56px !important;
+  background-image: var(--fantasy-nature-wallpaper), var(--fantasy-wallpaper) !important;
+  background-size: 560px 440px, 56px 56px !important;
   color: var(--ios-text) !important;
 }
 
 body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home {
   background-color: var(--ios-canvas) !important;
-  background-image: var(--fantasy-wallpaper) !important;
-  background-size: 56px 56px !important;
+  background-image: var(--fantasy-nature-wallpaper), var(--fantasy-wallpaper) !important;
+  background-size: 560px 440px, 56px 56px !important;
 }
 
 body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home :is(
@@ -2052,16 +2054,16 @@ body[data-appearance-theme^="ios-"] :is(
   .login-screen
 ) {
   background-color: var(--ios-canvas) !important;
-  background-image: var(--fantasy-wallpaper) !important;
-  background-size: 56px 56px !important;
+  background-image: var(--fantasy-nature-wallpaper), var(--fantasy-wallpaper) !important;
+  background-size: 560px 440px, 56px 56px !important;
   color: var(--ios-text) !important;
   font-family: var(--fantasy-body-font) !important;
 }
 
 body[data-theme][data-appearance-theme^="ios-"] #root .auth-screen.auth-screen--spider {
   background-color: var(--ios-canvas) !important;
-  background-image: var(--fantasy-wallpaper) !important;
-  background-size: 56px 56px !important;
+  background-image: var(--fantasy-nature-wallpaper), var(--fantasy-wallpaper) !important;
+  background-size: 560px 440px, 56px 56px !important;
 }
 
 body[data-appearance-theme^="ios-"] #root :is(.auth-panel, .appearance-theme-toggle--auth) {
@@ -2142,8 +2144,8 @@ body[data-appearance-theme^="ios-"] #root .desktop-brand-mark {
 
 body[data-appearance-theme^="ios-"] .chrome-intro {
   background-color: var(--ios-canvas) !important;
-  background-image: var(--fantasy-wallpaper) !important;
-  background-size: 56px 56px !important;
+  background-image: var(--fantasy-nature-wallpaper), var(--fantasy-wallpaper) !important;
+  background-size: 560px 440px, 56px 56px !important;
   color: var(--ios-text) !important;
 }
 

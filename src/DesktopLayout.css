@@ -5035,18 +5035,65 @@ body[data-theme="neon"] .desktop-app-shell:has(.desktop-popular-page) .desktop-s
   color: #ddc99f;
 }
 
-.desktop-app-shell.is-caveboy-app .desktop-sidebar-link {
+.desktop-app-shell.is-caveboy-app .desktop-sidebar {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0.45rem;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link {
+  width: 100%;
+  min-height: 3.8rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.72rem;
   border: 1px solid transparent;
   border-radius: 0.9rem;
   color: #f2e4c4;
+  padding: 0.4rem 0.75rem;
+  text-align: left;
 }
 
-.desktop-app-shell.is-caveboy-app .desktop-sidebar-link:hover,
-.desktop-app-shell.is-caveboy-app .desktop-sidebar-link.is-active {
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link:hover:not(.is-active) {
+  border-color: rgb(243 212 143 / 45%);
+  background: rgb(243 212 143 / 10%);
+  color: #fff3d4;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link.is-active {
   border-color: #dfc07d;
   background: linear-gradient(180deg, #f3d48f, #d6aa5d);
   color: #47371f;
   box-shadow: inset 0 -3px 0 rgb(103 73 35 / 0.45), 0 3px 0 rgb(43 32 20 / 0.24);
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: visible;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link b {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.2rem;
+}
+
+.desktop-app-shell.is-caveboy-app .desktop-sidebar.is-mobile-open .desktop-sidebar-nav .desktop-sidebar-link {
+  justify-content: flex-start;
+  padding: 0.4rem 0.75rem;
 }
 
 .desktop-app-shell.is-caveboy-app .desktop-sidebar-link.is-active::before {

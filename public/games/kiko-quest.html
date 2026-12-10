@@ -18,16 +18,16 @@
 <style>
 /* Layout: a single game stage centered on a dark frame, touch pad underneath on phones */
 :root{
-  --ink:#10122a;
-  --frame:#1b1e45;
-  --coral:#ff5d6c;
-  --leaf:#46d36a;
+  --ink:#49351f;
+  --frame:#ae8048;
+  --coral:#bd5137;
+  --leaf:#668344;
   --font-pixel:'Press Start 2P',ui-monospace,Menlo,Consolas,monospace;
-  color-scheme:dark;
+  color-scheme:light;
 }
 html,body{height:100%}
 body{
-  margin:0;background:var(--ink);color:#fff;font-family:var(--font-pixel);
+  margin:0;background:#f5ead1;color:#49351f;font-family:var(--font-pixel);
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:12px;box-sizing:border-box;
@@ -37,22 +37,22 @@ body{
 #stage{
   width:100%;max-width:960px;aspect-ratio:5/3;max-height:calc(100% - 90px);
   background:var(--frame);border-radius:14px;padding:8px;box-sizing:border-box;
-  box-shadow:0 0 0 3px #2c3070,0 20px 50px rgba(0,0,0,.5);
+  box-shadow:0 0 0 3px #e6c77e,0 20px 50px rgba(77,47,19,.28);
 }
 canvas{width:100%;height:100%;display:block;border-radius:8px;outline:none}
 #pad{display:none;width:100%;max-width:960px;justify-content:space-between;align-items:center}
 @media (pointer:coarse){#pad{display:flex}}
 .grp{display:flex;gap:12px;align-items:center}
 .btn{
-  width:68px;height:68px;border-radius:50%;border:3px solid #3a4090;background:#262a63;color:#fff;
+  width:68px;height:68px;border-radius:50%;border:3px solid #9a6f3a;background:#fff0d3;color:#56391e;
   font:18px var(--font-pixel);display:grid;place-items:center;
 }
-.btn.on{background:var(--coral);border-color:#ffb0b8}
-.btn.use{background:#5a2a78;border-color:#c48bff;font-size:10px}
-.btn.use.on{background:#a24bff}
-.btn.jump{width:88px;height:88px;background:#1e6f68;border-color:#5ee6d3;font-size:11px}
-.btn.jump.on{background:#2fc7b4}
-.hint{font-size:8px;color:#8c93d6;text-align:center;line-height:1.8}
+.btn.on{background:var(--coral);border-color:#f5bf83;color:#fff8e9}
+.btn.use{background:#745734;border-color:#e4c57c;color:#fff8e9;font-size:10px}
+.btn.use.on{background:#a27338}
+.btn.jump{width:88px;height:88px;background:var(--leaf);border-color:#d4df9b;color:#fff8e9;font-size:11px}
+.btn.jump.on{background:#829c4b}
+.hint{font-size:8px;color:#725634;text-align:center;line-height:1.8}
 @media (pointer:coarse){.hint{display:none}}
 </style>
 </head>
@@ -70,6 +70,9 @@ canvas{width:100%;height:100%;display:block;border-radius:8px;outline:none}
 const T=32,COLS=420,FLAGC=406,ROWS=15,W=800,H=480;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const FONT="'Press Start 2P',ui-monospace,Menlo,monospace";
+const sceneBackground=new Image();
+sceneBackground.addEventListener('error',()=>console.error('Kiko Quest background could not be loaded.'));
+sceneBackground.src='/images/savanna-nimba-run.webp';
 
 /* ---------- canvas scaling ---------- */
 function resize(){
@@ -407,6 +410,12 @@ const clouds=Array.from({length:14},(_,i)=>({x:i*190+hash(i,1)*80,y:90+hash(i,2)
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
 
 function drawBackground(){
+  if(sceneBackground.complete&&sceneBackground.naturalWidth){
+    const scale=Math.max(W/sceneBackground.naturalWidth,vh/sceneBackground.naturalHeight);
+    const width=sceneBackground.naturalWidth*scale,height=sceneBackground.naturalHeight*scale;
+    ctx.drawImage(sceneBackground,(W-width)/2,(vh-height)/2,width,height);
+    return;
+  }
   const g=ctx.createLinearGradient(0,0,0,vh);
   g.addColorStop(0,'#3aa8f2');g.addColorStop(.55,'#8fdcff');g.addColorStop(1,'#e6f8ff');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,vh);
@@ -603,30 +612,30 @@ function drawPreview(h,cx,by,scale){
   drawBody({hero:h,vx:0,vy:0,onGround:true,anim:0,c:{}},cx,by,1,0);ctx.restore();
 }
 function drawTitle(){
-  ctx.fillStyle='rgba(16,18,42,.8)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(73,53,31,.28)';ctx.fillRect(0,0,W,H);
   text('KIKO QUEST',W/2,50,28,'#ffd84a','center');
   drawPreview(0,W/2-90,150,2.2);drawPreview(1,W/2+90,150,2.2);
   text('VS',W/2,128,16,'#fff','center');
   const cards=[['1 JOUEUR','contre le robot','Flèches ou ZQSD (WASD)','haut = sauter'],['2 JOUEURS','même clavier','ROUGE : flèches (haut = sauter)','VERT : Q D Z (Z = sauter)']];
   for(let i=0;i<2;i++){
     const x0=60+i*350,on=mode===i+1;
-    ctx.fillStyle=on?'#2b3080':'#1b1e45';rr(x0,190,330,98,14);ctx.fill();ctx.strokeStyle=on?'#ffd84a':'#3a4090';ctx.lineWidth=on?4:2;ctx.stroke();
-    text(cards[i][0],x0+165,222,14,on?'#fff':'#9aa0e0','center');
-    text(cards[i][1],x0+165,244,8,'#cfd4ff','center');
-    text(cards[i][2],x0+165,264,7,'#8c93d6','center');
-    text(cards[i][3],x0+165,278,7,'#8c93d6','center');
+    ctx.fillStyle=on?'rgba(130,79,34,.94)':'rgba(255,246,226,.92)';rr(x0,190,330,98,14);ctx.fill();ctx.strokeStyle=on?'#ffd84a':'#a57942';ctx.lineWidth=on?4:2;ctx.stroke();
+    text(cards[i][0],x0+165,222,14,on?'#fff8e9':'#68451f','center');
+    text(cards[i][1],x0+165,244,8,on?'#fff0cd':'#725334','center');
+    text(cards[i][2],x0+165,264,7,on?'#ffe2a1':'#866640','center');
+    text(cards[i][3],x0+165,278,7,on?'#ffe2a1':'#866640','center');
   }
-  ctx.fillStyle='#1b1e45';rr(60,300,680,112,14);ctx.fill();
-  text('OBSTACLES SUR LA ROUTE',W/2,322,9,'#ffd84a','center');
+  ctx.fillStyle='rgba(255,246,226,.94)';rr(60,300,680,112,14);ctx.fill();ctx.strokeStyle='#a57942';ctx.lineWidth=2;ctx.stroke();
+  text('OBSTACLES SUR LA ROUTE',W/2,322,9,'#8b5929','center');
   [['SCARABÉES','saute dessus'],['PICS','étourdi 1 s'],['PIÈGES ROSES','recul de 5 m'],['TROUS','3 à 4 cases'],['ESCALIERS','jusqu\'à 5 cases']].forEach(([a,b],i)=>{
     const cx=135+i*132;
     if(i===0)drawEnemy({x:cx-13,y:330,w:26,h:28,dir:1,t:time*.1,dead:0});
     if(i===1)drawSpike({x:cx-16,y:340,w:32,h:14,n:2});
     if(i===2)drawTrap({x:cx-15,y:344,w:30,h:12,c:0});
-    text(a,cx,376,7,'#fff','center',false);text(b,cx,392,6,'#8c93d6','center',false);
+    text(a,cx,376,7,'#5b4024','center',false);text(b,cx,392,6,'#856440','center',false);
   });
   text(time%60<38?'ENTRÉE OU SAUT POUR JOUER':' ',W/2,440,11,'#ffd84a','center');
-  text('Arrive le premier au drapeau : 420 cases de parcours',W/2,462,7,'#8c93d6','center',false);
+  text('Arrive le premier au drapeau : 420 cases de parcours',W/2,462,7,'#fff3d4','center',false);
 }
 function drawScene(p){
   camX=p.camX;camY=p.camY;

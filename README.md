@@ -51,7 +51,11 @@ Configurez-le comme secret d’environnement (mot de passe aléatoire d’au moi
 32 caractères) et ne le stockez jamais dans le dépôt. L’identifiant de connexion
 reste `2008`; chaque connexion reçoit un jeton aléatoire conservé uniquement en
 mémoire côté serveur, valable huit heures et révoqué à la déconnexion ou au
-redémarrage. En production, ajoutez l’origine du site dans `AUTH_ALLOWED_ORIGINS`.
+redémarrage. Le tableau de bord utilise les comptes et inscriptions réels; les
+indicateurs TSP, SSP et MRR sont explicitement simulés, car les soldes et retraits
+ne sont pas enregistrés côté serveur. Les compteurs de parties et les tickets de
+support sont en mémoire et sont réinitialisés au redémarrage. En production,
+ajoutez l’origine du site dans `AUTH_ALLOWED_ORIGINS`.
 
 ## Arcade duels
 

@@ -11,6 +11,7 @@ import ArcadeCountdownOverlay from './ArcadeCountdownOverlay'
 import { getSafeMatchmakingAvatar } from './matchmaking-profile'
 import { useLocalization } from './useLocalization'
 import RadioPlayerButton from './RadioPlayerButton'
+import { applyGameWallpaper } from './game-wallpaper'
 
 type Player = { slot: number; you: boolean; name: string; avatar?: string; connected: boolean; ready: boolean }
 type Room = {
@@ -283,6 +284,7 @@ export default function TicTacToeOnline({
           className="mosswing-frame is-visible"
           title="Quantum Duel — mode solo"
           srcDoc={frameSource}
+          onLoad={(event) => applyGameWallpaper(event.currentTarget)}
         />
       )}
       {!['menu', 'join'].includes(view) && (
