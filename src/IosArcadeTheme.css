@@ -13,7 +13,7 @@ body[data-appearance-theme="ios-dark"] {
   --fantasy-success: #80b88b;
   --fantasy-danger: #ee8b78;
   --fantasy-motif: rgb(246 197 47 / 5%);
-  --fantasy-nature-wallpaper: url('/images/savanna-nature-dark.svg');
+  --fantasy-nature-wallpaper: none;
   --fantasy-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none' stroke='%23F6C52F' stroke-opacity='.07' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3Cpath d='M29 5l8 8m0-8-8 8M1 30l5-4 5 4 5-4 5 4M34 28l5-5 5 5-5 5zM49 32h5m-2.5-2.5v5'/%3E%3C/svg%3E");
   --ios-canvas: var(--fantasy-canvas);
   --ios-surface: var(--fantasy-surface);
@@ -49,7 +49,7 @@ body[data-appearance-theme="ios-light"] {
   --fantasy-success: #24764c;
   --fantasy-danger: #b94b39;
   --fantasy-motif: rgb(99 55 25 / 5%);
-  --fantasy-nature-wallpaper: url('/images/savanna-nature-light.svg');
+  --fantasy-nature-wallpaper: none;
   --fantasy-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none' stroke='%23633719' stroke-opacity='.07' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3Cpath d='M29 5l8 8m0-8-8 8M1 30l5-4 5 4 5-4 5 4M34 28l5-5 5 5-5 5zM49 32h5m-2.5-2.5v5'/%3E%3C/svg%3E");
   --ios-canvas: var(--fantasy-canvas);
   --ios-surface: var(--fantasy-surface);
@@ -1469,17 +1469,12 @@ body[data-appearance-theme^="ios-"] #root :is(
 }
 
 body[data-appearance-theme^="ios-"] #root .casino-assistant-scene-wrap {
-  border-color: var(--ios-separator) !important;
-  background: var(--ios-raised) !important;
-  animation: ios-assistant-scene-enter var(--ios-motion-standard) var(--ios-motion-ease) both;
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  body[data-appearance-theme^="ios-"] #root .casino-assistant-scene-wrap {
-    background: var(--ios-chrome) !important;
-    backdrop-filter: blur(12px) saturate(150%);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-  }
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 body[data-appearance-theme^="ios-"] #root .casino-assistant-bubble {
@@ -1492,7 +1487,6 @@ body[data-appearance-theme^="ios-"] #root .casino-assistant-bubble {
 
 body[data-appearance-theme^="ios-"] #root :is(
   .casino-assistant-panel-heading button,
-  .casino-assistant-reveal-close,
   .casino-assistant-controls button,
   .casino-assistant-action,
   .casino-assistant-code-actions button
@@ -1511,7 +1505,6 @@ body[data-appearance-theme^="ios-"] #root :is(
 
 body[data-appearance-theme^="ios-"] #root :is(
   .casino-assistant-panel-heading button,
-  .casino-assistant-reveal-close,
   .casino-assistant-controls button,
   .casino-assistant-action,
   .casino-assistant-code-actions button

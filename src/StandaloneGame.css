@@ -31,8 +31,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgb(37 29 24 / 88%);
+  border-bottom: 2px solid #965726;
+  background: rgb(16 56 47 / 94%);
   padding: env(safe-area-inset-top, 0px) max(0.75rem, env(safe-area-inset-right, 0px)) 0.25rem
     max(0.75rem, env(safe-area-inset-left, 0px));
   pointer-events: none;
@@ -46,9 +46,9 @@
   min-height: 2.5rem;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 999px;
-  background: rgba(7, 10, 24, 0.78);
+  border: 1px solid #bd8a52;
+  border-radius: 12px;
+  background: #e84c30;
   padding: 0.35rem 0.75rem;
   color: inherit;
   font: inherit;
@@ -63,8 +63,9 @@
 
 .standalone-game-toolbar strong,
 .standalone-game-toolbar > span {
-  border-radius: 999px;
-  background: rgba(7, 10, 24, 0.72);
+  border: 1px solid rgb(247 240 220 / 32%);
+  border-radius: 10px;
+  background: rgb(8 35 29 / 74%);
   padding: 0.45rem 0.7rem;
 }
 

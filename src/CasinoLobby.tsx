@@ -111,6 +111,14 @@ const categories: Array<{ id: GameCategory; label: string; icon: typeof Gamepad2
   { id: 'puzzle', label: 'Casse-tête', icon: Gem },
 ]
 
+const bonusCards = [
+  { src: '/images/bonus-cards/ch-purple.webp', alt: 'Carte bonus violette au monogramme CH' },
+  { src: '/images/bonus-cards/ch-gold.webp', alt: 'Carte bonus dorée au monogramme CH' },
+  { src: '/images/bonus-cards/ch-green.webp', alt: 'Carte bonus verte au monogramme CH' },
+  { src: '/images/bonus-cards/ch-chrome.webp', alt: 'Carte bonus chromée au monogramme CH' },
+  { src: '/images/bonus-cards/ch-red.webp', alt: 'Carte bonus rouge au monogramme CH' },
+] as const
+
 export function CasinoHeader({
   page,
   onNavigate,
@@ -288,16 +296,17 @@ export default function CasinoLobby<G extends LobbyGame>({
       soundButton.setAttribute('aria-label', label)
       soundButton.setAttribute('aria-pressed', String(isPlaying))
       soundButton.title = label
-      soundButton.style.width = '40px'
-      soundButton.style.minWidth = '40px'
-      soundButton.style.height = '40px'
+      soundButton.style.width = '32px'
+      soundButton.style.minWidth = '32px'
+      soundButton.style.height = '32px'
       soundButton.style.boxSizing = 'border-box'
       soundButton.style.display = 'grid'
       soundButton.style.alignItems = 'center'
       soundButton.style.justifyContent = 'center'
       soundButton.style.padding = '0'
+      soundButton.style.borderWidth = '2px'
       soundButton.style.borderRadius = '50%'
-      soundButton.style.fontSize = '18px'
+      soundButton.style.fontSize = '15px'
       soundButton.style.lineHeight = '1'
     }
 
@@ -389,15 +398,6 @@ export default function CasinoLobby<G extends LobbyGame>({
               title="Taxi radio – embouteillage au Togo"
               loading="eager"
             />
-            <div className="casino-hero-actions casino-hero-overlay-actions">
-              <button type="button" className="casino-primary-action" onClick={() => onLaunch(featuredGame)}>
-                Jouer à {gameTitle(featuredGame.id, featuredGame.title)}
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
-              <button type="button" className="casino-secondary-action" onClick={() => onNavigate('games')}>
-                Explorer les jeux
-              </button>
-            </div>
             <span className="casino-radio-announcement" role="status" aria-live="polite">
               {radioStatus === 'playing' && currentTrackTitle
                 ? `Radio captée : ${currentTrackTitle}`
@@ -417,6 +417,34 @@ export default function CasinoLobby<G extends LobbyGame>({
             <p>Aucun jeu n’est disponible pour le moment.</p>
           </section>
         )}
+
+        <section className="casino-bonus-carousel" aria-label="Cartes bonus">
+          <div className="casino-bonus-carousel-heading">
+            <span className="casino-section-kicker">AVANTAGES CHICAGO</span>
+            <span>Cartes bonus</span>
+          </div>
+          <div
+            className="casino-bonus-carousel-window"
+            role="region"
+            aria-label="Les cinq cartes bonus, défilement horizontal"
+            tabIndex={0}
+          >
+            <div className="casino-bonus-carousel-track">
+              {bonusCards.map((card, index) => (
+                <div className="casino-bonus-card" key={card.src}>
+                  <img
+                    src={card.src}
+                    alt={card.alt}
+                    width="480"
+                    height="300"
+                    loading={index < 3 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
         <section className="casino-games-section" aria-labelledby="casino-games-title">
           <div className="casino-section-heading">

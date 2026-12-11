@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
-  Gamepad2,
   HelpCircle,
   Home,
   LifeBuoy,
@@ -75,7 +74,7 @@ const QuizArena = lazy(() => import('./QuizArena'))
 const LogoQuiz = lazy(() => import('./LogoQuiz'))
 
 type ArenaGameId = 'tic-tac-toe' | ArcadeGameId
-type Page = 'popular' | 'games' | 'performance' | 'invite' | 'bonus' | 'account' | 'profile'
+type Page = 'popular' | 'games' | 'trophies' | 'performance' | 'invite' | 'bonus' | 'account' | 'profile'
 type ThemeMode =
   | 'theme-neon'
   | 'theme-casino'
@@ -140,6 +139,7 @@ function IntroLoadingFallback() {
 }
 
 const PROFILE_PHOTO_STORAGE_KEY = 'chicago-profile-photo'
+const APP_INTRO_DURATION_MS = 4_000
 const sidebarCurrencyOptions: Array<{ value: Currency; label: MessageKey }> = [
   { value: 'XOF', label: 'currency.fcfa' },
   { value: 'USD', label: 'currency.dollar' },
@@ -166,7 +166,7 @@ const allGames = [
   {
     id: 'kiko-quest',
     title: 'Kiko Quest',
-    image: '/images/forest-bridge.jpg',
+    image: '/images/game-dragon.svg',
     type: 'arcade' as const,
     arcadeGameId: 'kiko-quest' as ArcadeGameId,
   },
@@ -263,8 +263,8 @@ export default function App() {
   const { appearanceTheme, setAppearanceTheme } = useAppearanceTheme()
   const { play: playRadio } = useRadioPlayer()
 
-  const [showIntro, setShowIntro] = useState(true)
   const [appSession, setAppSession] = useState(() => window.localStorage.getItem('chicago-app-session'))
+  const [showIntro, setShowIntro] = useState(() => Boolean(window.localStorage.getItem('chicago-app-session')))
   const [appStylesResult, setAppStylesResult] = useState<{ session: string; ok: boolean } | null>(null)
   const [adminSession, setAdminSession] = useState<string | null>(null)
   const [newPlayerCardName, setNewPlayerCardName] = useState<string | null>(null)
@@ -308,7 +308,6 @@ export default function App() {
   ))
   const [profileSaveError, setProfileSaveError] = useState('')
   const profileDisplayName = playerProfile?.nickname || account?.name || 'Votre compte Chicago'
-
   useEffect(() => {
     if (!sidebarOpen) return
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -322,12 +321,23 @@ export default function App() {
     if (!appSession) return
 
     let active = true
-    void Promise.all([
+    let introTimer: number | null = null
+    const introStartedAt = performance.now()
+    const styles = [
       import('./DesktopLayout.css'),
       import('./AppDesignThemes.css'),
       import('./CloudbetTheme.css'),
-    ]).then(() => {
-      if (active) setAppStylesResult({ session: appSession, ok: true })
+    ]
+    void Promise.all(styles).then(() => {
+      if (active) {
+        setAppStylesResult({ session: appSession, ok: true })
+        const remainingIntroTime = Math.max(0, APP_INTRO_DURATION_MS - (performance.now() - introStartedAt))
+        introTimer = window.setTimeout(() => {
+          if (!active) return
+          setShowIntro(false)
+          playRadio()
+        }, remainingIntroTime)
+      }
     }).catch((error: unknown) => {
       console.error('Unable to load authenticated app styles:', error)
       if (active) setAppStylesResult({ session: appSession, ok: false })
@@ -335,8 +345,9 @@ export default function App() {
 
     return () => {
       active = false
+      if (introTimer !== null) window.clearTimeout(introTimer)
     }
-  }, [appSession])
+  }, [appSession, playRadio])
 
   // Balance and Wallet state
   const [balance, setBalance] = useState(() => {
@@ -1243,7 +1254,6 @@ export default function App() {
           setAdminSession(null)
           setAppSession(null)
           setMaintenanceAdminAccess(false)
-          setShowIntro(true)
         }} />
       </Suspense>
     )
@@ -1272,14 +1282,21 @@ export default function App() {
     )
   }
 
-  if (showIntro) {
+  if (appStylesResult?.session === appSession && !appStylesResult.ok) {
     return (
-      <Suspense fallback={<IntroLoadingFallback />}>
-        <SimpleIntro onEnter={() => {
-          playRadio()
-          setShowIntro(false)
-        }} />
-      </Suspense>
+      <main
+        role="alert"
+        style={{ minHeight: '100dvh', display: 'grid', placeContent: 'center', gap: 12, padding: 24, color: '#fff' }}
+      >
+        <p>Impossible de charger l’interface. Vérifie ta connexion puis réessaie.</p>
+        <button type="button" onClick={() => window.location.reload()}>Recharger</button>
+      </main>
+    )
+  }
+
+  if (showIntro || (appSession && appStylesResult?.session !== appSession)) {
+    return (
+      <SimpleIntro durationMs={APP_INTRO_DURATION_MS} />
     )
   }
 
@@ -1297,14 +1314,20 @@ export default function App() {
         <RadioPlayerButton className="radio-player-floating" />
         <LoginScreen
           onUserLogin={(name, id) => {
-            window.localStorage.setItem('chicago-app-session', `${id}:${name}`)
+            const session = `${id}:${name}`
+            window.localStorage.setItem('chicago-app-session', session)
             window.localStorage.setItem('chicago-app-user-name', name)
-            setAppSession(`${id}:${name}`)
+            setAppStylesResult(null)
+            setShowIntro(true)
+            setAppSession(session)
           }}
           onAccountCreated={(name, id) => {
-            window.localStorage.setItem('chicago-app-session', `${id}:${name}`)
+            const session = `${id}:${name}`
+            window.localStorage.setItem('chicago-app-session', session)
             window.localStorage.setItem('chicago-app-user-name', name)
-            setAppSession(`${id}:${name}`)
+            setAppStylesResult(null)
+            setShowIntro(true)
+            setAppSession(session)
             setNewPlayerCardName(name)
           }}
           onAdminLogin={(token) => {
@@ -1312,29 +1335,6 @@ export default function App() {
           }}
         />
       </>
-    )
-  }
-
-  if (appStylesResult?.session === appSession && !appStylesResult.ok) {
-    return (
-      <main
-        role="alert"
-        style={{ minHeight: '100dvh', display: 'grid', placeContent: 'center', gap: 12, padding: 24, color: '#fff' }}
-      >
-        <p>Impossible de charger l’interface. Vérifie ta connexion puis réessaie.</p>
-        <button type="button" onClick={() => window.location.reload()}>Recharger</button>
-      </main>
-    )
-  }
-
-  if (appStylesResult?.session !== appSession || !appStylesResult.ok) {
-    return (
-      <main
-        role="status"
-        style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, color: '#fff' }}
-      >
-        Chargement de l’espace…
-      </main>
     )
   }
 
@@ -1648,7 +1648,7 @@ export default function App() {
 
   const desktopNavigation: Array<{ page: Page; label: string; icon: typeof Home }> = [
     { page: 'popular', label: t('nav.home'), icon: Home },
-    { page: 'games', label: t('nav.games'), icon: Gamepad2 },
+    { page: 'trophies', label: t('nav.trophies'), icon: Trophy },
     { page: 'performance', label: t('nav.performance'), icon: Trophy },
     { page: 'invite', label: t('nav.invite'), icon: Plus },
     { page: 'bonus', label: t('nav.bonus'), icon: Sparkles },
@@ -2059,6 +2059,24 @@ export default function App() {
           </div>
         )}
 
+        {page === 'trophies' && (
+          <Suspense fallback={<p role="status">Chargement des trophées…</p>}>
+            <AccountHomeDashboard
+              view="trophies"
+              profileName={profileDisplayName}
+              profileImage={profilePhoto}
+              balance={Math.trunc(balance)}
+              animationTrigger={accountAnimationTrigger}
+              bonusBalance={Math.trunc(bonusBalance.accountId === accountId ? bonusBalance.value : 0).toLocaleString('fr-FR')}
+              bonusError={accountId ? bonusLoadError : ''}
+              onDeposit={() => openWalletTransaction('deposit')}
+              onWithdraw={() => openWalletTransaction('withdraw')}
+              onOpenSettings={() => setAccountView('settings')}
+              onLogout={() => { void handleLogout() }}
+            />
+          </Suspense>
+        )}
+
         {/* ========================================================
             PAGE 5: COMPTE
            ======================================================== */}
@@ -2075,6 +2093,7 @@ export default function App() {
                 onDeposit={() => openWalletTransaction('deposit')}
                 onWithdraw={() => openWalletTransaction('withdraw')}
                 onOpenSettings={() => setAccountView('settings')}
+                onLogout={() => { void handleLogout() }}
               />
             </Suspense>
           ) : (

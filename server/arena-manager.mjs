@@ -852,7 +852,7 @@ export function attachArenaManager(io, {
         stopGameTimer(room)
         if (room.game === 'damned-maze') scheduleMazeFinishedExpiry(room)
       }
-      const broadcastInterval = room.game === 'arena-helice' ? 33 : room.game === 'embuscade' ? 250 : room.game === 'quiz-arena' || room.game === 'logo-quiz' ? 100 : 50
+      const broadcastInterval = room.game === 'moto-taxi-afrique' ? 32 : room.game === 'arena-helice' ? 33 : room.game === 'embuscade' ? 250 : room.game === 'quiz-arena' || room.game === 'logo-quiz' ? 100 : 50
       if (now - room.lastGameBroadcastAt >= broadcastInterval || finished) {
         room.lastGameBroadcastAt = now
         broadcast(room)

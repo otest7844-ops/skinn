@@ -549,6 +549,83 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   clip-path: inset(50%);
 }
 
+.casino-bonus-carousel {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.casino-bonus-carousel-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--casino-ink);
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+
+.casino-bonus-carousel-window {
+  width: min(100%, 964px);
+  container-type: inline-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-inline: auto;
+  margin-top: 10px;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.casino-bonus-carousel-track {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+}
+
+.casino-bonus-card {
+  width: clamp(120px, calc((100vw - 400px) / 5), 232px);
+  aspect-ratio: 8 / 5;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.casino-bonus-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+@supports (width: 1cqw) {
+  .casino-bonus-card {
+    width: min(232px, calc((100cqw - 48px) / 5));
+  }
+}
+
+@container (max-width: 640px) {
+  .casino-bonus-card {
+    width: calc((100cqw - 24px) / 3);
+  }
+}
+
+@container (max-width: 479px) {
+  .casino-bonus-card {
+    width: calc((100cqw - 12px) / 2);
+  }
+}
+
+@media (max-width: 767px) {
+  .casino-bonus-card {
+    width: calc((100vw - 68px) / 3);
+  }
+}
+
 @supports (width: 1cqw) and (height: 1cqh) {
   .casino-hero-animation {
     width: max(100cqw, calc(100cqh * 16 / 9));
@@ -2175,11 +2252,6 @@ body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-p
   pointer-events: auto;
 }
 
-.casino-assistant-reveal-close:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-}
-
 .casino-assistant-panel {
   top: 50%;
   right: auto;
@@ -2197,22 +2269,6 @@ body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-p
 
 .casino-assistant-scene {
   height: min(68dvh, 520px);
-}
-
-.casino-assistant-reveal-close {
-  position: absolute;
-  z-index: 2;
-  top: 20px;
-  right: 20px;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid var(--casino-line);
-  border-radius: 50%;
-  background: rgb(8 14 11 / 88%);
-  color: var(--casino-ink);
-  cursor: pointer;
 }
 
 @media (max-width: 700px) {
@@ -2246,6 +2302,20 @@ body[data-theme="theme-casino"] .desktop-app-shell.casino-platform.is-caveboy-ap
   .desktop-page
 ) {
   background: transparent !important;
+}
+
+@media (max-width: 700px) {
+  .casino-category-bar {
+    display: none;
+  }
+
+  .casino-game-shelves {
+    gap: 6px;
+  }
+
+  .casino-game-shelves .game-category-carousel-track {
+    padding-bottom: 0.3rem;
+  }
 }
 
 body[data-theme="theme-casino"] .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .leaderboard-demo-tag.is-simulated {
@@ -2512,6 +2582,35 @@ body[data-theme="theme-casino"] .desktop-app-shell.casino-platform.is-caveboy-ap
   color: #b6c8be;
   font-size: 13px;
   text-align: center;
+}
+
+.casino-assistant-papyrus-fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 920px);
+  aspect-ratio: 16 / 9;
+  padding: 24px;
+  background: linear-gradient(145deg, #f2e8cc, #ecdfbd 55%, #e4d3a9);
+  color: #766342;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.casino-assistant-papyrus-fallback span {
+  font-family: Georgia, serif;
+  font-size: clamp(0.95rem, 3vw, 1.2rem);
+  font-style: italic;
+}
+
+.casino-assistant-papyrus-fallback strong {
+  font-family: Georgia, serif;
+  font-size: clamp(1.1rem, 3vw, 1.7rem);
+  overflow-wrap: anywhere;
 }
 
 .casino-assistant-bubble {
@@ -2804,7 +2903,8 @@ body[data-theme="theme-casino"] .desktop-app-shell.casino-platform.is-caveboy-ap
 
 #root .casino-assistant-scene-wrap {
   width: min(920px, calc(100vw - 40px));
-  height: min(72dvh, 640px);
+  height: auto;
+  aspect-ratio: 16 / 9;
   margin: 0;
   overflow: visible;
   border: 0;
@@ -2820,12 +2920,6 @@ body[data-theme="theme-casino"] .desktop-app-shell.casino-platform.is-caveboy-ap
 
 #root .casino-assistant-scene canvas {
   cursor: default;
-}
-
-#root .casino-assistant-reveal-close {
-  position: fixed;
-  top: max(14px, env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app:not(.is-cloudbet-home) {
@@ -2880,31 +2974,7 @@ body[data-appearance-theme^="ios-"] .casino-assistant-scene-wrap {
     var(--ios-canvas);
 }
 
-#root .casino-assistant-creator-credit {
-  position: absolute;
-  z-index: 2;
-  right: 12px;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  left: 12px;
-  width: fit-content;
-  max-width: calc(100% - 24px);
-  margin: 0 auto;
-  padding: 10px 16px;
-  overflow-wrap: anywhere;
-  border: 1px solid var(--ios-separator, rgb(240 187 98 / 45%));
-  border-radius: 999px;
-  color: var(--ios-text, #fff8e9);
-  background: color-mix(in srgb, var(--ios-surface, #18140f) 90%, transparent);
-  box-shadow: 0 8px 26px rgb(0 0 0 / 35%);
-  font-size: clamp(12px, 1.4vw, 17px);
-  text-align: center;
-  pointer-events: none;
-}
 
-#root .casino-assistant-creator-credit strong {
-  color: var(--ios-primary, #f6c52f);
-  font-weight: 800;
-}
 
 body[data-theme][data-appearance-theme] #root > .casino-assistant-float {
   transition: left .45s cubic-bezier(.22,.75,.25,1), top .45s cubic-bezier(.22,.75,.25,1) !important;

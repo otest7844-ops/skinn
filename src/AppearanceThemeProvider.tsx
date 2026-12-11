@@ -11,6 +11,7 @@ function applyThemeToFrame(frame: HTMLIFrameElement, theme: AppearanceTheme) {
   if (!frameDocument?.head || !frameDocument.body) return
 
   frameDocument.body.dataset.appearanceTheme = theme
+  frameDocument.body.dataset.chicagoGameTheme = 'true'
   if (frameDocument.querySelector('link[data-chicago-fantasy-game-theme]')) return
 
   const stylesheet = frameDocument.createElement('link')

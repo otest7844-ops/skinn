@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Award, Crown, Gem, Medal, Plus, RefreshCw, Settings, Shield, Star, Trophy, User } from 'lucide-react'
+import { ArrowRight, Award, Crown, Gem, LogOut, Medal, Plus, RefreshCw, Settings, Shield, Star, Trophy, User } from 'lucide-react'
 import { getAuthApiBaseUrl } from './multiplayer-url'
 
 type AccountHomeDashboardProps = {
+  view?: 'home' | 'trophies'
   profileName: string
   profileImage: string | null
   balance: number
@@ -12,6 +13,7 @@ type AccountHomeDashboardProps = {
   onDeposit: () => void
   onWithdraw: () => void
   onOpenSettings: () => void
+  onLogout: () => void
 }
 
 const levels = [
@@ -34,6 +36,7 @@ function formatXof(amount: number) {
 }
 
 export default function AccountHomeDashboard({
+  view = 'home',
   profileName,
   profileImage,
   balance,
@@ -43,6 +46,7 @@ export default function AccountHomeDashboard({
   onDeposit,
   onWithdraw,
   onOpenSettings,
+  onLogout,
 }: AccountHomeDashboardProps) {
   const [progression, setProgression] = useState<ProgressionState>({ status: 'loading' })
   const [retryCount, setRetryCount] = useState(0)
@@ -126,20 +130,24 @@ export default function AccountHomeDashboard({
               {profileImage ? <img src={profileImage} alt="" /> : <User size={22} />}
             </span>
             <div className="account-home-profile-copy">
-              <p className="account-home-eyebrow">MON COMPTE</p>
-              <h1>{profileName}</h1>
+              <p className="account-home-eyebrow">{view === 'trophies' ? 'RÉCOMPENSES' : 'MON COMPTE'}</p>
+              <h1>{view === 'trophies' ? 'Mes trophées' : profileName}</h1>
             </div>
           </div>
-          <button
-            type="button"
-            className="account-home-settings-button"
-            aria-label="Paramètres du compte"
-            onClick={onOpenSettings}
-          >
-            <Settings size={19} aria-hidden="true" />
-          </button>
+          {view === 'home' && (
+            <button
+              type="button"
+              className="account-home-settings-button"
+              aria-label="Paramètres du compte"
+              onClick={onOpenSettings}
+            >
+              <Settings size={19} aria-hidden="true" />
+            </button>
+          )}
         </header>
 
+        {view === 'home' && (
+          <>
         <section className="account-home-balance-panel" aria-label="Solde du compte">
           <div className="account-home-panel-label">
             <span>Solde disponible</span>
@@ -180,6 +188,10 @@ export default function AccountHomeDashboard({
             <ArrowRight size={20} aria-hidden="true" />
           </button>
         </div>
+        <button className="account-home-logout-button account-home-action-secondary" type="button" onClick={onLogout}>
+          <LogOut size={18} aria-hidden="true" />
+          <span>Déconnexion</span>
+        </button>
 
         <section className="account-home-progress-panel" aria-labelledby="account-progress-title">
           <div className="account-home-section-heading">
@@ -232,13 +244,13 @@ export default function AccountHomeDashboard({
             </div>
           </div>
         </section>
+          </>
+        )}
 
+        {view === 'trophies' && (
         <section className="account-home-trophies-panel" aria-labelledby="account-trophies-title">
           <div className="account-home-section-heading account-home-trophies-heading">
-            <div>
-              <p className="account-home-eyebrow">RÉCOMPENSES</p>
-              <h2 id="account-trophies-title">Mes trophées</h2>
-            </div>
+            <h2 className="sr-only" id="account-trophies-title">Mes trophées</h2>
             <span className="account-home-trophy-count">
               {progression.status === 'ready'
                 ? `${levels.filter((level) => levelNetGains >= level.threshold).length}/${levels.length}`
@@ -272,6 +284,7 @@ export default function AccountHomeDashboard({
           </div>
           <p className="account-home-trophy-note">Les mises et récompenses des parties terminées sont prises en compte. Dépôts et retraits exclus.</p>
         </section>
+        )}
       </div>
     </main>
   )

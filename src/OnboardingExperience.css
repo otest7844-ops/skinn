@@ -4,17 +4,30 @@
   inset: 0;
   display: grid;
   place-items: center;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   padding: clamp(14px, 3vw, 36px);
   color: #44351f;
   background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
   font-family: inherit;
 }
 
+body:has(.onboarding-screen) #root > :is(
+  .ios-assistant-launch,
+  .casino-assistant-float,
+  .casino-assistant-panel,
+  .casino-assistant-modal-backdrop
+) {
+  display: none !important;
+}
+
 .onboarding-shell {
   display: flex;
   flex-direction: column;
   width: min(1120px, 100%);
+  min-width: 0;
   min-height: min(760px, calc(100dvh - 2 * clamp(14px, 3vw, 36px)));
   margin: auto;
   border: 2px solid rgb(112 84 47 / 35%);
@@ -1051,11 +1064,12 @@
     grid-template-columns: 1fr;
     gap: 18px;
     align-content: center;
+    min-width: 0;
     padding: 24px 0;
   }
-  .onboarding-copy { max-width: 560px; }
-  .onboarding-title { max-width: 540px; margin: 12px 0 8px; font-size: clamp(30px, 8vw, 42px); }
-  .onboarding-description { max-width: 500px; font-size: 13px; }
+  .onboarding-copy { width: 100%; max-width: 560px; min-width: 0; }
+  .onboarding-title { max-width: 540px; margin: 12px 0 8px; font-size: clamp(30px, 8vw, 42px); overflow-wrap: anywhere; }
+  .onboarding-description { max-width: 500px; font-size: 13px; overflow-wrap: anywhere; }
   .onboarding-feature-icon { display: none; }
   .onboarding-illustration-viewport { min-height: clamp(260px, 40vh, 360px); }
   .onboarding-phone { width: min(300px, 82%); min-height: 260px; padding: 18px; }

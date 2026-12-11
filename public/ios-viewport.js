@@ -5,6 +5,7 @@
   const syncBackground = () => {
     animationFrame = 0
     const surfaces = [
+      document.querySelector('.onboarding-screen'),
       document.querySelector('.auth-screen'),
       document.querySelector('.spider-intro'),
       document.querySelector('.cb-home-redesigned'),
@@ -63,7 +64,7 @@
       observePageContent()
       scheduleSync()
     })
-    rootObserver.observe(root, { childList: true })
+    rootObserver.observe(root, { childList: true, subtree: true })
     observePageContent()
   }
   observePageContent()

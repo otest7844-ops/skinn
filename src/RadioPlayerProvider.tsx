@@ -2,26 +2,11 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { RadioPlayerContext, type RadioPlaybackStatus } from './RadioPlayerContext'
 
 const radioTracks = [
-  { title: 'Rae Sremmurd — Not So Bad', src: '/audio/radio/track-01.mp3' },
-  { title: 'Skillibeng — Whap Whap', src: '/audio/radio/track-02.mp3' },
-  { title: 'Himra — Freestyle Drill Ivoire #3', src: '/audio/radio/track-03.mp3' },
-  { title: 'Blaqbonez — Big Performer', src: '/audio/radio/track-04.mp3' },
-  { title: 'Ruger — Asiwaju', src: '/audio/radio/track-05.mp3' },
-  { title: 'Shallipopi — Obapluto', src: '/audio/radio/track-06.mp3' },
-  { title: 'Blaqbonez feat. Asake — Ikebe 3000', src: '/audio/radio/track-07.mp3' },
-  { title: 'Shallipopi — Free Service', src: '/audio/radio/track-08.mp3' },
-  { title: 'Shallipopi — Hightension', src: '/audio/radio/track-09.mp3' },
-  { title: 'NBA YoungBoy — Zero IQ Freestyle', src: '/audio/radio/track-10.mp3' },
-  { title: 'Mustard feat. Roddy Ricch — Ballin’', src: '/audio/radio/track-11.mp3' },
-  { title: 'BADX55 — Abobolais Mignon', src: '/audio/radio/track-12.mp3' },
-  { title: 'Fireboy DML — Vibration', src: '/audio/radio/track-13.mp3' },
-  { title: 'Kodak Black — Z Look Jamaican', src: '/audio/radio/track-14.mp3' },
-  { title: 'Lil Nas X feat. Billy Ray Cyrus — Old Town Road', src: '/audio/radio/track-15.mp3' },
-  { title: 'DaBaby feat. Roddy Ricch — Rockstar', src: '/audio/radio/track-16.mp3' },
-  { title: 'Lil Tecca — Ransom', src: '/audio/radio/track-17.mp3' },
-  { title: 'Amadou & Mariam — Je pense à toi', src: '/audio/radio/track-18.mp3' },
-  { title: 'Zaho feat. Amadou & Mariam — Ma chérie', src: '/audio/radio/track-19.mp3' },
-  { title: 'Kodak Black feat. DJ E Money & G6Reddot — By Myself', src: '/audio/radio/track-20.mp3' },
+  { title: 'Kaaris feat. La B7 — Bébé Lion', src: '/audio/radio/track-01.mp3' },
+  { title: 'PhilipAyne feat. Enfant Noir — A Faga', src: '/audio/radio/track-02.mp3' },
+  { title: 'Himra — Big Up', src: '/audio/radio/track-03.mp3' },
+  { title: 'Himra — Solo instrumental', src: '/audio/radio/track-04.mp3' },
+  { title: 'Tiakola — Cœur de pirate (instrumental)', src: '/audio/radio/track-05.mp3' },
 ]
 
 function getNextTrackIndex(currentIndex: number | null) {

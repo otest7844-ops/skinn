@@ -1985,9 +1985,9 @@ body[data-appearance-theme="pixel-arcade"] .desktop-app-shell.is-caveboy-app .ac
 
 body[data-appearance-theme="pixel-arcade"] .desktop-app-shell.is-caveboy-app .account-home-avatar {
   display: grid;
-  width: 48px;
-  height: 48px;
-  flex: 0 0 48px;
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
   place-items: center;
   overflow: hidden;
   border: 2px solid var(--pixel-cyan);

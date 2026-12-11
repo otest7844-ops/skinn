@@ -69,34 +69,6 @@ const gameDetails: Record<ArcadeGameId, { title: string; label: string }> = {
   'snake-ia': { title: 'Snake contre l’IA', label: 'SNAKE' },
 }
 
-const gameHeroImages: Record<ArcadeGameId, string> = {
-  'ping-pong': '/images/game-ping-pong.jpg',
-  'basketball-stars': '/images/game-basketball-stars.jpg',
-  'ball-rush': '/images/game-ball-rush.jpg',
-  'forest-bridge': '/images/forest-bridge.jpg',
-  'damned-maze': '/images/damned-maze.jpg',
-  'princess-race': '/images/princess-race.jpg',
-  'grotte-aux-couteaux': '/images/game-stone.jpg',
-  'colonnes-du-canyon': '/images/game-western.svg',
-  'arena-helice': '/images/arena-helice.gif',
-  'duel-de-troncs': '/images/duel-de-troncs.jpg',
-  'chess-3d': '/images/game-chess-neon.webp',
-  embuscade: '/images/game-embuscade-sniper.webp',
-  'moto-taxi-afrique': '/images/moto-taxi-afrique.jpg',
-  'chemin-de-couleurs': '/images/chemin-de-couleurs.jpg',
-  'duel-de-cartes': '/images/duel-de-cartes.jpg',
-  ghasaq: '/images/ghasaq.jpg',
-  'counter-siege': '/images/cannon-duel.jpg',
-  dashbot: '/games/dashbot/assets/we.png',
-  'piaf-plume': '/images/piaf-plume.svg',
-  'lave-montante': '/images/lave-montante.svg',
-  'mirror-run': '/images/mirror-run.svg',
-  'cube-2x2-chrono': '/images/game-cube-2x2-color.webp',
-  'dino-duel': '/images/game-dino-neon.webp',
-  'kiko-quest': '/images/game-dragon.svg',
-  'snake-ia': '/images/game-snake-neon.webp',
-}
-
 function getBridgeName(game: ArcadeGameId) {
   return game === 'basketball-stars' ? 'basketball' : game
 }
@@ -960,7 +932,6 @@ export default function ArcadeOnline({
   }, [finishedRoom, matchOutcome, playAudio])
 
   const details = gameDetails[game]
-  const showGameHero = !room && (view === 'home' || view === 'join')
   const caveTouchKeys = view === 'local'
     ? [
         { label: 'J1 ↑', key: 'w', code: 'KeyW' },
@@ -1283,7 +1254,7 @@ export default function ArcadeOnline({
           )}
         </>
       ) : (
-        <div className={`arcade-lobby${view === 'matchmaking' ? ' arcade-lobby--matchmaking' : ''}${showGameHero ? ' arcade-lobby--game-home' : ''}`}>
+        <div className={`arcade-lobby${view === 'matchmaking' ? ' arcade-lobby--matchmaking' : ''}`}>
           <header className={`arcade-lobby-header${view === 'matchmaking' ? ' arcade-matchmaking-topbar' : ''}`}>
             <button
               type="button"
@@ -1295,28 +1266,6 @@ export default function ArcadeOnline({
               {connected ? <Wifi size={16} /> : <WifiOff size={16} />} {connected ? 'Connecté' : 'Hors ligne'}
             </span>
           </header>
-          {showGameHero && (
-            <section
-              className="arcade-game-hero"
-              aria-labelledby="arcade-game-hero-title"
-              style={{ '--arcade-hero-image': `url("${gameHeroImages[game]}")` } as CSSProperties}
-            >
-              <div className="arcade-game-hero__backdrop" aria-hidden="true" />
-              <div className="arcade-game-hero__content">
-                <span className="arcade-game-hero__eyebrow">
-                  {game === 'ghasaq' ? '2 JOUEURS · COOPÉRATION / DUEL' : '1 CONTRE 1 · EN LIGNE'}
-                </span>
-                <h1 id="arcade-game-hero-title">{details.title}</h1>
-                <span className={`arcade-game-hero__connection${connected ? ' is-connected' : ''}`} role="status" aria-live="polite">
-                  {connected ? <Wifi size={15} aria-hidden="true" /> : <WifiOff size={15} aria-hidden="true" />}
-                  {connected ? 'Connecté' : 'Connexion au serveur…'}
-                </span>
-              </div>
-              <div className="arcade-game-hero__artwork" aria-hidden="true">
-                <img src={gameHeroImages[game]} alt="" loading="eager" fetchPriority="high" />
-              </div>
-            </section>
-          )}
           <main
             className={view === 'matchmaking' ? 'arcade-matchmaking-page' : 'arcade-lobby-card'}
             style={{

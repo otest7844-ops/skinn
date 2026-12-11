@@ -862,8 +862,8 @@ body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-m
   }
 
   body[data-appearance-theme] .casino-assistant-robot {
-    width: 112px !important;
-    height: 132px !important;
+    width: 92px !important;
+    height: 108px !important;
   }
 
   body[data-appearance-theme] #root > .casino-assistant-float {

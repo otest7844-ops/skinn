@@ -3651,6 +3651,24 @@ body[data-paper-background="true"][data-paper-palette="green-orange"][data-theme
   color: #0b0b0f;
 }
 
+.account-home-logout-button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: -0.25rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-home-logout-button:focus-visible {
+  outline: 3px solid #197b35;
+  outline-offset: 3px;
+}
+
 .account-home-actions button:focus-visible {
   outline: 3px solid #197b35;
   outline-offset: 3px;

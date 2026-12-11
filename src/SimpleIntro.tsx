@@ -1,38 +1,30 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocalization } from './useLocalization'
 import './SimpleIntro.css'
 
-const INTRO_DURATION_MS = 2600
-const REDUCED_MOTION_DURATION_MS = 250
-
-export default function SimpleIntro({ onEnter }: { onEnter: () => void }) {
+export default function SimpleIntro({ durationMs }: { durationMs: number }) {
   const { t } = useLocalization()
-  const onEnterRef = useRef(onEnter)
-  const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [progress, setProgress] = useState(1)
+  const [progress, setProgress] = useState(0)
 
   useEffect(() => {
-    onEnterRef.current = onEnter
-  }, [onEnter])
+    let startedAt: number | null = null
+    let previousProgress = 0
+    let frameId = 0
+    const duration = Math.max(1, durationMs)
 
-  useEffect(() => {
-    const duration = reducedMotion ? REDUCED_MOTION_DURATION_MS : INTRO_DURATION_MS
-    const progressTimer = window.setInterval(
-      () => setProgress((current) => Math.min(current + 1, 5)),
-      duration / 5,
-    )
-    const timer = window.setTimeout(
-      () => {
-        setProgress(5)
-        onEnterRef.current()
-      },
-      duration,
-    )
-    return () => {
-      window.clearInterval(progressTimer)
-      window.clearTimeout(timer)
+    const updateProgress = (timestamp: number) => {
+      startedAt ??= timestamp
+      const nextProgress = Math.min(7, Math.floor(((timestamp - startedAt) / duration) * 7))
+      if (nextProgress !== previousProgress) {
+        previousProgress = nextProgress
+        setProgress(nextProgress)
+      }
+      if (nextProgress < 7) frameId = window.requestAnimationFrame(updateProgress)
     }
-  }, [reducedMotion])
+
+    frameId = window.requestAnimationFrame(updateProgress)
+    return () => window.cancelAnimationFrame(frameId)
+  }, [durationMs])
 
   return (
     <div className="spider-intro" role="status" aria-label={t('intro.loading')}>
@@ -54,10 +46,10 @@ export default function SimpleIntro({ onEnter }: { onEnter: () => void }) {
         role="progressbar"
         aria-label={t('intro.loading')}
         aria-valuemin={0}
-        aria-valuemax={5}
+        aria-valuemax={7}
         aria-valuenow={progress}
       >
-        {Array.from({ length: 5 }, (_, index) => (
+        {Array.from({ length: 7 }, (_, index) => (
           <span className={index < progress ? 'is-filled' : ''} key={index} aria-hidden="true" />
         ))}
       </div>

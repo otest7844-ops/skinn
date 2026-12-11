@@ -57,6 +57,7 @@ const localizedGameTitles: Record<string, Partial<Record<Language, string>>> = {
 const messages = {
   'nav.home': { en: 'Home', fr: 'Accueil', ar: 'الرئيسية', es: 'Inicio', de: 'Startseite', zh: '首页' },
   'nav.games': { en: 'Arcade', fr: 'Arcade', ar: 'الألعاب', es: 'Arcade', de: 'Arcade', zh: '街机' },
+  'nav.trophies': { en: 'Trophies', fr: 'Trophées', ar: 'الجوائز', es: 'Trofeos', de: 'Trophäen', zh: '奖杯' },
   'nav.performance': { en: 'Leaderboard', fr: 'Classement', ar: 'التصنيف', es: 'Clasificación', de: 'Rangliste', zh: '排行榜' },
   'nav.performanceShort': { en: 'Ranks', fr: 'Rang', ar: 'التصنيف', es: 'Rango', de: 'Rang', zh: '排名' },
   'nav.invite': { en: 'Invite', fr: 'Inviter', ar: 'دعوة', es: 'Invitar', de: 'Einladen', zh: '邀请' },
