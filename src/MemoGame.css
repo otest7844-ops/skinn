@@ -1,8 +1,8 @@
 .memo-game {
-  --memo-ink: #6b3b20;
-  --memo-panel: #fff3d8;
-  --memo-face: #fff;
-  --memo-shadow: rgb(74 37 15 / 35%);
+  --memo-ink: #f1f1f1;
+  --memo-panel: #1d1f1f;
+  --memo-face: #262929;
+  --memo-shadow: rgb(0 0 0 / 35%);
   position: fixed;
   inset: 0;
   z-index: 160;
@@ -12,7 +12,7 @@
   overflow: auto;
   padding: max(10px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
   color: var(--memo-ink);
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
   font-family: "Trebuchet MS", system-ui, sans-serif;
 }
 

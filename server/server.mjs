@@ -48,6 +48,7 @@ function createSimulatedFinancials(registrationTrend) {
 
 export function createMosswingServer({
   port = PORT,
+  host = '0.0.0.0',
   countdownMs = COUNTDOWN_MS,
   roundLimitMs = ROUND_LIMIT_MS,
   tickMs = TICK_MS,
@@ -955,7 +956,7 @@ export function createMosswingServer({
   function start() {
     return new Promise((resolve, reject) => {
       httpServer.once('error', reject)
-      httpServer.listen(port, '0.0.0.0', () => {
+      httpServer.listen(port, host, () => {
         httpServer.off('error', reject)
         tickTimer = setInterval(tick, tickMs)
         tickTimer.unref?.()

@@ -8,7 +8,7 @@ type AudioSettings = {
 const AudioSettingsContext = createContext<AudioSettings | null>(null)
 
 export function AudioSettingsProvider({ children }: { children: ReactNode }) {
-  const [clickSoundsEnabled, setClickSoundsEnabled] = useState(false)
+  const [clickSoundsEnabled, setClickSoundsEnabled] = useState(true)
 
   const value = useMemo(() => ({
     clickSoundsEnabled,

@@ -23,6 +23,7 @@ type GameCategoryCarouselProps<Game extends CarouselGame> = {
   onlineCountsStatus: 'loading' | 'ready' | 'unavailable'
   gameTitle: (id: string, fallback: string) => string
   onLaunch: (game: Game) => void
+  onPrepareLaunch?: (game: Game) => void
   onShowAll: () => void
 }
 
@@ -33,6 +34,7 @@ export default function GameCategoryCarousel<Game extends CarouselGame>({
   onlineCountsStatus,
   gameTitle,
   onLaunch,
+  onPrepareLaunch,
   onShowAll,
 }: GameCategoryCarouselProps<Game>) {
   const { t } = useLocalization()
@@ -102,10 +104,13 @@ export default function GameCategoryCarousel<Game extends CarouselGame>({
     function handleWheel(event: WheelEvent) {
       const currentTrack = trackRef.current
       if (!currentTrack || currentTrack.scrollWidth <= currentTrack.clientWidth) return
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+      const delta = event.deltaX !== 0
+        ? event.deltaX
+        : event.shiftKey ? event.deltaY : 0
       if (delta === 0) return
+      const previousScrollLeft = currentTrack.scrollLeft
       currentTrack.scrollLeft += delta
-      event.preventDefault()
+      if (currentTrack.scrollLeft !== previousScrollLeft) event.preventDefault()
     }
 
     track.addEventListener('wheel', handleWheel, { passive: false })
@@ -141,7 +146,7 @@ export default function GameCategoryCarousel<Game extends CarouselGame>({
         }}
         onKeyDown={handleKeyDown}
       >
-        {games.map((game) => {
+        {games.map((game, index) => {
           const titleText = gameTitle(game.id, game.title)
           const onlineCount = onlineCounts[game.id]
           const hasOnlineCount = onlineCountsStatus === 'ready'
@@ -162,6 +167,9 @@ export default function GameCategoryCarousel<Game extends CarouselGame>({
                 type="button"
                 className="game-category-carousel-card"
                 onClick={() => onLaunch(game)}
+                onPointerEnter={() => onPrepareLaunch?.(game)}
+                onPointerDown={() => onPrepareLaunch?.(game)}
+                onFocus={() => onPrepareLaunch?.(game)}
                 aria-label={`${t('game.launch')} ${titleText}, ${onlineCountDescription}`}
               >
                 <img
@@ -169,7 +177,8 @@ export default function GameCategoryCarousel<Game extends CarouselGame>({
                   alt=""
                   width={200}
                   height={200}
-                  loading="lazy"
+                  loading={index < 5 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : index < 5 ? 'auto' : 'low'}
                   decoding="async"
                   draggable={false}
                   onError={hideBrokenImage}

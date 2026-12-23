@@ -92,6 +92,86 @@ async function setupMatchmaking(context) {
   return { server, connect }
 }
 
+test('arena voice signaling relays validated WebRTC signals only to the opponent in the room', async (context) => {
+  const { connect } = await setupMatchmaking(context)
+  const first = await connect()
+  const second = await connect()
+  const outsider = await connect()
+  const created = await emitAck(first, 'arena:room:create', { game: 'tic-tac-toe', name: 'Pilote A' })
+  assert.equal(created.ok, true)
+  const joined = await emitAck(second, 'arena:room:join', {
+    game: 'tic-tac-toe',
+    code: created.code,
+    name: 'Pilote B',
+  })
+  assert.equal(joined.ok, true)
+
+  const offer = {
+    kind: 'description',
+    description: { type: 'offer', sdp: 'v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\n' },
+  }
+  const receivedOffer = waitFor(second, 'arena:voice:signal')
+  assert.equal((await emitAck(first, 'arena:voice:signal', offer)).ok, true)
+  assert.deepEqual(await receivedOffer, { senderSlot: 0, signal: offer })
+
+  const candidate = {
+    kind: 'candidate',
+    candidate: {
+      candidate: 'candidate:1 1 UDP 2122252543 192.0.2.1 54321 typ host',
+      sdpMid: '0',
+      sdpMLineIndex: 0,
+    },
+  }
+  const receivedCandidate = waitFor(first, 'arena:voice:signal')
+  assert.equal((await emitAck(second, 'arena:voice:signal', candidate)).ok, true)
+  assert.deepEqual(await receivedCandidate, { senderSlot: 1, signal: candidate })
+
+  assert.equal((await emitAck(outsider, 'arena:voice:signal', offer)).ok, false)
+  assert.equal((await emitAck(first, 'arena:voice:signal', {
+    kind: 'description',
+    description: { type: 'offer', sdp: 'x'.repeat(16_001) },
+  })).ok, false)
+  assert.equal((await emitAck(first, 'arena:voice:signal', {
+    kind: 'candidate',
+    candidate: { candidate: 5, sdpMid: '0', sdpMLineIndex: 0 },
+  })).ok, false)
+})
+
+test('arena chat relays bounded messages between room players and returns private history', async (context) => {
+  const { connect } = await setupMatchmaking(context)
+  const first = await connect()
+  const second = await connect()
+  const outsider = await connect()
+  const created = await emitAck(first, 'arena:room:create', { game: 'tic-tac-toe', name: 'Pilote A' })
+  assert.equal(created.ok, true)
+  assert.equal((await emitAck(second, 'arena:room:join', {
+    game: 'tic-tac-toe',
+    code: created.code,
+    name: 'Pilote B',
+  })).ok, true)
+
+  const message = { text: 'Bonne partie : https://example.com/duel' }
+  const received = waitFor(second, 'arena:chat:message')
+  assert.equal((await emitAck(first, 'arena:chat:send', message)).ok, true)
+  const delivered = await received
+  assert.equal(delivered.senderSlot, 0)
+  assert.equal(delivered.senderName, 'Pilote A')
+  assert.equal(delivered.text, message.text)
+  assert.equal(Number.isFinite(delivered.createdAt), true)
+
+  const history = await emitAck(first, 'arena:chat:history:request')
+  assert.equal(history.ok, true)
+  assert.deepEqual(history.messages, [delivered])
+  assert.equal((await emitAck(outsider, 'arena:chat:send', { text: 'Intrusion' })).ok, false)
+  assert.equal((await emitAck(first, 'arena:chat:send', { text: '   ' })).ok, false)
+  assert.equal((await emitAck(first, 'arena:chat:send', { text: 'x'.repeat(501) })).ok, false)
+
+  for (let index = 0; index < 9; index += 1) {
+    assert.equal((await emitAck(first, 'arena:chat:send', { text: `message ${index}` })).ok, true)
+  }
+  assert.equal((await emitAck(first, 'arena:chat:send', { text: 'rate limited' })).ok, false)
+})
+
 test('creates and joins rooms for every supported arena game, including public Canon Duel rooms', async (context) => {
   const server = createMosswingServer({ port: 0 })
   const address = await server.start()

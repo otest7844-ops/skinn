@@ -1,0 +1,152 @@
+.arena-voice-dock {
+  position: absolute;
+  z-index: 8;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  width: min(340px, calc(100% - 24px));
+  pointer-events: none;
+  font-family: var(--fantasy-body-font, Inter, "Segoe UI", Arial, sans-serif);
+}
+
+.arena-voice-panel {
+  display: grid;
+  gap: 10px;
+  border: 1px solid rgb(242 198 109 / 38%);
+  border-radius: 14px;
+  background: rgb(17 22 21 / 96%);
+  padding: 11px;
+  color: #f5f0e2;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+.arena-voice-header {
+  display: grid;
+  gap: 8px;
+}
+
+.arena-voice-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffe6a4;
+}
+
+.arena-voice-heading > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.arena-voice-heading strong {
+  font-size: 0.82rem;
+}
+
+.arena-voice-heading span {
+  overflow: hidden;
+  color: #b6b8ad;
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-voice-status {
+  display: flex;
+  min-height: 18px;
+  align-items: center;
+  gap: 6px;
+  color: #b6b8ad;
+  font-size: 0.72rem;
+}
+
+.arena-voice-status.is-connected {
+  color: #9de3ad;
+}
+
+.arena-voice-status.is-error {
+  color: #ffaaa1;
+}
+
+.arena-voice-spinner {
+  animation: arena-voice-spin 900ms linear infinite;
+}
+
+@keyframes arena-voice-spin {
+  to { transform: rotate(360deg); }
+}
+
+.arena-voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.arena-voice-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgb(242 198 109 / 28%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 5%);
+  padding: 8px 10px;
+  color: #ffe6a4;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.arena-voice-button--primary {
+  border-color: rgb(242 198 109 / 55%);
+  background: rgb(242 198 109 / 12%);
+}
+
+.arena-voice-button--end {
+  border-color: rgb(239 107 97 / 35%);
+  color: #ffaaa1;
+}
+
+.arena-voice-button:focus-visible {
+  outline: 2px solid #ffe6a4;
+  outline-offset: 2px;
+}
+
+.arena-voice-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.arena-voice-error {
+  margin: 0;
+  border-top: 1px solid rgb(239 107 97 / 25%);
+  padding-top: 7px;
+  color: #ffaaa1;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.arena-voice-panel audio {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .arena-voice-dock {
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    width: min(320px, calc(100% - 20px));
+  }
+
+  .arena-voice-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-voice-spinner {
+    animation: none;
+  }
+}

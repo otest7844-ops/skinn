@@ -8,6 +8,39 @@
   display: contents;
 }
 
+.page-chunk-loading {
+  display: grid;
+  min-height: 160px;
+  align-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 2.5%);
+  color: #a0a0a0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.page-chunk-loading-spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid rgb(255 255 255 / 18%);
+  border-top-color: #378bd3;
+  border-radius: 50%;
+  animation: page-chunk-spin 750ms linear infinite;
+}
+
+@keyframes page-chunk-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-chunk-loading-spinner {
+    animation: none;
+  }
+}
+
 .desktop-app-shell {
   width: 100%;
   min-height: 100vh;
@@ -34,6 +67,17 @@
   transform: scale(0.98);
 }
 
+@keyframes desktopPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .desktop-app-shell button:focus-visible,
 .desktop-app-shell a:focus-visible {
   outline: 2px solid rgb(167 139 250 / 0.8);
@@ -41,16 +85,16 @@
 }
 
 .desktop-page {
-  animation: desktopPageEnter 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: desktopPageEnter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .site-scroll-reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(8px);
   transition:
-    opacity 520ms cubic-bezier(0.2, 0.75, 0.25, 1),
-    transform 620ms cubic-bezier(0.2, 0.75, 0.25, 1);
-  transition-delay: calc(var(--reveal-index, 0) * 55ms);
+    opacity 180ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    transform 180ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition-delay: calc(var(--reveal-index, 0) * 12ms);
   will-change: opacity, transform;
 }
 
@@ -1164,15 +1208,14 @@ body[data-theme="light"] .desktop-app-shell {
     transition: none;
   }
 
-  @keyframes desktopPageEnter {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .desktop-page {
+    animation: none;
+  }
+
+  .site-scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 

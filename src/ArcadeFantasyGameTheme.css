@@ -7,28 +7,35 @@ body[data-theme][data-appearance-theme^="ios-"] :is(
   .mosswing-online
 ) {
   background-color: var(--ios-canvas) !important;
-  background-image:
-    radial-gradient(circle at 8px 8px, var(--fantasy-motif) 1px, transparent 1.5px),
-    var(--fantasy-nature-wallpaper),
-    var(--fantasy-wallpaper) !important;
-  background-size: 24px 24px, 560px 440px, 56px 56px !important;
+  background-image: none !important;
+  animation: none !important;
   color: var(--ios-text) !important;
   font-family: var(--fantasy-body-font) !important;
 }
 
 body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell {
   background-color: var(--ios-canvas) !important;
-  background-image:
-    radial-gradient(circle at 8px 8px, var(--fantasy-motif) 1px, transparent 1.5px),
-    var(--fantasy-nature-wallpaper),
-    var(--fantasy-wallpaper) !important;
-  background-size: 24px 24px, 560px 440px, 56px 56px !important;
+  background-image: none !important;
+  animation: none !important;
   color: var(--ios-text) !important;
   font-family: var(--fantasy-body-font) !important;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme][data-appearance-theme^="ios-"] :is(
+    .arcade-online-screen,
+    .standalone-game,
+    .memo-game,
+    .word-search-game,
+    .quiz-arena-online,
+    .mosswing-online
+  ) {
+    animation: none !important;
+  }
+}
+
 body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino.arcade-online-screen--casino-shell::before {
-  background-image: var(--fantasy-gem-trim) !important;
+  background-image: none !important;
   background-position: center bottom !important;
   background-repeat: repeat-x !important;
   background-size: 36px 12px !important;

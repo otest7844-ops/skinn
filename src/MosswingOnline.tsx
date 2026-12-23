@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, Clipboard, Info, LoaderCircle, Search, Settings, Users, Volume2, VolumeX, Wifi, WifiOff, X } from 'lucide-react'
+import { ArrowLeft, Check, Clipboard, Info, LoaderCircle, Search, Settings, Users, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
 import './MosswingOnline.css'
-import { getMultiplayerUrl } from './multiplayer-url'
+import { deferMultiplayerSocketConnect, getMultiplayerSocketOptions, getMultiplayerUrl } from './multiplayer-url'
 import { getDemoWalletId } from './demo-wallet'
+import MatchmakingProfileSearch from './MatchmakingProfileSearch'
 
 type View = 'menu' | 'join' | 'waiting' | 'playing' | 'solo' | 'result'
 type Ack = { ok: boolean; error?: string; code?: string; token?: string; queued?: boolean }
@@ -247,6 +248,7 @@ export default function MosswingOnline({
   const [feedback, setFeedback] = useState('')
   const [connected, setConnected] = useState(false)
   const [queued, setQueued] = useState(false)
+  const [matchmakingJoining, setMatchmakingJoining] = useState(false)
   const [ping, setPing] = useState<number | null>(null)
   const [frameSource, setFrameSource] = useState('')
   const [frameReady, setFrameReady] = useState(false)
@@ -297,7 +299,14 @@ export default function MosswingOnline({
   }, [])
 
   useEffect(() => {
-    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000, withCredentials: true })
+    const socket = io(socketUrl, {
+      reconnection: true,
+      reconnectionAttempts: 8,
+      timeout: 8000,
+      withCredentials: true,
+      ...getMultiplayerSocketOptions(),
+    })
+    const cancelSocketConnect = deferMultiplayerSocketConnect(socket)
     socketRef.current = socket
 
     socket.on('connect', () => {
@@ -329,6 +338,7 @@ export default function MosswingOnline({
     socket.on('disconnect', () => {
       setConnected(false)
       setQueued(false)
+      setMatchmakingJoining(false)
       setFeedback('Connexion interrompue. Reconnexion automatique en cours…')
     })
     socket.on('connect_error', (error: Error) => {
@@ -339,6 +349,7 @@ export default function MosswingOnline({
       roomRef.current = nextRoom
       setRoom(nextRoom)
       setQueued(false)
+      setMatchmakingJoining(false)
       if (nextRoom.phase === 'countdown') setClock(Date.now())
       if (nextRoom.phase === 'finished') setView('result')
       else if (nextRoom.phase === 'running' || nextRoom.phase === 'paused') setView('playing')
@@ -353,11 +364,16 @@ export default function MosswingOnline({
     socket.on('match:found', ({ code, token }: { code: string; token: string }) => {
       window.sessionStorage.setItem('mosswing-online-room', JSON.stringify({ code, token }))
       setQueued(false)
+      setMatchmakingJoining(true)
       setFeedback(`Adversaire trouvé · salle ${code}`)
     })
-    socket.on('matchmaking:queued', () => setQueued(true))
+    socket.on('matchmaking:queued', () => {
+      setQueued(true)
+      setMatchmakingJoining(false)
+    })
     socket.on('matchmaking:error', ({ message }: { message?: string }) => {
       setQueued(false)
+      setMatchmakingJoining(false)
       setFeedback(message ?? 'La recherche de partie a échoué.')
     })
     socket.on('room:closed', () => {
@@ -376,6 +392,7 @@ export default function MosswingOnline({
 
     return () => {
       window.clearInterval(pingTimer)
+      cancelSocketConnect()
       socket.removeAllListeners()
       socket.disconnect()
       socketRef.current = null
@@ -471,6 +488,7 @@ export default function MosswingOnline({
   }, [isPublic, nickname, perform])
 
   const searchOpponent = useCallback(async () => {
+    setMatchmakingJoining(false)
     const result = await perform('matchmaking:join', {
       name: nickname,
       walletId: getDemoWalletId(),
@@ -478,6 +496,13 @@ export default function MosswingOnline({
     })
     setQueued(result?.queued === true)
   }, [nickname, perform])
+
+  const cancelMatchmaking = useCallback(() => {
+    socketRef.current?.emit('matchmaking:leave')
+    setQueued(false)
+    setMatchmakingJoining(false)
+    setFeedback('')
+  }, [])
 
   const joinRoom = useCallback(async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -543,6 +568,19 @@ export default function MosswingOnline({
               : 'Vous avez heurté un obstacle ; votre adversaire a tenu plus longtemps.'
             : 'La créature adverse a heurté un obstacle.'
 
+  if (queued || matchmakingJoining) {
+    return (
+      <MatchmakingProfileSearch
+        status={matchmakingJoining ? 'joining' : 'searching'}
+        profiles={[]}
+        feedback={feedback}
+        onStart={() => void searchOpponent()}
+        onCancel={cancelMatchmaking}
+        onBack={cancelMatchmaking}
+      />
+    )
+  }
+
   return (
     <main className="mosswing-online" data-theme="mosswing">
       {frameSource && (
@@ -594,15 +632,8 @@ export default function MosswingOnline({
                 <button type="button" className="mosswing-secondary" onClick={() => setView('join')}>
                   Rejoindre une salle
                 </button>
-                <button type="button" className="mosswing-secondary" onClick={() => {
-                  if (queued) {
-                    socketRef.current?.emit('matchmaking:leave')
-                    setQueued(false)
-                  } else {
-                    void searchOpponent()
-                  }
-                }} disabled={!connected}>
-                  <Search size={18} /> {queued ? 'Annuler la recherche' : 'Rechercher un adversaire'}
+                <button type="button" className="mosswing-secondary" onClick={() => void searchOpponent()} disabled={!connected}>
+                  <Search size={18} /> Rechercher un adversaire
                 </button>
                 <button type="button" className="mosswing-secondary" onClick={() => setView('solo')}>
                   Jouer en solo
@@ -736,7 +767,7 @@ export default function MosswingOnline({
       {view === 'solo' && (
         <>
         <div className="mosswing-solo-controls">
-          <button type="button" onClick={() => setView('menu')} aria-label="Retour au menu"><X size={19} /></button>
+          <button type="button" onClick={() => setView('menu')} aria-label="Retour au menu"><ArrowLeft size={19} /></button>
           <span>Solo · Espace / ↑ pour voler</span>
         </div>
         <button type="button" className="mosswing-flap-button" onPointerDown={(event) => event.preventDefault()} onClick={requestFlap}>VOLER</button>

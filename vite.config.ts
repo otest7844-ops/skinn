@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { createMosswingServer } from './server/server.mjs'
@@ -5,6 +7,25 @@ import { createAccountAuthApp } from './server/account-auth.mjs'
 import type { RequestListener } from 'node:http'
 
 const multiplayerPort = Number(process.env.PORT) || 3001
+const phoneCertificateKey = resolve('.local-certs', 'phone-key.pem')
+const phoneCertificate = resolve('.local-certs', 'phone-cert.pem')
+
+function getPhoneHttpsOptions() {
+  const keyExists = existsSync(phoneCertificateKey)
+  const certificateExists = existsSync(phoneCertificate)
+  if (!keyExists && !certificateExists) {
+    throw new Error('Phone HTTPS certificates are missing. Run scripts/setup-phone-https.ps1 before setting USE_PHONE_HTTPS=1.')
+  }
+  if (!keyExists || !certificateExists) {
+    throw new Error('Phone HTTPS setup is incomplete. Generate both files with scripts/setup-phone-https.ps1.')
+  }
+  return {
+    key: readFileSync(phoneCertificateKey),
+    cert: readFileSync(phoneCertificate),
+  }
+}
+
+const phoneHttpsOptions = process.env.USE_PHONE_HTTPS === '1' ? getPhoneHttpsOptions() : undefined
 
 function getErrorCode(error: unknown) {
   return error && typeof error === 'object' && 'code' in error && typeof error.code === 'string'
@@ -17,7 +38,7 @@ function multiplayerServer(): Plugin {
     name: 'skinn-multiplayer-server',
     apply: 'serve',
     async configureServer(viteServer) {
-      const multiplayer = createMosswingServer()
+      const multiplayer = createMosswingServer({ host: '127.0.0.1' })
       let ownsMultiplayerServer = false
       let fallbackAuthClose: (() => void) | null = null
       let authApp: RequestListener = multiplayer.app
@@ -28,7 +49,6 @@ function multiplayerServer(): Plugin {
       } catch (error) {
         await multiplayer.stop()
         if (getErrorCode(error) !== 'EADDRINUSE') throw error
-
         const response = await fetch(`http://127.0.0.1:${multiplayerPort}/health`, {
           signal: AbortSignal.timeout(2000),
         })
@@ -66,4 +86,38 @@ function multiplayerServer(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), multiplayerServer()],
+  server: {
+    host: '0.0.0.0',
+    https: phoneHttpsOptions,
+    proxy: {
+      '^/api/(?!auth/)': {
+        target: `http://127.0.0.1:${multiplayerPort}`,
+      },
+      '/socket.io': {
+        target: `http://127.0.0.1:${multiplayerPort}`,
+      },
+    },
+  },
+  build: {
+    rolldownOptions: {
+      input: {
+        main: resolve(process.cwd(), 'index.html'),
+        dirtyStreet: resolve(process.cwd(), 'dirty-street.html'),
+        rishimoonMap: resolve(process.cwd(), 'rp-rishimoon.html'),
+        shooterCity: resolve(process.cwd(), 'shooter-city.html'),
+        shooterCityGame: resolve(process.cwd(), 'shooter-city-game.html'),
+      },
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'three-vendor',
+              test: /node_modules[\\/]three[\\/]/,
+              maxSize: 450 * 1024,
+            },
+          ],
+        },
+      },
+    },
+  },
 })

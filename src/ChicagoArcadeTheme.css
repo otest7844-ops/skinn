@@ -1,0 +1,209 @@
+html body[data-appearance-theme^="ios-"] {
+  color-scheme: dark;
+  --app-bg: #000 !important;
+  --app-panel: #1d1f1f !important;
+  --app-primary: #378bd3 !important;
+  --app-secondary: #a0a0a0 !important;
+  --app-line: rgb(255 255 255 / 10%) !important;
+  --app-text: #f1f1f1 !important;
+  --app-muted: #a0a0a0 !important;
+  --fantasy-canvas: #000 !important;
+  --fantasy-surface: #1d1f1f !important;
+  --fantasy-raised: #262929 !important;
+  --fantasy-separator: rgb(255 255 255 / 10%) !important;
+  --fantasy-text: #f1f1f1 !important;
+  --fantasy-secondary: #a0a0a0 !important;
+  --fantasy-accent: #378bd3 !important;
+  --fantasy-focus: #63adf0 !important;
+  --fantasy-chrome: #151717 !important;
+  --fantasy-input: #151717 !important;
+  --fantasy-success: #378bd3 !important;
+  --fantasy-danger: #ef6262 !important;
+  --fantasy-motif: none !important;
+  --fantasy-wallpaper: none !important;
+  --fantasy-nature-wallpaper: none !important;
+  --fantasy-play: #378bd3 !important;
+  --fantasy-play-highlight: #63adf0 !important;
+  --fantasy-play-deep: #256da8 !important;
+  --fantasy-gem-trim: none !important;
+  --ios-canvas: #000 !important;
+  --ios-surface: #1d1f1f !important;
+  --ios-raised: #262929 !important;
+  --ios-separator: rgb(255 255 255 / 10%) !important;
+  --ios-text: #f1f1f1 !important;
+  --ios-secondary: #a0a0a0 !important;
+  --ios-accent: #378bd3 !important;
+  --ios-focus: #63adf0 !important;
+  --ios-chrome: #151717 !important;
+  --ios-primary: #378bd3 !important;
+  --ios-on-primary: #fff !important;
+  --ios-input: #151717 !important;
+  --ios-success: #378bd3 !important;
+  --ios-danger: #ef6262 !important;
+  --ios-glass: #151717 !important;
+  --casino-green: #378bd3 !important;
+  --casino-green-bright: #63adf0 !important;
+  --premium-bg: #000 !important;
+  --premium-surface: #1d1f1f !important;
+  --premium-text: #f1f1f1 !important;
+  --premium-muted: #a0a0a0 !important;
+  --premium-border: rgb(255 255 255 / 10%) !important;
+  background: #000 !important;
+  background-image: none !important;
+  color: #f1f1f1 !important;
+}
+
+html body[data-appearance-theme^="ios-"] .desktop-app-shell.is-caveboy-app {
+  --app-bg: #000 !important;
+  --app-panel: #1d1f1f !important;
+  --app-primary: #378bd3 !important;
+  --app-secondary: #a0a0a0 !important;
+  --app-line: rgb(255 255 255 / 10%) !important;
+  --app-text: #f1f1f1 !important;
+  --app-muted: #a0a0a0 !important;
+  --premium-bg: #000 !important;
+  --premium-surface: #1d1f1f !important;
+  --premium-raised: #262929 !important;
+  --premium-text: #f1f1f1 !important;
+  --premium-muted: #a0a0a0 !important;
+  --premium-red: #378bd3 !important;
+  --premium-red-bright: #63adf0 !important;
+  --premium-border: rgb(255 255 255 / 10%) !important;
+  --casino-green: #378bd3 !important;
+  --casino-green-bright: #63adf0 !important;
+  --fantasy-play: #378bd3 !important;
+  --fantasy-play-highlight: #63adf0 !important;
+  --fantasy-play-deep: #256da8 !important;
+  --fantasy-gem-trim: none !important;
+  background: #000 !important;
+  background-image: none !important;
+  color: #f1f1f1 !important;
+}
+
+html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page :is(
+  .game-category-carousel-card,
+  .game-category-tile,
+  .desktop-games-grid > button:not(.game-category-tile),
+  .account-settings,
+  .account-profile,
+  .account-balance-card,
+  .account-wallet-card,
+  .wallet-account-section,
+  .invite-panel,
+  .invite-row,
+  .performance-panel,
+  .performance-player-summary,
+  .performance-history,
+  .fortune-wheel-section
+) {
+  border-color: rgb(255 255 255 / 10%) !important;
+  background: #1d1f1f !important;
+  color: #f1f1f1 !important;
+  box-shadow: none !important;
+}
+
+html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page button:not(
+  .game-category-tile,
+  .arcade-primary-button,
+  .casino-primary-action,
+  .fortune-wheel-spin,
+  [class~="bg-[#6B38FB]"],
+  [class~="bg-purple-600"],
+  [class*="bg-red"]
+) {
+  border-color: rgb(255 255 255 / 10%) !important;
+  background: #1d1f1f !important;
+  color: #f1f1f1 !important;
+  box-shadow: none !important;
+}
+
+html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page :is(
+  .arcade-primary-button,
+  .casino-primary-action,
+  .fortune-wheel-spin,
+  button[class~="bg-[#6B38FB]"],
+  button[class~="bg-purple-600"]
+) {
+  border-color: #378bd3 !important;
+  background: #378bd3 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page :is(
+  input,
+  select,
+  textarea
+) {
+  border-color: rgb(255 255 255 / 16%) !important;
+  background: #151717 !important;
+  color: #f1f1f1 !important;
+  box-shadow: none !important;
+}
+
+body[data-appearance-theme^="ios-"] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-content-shell,
+  .desktop-page-content,
+  .desktop-page,
+  .wallet-account-page,
+  .performance-page,
+  .invite-page,
+  .bonus-page
+) {
+  background-color: #000 !important;
+  color: #f1f1f1 !important;
+}
+
+body[data-appearance-theme^="ios-"] .desktop-app-shell.is-caveboy-app :is(
+  .desktop-sidebar,
+  .desktop-main-header,
+  .desktop-bottom-nav
+) {
+  border-color: rgb(255 255 255 / 10%) !important;
+  background: #1d1f1f !important;
+  color: #f1f1f1 !important;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  html:has(.desktop-app-shell.is-caveboy-app),
+  body:has(.desktop-app-shell.is-caveboy-app),
+  #root:has(.desktop-app-shell.is-caveboy-app) {
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+  }
+
+  #root:has(.desktop-app-shell.is-caveboy-app) {
+    display: block !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app {
+    display: block !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app > .desktop-content-shell {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-page-content {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-lobby {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+}

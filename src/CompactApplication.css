@@ -531,32 +531,6 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
     color: #302018;
   }
 
-  .radio-player-button {
-    display: inline-grid;
-    width: 40px;
-    min-width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
-    place-items: center;
-    border: 1px solid #633719;
-    border-radius: 50%;
-    background: #fff8e9;
-    color: #633719;
-    cursor: pointer;
-  }
-
-  .radio-player-button:focus-visible {
-    outline: 2px solid #f6c52f;
-    outline-offset: 3px;
-  }
-
-  .radio-player-floating {
-    position: fixed;
-    z-index: 1200;
-    top: max(12px, env(safe-area-inset-top, 0px));
-    right: max(12px, env(safe-area-inset-right, 0px));
-  }
-
   .game-loading-fallback {
     display: grid;
     min-height: 100dvh;
@@ -564,7 +538,7 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
     justify-items: center;
     gap: 0.75rem;
     padding: 1.5rem;
-    background: #f4e9cc;
+    background: radial-gradient(circle at center, #fff7de 0%, #f4e9cc 68%);
     color: #302018;
     font-weight: 800;
   }
@@ -572,7 +546,7 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
   .game-loading-spinner {
     width: 1.75rem;
     height: 1.75rem;
-    border: 3px solid rgb(99 55 25 / 25%);
+    border: 3px solid rgb(99 55 25 / 22%);
     border-top-color: #b94b39;
     border-radius: 50%;
     animation: game-loading-spin 750ms linear infinite;
@@ -662,27 +636,8 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
     transform-origin: left center;
   }
 
-  .standalone-game-toolbar .standalone-game-radio-button,
-  .mosswing-topbar .mosswing-radio-toggle {
-    width: 2.5rem;
-    min-width: 2.5rem;
-    height: 2.5rem;
-    flex-basis: 2.5rem;
-    border-color: rgb(255 240 200 / 40%);
-    background: rgb(77 46 25 / 90%);
-    color: #fff0c8;
-    pointer-events: auto;
-  }
-
   .mosswing-topbar {
-    grid-template-columns: 2.8rem minmax(0, 1fr) 2.5rem 5.2rem;
-  }
-
-  .mosswing-online .mosswing-radio-toggle--lobby {
-    position: fixed;
-    z-index: 10001;
-    top: max(12px, env(safe-area-inset-top, 0px));
-    right: max(12px, env(safe-area-inset-right, 0px));
+    grid-template-columns: 2.8rem minmax(0, 1fr) 5.2rem;
   }
 
   .ios-assistant-launch {
@@ -835,32 +790,6 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
   min-height: 2.7rem;
 }
 
-.desktop-app-shell.is-caveboy-app .desktop-sidebar-radio-row {
-  display: flex;
-  align-items: center;
-  gap: 0.72rem;
-}
-
-.desktop-app-shell.is-caveboy-app .desktop-sidebar-radio-row > span {
-  overflow: hidden;
-  color: #f5e6c6;
-  font-size: 0.83rem;
-  font-weight: 750;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.desktop-app-shell.is-caveboy-app .desktop-sidebar-radio-control {
-  width: 2.85rem;
-  min-width: 2.85rem;
-  height: 2.7rem;
-  flex: 0 0 2.85rem;
-  border-radius: 0.8rem;
-  background: transparent;
-  color: #f5e6c6;
-}
-
-.desktop-app-shell.is-caveboy-app .desktop-sidebar-radio-control:hover,
 .desktop-app-shell.is-caveboy-app .desktop-sidebar-theme-toggle:hover {
   background: linear-gradient(180deg, #f3d48f, #d6aa5d);
   color: #47371f;
@@ -920,6 +849,206 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
   cursor: pointer;
   font-size: 0.72rem;
   font-weight: 800;
+}
+
+body[data-appearance-theme] #root button.app-exit-arrow {
+  position: fixed !important;
+  z-index: 130 !important;
+  top: max(0px, env(safe-area-inset-top, 0px)) !important;
+  right: max(12px, env(safe-area-inset-right, 0px)) !important;
+  bottom: auto !important;
+  left: auto !important;
+  display: grid !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  place-items: center;
+  border: 2px solid #63adf0 !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+  background: #378bd3 !important;
+  color: #fff !important;
+  box-shadow: 0 0 18px rgb(55 139 211 / 28%), 0 4px 12px rgb(0 0 0 / 36%) !important;
+  cursor: pointer;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+body[data-appearance-theme] #root :is(
+  button.arcade-back-button,
+  button.mosswing-back,
+  button.mosswing-lobby-back,
+  button.mosswing-panel-back,
+  button.matchmaking-profile-back,
+  button.onboarding-back-button,
+  button.profile-page-back,
+  button.casino-game-back,
+  button.wallet-transfer-back,
+  button.quiz-arena-back,
+  header.standalone-game-toolbar > button,
+  .mosswing-solo-controls > button
+) {
+  display: grid !important;
+  box-sizing: border-box !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  flex: 0 0 44px !important;
+  place-items: center !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border: 2px solid #63adf0 !important;
+  border-radius: 50% !important;
+  background: #378bd3 !important;
+  color: #fff !important;
+  box-shadow: 0 0 16px rgb(55 139 211 / 24%), 0 4px 12px rgb(0 0 0 / 36%) !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+body[data-appearance-theme] #root :is(
+  button.arcade-back-button,
+  button.matchmaking-profile-back,
+  header.standalone-game-toolbar > button
+) > span {
+  display: none !important;
+}
+
+body[data-appearance-theme] #root :is(
+  button.arcade-back-button,
+  button.mosswing-back,
+  button.mosswing-lobby-back,
+  button.mosswing-panel-back,
+  button.matchmaking-profile-back,
+  button.onboarding-back-button,
+  button.profile-page-back,
+  button.casino-game-back,
+  button.wallet-transfer-back,
+  button.quiz-arena-back,
+  header.standalone-game-toolbar > button,
+  .mosswing-solo-controls > button
+) svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+body[data-appearance-theme] #root :is(
+  button.arcade-back-button,
+  button.mosswing-back,
+  button.mosswing-lobby-back,
+  button.mosswing-panel-back,
+  button.matchmaking-profile-back,
+  button.onboarding-back-button,
+  button.profile-page-back,
+  button.casino-game-back,
+  button.wallet-transfer-back,
+  button.quiz-arena-back,
+  header.standalone-game-toolbar > button,
+  .mosswing-solo-controls > button
+):hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateX(-2px);
+}
+
+body[data-appearance-theme] #root :is(
+  button.arcade-back-button,
+  button.mosswing-back,
+  button.mosswing-lobby-back,
+  button.mosswing-panel-back,
+  button.matchmaking-profile-back,
+  button.onboarding-back-button,
+  button.profile-page-back,
+  button.casino-game-back,
+  button.wallet-transfer-back,
+  button.quiz-arena-back,
+  header.standalone-game-toolbar > button,
+  .mosswing-solo-controls > button
+):focus-visible {
+  outline: 3px solid #fff !important;
+  outline-offset: 3px;
+}
+
+body[data-appearance-theme] #root button.app-exit-arrow:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateX(-2px);
+}
+
+body[data-appearance-theme] #root button.app-exit-arrow:focus-visible {
+  outline: 3px solid #fff !important;
+  outline-offset: 3px;
+}
+
+body[data-appearance-theme] #root .desktop-app-shell.is-caveboy-app .desktop-sidebar-wallet-action {
+  border: 1px solid #72e59a !important;
+  background: linear-gradient(135deg, #1ca654, #08733c) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgb(10 132 66 / 28%);
+}
+
+body[data-appearance-theme] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page .account-home-actions > .account-home-action-deposit {
+  border: 1px solid #72e59a !important;
+  background: linear-gradient(135deg, #1ca654, #08733c) !important;
+  color: #fff !important;
+  box-shadow: 0 0.5rem 1.1rem rgb(10 132 66 / 30%) !important;
+}
+
+body[data-appearance-theme] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page .account-home-actions > .account-home-action-withdraw {
+  border: 1px solid #ffaaa7 !important;
+  background: linear-gradient(135deg, #e34f4f, #ad2635) !important;
+  color: #fff !important;
+  box-shadow: 0 0.5rem 1.1rem rgb(195 39 52 / 30%) !important;
+}
+
+body[data-appearance-theme] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page .account-home-actions > :is(.account-home-action-deposit, .account-home-action-withdraw):hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-appearance-theme] #root button.app-exit-arrow {
+    transition: none;
+  }
+
+  body[data-appearance-theme] #root :is(
+    button.arcade-back-button,
+    button.mosswing-back,
+    button.mosswing-lobby-back,
+    button.mosswing-panel-back,
+    button.matchmaking-profile-back,
+    button.onboarding-back-button,
+    button.profile-page-back,
+    button.casino-game-back,
+    button.wallet-transfer-back,
+    button.quiz-arena-back,
+    header.standalone-game-toolbar > button,
+    .mosswing-solo-controls > button
+  ) {
+    transition: none;
+  }
+
+  body[data-appearance-theme] #root button.app-exit-arrow:hover:not(:disabled) {
+    transform: none;
+  }
+
+  body[data-appearance-theme] #root :is(
+    button.arcade-back-button,
+    button.mosswing-back,
+    button.mosswing-lobby-back,
+    button.mosswing-panel-back,
+    button.matchmaking-profile-back,
+    button.onboarding-back-button,
+    button.profile-page-back,
+    button.casino-game-back,
+    button.wallet-transfer-back,
+    button.quiz-arena-back,
+    header.standalone-game-toolbar > button,
+    .mosswing-solo-controls > button
+  ):hover:not(:disabled) {
+    transform: none;
+  }
 }
 
 .desktop-app-shell.is-caveboy-app .desktop-sidebar-toggle {
@@ -1005,6 +1134,49 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
   .desktop-app-shell.is-caveboy-app.is-sidebar-compact {
     --layout-sidebar-width: 72px;
   }
+
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-brand-copy,
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-label,
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-link > span,
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-toggle > span {
+    display: none;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-brand,
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-link,
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-toggle,
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-theme-toggle {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-link {
+    position: relative;
+    gap: 0;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-link > svg {
+    flex: none;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-link > b {
+    position: absolute;
+    top: 0.1rem;
+    right: 0.1rem;
+    min-width: 1rem;
+    min-height: 1rem;
+    border-radius: 999px;
+    background: #d84a36;
+    color: #fff;
+    font-size: 0.65rem;
+    line-height: 1rem;
+    text-align: center;
+  }
+
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-nav,
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-compact .desktop-sidebar-controls {
+    width: 100%;
+  }
 }
 
 @media (max-width: 767px) {
@@ -1035,8 +1207,7 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
   .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-mobile-open.is-compact .desktop-sidebar-label,
   .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-mobile-open.is-compact .desktop-sidebar-link span,
   .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-mobile-open.is-compact .desktop-sidebar-link b,
-  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-mobile-open.is-compact .desktop-sidebar-toggle span,
-  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-mobile-open.is-compact .desktop-sidebar-radio-row > span {
+  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-mobile-open.is-compact .desktop-sidebar-toggle span {
     display: initial;
   }
 
@@ -1058,10 +1229,6 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
   .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-mobile-open .desktop-sidebar-brand {
     justify-content: flex-start;
     padding-inline: 0.4rem;
-  }
-
-  .desktop-app-shell.is-caveboy-app .desktop-sidebar.is-mobile-open .desktop-sidebar-radio-row > span {
-    display: block;
   }
 
   .desktop-app-shell.is-caveboy-app .desktop-sidebar-wallet {

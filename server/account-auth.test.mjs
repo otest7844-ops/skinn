@@ -66,6 +66,8 @@ test('creates a demo account with an eight-letter password and an HttpOnly sessi
   context.after(() => server.stop())
   const baseUrl = `http://127.0.0.1:${address.port}`
   const challenge = await createChallenge(baseUrl)
+  assert.ok(challenge.countryCodes.includes('CI'))
+  assert.ok(challenge.countryCodes.includes('US'))
   const response = await registerAccount(baseUrl, challenge, {
     captchaAnswer: String(Number(captchaAnswer(challenge)) + 1),
   })

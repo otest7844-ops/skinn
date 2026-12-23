@@ -896,7 +896,11 @@ export function attachAccountAuth(app, { databasePath = resolve('server', 'data'
       expiresAt: now + CHALLENGE_TTL_MS,
       ip: request.ip ?? request.socket.remoteAddress ?? 'unknown',
     })
-    response.json({ challengeId, question: `${left} + ${right} = ?` })
+    response.json({
+      challengeId,
+      question: `${left} + ${right} = ?`,
+      countryCodes: [...COUNTRIES].sort(),
+    })
   })
 
   app.post('/api/auth/register', (request, response) => {

@@ -558,6 +558,47 @@ export function attachArenaManager(io, {
     return room && player ? { room, player } : null
   }
 
+  function sanitizeArenaVoiceSignal(payload) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)
+      || JSON.stringify(payload).length > 20_000) return null
+
+    if (payload.kind === 'hangup') return { kind: 'hangup' }
+
+    if (payload.kind === 'description') {
+      const description = payload.description
+      if (!description || typeof description !== 'object' || Array.isArray(description)
+        || !['offer', 'answer'].includes(description.type)
+        || typeof description.sdp !== 'string'
+        || description.sdp.length === 0 || description.sdp.length > 16_000) return null
+      return {
+        kind: 'description',
+        description: { type: description.type, sdp: description.sdp },
+      }
+    }
+
+    if (payload.kind === 'candidate') {
+      const candidate = payload.candidate
+      if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)
+        || typeof candidate.candidate !== 'string' || candidate.candidate.length > 2048
+        || !(candidate.sdpMid === null || typeof candidate.sdpMid === 'string' && candidate.sdpMid.length <= 256)
+        || !(candidate.sdpMLineIndex === null
+          || Number.isInteger(candidate.sdpMLineIndex) && candidate.sdpMLineIndex >= 0 && candidate.sdpMLineIndex <= 65_535)
+        || !(candidate.usernameFragment === undefined || candidate.usernameFragment === null
+          || typeof candidate.usernameFragment === 'string' && candidate.usernameFragment.length <= 256)) return null
+      return {
+        kind: 'candidate',
+        candidate: {
+          candidate: candidate.candidate,
+          sdpMid: candidate.sdpMid,
+          sdpMLineIndex: candidate.sdpMLineIndex,
+          ...(candidate.usernameFragment == null ? {} : { usernameFragment: candidate.usernameFragment }),
+        },
+      }
+    }
+
+    return null
+  }
+
   function hasActiveRoom(accountId) {
     return [...rooms.values()].some((room) => room.phase !== 'finished'
       && room.players.some((player) => player.accountId === accountId))
@@ -905,6 +946,8 @@ export function attachArenaManager(io, {
       finishedTimer: null,
       strikerResultTimer: null,
       strikerResults: [null, null],
+      chatMessages: [],
+      chatSequence: 0,
       lastGameBroadcastAt: 0,
       pausedAt: null,
       pausedFrom: null,
@@ -961,6 +1004,8 @@ export function attachArenaManager(io, {
       slot,
       mazeSeed: null,
       lastActionAt: 0,
+      voiceSignalTimes: [],
+      chatMessageTimes: [],
       disconnectedAt: null,
       input: { left: false, right: false, jump: false, kick: false, power: false },
     }
@@ -1546,6 +1591,79 @@ export function attachArenaManager(io, {
       if (disconnected && isForestRace(room)) scheduleForestDisconnectExpiry(room, disconnected)
       if (disconnected && room.game === 'damned-maze') scheduleMazeDisconnectExpiry(room, disconnected)
       acknowledge(socket, callback, room, player)
+    })
+
+    socket.on('arena:voice:signal', (payload, callback) => {
+      const entry = lookup(socket)
+      const { room, player } = entry ?? {}
+      if (!room || room.phase === 'finished' || room.players.length !== 2
+        || player.socketId !== socket.id
+        || room.players.some((participant) => !participant.connected || !participant.socketId)) {
+        return callback?.({ ok: false, error: 'La voix est disponible uniquement avec un adversaire connecté.' })
+      }
+      const now = Date.now()
+      const signalTimes = player.voiceSignalTimes.filter((timestamp) => now - timestamp < 10_000)
+      if (signalTimes.length >= 40) {
+        return callback?.({ ok: false, error: 'Trop de signaux vocaux. Réessayez dans quelques secondes.' })
+      }
+      const signal = sanitizeArenaVoiceSignal(payload)
+      if (!signal) return callback?.({ ok: false, error: 'Le signal vocal est invalide.' })
+      player.voiceSignalTimes = [...signalTimes, now]
+      const opponent = room.players.find((participant) => participant.slot !== player.slot)
+      if (!opponent?.socketId) return callback?.({ ok: false, error: 'Votre adversaire n’est plus disponible.' })
+      io.to(opponent.socketId).emit('arena:voice:signal', { senderSlot: player.slot, signal })
+      callback?.({ ok: true })
+    })
+
+    socket.on('arena:chat:history:request', (_payload, callback) => {
+      const entry = lookup(socket)
+      if (!entry || entry.player.socketId !== socket.id || !entry.player.connected) {
+        return callback?.({ ok: false, error: 'Le chat est réservé aux joueurs de ce salon.' })
+      }
+      callback?.({ ok: true, messages: entry.room.chatMessages.slice(-50) })
+    })
+
+    socket.on('arena:chat:send', (payload, callback) => {
+      const entry = lookup(socket)
+      const { room, player } = entry ?? {}
+      if (!room || room.phase === 'finished' || room.players.length !== 2
+        || player.socketId !== socket.id || !player.connected
+        || room.players.some((participant) => !participant.connected || !participant.socketId)) {
+        return callback?.({ ok: false, error: 'Le chat est disponible uniquement avec un adversaire connecté.' })
+      }
+
+      const text = typeof payload?.text === 'string' ? payload.text.trim() : ''
+      const containsControlCharacter = [...text].some((character) => {
+        const code = character.codePointAt(0) ?? 0
+        return code <= 8 || code >= 11 && code <= 12 || code >= 14 && code <= 31 || code === 127
+      })
+      if (!text || text.length > 500 || containsControlCharacter) {
+        return callback?.({ ok: false, error: 'Le message est vide ou invalide.' })
+      }
+
+      const now = Date.now()
+      const recentTimes = player.chatMessageTimes.filter((timestamp) => now - timestamp < 10_000)
+      if (recentTimes.length >= 10) {
+        return callback?.({ ok: false, error: 'Trop de messages. Réessayez dans quelques secondes.' })
+      }
+      player.chatMessageTimes = [...recentTimes, now]
+
+      const message = {
+        id: `${room.code}-${++room.chatSequence}`,
+        senderSlot: player.slot,
+        senderName: player.name,
+        text,
+        createdAt: now,
+      }
+      room.chatMessages.push(message)
+      if (room.chatMessages.length > 100) room.chatMessages.splice(0, room.chatMessages.length - 100)
+
+      for (const participant of room.players) {
+        if (participant.connected && participant.socketId) {
+          io.to(participant.socketId).emit('arena:chat:message', message)
+        }
+      }
+      callback?.({ ok: true })
     })
 
     socket.on('arena:room:ready', (payload, callback) => {

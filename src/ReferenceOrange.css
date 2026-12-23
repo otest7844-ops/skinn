@@ -1,18 +1,18 @@
 body[data-theme="reference-orange"] {
-  background: #fffaf6;
-  color: #242424;
-  --arcade-page-bg: #fffaf6;
-  --arcade-page-text: #242424;
-  --arcade-page-surface: #ffffff;
-  --arcade-page-border: #f1e6da;
-  --arcade-page-muted: #8b8178;
-  --arcade-page-accent: #ff7518;
-  --arcade-page-accent-soft: #fff1e5;
+  background: #000;
+  color: #f1f1f1;
+  --arcade-page-bg: #000;
+  --arcade-page-text: #f1f1f1;
+  --arcade-page-surface: #1d1f1f;
+  --arcade-page-border: rgb(255 255 255 / 10%);
+  --arcade-page-muted: #a0a0a0;
+  --arcade-page-accent: #378bd3;
+  --arcade-page-accent-soft: #1d1f1f;
 }
 
 body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app {
-  background: #fffaf6 !important;
-  color: #242424 !important;
+  background: #000 !important;
+  color: #f1f1f1 !important;
   --reference-orange: #ff7518;
   --reference-peach: #ff9f43;
   --reference-yellow: #ffd76a;
@@ -27,10 +27,9 @@ body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app {
 body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app.is-caveboy-home,
 body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-page,
 body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .desktop-page-content {
-  background:
-    linear-gradient(180deg, rgb(160 213 222 / 0.76), rgb(199 225 201 / 0.7) 42%, rgb(226 192 137 / 0.78)),
-    url('/images/forest-bridge.jpg') center 43% / cover fixed !important;
-  color: #242424 !important;
+  background: #000 !important;
+  background-image: none !important;
+  color: #f1f1f1 !important;
 }
 
 body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app .arcade-home-hero {
@@ -219,9 +218,7 @@ body[data-theme="reference-orange"] .desktop-app-shell.is-caveboy-app :is(.admin
 body[data-theme="reference-orange"]
   .desktop-app-shell.is-caveboy-app.is-caveboy-home
   .arcade-home-page {
-  background:
-    linear-gradient(180deg, rgb(160 213 222 / 0.76), rgb(199 225 201 / 0.70) 42%, rgb(226 192 137 / 0.78)),
-    url('/images/forest-bridge.jpg') center 43% / cover fixed no-repeat !important;
-  background-color: transparent !important;
-  color: #242424 !important;
+  background: #000 !important;
+  background-image: none !important;
+  color: #f1f1f1 !important;
 }

@@ -896,9 +896,9 @@ body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .acc
 
 .account-home-balance-coins {
   width: 7rem;
-  height: 7.5rem;
+  height: 9rem;
   overflow: visible;
-  filter: drop-shadow(0 0.55rem 0.7rem rgb(89 54 24 / 24%));
+  filter: drop-shadow(0 0.55rem 0.7rem rgb(89 54 24 / 24%)) drop-shadow(0 0 0.8rem rgb(255 190 0 / 35%));
 }
 
 .account-home-balance-coins path {
@@ -908,24 +908,48 @@ body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .acc
 }
 
 .account-home-balance-coins .account-home-coin-side {
-  fill: #827765;
+  fill: #a56a08;
 }
 
 .account-home-balance-coins .account-home-coin-top {
-  fill: #b6aa93;
+  fill: #e7b927;
 }
 
 .account-home-balance-coins .is-filled .account-home-coin-side {
-  fill: #c98424;
+  fill: #d98b00;
 }
 
 .account-home-balance-coins .is-filled .account-home-coin-top {
-  fill: #f3cf61;
+  fill: #ffdd3d;
 }
 
 .account-home-balance-coins .account-home-coin-side,
 .account-home-balance-coins .account-home-coin-top {
   transition: fill 180ms ease-out;
+}
+
+.account-home-balance-coins .account-home-coin-drop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.account-home-balance-coins .is-filled .account-home-coin-drop {
+  animation: accountHomeCoinDrop 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes accountHomeCoinDrop {
+  0% {
+    opacity: 0.25;
+    transform: translateY(-18px) scale(0.94);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .account-home-panel-label {
@@ -974,8 +998,10 @@ body[data-appearance-theme] .desktop-app-shell .account-home-dashboard-page .acc
 
 @media (prefers-reduced-motion: reduce) {
   .account-home-balance-coins .account-home-coin-side,
-  .account-home-balance-coins .account-home-coin-top {
+  .account-home-balance-coins .account-home-coin-top,
+  .account-home-balance-coins .account-home-coin-drop {
     transition: none;
+    animation: none;
   }
 }
 

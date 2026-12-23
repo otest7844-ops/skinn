@@ -22,9 +22,9 @@ export default function TapTapeArena({ onClose, room = null, onAction }: TapTape
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tape-Tape Arena 3D</title>
 <style>
-:root{color-scheme:light;--bg:#f4c879;--mut:#fff0cf;--a:#75401f;--b:#c64e2d}
+:root{color-scheme:dark;--bg:#000;--mut:#a0a0a0;--a:#378bd3;--b:#63adf0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;margin:0;padding:0}
-html,body{height:100%;background:#f5ead1 url('/images/game-parchment-pattern.png') repeat;color:#75401f;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none}
+html,body{height:100%;background:#000;color:#f1f1f1;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none}
 #app{height:100%;display:flex;flex-direction:column}
 .zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
 .zone.p2{transform:rotate(180deg)}

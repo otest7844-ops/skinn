@@ -7,8 +7,7 @@
   height: 100dvh;
   overflow: hidden;
   scrollbar-width: none;
-  background:
-    #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
   color: #fff3d8;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
@@ -25,7 +24,7 @@ body:has(.arcade-online-screen) {
 
 html:has(.arcade-online-screen),
 body:has(.arcade-online-screen) {
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
 }
 
 html:has(.arcade-online-screen)::-webkit-scrollbar,
@@ -34,11 +33,11 @@ body:has(.arcade-online-screen)::-webkit-scrollbar {
 }
 
 .arcade-online-screen--princess {
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
 }
 
 .arcade-online-screen--princess .arcade-lobby {
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
 }
 
 .arcade-online-screen--princess .arcade-lobby-card {
@@ -91,8 +90,7 @@ body:has(.arcade-online-screen)::-webkit-scrollbar {
   overscroll-behavior: contain;
   scrollbar-width: none;
   padding: max(5rem, calc(env(safe-area-inset-top) + 4rem)) 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
-  background:
-    #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
 }
 
 .arcade-lobby::-webkit-scrollbar {
@@ -360,6 +358,7 @@ body:has(.arcade-online-screen)::-webkit-scrollbar {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 0.8rem;
   margin-bottom: 1rem;
 }
@@ -820,27 +819,26 @@ body:has(.arcade-online-screen)::-webkit-scrollbar {
 
 /* Dark casino lounge styling for online rooms. */
 .arcade-online-screen {
-  --room-gold: #f2c66d;
-  --room-gold-light: #ffe6a4;
-  --room-surface: #111615;
-  --room-muted: #a7aaa0;
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
-  color: #f5f0e2;
+  --room-gold: #378bd3;
+  --room-gold-light: #63adf0;
+  --room-surface: #1d1f1f;
+  --room-muted: #b7b7b7;
+  background: #000;
+  color: #f1f1f1;
 }
 
 .arcade-online-screen:not(.arcade-online-screen--princess) .arcade-lobby {
   position: relative;
   isolation: isolate;
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
 }
 
 .arcade-online-screen:not(.arcade-online-screen--princess) .arcade-lobby::before {
   position: fixed;
   z-index: -1;
   inset: 0;
-  background-image: radial-gradient(circle, rgb(255 222 153 / 0.2) 1px, transparent 1.5px);
-  background-position: 12px 18px;
-  background-size: 64px 64px;
+  display: none;
+  background: none;
   content: "";
   mask-image: radial-gradient(ellipse at center, #000 8%, transparent 76%);
   pointer-events: none;
@@ -2392,9 +2390,7 @@ body:not([data-theme="melbet"]) .arcade-online-screen .arcade-code-entry-button 
 }
 
 body .arcade-online-screen.arcade-online-screen--pixel {
-  background:
-    radial-gradient(ellipse at 50% 18%, rgb(91 48 143 / 0.13), transparent 38rem),
-    #07080d !important;
+  background: #000 !important;
   color: #f4f2fb !important;
 }
 
@@ -2410,12 +2406,8 @@ body .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby::before {
   position: absolute;
   z-index: -1;
   inset: 0;
-  display: block !important;
-  background-image:
-    linear-gradient(rgb(147 113 190 / 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(147 113 190 / 0.055) 1px, transparent 1px);
-  background-position: center top;
-  background-size: 42px 42px;
+  display: none !important;
+  background: none !important;
   content: "";
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 60%, transparent 100%);
@@ -3787,8 +3779,8 @@ body[data-theme="melbet"] .arcade-online-screen .arcade-lobby-card {
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino {
   isolation: isolate;
-  background: var(--casino-bg, #070a09) !important;
-  color: var(--casino-ink, #edf4f0) !important;
+  background: #000 !important;
+  color: #f1f1f1 !important;
   font-family: Inter, "Segoe UI", Arial, sans-serif !important;
 }
 
@@ -3806,29 +3798,7 @@ body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-scre
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino::before,
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino::after {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  display: block;
-  content: "";
-  pointer-events: none;
-}
-
-body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino::before {
-  background-image: radial-gradient(circle, rgb(32 216 156 / 38%) 1px, transparent 1.5px);
-  background-position: var(--dot-offset-x, 0px) var(--dot-offset-y, 0px);
-  background-size: 24px 24px;
-  opacity: 0.55;
-}
-
-body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino::after {
-  background:
-    radial-gradient(20rem 18rem at var(--pointer-x, 50%) var(--pointer-y, 35%), color-mix(in srgb, var(--casino-ambient-color, #20d89c) 20%, transparent), transparent 100%),
-    radial-gradient(48rem 38rem at 12% 24%, color-mix(in srgb, var(--casino-ambient-color, #20d89c) 12%, transparent), transparent 100%),
-    radial-gradient(30rem 24rem at 76% 74%, color-mix(in srgb, var(--casino-ambient-color, #20d89c) 10%, transparent), transparent 100%);
-  background-size: 100% 100%, 150% 145%, 170% 160%;
-  mix-blend-mode: screen;
-  animation: casino-ambient-drift 20s ease-in-out infinite alternate;
+  display: none !important;
 }
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino *,
@@ -3839,7 +3809,7 @@ body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-scre
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino > .arcade-lobby {
   position: relative;
   z-index: 1;
-  background: transparent !important;
+  background: #000 !important;
   background-image: none !important;
 }
 
@@ -3863,16 +3833,16 @@ body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-scre
   margin: auto 0;
   border: 1px solid var(--casino-line, rgb(151 191 172 / 14%)) !important;
   border-radius: 1.25rem !important;
-  background: linear-gradient(145deg, rgb(10 17 14 / 94%), rgb(7 10 9 / 97%)) !important;
+  background: #1d1f1f !important;
   padding: clamp(1rem, 3vw, 1.35rem);
-  box-shadow: 0 24px 70px rgb(0 0 0 / 38%), 0 0 40px color-mix(in srgb, var(--casino-ambient-color, #20d89c) 9%, transparent) !important;
-  color: var(--casino-ink, #edf4f0) !important;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 38%) !important;
+  color: #f1f1f1 !important;
 }
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(.arcade-lobby-eyebrow, .arcade-lobby-card h1) {
   border-color: transparent !important;
   background: transparent !important;
-  color: var(--casino-green-bright, #69f2bf) !important;
+  color: #63adf0 !important;
   font-family: inherit !important;
   letter-spacing: normal;
   text-shadow: none !important;
@@ -3887,20 +3857,20 @@ body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-scre
 }
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(.arcade-lobby-game-art span, .arcade-mode-card, .arcade-secondary-button, .arcade-search-cancel, .arcade-code-entry-button, .arcade-back-button, .arcade-matchmaking-status, .arcade-room-code, .arcade-player-list > div, .game-controls-guide, .arcade-field input, .arcade-field select, .arcade-public-toggle) {
-  border: 1px solid var(--casino-line, rgb(151 191 172 / 14%)) !important;
+  border: 1px solid rgb(255 255 255 / 14%) !important;
   border-radius: 0.8rem !important;
-  background: rgb(18 27 22 / 88%) !important;
+  background: #262929 !important;
   box-shadow: none !important;
-  color: var(--casino-ink, #edf4f0) !important;
+  color: #f1f1f1 !important;
 }
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
   min-height: 2.8rem;
-  border: 1px solid color-mix(in srgb, var(--casino-green, #20d89c) 56%, transparent) !important;
+  border: 1px solid #63adf0 !important;
   border-radius: 0.8rem !important;
-  background: linear-gradient(135deg, #20d89c, #13a976) !important;
-  box-shadow: 0 8px 22px rgb(32 216 156 / 18%) !important;
-  color: #04120c !important;
+  background: #378bd3 !important;
+  box-shadow: none !important;
+  color: #fff !important;
   font-family: inherit !important;
   font-weight: 750;
   letter-spacing: normal;
@@ -3908,7 +3878,7 @@ body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-scre
 }
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(.arcade-lobby-hint, .game-controls-guide, .arcade-feedback, .arcade-field) {
-  color: var(--casino-muted, #93a69d) !important;
+  color: #b7b7b7 !important;
 }
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-game-frame {
@@ -4519,30 +4489,31 @@ body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-scre
 }
 
 .arcade-online-screen--casino-shell {
-  --casino-ambient-color: #ffd52e;
-  --casino-green: #ffd52e;
-  --casino-green-bright: #ffe16b;
-  --casino-ink: #f7f0dc;
-  --casino-muted: #c9d6c9;
-  --casino-panel-strong: #16463d;
-  --casino-line: rgb(189 138 82 / 55%);
+  --casino-bg: #000;
+  --casino-ambient-color: #378bd3;
+  --casino-green: #378bd3;
+  --casino-green-bright: #63adf0;
+  --casino-ink: #f1f1f1;
+  --casino-muted: #b7b7b7;
+  --casino-panel-strong: #1d1f1f;
+  --casino-line: rgb(255 255 255 / 14%);
 }
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
-  border-color: #963c26 !important;
-  background: linear-gradient(180deg, #f15b37, #c93c27) !important;
-  box-shadow: 0 4px 0 #633719 !important;
-  color: #fff6de !important;
+  border-color: #63adf0 !important;
+  background: #378bd3 !important;
+  box-shadow: none !important;
+  color: #fff !important;
 }
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(.arcade-mode-card, .arcade-secondary-button, .arcade-search-cancel, .arcade-code-entry-button, .arcade-back-button, .arcade-room-code, .arcade-player-list > div, .game-controls-guide, .arcade-field input, .arcade-field select, .arcade-public-toggle) {
-  border-color: rgb(189 138 82 / 55%) !important;
-  background: linear-gradient(145deg, #16463d, #10382f) !important;
-  color: #f7f0dc !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+  background: #262929 !important;
+  color: #f1f1f1 !important;
 }
 
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-card {
-  border-color: rgb(189 138 82 / 70%) !important;
-  background: linear-gradient(145deg, #16463d, #10382f) !important;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 30%), inset 0 0 0 2px rgb(255 255 255 / 6%) !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+  background: #1d1f1f !important;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 38%) !important;
 }

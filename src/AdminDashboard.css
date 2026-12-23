@@ -22,9 +22,7 @@
   overflow: hidden;
   color: var(--admin-text);
   background-color: var(--admin-bg);
-  background-image: var(--fantasy-nature-wallpaper, none), var(--fantasy-wallpaper, url('/images/game-parchment-pattern.png'));
-  background-size: 560px 440px, 56px 56px;
-  background-repeat: repeat;
+  background-image: none;
   font-family: var(--fantasy-body-font, Nunito, 'Trebuchet MS', sans-serif);
 }
 
@@ -1122,8 +1120,7 @@
 
 body[data-appearance-theme^="ios-"] .admin-dashboard {
   background-color: var(--ios-canvas) !important;
-  background-image: var(--fantasy-nature-wallpaper, none), var(--fantasy-wallpaper, url('/images/game-parchment-pattern.png')) !important;
-  background-size: 560px 440px, 56px 56px !important;
+  background-image: none !important;
   color: var(--ios-text) !important;
   font-family: var(--fantasy-body-font, Nunito, 'Trebuchet MS', sans-serif) !important;
 }
@@ -1248,8 +1245,6 @@ body[data-appearance-theme^="ios-"] .admin-dashboard .admin-game-bar i {
 
 body:has(.admin-dashboard) :is(
   .seasonal-decoration-layer,
-  .ios-assistant-launch,
-  .casino-assistant-float,
   #casino-assistant-panel
 ) {
   display: none !important;

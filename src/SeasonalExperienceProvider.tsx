@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { io } from 'socket.io-client'
-import { getMultiplayerUrl } from './multiplayer-url'
+import {
+  createMultiplayerSocket,
+  deferMultiplayerSocketConnect,
+  getMultiplayerUrl,
+} from './multiplayer-url'
 import { SeasonalExperienceContext } from './SeasonalExperienceContext'
 import {
   createDefaultSeasonalEvents,
@@ -98,13 +101,32 @@ export default function SeasonalExperienceProvider({ children }: { children: Rea
   }, [])
 
   useEffect(() => {
-    const socket = io(getMultiplayerUrl(), { transports: ['websocket', 'polling'] })
-    socket.on('connect', refreshOnSocketConnect)
-    socket.on('connect_error', reportSocketError)
-    socket.on('seasonal-events:updated', applySocketConfiguration)
+    let active = true
+    let socket: Awaited<ReturnType<typeof createMultiplayerSocket>> | null = null
+    let cancelSocketConnect = () => {}
     const clock = window.setInterval(() => setNow(new Date()), 60_000)
+    void createMultiplayerSocket(['websocket', 'polling']).then((createdSocket) => {
+      if (!active) {
+        createdSocket.disconnect()
+        return
+      }
+
+      socket = createdSocket
+      socket.on('connect', refreshOnSocketConnect)
+      socket.on('connect_error', reportSocketError)
+      socket.on('seasonal-events:updated', applySocketConfiguration)
+      cancelSocketConnect = deferMultiplayerSocketConnect(socket)
+    }).catch((error: unknown) => {
+      if (!active) return
+      const message = error instanceof Error ? error.message : 'Impossible de charger les événements saisonniers.'
+      setConfigurationError(message)
+      console.error('Unable to initialize seasonal event updates:', error)
+    })
+
     return () => {
-      socket.disconnect()
+      active = false
+      cancelSocketConnect()
+      socket?.disconnect()
       window.clearInterval(clock)
     }
   }, [applySocketConfiguration, refreshOnSocketConnect, reportSocketError])

@@ -13,11 +13,8 @@ export function applyGameWallpaper(frame: HTMLIFrameElement) {
   style.id = WALLPAPER_STYLE_ID
   style.textContent = `
     html, body {
-      background-color: #f5ead1 !important;
-      background-image: url('/images/game-parchment-pattern.png') !important;
-      background-position: top left !important;
-      background-repeat: repeat !important;
-      background-size: auto !important;
+      background-color: #000 !important;
+      background-image: none !important;
     }
   `
   gameDocument.head.append(style)

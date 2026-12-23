@@ -7,15 +7,12 @@ import {
   Coins,
   Gamepad2,
   Medal,
-  Music2,
   Plus,
   ShieldCheck,
   Sparkles,
   Swords,
   Trophy,
   UserRound,
-  Volume2,
-  VolumeX,
   Wallet,
 } from 'lucide-react'
 import './OnboardingExperience.css'
@@ -64,12 +61,6 @@ const steps = [
     icon: Wallet,
   },
   {
-    eyebrow: 'TON AMBIANCE',
-    title: 'Active ou coupe le son',
-    description: 'Choisis quand écouter la radio pendant que tu explores la salle de jeux.',
-    icon: Music2,
-  },
-  {
     eyebrow: 'À TOI DE JOUER',
     title: 'Choisis ton jeu',
     description: 'Parcours les catégories et lance une partie en un geste.',
@@ -96,11 +87,7 @@ const genderOptions = [
   { value: 'prefer-not-to-say', label: 'Je préfère ne pas préciser' },
 ]
 
-function WalkthroughIllustration({ index, soundOn, onToggleSound }: {
-  index: number
-  soundOn: boolean
-  onToggleSound: () => void
-}) {
+function WalkthroughIllustration({ index }: { index: number }) {
   if (index === 0) {
     return (
       <div className="walkthrough-phone walkthrough-phone--wallet" aria-hidden="true">
@@ -115,29 +102,6 @@ function WalkthroughIllustration({ index, soundOn, onToggleSound }: {
 
   if (index === 1) {
     return (
-      <div className="walkthrough-phone walkthrough-phone--sound">
-        <div className="walkthrough-mini-top"><span>AMBIANCE</span><Music2 size={16} /></div>
-        <div className="walkthrough-sound-art" aria-hidden="true">
-          <span /><span /><span /><span /><span /><span /><span />
-        </div>
-        <p>La radio de la salle</p>
-        <button
-          type="button"
-          className="walkthrough-sound-toggle"
-          aria-pressed={soundOn}
-          aria-label={soundOn ? 'Couper le son de l’aperçu' : 'Activer le son de l’aperçu'}
-          onClick={onToggleSound}
-        >
-          {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
-          {soundOn ? 'Son activé' : 'Son coupé'}
-          <span className={`walkthrough-switch ${soundOn ? 'is-on' : ''}`} aria-hidden="true"><i /></span>
-        </button>
-      </div>
-    )
-  }
-
-  if (index === 2) {
-    return (
       <div className="walkthrough-phone walkthrough-phone--games" aria-hidden="true">
         <div className="walkthrough-mini-top"><span>LA SALLE DE JEUX</span><Gamepad2 size={16} /></div>
         <div className="walkthrough-mini-category"><span>Arcade</span><span>Tout →</span></div>
@@ -151,7 +115,7 @@ function WalkthroughIllustration({ index, soundOn, onToggleSound }: {
     )
   }
 
-  if (index === 3) {
+  if (index === 2) {
     return (
       <div className="walkthrough-phone walkthrough-phone--match" aria-hidden="true">
         <div className="walkthrough-mini-top"><span>DUEL EN LIGNE</span><Swords size={16} /></div>
@@ -318,7 +282,6 @@ export default function OnboardingExperience({
 }) {
   const [slide, setSlide] = useState(0)
   const [view, setView] = useState<'slides' | 'profile'>(mode === 'edit-profile' ? 'profile' : 'slides')
-  const [soundOn, setSoundOn] = useState(false)
   const touchStartX = useRef<number | null>(null)
   const isFirstRun = mode === 'first-run'
 
@@ -352,7 +315,7 @@ export default function OnboardingExperience({
       <main className="onboarding-screen onboarding-screen--profile">
         <div className="onboarding-shell onboarding-shell--profile">
           {mode !== 'first-run' && (
-            <button type="button" className="onboarding-back-button" onClick={onClose}>
+            <button type="button" className="onboarding-back-button" onClick={onClose} aria-label="Retour à l’application">
               <ArrowLeft size={17} aria-hidden="true" /> Retour à l’application
             </button>
           )}
@@ -403,8 +366,6 @@ export default function OnboardingExperience({
                 <article className="onboarding-slide" key={step.title} aria-hidden={index !== slide}>
                   <WalkthroughIllustration
                     index={index}
-                    soundOn={soundOn}
-                    onToggleSound={() => setSoundOn((enabled) => !enabled)}
                   />
                 </article>
               ))}

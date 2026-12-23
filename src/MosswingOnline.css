@@ -3,11 +3,8 @@
   z-index: 9999;
   inset: 0;
   overflow: hidden;
-  background:
-    radial-gradient(circle, rgba(34, 111, 91, 0.42) 1.2px, transparent 1.6px) 0 0 / 28px 28px,
-    radial-gradient(ellipse at 50% 18%, rgba(91, 48, 143, 0.13), transparent 38rem),
-    linear-gradient(180deg, #07080d 0%, #07080d 72%, #190d13 100%);
-  color: #f5f2e7;
+  background: #000;
+  color: #f1f1f1;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
@@ -384,6 +381,24 @@
 
 .mosswing-room-panel h1 {
   margin-bottom: 1rem;
+}
+
+.mosswing-room-actions {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.4rem 0 1.1rem;
+}
+
+.mosswing-room-actions .mosswing-room-code {
+  margin: 0;
+}
+
+.mosswing-room-share {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .mosswing-room-code {
@@ -792,9 +807,9 @@
 }
 
 .mosswing-online {
-  --mosswing-arcade-blue: #d78a37;
-  --mosswing-arcade-lime: #e8c85e;
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  --mosswing-arcade-blue: #378bd3;
+  --mosswing-arcade-lime: #63adf0;
+  background: #000;
 }
 
 .mosswing-topbar {
@@ -834,7 +849,7 @@
 }
 
 .mosswing-lobby {
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
 }
 
 .mosswing-panel {

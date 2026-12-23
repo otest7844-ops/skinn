@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   APPEARANCE_THEME_STORAGE_KEY,
   AppearanceThemeContext,
@@ -9,6 +9,13 @@ import {
 function applyThemeToFrame(frame: HTMLIFrameElement, theme: AppearanceTheme) {
   const frameDocument = frame.contentDocument
   if (!frameDocument?.head || !frameDocument.body) return
+
+  if (frame.dataset.preserveDocumentTheme === 'true') {
+    frameDocument.body.removeAttribute('data-appearance-theme')
+    frameDocument.body.removeAttribute('data-chicago-game-theme')
+    frameDocument.querySelector('link[data-chicago-fantasy-game-theme]')?.remove()
+    return
+  }
 
   frameDocument.body.dataset.appearanceTheme = theme
   frameDocument.body.dataset.chicagoGameTheme = 'true'
@@ -23,30 +30,42 @@ function applyThemeToFrame(frame: HTMLIFrameElement, theme: AppearanceTheme) {
 
 export default function AppearanceThemeProvider({ children }: { children: ReactNode }) {
   const [appearanceTheme, setAppearanceThemeState] = useState<AppearanceTheme>(getStoredAppearanceTheme)
+  const appearanceThemeRef = useRef(appearanceTheme)
 
   const setAppearanceTheme = useCallback((theme: AppearanceTheme) => {
     setAppearanceThemeState(theme)
   }, [])
 
   useLayoutEffect(() => {
+    appearanceThemeRef.current = appearanceTheme
     document.body.dataset.appearanceTheme = appearanceTheme
+    document.body.dataset.theme = appearanceTheme
     window.localStorage.setItem(APPEARANCE_THEME_STORAGE_KEY, appearanceTheme)
+  }, [appearanceTheme])
 
-    const applyToExistingFrames = () => {
+  useEffect(() => {
+    const frameUpdate = window.requestAnimationFrame(() => {
       document.querySelectorAll('iframe').forEach((frame) => applyThemeToFrame(frame, appearanceTheme))
+    })
+    return () => window.cancelAnimationFrame(frameUpdate)
+  }, [appearanceTheme])
+
+  useEffect(() => {
+    const applyCurrentTheme = (frame: HTMLIFrameElement) => {
+      applyThemeToFrame(frame, appearanceThemeRef.current)
     }
     const onFrameLoad = (event: Event) => {
       if (event.target instanceof HTMLIFrameElement) {
-        applyThemeToFrame(event.target, appearanceTheme)
+        applyCurrentTheme(event.target)
       }
     }
     const observer = new MutationObserver((records) => {
       for (const record of records) {
         for (const node of record.addedNodes) {
           if (node instanceof HTMLIFrameElement) {
-            applyThemeToFrame(node, appearanceTheme)
+            applyCurrentTheme(node)
           } else if (node instanceof Element) {
-            node.querySelectorAll('iframe').forEach((frame) => applyThemeToFrame(frame, appearanceTheme))
+            node.querySelectorAll('iframe').forEach(applyCurrentTheme)
           }
         }
       }
@@ -54,13 +73,13 @@ export default function AppearanceThemeProvider({ children }: { children: ReactN
 
     observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true })
     document.addEventListener('load', onFrameLoad, true)
-    applyToExistingFrames()
+    document.querySelectorAll('iframe').forEach(applyCurrentTheme)
 
     return () => {
       observer.disconnect()
       document.removeEventListener('load', onFrameLoad, true)
     }
-  }, [appearanceTheme])
+  }, [])
 
   const value = useMemo(
     () => ({ appearanceTheme, setAppearanceTheme }),

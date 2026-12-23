@@ -200,6 +200,10 @@ et leurs fonctions dédiées ont été retirées du serveur.
 
 ### PowerShell and phone testing
 
+`npm run dev` uses HTTP by default for local development. For phone testing over
+HTTPS, first generate the local certificate with `scripts/setup-phone-https.ps1`,
+then set `USE_PHONE_HTTPS` in the terminal before starting Vite.
+
 Run these commands from the project directory in two PowerShell terminals:
 
 ```powershell
@@ -210,6 +214,7 @@ npm.cmd run server
 In the second terminal:
 
 ```powershell
+$env:USE_PHONE_HTTPS = '1'
 npm.cmd run dev -- --host 0.0.0.0
 ```
 
@@ -220,6 +225,12 @@ firewall if needed. Create a maze room on one phone and join its six-character
 code on the other. Arène Hélice and Duel de Troncs can be tested the same way.
 This local setup does not make the game available between
 different networks.
+
+After a first visit while online, the service worker caches the app shell and
+static resources as they are loaded. Cached pages and resources may remain
+available offline, but sign-in, multiplayer, and other API-backed features still
+require a network connection. Vite development servers do not use the offline
+cache.
 
 The shared deposit and result animations play automatically in online rooms.
 Mobile browsers may block speech until a tap; use the speaker button to restart

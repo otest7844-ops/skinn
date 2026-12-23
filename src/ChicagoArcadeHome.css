@@ -1,0 +1,161 @@
+#root:has(.casino-lobby) {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
+  background: #000 !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  background: #000 !important;
+  background-image: none !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home > .desktop-content-shell {
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  background: #000 !important;
+  background-image: none !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-page-content {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: #000 !important;
+  background-image: none !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-lobby,
+#root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-lobby {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  background: #000 !important;
+  background-color: #000 !important;
+  background-image: none !important;
+}
+
+#root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar:not(.is-mobile-open) {
+  display: none !important;
+}
+
+#root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar.is-mobile-open {
+  display: flex !important;
+  border-color: rgb(255 255 255 / 10%) !important;
+  background: #1d1f1f !important;
+  color: #f1f1f1 !important;
+}
+
+#root:has(.casino-lobby) > button.app-exit-arrow,
+#root:has(.casino-lobby) > .casino-assistant-float,
+#root:has(.casino-lobby) > .ios-assistant-launch,
+#root:has(.casino-lobby) > .seasonal-decoration-layer {
+  display: none !important;
+}
+
+body[data-appearance-theme] #root:has(.casino-lobby) > button.app-exit-arrow {
+  display: none !important;
+}
+
+#root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-category-nav > button.is-selected {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #378bd3 !important;
+}
+
+#root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-category-nav > button:not(.is-selected) {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #858585 !important;
+}
+
+#root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-bottom-nav {
+  background: rgb(29 31 31 / 97%) !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-wallet > button {
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-wallet > button svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-search-toggle svg {
+  width: 23px !important;
+  height: 23px !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-category-nav > button > svg {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-section-heading > button > svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home :is(.casino-home-favorite, .casino-home-zone-favorite) {
+  min-width: 24px !important;
+  min-height: 24px !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-favorite svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-zone-favorite svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-zone-favorite {
+  min-width: 24px !important;
+  min-height: 24px !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-bottom-nav > button > svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-play-button > span:first-child svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+@media (max-width: 700px) {
+  #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home > .desktop-content-shell,
+  #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-page-content {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}

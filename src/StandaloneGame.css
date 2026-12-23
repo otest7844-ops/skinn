@@ -6,7 +6,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
   --standalone-toolbar-height: calc(3.25rem + env(safe-area-inset-top, 0px));
 }
 

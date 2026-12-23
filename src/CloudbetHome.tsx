@@ -81,13 +81,13 @@ function PixelPlayerAvatar({ seed }: { seed: string }) {
 
 const HOME_GAME_ORDER = ['dino-duel', 'snake-ia', 'ping-pong', 'quantum-duel', 'tap-tape-arena', 'chess-3d', 'word-search', 'quiz-arena']
 const CARD_POSITIONS = [
-  [-3, -88, 78, -1050, 0.16, 0, 0, 0.4],
-  [-2, -68, 70, -720, 0.3, 0.75, 0, 0.55],
-  [-1, -48, 58, -380, 0.58, 1, 0, 0.7],
-  [0, 0, 0, 0, 1, 1, 0, 1.1],
-  [1, 48, -58, -380, 0.58, 1, 0, 0.7],
-  [2, 68, -70, -720, 0.3, 0.75, 0, 0.55],
-  [3, 88, -78, -1050, 0.16, 0, 0, 0.4],
+  [-3, -88, 78, -1050, 0.16, 0, 0.4],
+  [-2, -68, 70, -720, 0.3, 0.75, 0.55],
+  [-1, -48, 58, -380, 0.58, 1, 0.7],
+  [0, 0, 0, 0, 1, 1, 1.1],
+  [1, 48, -58, -380, 0.58, 1, 0.7],
+  [2, 68, -70, -720, 0.3, 0.75, 0.55],
+  [3, 88, -78, -1050, 0.16, 0, 0.4],
 ]
 
 function modulo(value: number, length: number) {
@@ -112,14 +112,14 @@ function getSimulatedOnlineCount(gameId: string, index: number) {
   return 18 + (seed + index * 29) % 183
 }
 
-function getCarouselCardStyle(position: number, index: number, length: number, pixelArcade: boolean) {
+function getCarouselCardStyle(position: number, index: number, length: number) {
   const distance = relativePosition(index, position, length)
   if (distance < -3 || distance > 3) {
     const direction = distance < 0 ? -1 : 1
     return {
       transform: `translate3d(${direction * 100}cqw, 0, -1200px) rotateY(${direction * -82}deg) scale(0.35)`,
       opacity: 0,
-      filter: pixelArcade ? 'brightness(0.25)' : 'brightness(0.25) blur(2px)',
+      filter: 'brightness(0.25)',
       zIndex: 0,
     }
   }
@@ -135,9 +135,9 @@ function getCarouselCardStyle(position: number, index: number, length: number, p
   const value = (column: number) => interpolate(first[column], second[column], amount)
 
   return {
-    transform: `translate3d(${value(1)}cqw, 0, ${value(3)}px) rotateY(${value(2)}deg) scale(${value(7)})`,
+    transform: `translate3d(${value(1)}cqw, 0, ${value(3)}px) rotateY(${value(2)}deg) scale(${value(6)})`,
     opacity: value(5),
-    filter: pixelArcade ? `brightness(${value(4)})` : `brightness(${value(4)}) blur(${value(6)}px)`,
+    filter: `brightness(${value(4)})`,
     zIndex: 100 - Math.round(Math.abs(distance) * 10),
   }
 }
@@ -313,7 +313,7 @@ export default function CloudbetHome<G extends HomeGame>({
       positionRef.current = position
       cardRefs.current.forEach((card, index) => {
         if (!card) return
-        const style = getCarouselCardStyle(position, index, gameCount, false)
+        const style = getCarouselCardStyle(position, index, gameCount)
         const isVisible = style.opacity > 0.02
         card.style.transform = style.transform
         card.style.filter = style.filter

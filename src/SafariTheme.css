@@ -1,46 +1,47 @@
 body[data-appearance-theme] {
-  color-scheme: light;
-  --safari-cream: #fbfbe9;
-  --safari-sky: #cfeeff;
-  --safari-sky-light: #e8f8cf;
-  --safari-green: #8cc63f;
-  --safari-green-light: #e3f4c4;
-  --safari-green-soft: #d9f0b0;
-  --safari-green-mid: #a7d85f;
+  color-scheme: dark;
+  --safari-cream: #000;
+  --safari-sky: #000;
+  --safari-sky-light: #1d1f1f;
+  --safari-green: #378bd3;
+  --safari-green-light: #1d1f1f;
+  --safari-green-soft: #262929;
+  --safari-green-mid: #256da8;
   --safari-accent-foreground: var(--safari-forest);
-  --safari-forest: #2b4a12;
-  --safari-muted: #4d6b2a;
-  --safari-pink: #f0245c;
-  --safari-pink-action: #d20f45;
-  --safari-pink-action-shadow: #8e1534;
-  --safari-sun: #ffd84a;
-  --safari-sun-border: #d9a700;
-  --safari-card-border: 1.5px solid var(--safari-green);
+  --safari-forest: #f1f1f1;
+  --safari-muted: #a0a0a0;
+  --safari-pink: #63adf0;
+  --safari-pink-action: #378bd3;
+  --safari-pink-action-shadow: #256da8;
+  --safari-sun: #63adf0;
+  --safari-sun-border: #256da8;
+  --safari-card-border: 1px solid rgb(255 255 255 / 10%);
   --app-bg: var(--safari-cream);
-  --app-panel: #fff;
+  --app-panel: #1d1f1f;
   --app-primary: var(--safari-green);
-  --app-secondary: var(--safari-pink);
-  --app-line: rgb(43 74 18 / 0.18);
+  --app-secondary: #63adf0;
+  --app-line: rgb(255 255 255 / 10%);
   --app-text: var(--safari-forest);
   --app-muted: var(--safari-muted);
   --appearance-bg: var(--safari-cream);
-  --appearance-surface: #fff;
-  --appearance-surface-raised: var(--safari-green-light);
+  --appearance-surface: #1d1f1f;
+  --appearance-surface-raised: #262929;
   --appearance-border: var(--safari-green);
   --appearance-text: var(--safari-forest);
   --appearance-muted: var(--safari-muted);
-  background: var(--safari-cream) !important;
+  background: #000 !important;
+  background-image: none !important;
   color: var(--safari-forest) !important;
   font-family: Nunito, 'Trebuchet MS', sans-serif !important;
 }
 
 html:has(body[data-appearance-theme]) {
-  background: #fbfbe9;
+  background: #000;
 }
 
 html:has(body[data-appearance-theme]:has(.arcade-online-screen)),
 body[data-appearance-theme]:has(.arcade-online-screen) {
-  background: #1a2a22 !important;
+  background: #000 !important;
 }
 
 body[data-appearance-theme][data-safari-accent="red"] {
@@ -1204,38 +1205,39 @@ body[data-appearance-theme][data-theme] .desktop-app-shell.is-cloudbet-home .cb-
 
 body[data-appearance-theme="dark-gold"] {
   color-scheme: dark;
-  --safari-cream: #101a14;
-  --safari-sky: #172936;
-  --safari-sky-light: #20382a;
-  --safari-green: #4a7b2f;
-  --safari-green-light: #203629;
-  --safari-green-soft: #2a4533;
-  --safari-green-mid: #507b3b;
+  --safari-cream: #000;
+  --safari-sky: #000;
+  --safari-sky-light: #1d1f1f;
+  --safari-green: #378bd3;
+  --safari-green-light: #1d1f1f;
+  --safari-green-soft: #262929;
+  --safari-green-mid: #256da8;
   --safari-accent-foreground: #fff;
-  --safari-forest: #f0f4e8;
-  --safari-muted: #b6c4ac;
-  --safari-pink-action: #e53a62;
-  --safari-pink-action-shadow: #8e1534;
-  --safari-sun: #ffd84a;
-  --safari-sun-border: #b98918;
-  --safari-card-border: 1.5px solid #3b5741;
-  --app-bg: #101a14;
-  --app-panel: #17251b;
+  --safari-forest: #f1f1f1;
+  --safari-muted: #a0a0a0;
+  --safari-pink-action: #378bd3;
+  --safari-pink-action-shadow: #256da8;
+  --safari-sun: #63adf0;
+  --safari-sun-border: #256da8;
+  --safari-card-border: 1px solid rgb(255 255 255 / 10%);
+  --app-bg: #000;
+  --app-panel: #1d1f1f;
   --app-primary: var(--safari-green);
-  --app-secondary: var(--safari-sun);
-  --app-line: rgb(201 221 183 / 0.16);
+  --app-secondary: #63adf0;
+  --app-line: rgb(255 255 255 / 10%);
   --app-text: var(--safari-forest);
   --app-muted: var(--safari-muted);
-  --appearance-bg: #101a14;
-  --appearance-surface: #17251b;
-  --appearance-surface-raised: #203329;
-  --appearance-border: #3b5741;
+  --appearance-bg: #000;
+  --appearance-surface: #1d1f1f;
+  --appearance-surface-raised: #262929;
+  --appearance-border: rgb(255 255 255 / 10%);
   --appearance-text: var(--safari-forest);
   --appearance-muted: var(--safari-muted);
-  --appearance-gold: #ffd84a;
-  --appearance-gold-bright: #ffe98a;
-  --appearance-on-gold: #26340f;
-  background: var(--safari-cream) !important;
+  --appearance-gold: #378bd3;
+  --appearance-gold-bright: #63adf0;
+  --appearance-on-gold: #fff;
+  background: #000 !important;
+  background-image: none !important;
   color: var(--safari-forest) !important;
 }
 

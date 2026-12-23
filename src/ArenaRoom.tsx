@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, Check, Clipboard, Wifi, WifiOff } from 'lucide-react'
+import { ArrowLeft, Check, Clipboard, Link2, Wifi, WifiOff } from 'lucide-react'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
 import './ArcadeOnline.css'
-import { getMultiplayerUrl } from './multiplayer-url'
+import { deferMultiplayerSocketConnect, getMultiplayerSocketOptions, getMultiplayerUrl } from './multiplayer-url'
 import { getDemoWalletId } from './demo-wallet'
 import GameControlsGuide from './GameControlsGuide'
 import { HEAD_FOOTBALL_CLUBS, HEAD_FOOTBALL_PLAYERS, type HeadFootballSelection } from './head-football-data'
 import { useLocalization } from './useLocalization'
 import CompactGameLobby from './CompactGameLobby'
+import ArenaVoicePanel from './ArenaVoicePanel'
+import ArenaChatPanel from './ArenaChatPanel'
+import { createArenaInviteUrl } from './arena-invite'
 import ArcadeMatchResult from './ArcadeMatchResult'
 import ArcadeCountdownOverlay from './ArcadeCountdownOverlay'
 import { useArcadeFeedbackAudio } from './ArcadeFeedbackAudio'
 import { getSafeMatchmakingAvatar } from './matchmaking-profile'
+import MatchmakingProfileSearch, { type MatchmakingSearchProfile } from './MatchmakingProfileSearch'
 
 export type OnlineGame = 'football-19' | 'head-football' | 'striker-3d' | 'tap-tape-arena' | 'memo-5x5' | 'click-color' | 'word-search' | 'dictation-duel' | 'quiz-arena' | 'logo-quiz'
 export type LogoQuizId = 'solara' | 'orbita' | 'verdelle' | 'tidewell' | 'cindrel' | 'auralis' | 'petalune' | 'mistral' | 'coralia' | 'nivelle' | 'vespera' | 'rocana'
@@ -160,9 +164,12 @@ export default function ArenaRoom({
   const defaultStake = game === 'striker-3d' ? 0 : 500
   const [connected, setConnected] = useState(false)
   const [matchmaking, setMatchmaking] = useState(false)
+  const [matchmakingProfiles, setMatchmakingProfiles] = useState<MatchmakingSearchProfile[]>([])
+  const [matchmakingOpponent, setMatchmakingOpponent] = useState<MatchmakingSearchProfile | null>(null)
   const [clock, setClock] = useState(0)
   const [feedback, setFeedback] = useState('')
   const [copied, setCopied] = useState(false)
+  const [shareStatus, setShareStatus] = useState<'copied' | 'shared' | null>(null)
   const [socket, setSocket] = useState<Socket | null>(null)
   const attemptedPublicJoinRef = useRef('')
   const matchmakingRef = useRef(false)
@@ -176,7 +183,14 @@ export default function ArenaRoom({
   const storageKey = `arena-room-${game}`
 
   useEffect(() => {
-    const socket = io(socketUrl, { reconnection: true, reconnectionAttempts: 8, timeout: 8000, withCredentials: true })
+    const socket = io(socketUrl, {
+      reconnection: true,
+      reconnectionAttempts: 8,
+      timeout: 8000,
+      withCredentials: true,
+      ...getMultiplayerSocketOptions(),
+    })
+    const cancelSocketConnect = deferMultiplayerSocketConnect(socket)
     socket.on('connect', () => {
       setSocket(socket)
       setConnected(true)
@@ -219,6 +233,8 @@ export default function ArenaRoom({
       if (!matchmakingRef.current) return
       matchmakingRef.current = false
       setMatchmaking(false)
+      setMatchmakingProfiles([])
+      setMatchmakingOpponent(null)
       setView('join')
       setFeedback('Connexion interrompue. Relancez la recherche.')
     })
@@ -226,6 +242,8 @@ export default function ArenaRoom({
       if (!matchmakingRef.current) return
       matchmakingRef.current = false
       setMatchmaking(false)
+      setMatchmakingProfiles([])
+      setMatchmakingOpponent(null)
       setView('join')
       setFeedback(message ?? 'La recherche de partie a échoué.')
     })
@@ -235,7 +253,34 @@ export default function ArenaRoom({
       matchmakingRef.current = false
       setMatchmaking(false)
       if (wasSearching) setView('join')
+      setMatchmakingProfiles([])
+      setMatchmakingOpponent(null)
       setFeedback(`Serveur multijoueur inaccessible : ${error.message}`)
+    })
+    socket.on('arena:matchmaking:profiles', (payload: {
+      game?: unknown
+      stake?: unknown
+      profiles?: unknown
+    }) => {
+      if (payload?.game !== game || payload.stake !== defaultStake || !Array.isArray(payload.profiles)) return
+      setMatchmakingProfiles(payload.profiles
+        .filter((profile): profile is { name: string; avatar?: unknown } => Boolean(profile && typeof profile === 'object'
+          && 'name' in profile && typeof profile.name === 'string'))
+        .map((profile) => ({
+          name: profile.name.trim().slice(0, 18),
+          avatar: typeof profile.avatar === 'string' ? getSafeMatchmakingAvatar(profile.avatar) ?? undefined : undefined,
+        }))
+        .filter((profile) => profile.name.length > 0))
+    })
+    socket.on('arena:matchmaking:found', (payload: { opponent?: { name?: unknown; avatar?: unknown } }) => {
+      const opponentName = payload?.opponent?.name
+      if (typeof opponentName !== 'string' || opponentName.trim().length === 0) return
+      setMatchmakingOpponent({
+        name: opponentName.trim().slice(0, 18),
+        avatar: typeof payload.opponent?.avatar === 'string'
+          ? getSafeMatchmakingAvatar(payload.opponent.avatar) ?? undefined
+          : undefined,
+      })
     })
     socket.on('arena:state', (next: ArenaRoomView) => {
       if (next.game !== game) return
@@ -244,6 +289,8 @@ export default function ArenaRoom({
         : { ...next, countdownEndsAt: Date.now() + next.countdownRemainingMs }
       matchmakingRef.current = false
       setMatchmaking(false)
+      setMatchmakingProfiles([])
+      setMatchmakingOpponent(null)
       setRoom(localRoom)
       const matchSoundKey = `${localRoom.code}:${localRoom.round}`
       if (localRoom.phase === 'countdown' && localRoom.players.length === 2
@@ -277,10 +324,11 @@ export default function ArenaRoom({
     })
     return () => {
       matchmakingRef.current = false
+      cancelSocketConnect()
       socket.removeAllListeners()
       socket.disconnect()
     }
-  }, [game, playAudio, storageKey, profileImage, publicJoin, publicJoin?.code, publicJoin?.game, publicJoin?.stake])
+  }, [defaultStake, game, playAudio, storageKey, profileImage, publicJoin, publicJoin?.code, publicJoin?.game, publicJoin?.stake])
 
   useEffect(() => {
     if (room?.phase !== 'countdown') return
@@ -323,6 +371,8 @@ export default function ArenaRoom({
     playAudio('search')
     matchmakingRef.current = true
     setMatchmaking(true)
+    setMatchmakingProfiles([])
+    setMatchmakingOpponent(null)
     setFeedback('')
     setView('home')
     socket.emit('arena:matchmaking:join', {
@@ -335,6 +385,8 @@ export default function ArenaRoom({
       if (result?.ok) return
       matchmakingRef.current = false
       setMatchmaking(false)
+      setMatchmakingProfiles([])
+      setMatchmakingOpponent(null)
       setView('join')
       setFeedback(result?.error ?? 'Impossible de rejoindre la file de matchmaking.')
     })
@@ -344,6 +396,8 @@ export default function ArenaRoom({
     if (!socket?.connected) {
       matchmakingRef.current = false
       setMatchmaking(false)
+      setMatchmakingProfiles([])
+      setMatchmakingOpponent(null)
       setFeedback('')
       return
     }
@@ -358,6 +412,8 @@ export default function ArenaRoom({
       }
       matchmakingRef.current = false
       setMatchmaking(false)
+      setMatchmakingProfiles([])
+      setMatchmakingOpponent(null)
       setFeedback('')
     })
   }
@@ -378,6 +434,29 @@ export default function ArenaRoom({
     } catch (error) {
       console.error('Unable to copy the room code:', error)
       setFeedback('Copie impossible. Notez le code affiché.')
+    }
+  }
+
+  async function shareRoomLink() {
+    if (!room) return
+    const url = createArenaInviteUrl(window.location.href, {
+      game: room.game,
+      code: room.code,
+      stake: room.stake ?? defaultStake,
+    })
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: localizedTitle, text: t('lobby.inviteText'), url })
+        setShareStatus('shared')
+      } else {
+        await navigator.clipboard.writeText(url)
+        setShareStatus('copied')
+      }
+      window.setTimeout(() => setShareStatus(null), 1800)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      console.error('Unable to share the duel room link:', error)
+      setFeedback(t('lobby.shareError'))
     }
   }
 
@@ -419,6 +498,20 @@ export default function ArenaRoom({
     playAudio(decisiveOutcome)
   }, [confirmedOutcome, decisiveOutcome, playAudio, room])
 
+  if (matchmaking || matchmakingOpponent) {
+    return (
+      <MatchmakingProfileSearch
+        status={matchmakingOpponent ? 'joining' : 'searching'}
+        profiles={matchmakingProfiles}
+        opponent={matchmakingOpponent}
+        feedback={feedback}
+        onStart={startMatchmaking}
+        onCancel={cancelMatchmaking}
+        onBack={cancelMatchmaking}
+      />
+    )
+  }
+
   if (view === 'playing' || view === 'solo' || view === 'local') {
     return (
       <section className="arcade-online-screen arcade-online-screen--pixel arcade-online-screen--casino arcade-online-screen--casino-shell" aria-label={localizedTitle}>
@@ -445,6 +538,27 @@ export default function ArenaRoom({
             }
           },
         })}
+        {view === 'playing' && room && socket && opponent && (
+          <>
+            <ArenaChatPanel
+              key={`${room.code}-chat`}
+              socket={socket}
+              roomCode={room.code}
+              playerSlot={room.yourSlot}
+              opponentName={opponent.name}
+              connected={connected}
+              opponentConnected={opponent.connected}
+            />
+            <ArenaVoicePanel
+              key={`${room.code}-voice`}
+              socket={socket}
+              playerSlot={room.yourSlot}
+              opponentName={opponent.name}
+              connected={connected}
+              opponentConnected={opponent.connected}
+            />
+          </>
+        )}
         <p className="game-safety-note">Pièces virtuelles, sans argent réel · 18+</p>
       </section>
     )
@@ -479,7 +593,16 @@ export default function ArenaRoom({
             <span className="arcade-lobby-eyebrow"><Wifi size={15} /> SALON DE DUEL EN LIGNE</span>
             <h1>{t('lobby.duelRoom')}</h1>
             <GameControlsGuide game={game} playerSlot={room.yourSlot === 1 ? 1 : 0} />
-            <div className="arcade-room-code"><strong>{room.code}</strong><button type="button" onClick={() => void copyCode()}>{copied ? <Check size={17} /> : <Clipboard size={17} />}{copied ? t('lobby.copied') : t('lobby.copy')}</button></div>
+            <div className="arcade-room-code">
+              <strong>{room.code}</strong>
+              <button type="button" onClick={() => void copyCode()}>{copied ? <Check size={17} /> : <Clipboard size={17} />}{copied ? t('lobby.copied') : t('lobby.copy')}</button>
+              {room.phase === 'waiting' && room.players.length === 1 && (
+                <button type="button" onClick={() => void shareRoomLink()}>
+                  <Link2 size={16} aria-hidden="true" />
+                  {shareStatus === 'shared' ? t('lobby.linkShared') : shareStatus === 'copied' ? t('lobby.linkCopied') : t('lobby.shareInvite')}
+                </button>
+              )}
+            </div>
             <p className="arcade-lobby-hint">
               {game === 'striker-3d'
                 ? `${room.isPublic ? t('lobby.publicVisible') : t('lobby.private')} · Match gratuit, sans mise`

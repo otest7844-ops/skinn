@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react'
-import { ArrowLeft, Check, Clipboard, Hourglass, LoaderCircle, Users, Wifi, WifiOff } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { ArrowLeft, Check, Clipboard, Link2, LoaderCircle, Users, Wifi, WifiOff } from 'lucide-react'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
 import './ArcadeOnline.css'
-import { getMultiplayerUrl } from './multiplayer-url'
+import { deferMultiplayerSocketConnect, getMultiplayerSocketOptions, getMultiplayerUrl } from './multiplayer-url'
 import { getDemoWalletId } from './demo-wallet'
 import { useLocalization } from './useLocalization'
 import ArcadeMatchResult from './ArcadeMatchResult'
 import ArcadeCountdownOverlay from './ArcadeCountdownOverlay'
 import { useArcadeFeedbackAudio } from './ArcadeFeedbackAudio'
 import { getSafeMatchmakingAvatar } from './matchmaking-profile'
+import MatchmakingProfileSearch from './MatchmakingProfileSearch'
+import ArenaVoicePanel from './ArenaVoicePanel'
+import ArenaChatPanel from './ArenaChatPanel'
+import { createArenaInviteUrl } from './arena-invite'
 import type { ArcadeGameId } from './arcade-game-ids'
 import { applyGameWallpaper } from './game-wallpaper'
 
@@ -197,10 +201,12 @@ export default function ArcadeOnline({
   const [codeInput, setCodeInput] = useState('')
   const [feedback, setFeedback] = useState('')
   const [connected, setConnected] = useState(false)
+  const [activeSocket, setActiveSocket] = useState<Socket | null>(null)
   const [matchmakingStatus, setMatchmakingStatus] = useState<MatchmakingStatus>('idle')
   const [matchmakingOpponent, setMatchmakingOpponent] = useState<MatchmakingProfile | null>(null)
   const [matchmakingProfiles, setMatchmakingProfiles] = useState<MatchmakingProfile[]>([])
   const [copied, setCopied] = useState(false)
+  const [shareStatus, setShareStatus] = useState<'copied' | 'shared' | null>(null)
   const [clock, setClock] = useState(0)
   const socketRef = useRef<Socket | null>(null)
   const matchmakingRef = useRef(false)
@@ -370,10 +376,12 @@ export default function ArcadeOnline({
       reconnectionAttempts: 8,
       timeout: 8000,
       withCredentials: true,
-      transports: ['websocket', 'polling'],
+      ...getMultiplayerSocketOptions(['websocket', 'polling']),
     })
+    const cancelSocketConnect = deferMultiplayerSocketConnect(socket)
     socketRef.current = socket
     socket.on('connect', () => {
+      setActiveSocket(socket)
       setConnected(true)
       setFeedback('')
       const publicJoinKey = publicJoin?.game === game
@@ -520,6 +528,7 @@ export default function ArcadeOnline({
     return () => {
       clearMatchmakingTimers(matchmakingRef, matchmakingPollRef, matchmakingTimeoutRef)
       clearMatchmakingReveal()
+      cancelSocketConnect()
       socket.removeAllListeners()
       socket.disconnect()
       socketRef.current = null
@@ -773,6 +782,12 @@ export default function ArcadeOnline({
     })
   }
 
+  function returnFromRoomSearch() {
+    if (matchmakingStatus === 'joining') return
+    cancelRoomSearch()
+    setView('home')
+  }
+
   function sendFrameKey(key: string, code: string, pressed: boolean) {
     const frame = frameRef.current?.contentWindow
     if (!frame) return
@@ -870,6 +885,29 @@ export default function ArcadeOnline({
     }
   }
 
+  async function shareRoomLink() {
+    if (!room) return
+    const url = createArenaInviteUrl(window.location.href, {
+      game,
+      code: room.code,
+      stake: room.stake ?? (isFreeOnlyGame(game) ? 0 : DEFAULT_DEMO_STAKE),
+    })
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: details.title, text: t('lobby.inviteText'), url })
+        setShareStatus('shared')
+      } else {
+        await navigator.clipboard.writeText(url)
+        setShareStatus('copied')
+      }
+      window.setTimeout(() => setShareStatus(null), 1800)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      console.error('Unable to share the arcade room link:', error)
+      setFeedback(t('lobby.shareError'))
+    }
+  }
+
   const ownPlayer = room?.players.find((player) => player.you)
   const currentOpponent = room?.players.find((player) => !player.you)
   const finishedRoom = room?.phase === 'finished' ? room : null
@@ -951,6 +989,26 @@ export default function ArcadeOnline({
           code: room?.yourSlot === 1 || view === 'solo' ? 'ArrowDown' : 'KeyS',
         },
       ]
+
+  if (view === 'matchmaking') {
+    return (
+      <MatchmakingProfileSearch
+        status={matchmakingStatus}
+        profiles={matchmakingProfiles}
+        opponent={matchmakingOpponent
+          ? {
+              name: matchmakingOpponent.name,
+              avatar: getSafeMatchmakingAvatar(matchmakingOpponent.avatar) ?? undefined,
+            }
+          : null}
+        feedback={feedback}
+        onStart={startRoomSearch}
+        onCancel={cancelRoomSearch}
+        onBack={returnFromRoomSearch}
+      />
+    )
+  }
+
   return (
     <section className={`arcade-online-screen arcade-online-screen--pixel arcade-online-screen--casino arcade-online-screen--casino-shell${game === 'princess-race' ? ' arcade-online-screen--princess' : ''}${game === 'colonnes-du-canyon' ? ' arcade-online-screen--canyon' : ''}`} aria-label={`Salon ${details.title}`}>
       {view === 'solo' || view === 'local' || view === 'game' && (room?.phase === 'running' || room?.phase === 'paused' || room?.phase === 'finished' && (game === 'princess-race' || game === 'damned-maze' || game === 'grotte-aux-couteaux' || game === 'colonnes-du-canyon' || game === 'arena-helice' || game === 'duel-de-troncs' || game === 'moto-taxi-afrique' || game === 'chemin-de-couleurs' || game === 'duel-de-cartes' || game === 'ghasaq' || isMinimalRoomGame(game) || isSuppliedRunGame(game))) ? (
@@ -1096,6 +1154,28 @@ export default function ArcadeOnline({
               }
             }}
           />
+          {view === 'game' && room && currentOpponent && activeSocket
+            && (room.phase === 'running' || room.phase === 'paused') && (
+              <>
+                <ArenaChatPanel
+                  key={`${room.code}-chat`}
+                  socket={activeSocket}
+                  roomCode={room.code}
+                  playerSlot={room.yourSlot}
+                  opponentName={currentOpponent.name}
+                  connected={connected}
+                  opponentConnected={currentOpponent.connected}
+                />
+                <ArenaVoicePanel
+                  key={`${room.code}-voice`}
+                  socket={activeSocket}
+                  playerSlot={room.yourSlot}
+                  opponentName={currentOpponent.name}
+                  connected={connected}
+                  opponentConnected={currentOpponent.connected}
+                />
+              </>
+            )}
           <header className="arcade-game-topbar">
             <button type="button" className="arcade-back-button" aria-label={view === 'solo' || view === 'local' ? 'Retour' : 'Quitter'} onClick={view === 'solo' || view === 'local' ? () => setView('home') : leaveRoom}><ArrowLeft size={17} /><span>{view === 'solo' || view === 'local' ? 'Retour' : 'Quitter'}</span></button>
             <div className="arcade-match-label"><i /> {details.label}{room && view !== 'solo' && view !== 'local' ? ` · ${room.ghasaqMode === 'duel' && game === 'ghasaq' ? 'DUEL' : game === 'ghasaq' ? 'COOP' : `SALLE ${room.code}`}` : view === 'local' ? ' · LOCAL' : ' · SOLO'}</div>
@@ -1254,108 +1334,20 @@ export default function ArcadeOnline({
           )}
         </>
       ) : (
-        <div className={`arcade-lobby${view === 'matchmaking' ? ' arcade-lobby--matchmaking' : ''}`}>
-          <header className={`arcade-lobby-header${view === 'matchmaking' ? ' arcade-matchmaking-topbar' : ''}`}>
+        <div className={`arcade-lobby${room ? '' : ' arcade-lobby--compact'}`}>
+          <header className="arcade-lobby-header">
             <button
               type="button"
               className="arcade-back-button"
-              onClick={room ? leaveRoom : view === 'matchmaking' ? cancelRoomSearch : onClose}
+              onClick={room ? leaveRoom : onClose}
             ><ArrowLeft size={17} /> Retour</button>
-            <span>{view === 'matchmaking' ? 'CHICAGO ARCADE' : `${details.label} · ${game === 'ghasaq' ? 'COOPÉRATION / DUEL' : 'DUEL EN LIGNE'}`}</span>
+            <span>{details.label} · {game === 'ghasaq' ? 'COOPÉRATION / DUEL' : 'DUEL EN LIGNE'}</span>
             <span className={`arcade-connection ${connected ? 'is-connected' : ''}`}>
               {connected ? <Wifi size={16} /> : <WifiOff size={16} />} {connected ? 'Connecté' : 'Hors ligne'}
             </span>
           </header>
-          <main
-            className={view === 'matchmaking' ? 'arcade-matchmaking-page' : 'arcade-lobby-card'}
-            style={{
-              '--lobby-bg': '#07080d',
-              '--lobby-primary': '#9564cb',
-              '--lobby-secondary': '#d6b8ff',
-              '--lobby-panel': '#111018',
-            } as CSSProperties}
-          >
-            {view === 'matchmaking' ? (
-              <>
-                <div className="arcade-matchmaking-ticker">
-                  <span aria-hidden="true">●</span>
-                  {t('lobby.matchmakingTicker')} · {details.title}
-                </div>
-                <section className="arcade-matchmaking-masthead" aria-labelledby="arcade-matchmaking-title">
-                  <span>{t('lobby.matchmakingEyebrow')}</span>
-                  <h1 id="arcade-matchmaking-title">{details.label}</h1>
-                  <p>{t('lobby.matchmakingStage')}</p>
-                </section>
-                <section className="arcade-matchmaking-profile" aria-label={t('lobby.matchmakingProfiles')}>
-                  <div className="arcade-matchmaking-profile-main">
-                    <div className="arcade-matchmaking-avatar-frame">
-                      <img src={profileImage || '/images/extracted/avatar-light.png'} alt="" />
-                    </div>
-                    <div className="arcade-matchmaking-profile-copy">
-                      <span>{t('lobby.matchmakingYourProfile')}</span>
-                      <strong title={nickname}>{nickname}</strong>
-                      <small>{details.label} · 1V1</small>
-                    </div>
-                  </div>
-                  <div
-                    className={`arcade-matchmaking-opponent${matchmakingStatus !== 'idle' && !matchmakingOpponent ? ' is-searching' : ''}${matchmakingOpponent ? ' is-found' : ''}`}
-                    role="group"
-                    aria-label={t('lobby.matchmakingOpponent')}
-                  >
-                    <strong>{t('lobby.matchmakingOpponent')}</strong>
-                    <div className="arcade-matchmaking-reel-window" aria-live="off">
-                      <div className={`arcade-matchmaking-reel-card${matchmakingOpponent ? ' is-found' : ''}`}>
-                        <span className="arcade-matchmaking-opponent-avatar" aria-hidden="true">
-                          {matchmakingOpponent
-                            ? matchmakingOpponent.avatar
-                              ? <img src={matchmakingOpponent.avatar} alt="" />
-                              : matchmakingOpponent.name.slice(0, 1).toUpperCase()
-                            : <Hourglass className="arcade-matchmaking-hourglass" />}
-                        </span>
-                        <span className="arcade-matchmaking-opponent-copy">
-                          <strong className="arcade-matchmaking-opponent-name">
-                            {matchmakingOpponent?.name ?? t('lobby.matchmakingScanning')}
-                          </strong>
-                          <small>{details.label} · 1V1</small>
-                        </span>
-                      </div>
-                    </div>
-                    <small>
-                      {matchmakingOpponent
-                        ? t('lobby.matchmakingPlayerFound')
-                        : matchmakingProfiles.length > 0
-                          ? t('lobby.matchmakingCandidates')
-                          : t('lobby.matchmakingWaiting')}
-                    </small>
-                  </div>
-                </section>
-                <div className="arcade-matchmaking-status-line" role="status" aria-live="polite" aria-atomic="true">
-                  <span className={`arcade-matchmaking-status-dot${matchmakingStatus === 'idle' ? '' : ' is-active'}`} aria-hidden="true" />
-                  <span>
-                    <strong>{t(matchmakingStatus === 'joining'
-                      ? 'lobby.matchmakingJoining'
-                      : matchmakingStatus === 'searching'
-                        ? 'lobby.matchmakingWaiting'
-                        : 'lobby.matchmakingStopped')}</strong>
-                  </span>
-                </div>
-                {matchmakingOpponent && matchmakingStatus === 'joining' && (
-                  <p className="arcade-matchmaking-found">{t('lobby.matchmakingPlayerFound')}: {matchmakingOpponent.name}</p>
-                )}
-                {feedback && <p className="arcade-feedback" role="alert">{feedback}</p>}
-                <div className="arcade-matchmaking-actions">
-                  {matchmakingStatus === 'idle' ? (
-                    <button type="button" className="arcade-primary-button" onClick={startRoomSearch}>
-                      {t('lobby.matchmakingRetry')}
-                    </button>
-                  ) : matchmakingStatus === 'searching' ? (
-                    <button type="button" className="arcade-secondary-button" onClick={cancelRoomSearch}>
-                    {t('lobby.matchmakingCancelShort')}
-                    </button>
-                  ) : null}
-                </div>
-              </>
-            ) : <>
+          <main className="arcade-lobby-card">
+            <>
             <span className="arcade-lobby-eyebrow"><Users size={15} /> {game === 'ghasaq' ? '2 JOUEURS · EN LIGNE' : '1 CONTRE 1 · EN LIGNE'}</span>
             {!room && (
               <div className="arcade-lobby-game-art" aria-hidden="true">
@@ -1419,7 +1411,16 @@ export default function ArcadeOnline({
               </>
             ) : (
               <>
-                <div className="arcade-room-code"><strong>{room.code}</strong><button type="button" onClick={copyCode}>{copied ? <Check size={17} /> : <Clipboard size={17} />}{copied ? 'Copié' : 'Copier'}</button></div>
+                <div className="arcade-room-code">
+                  <strong>{room.code}</strong>
+                  <button type="button" onClick={copyCode}>{copied ? <Check size={17} /> : <Clipboard size={17} />}{copied ? 'Copié' : 'Copier'}</button>
+                  {room.phase === 'waiting' && room.players.length === 1 && (
+                    <button type="button" onClick={() => void shareRoomLink()}>
+                      <Link2 size={16} aria-hidden="true" />
+                      {shareStatus === 'shared' ? t('lobby.linkShared') : shareStatus === 'copied' ? t('lobby.linkCopied') : t('lobby.shareInvite')}
+                    </button>
+                  )}
+                </div>
                 <p className="arcade-lobby-hint">
                   {game === 'ghasaq'
                     ? room.ghasaqMode === 'duel' ? 'Duel en ligne · premier joueur éliminé perd' : 'Coopération · vagues partagées contre les ennemis'
@@ -1467,7 +1468,7 @@ export default function ArcadeOnline({
             )}
             {feedback && <p className="arcade-feedback" role="status">{feedback}</p>}
             {!connected && !feedback && <p className="arcade-feedback"><LoaderCircle size={15} /> Connexion au serveur…</p>}
-            </>}
+            </>
           </main>
         </div>
       )}

@@ -1,10 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { io, type Socket } from 'socket.io-client'
+import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import type { Socket } from 'socket.io-client'
 import {
+  ArrowLeft,
   BarChart3,
   Bell,
   ChevronLeft,
-  ChevronRight,
   CreditCard,
   HelpCircle,
   Home,
@@ -15,9 +15,7 @@ import {
   PanelLeftOpen,
   Plus,
   ScanLine,
-  Settings,
   Sparkles,
-  Store,
   Swords,
   Trophy,
   User,
@@ -27,25 +25,27 @@ import {
   X,
 } from 'lucide-react'
 import { isArcadeGameId, type ArcadeGameId } from './arcade-game-ids'
+import { parseArenaInvite } from './arena-invite'
 import type { StandaloneGameId } from './StandaloneGame'
 import type { PublicRoom } from './PublicRooms'
 import ChicagoWordmark from './ChicagoWordmark'
-import PublicRooms from './PublicRooms'
-import { getAuthApiBaseUrl, getMultiplayerUrl } from './multiplayer-url'
+import {
+  createMultiplayerSocket,
+  deferMultiplayerSocketConnect,
+  getAuthApiBaseUrl,
+  getMultiplayerUrl,
+} from './multiplayer-url'
 import { useLocalization } from './useLocalization'
 import type { Currency, MessageKey } from './localization'
-import LoginScreen from './LoginScreen'
 import CasinoLobby, { CasinoHeader } from './CasinoLobby'
 import GameCategoryCarousel from './GameCategoryCarousel'
 import { gameShelves, getGameShelfId, type GameShelfId } from './game-categories'
-import PerformanceDashboard from './PerformanceDashboard'
-import { useAppearanceTheme } from './AppearanceThemeContext'
 import AppearanceThemeToggle from './AppearanceThemeToggle'
 import BonusChestCelebration from './BonusChestCelebration'
 import './BonusChestCelebration.css'
-import SimpleIntro from './SimpleIntro'
-import RadioPlayerButton from './RadioPlayerButton'
-import { useRadioPlayer } from './RadioPlayerContext'
+import ChicagoHomeScreen from './ChicagoHomeScreen'
+import { playUiInteractionSound, prepareUiInteractionAudio } from './ui-interaction-audio'
+import { useAudioSettings } from './AudioSettingsContext'
 import OnboardingExperience, {
   ProfilePage,
   readStoredPlayerProfile,
@@ -53,10 +53,11 @@ import OnboardingExperience, {
   type PlayerProfile,
 } from './OnboardingExperience'
 
+const PerformanceDashboard = lazy(() => import('./PerformanceDashboard'))
+const PublicRooms = lazy(() => import('./PublicRooms'))
 const AdminDashboard = lazy(() => import('./AdminDashboard'))
 const PlayerCardReveal = lazy(() => import('./PlayerCardReveal'))
 const AccountHomeDashboard = lazy(() => import('./AccountHomeDashboard'))
-const AppearanceThemeSettings = lazy(() => import('./AppearanceThemeSettings'))
 const SafariMascot = lazy(() => import('./SafariMascot'))
 const ArcadeOnline = lazy(() => import('./ArcadeOnline'))
 const StandaloneGame = lazy(() => import('./StandaloneGame'))
@@ -116,11 +117,27 @@ type ChicagoAccount = {
 
 type BonusReward = { accountId: string; amountPoints: number; campaignName: string }
 
+function isChicagoAccount(value: unknown): value is ChicagoAccount {
+  return Boolean(value && typeof value === 'object'
+    && 'id' in value && typeof value.id === 'string'
+    && 'name' in value && typeof value.name === 'string'
+    && 'country' in value && typeof value.country === 'string')
+}
+
 function GameLoadingFallback() {
   return (
     <div className="game-loading-fallback" role="status" aria-live="polite">
       <span className="game-loading-spinner" aria-hidden="true" />
       <span>Chargement du jeu…</span>
+    </div>
+  )
+}
+
+function PageChunkFallback({ message }: { message: string }) {
+  return (
+    <div className="page-chunk-loading" role="status" aria-live="polite">
+      <span className="page-chunk-loading-spinner" aria-hidden="true" />
+      <span>{message}</span>
     </div>
   )
 }
@@ -139,7 +156,7 @@ function IntroLoadingFallback() {
 }
 
 const PROFILE_PHOTO_STORAGE_KEY = 'chicago-profile-photo'
-const APP_INTRO_DURATION_MS = 4_000
+const APP_INTRO_DURATION_MS = 700
 const sidebarCurrencyOptions: Array<{ value: Currency; label: MessageKey }> = [
   { value: 'XOF', label: 'currency.fcfa' },
   { value: 'USD', label: 'currency.dollar' },
@@ -173,14 +190,14 @@ const allGames = [
   {
     id: 'memo-5x5',
     title: 'Mémo 5×5',
-    image: '/images/memo-5x5.jpg',
+    image: '/images/memo-5x5-500.webp',
     type: 'memo' as const,
     arcadeGameId: undefined as ArcadeGameId | undefined,
   },
   {
     id: 'click-color',
     title: 'Clique Couleur',
-    image: '/images/game-card-colors.jpg',
+    image: '/images/game-card-colors-500.webp',
     type: 'arcade' as const,
   },
   {
@@ -224,7 +241,7 @@ const allGames = [
   {
     id: 'forest-bridge',
     title: 'Pont de la forêt 3D',
-    image: '/images/forest-bridge.jpg',
+    image: '/images/forest-bridge-500.webp',
     type: 'arcade' as const,
     arcadeGameId: 'forest-bridge' as ArcadeGameId,
   },
@@ -260,16 +277,14 @@ const allGames = [
 
 export default function App() {
   const { t, gameTitle, formatAmount, formatAccountAmount, currency, setCurrency } = useLocalization()
-  const { appearanceTheme, setAppearanceTheme } = useAppearanceTheme()
-  const { play: playRadio } = useRadioPlayer()
+  const { clickSoundsEnabled } = useAudioSettings()
+  const [initialArenaInvite] = useState(() => parseArenaInvite(window.location.search))
 
   const [appSession, setAppSession] = useState(() => window.localStorage.getItem('chicago-app-session'))
-  const [showIntro, setShowIntro] = useState(() => Boolean(window.localStorage.getItem('chicago-app-session')))
-  const [appStylesResult, setAppStylesResult] = useState<{ session: string; ok: boolean } | null>(null)
+  const [showIntro, setShowIntro] = useState(true)
   const [adminSession, setAdminSession] = useState<string | null>(null)
   const [newPlayerCardName, setNewPlayerCardName] = useState<string | null>(null)
   const [maintenanceEnabled, setMaintenanceEnabled] = useState(false)
-  const [maintenanceAdminAccess, setMaintenanceAdminAccess] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
   const [supportName, setSupportName] = useState('')
   const [supportSubject, setSupportSubject] = useState('')
@@ -291,11 +306,13 @@ export default function App() {
   )
 
   const [page, setPage] = useState<Page>('popular')
+  const previousPageRef = useRef(page)
+  const lastScrollSoundAtRef = useRef(Number.NEGATIVE_INFINITY)
   const [selectedGameShelf, setSelectedGameShelf] = useState<GameShelfId | null>(null)
   const [gameOnlineCounts, setGameOnlineCounts] = useState<Record<string, number>>({})
   const [gameOnlineCountsStatus, setGameOnlineCountsStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const onlineCountsErrorLogged = useRef(false)
-  const [accountView, setAccountView] = useState<'home' | 'cards' | 'settings'>('home')
+  const [accountView, setAccountView] = useState<'home' | 'cards'>('home')
   const [account, setAccount] = useState<ChicagoAccount | null>(null)
   const [sidebarCompact, setSidebarCompact] = useState(true)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -308,6 +325,58 @@ export default function App() {
   ))
   const [profileSaveError, setProfileSaveError] = useState('')
   const profileDisplayName = playerProfile?.nickname || account?.name || 'Votre compte Chicago'
+
+  useEffect(() => {
+    if (previousPageRef.current === page) return
+    previousPageRef.current = page
+    if (!clickSoundsEnabled) return
+    playUiInteractionSound('open')
+  }, [clickSoundsEnabled, page])
+
+  useEffect(() => {
+    const findAction = (target: EventTarget | null): HTMLElement | null => {
+      if (!(target instanceof Element)) return null
+      const action = target.closest<HTMLElement>('button, a[href], [role="button"], input, select, summary')
+      return action && !action.matches(':disabled, [aria-disabled="true"]') ? action : null
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const action = findAction(event.target)
+      if (!clickSoundsEnabled || !action) return
+      prepareUiInteractionAudio()
+      playUiInteractionSound(
+        action.getAttribute('aria-expanded') === 'false'
+          ? 'open'
+          : event.pointerType === 'touch' ? 'touch' : 'click',
+      )
+    }
+
+    const handleKeyboardClick = (event: MouseEvent) => {
+      if (!clickSoundsEnabled || event.detail !== 0) return
+      const action = findAction(event.target)
+      if (!action) return
+      playUiInteractionSound(action.getAttribute('aria-expanded') === 'false' ? 'open' : 'click')
+    }
+
+    const handleScroll = () => {
+      if (!clickSoundsEnabled) return
+      const now = performance.now()
+      if (now - lastScrollSoundAtRef.current < 600) return
+      lastScrollSoundAtRef.current = now
+      playUiInteractionSound('scroll')
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown, true)
+    document.addEventListener('click', handleKeyboardClick, true)
+    document.addEventListener('scroll', handleScroll, true)
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true)
+      document.removeEventListener('click', handleKeyboardClick, true)
+      document.removeEventListener('scroll', handleScroll, true)
+    }
+  }, [clickSoundsEnabled])
+
   useEffect(() => {
     if (!sidebarOpen) return
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -318,36 +387,30 @@ export default function App() {
   }, [sidebarOpen])
 
   useEffect(() => {
-    if (!appSession) return
+    if (!showIntro) return
+    const introTimer = window.setTimeout(() => setShowIntro(false), APP_INTRO_DURATION_MS)
+    return () => window.clearTimeout(introTimer)
+  }, [showIntro])
 
-    let active = true
-    let introTimer: number | null = null
-    const introStartedAt = performance.now()
-    const styles = [
+  useEffect(() => {
+    void Promise.all([
+      import('./AdventureTheme.css'),
+      import('./ReferenceOrange.css'),
+      import('./CasinoTealTheme.css'),
+      import('./PrototypeThemes.css'),
+      import('./SafariTheme.css'),
+      import('./PixelArcadeTheme.css'),
+      import('./PremiumDarkCasinoTheme.css'),
+      import('./CompactGameLobby.css'),
+      import('./CasinoPages.css'),
+      import('./ArcadeFantasyGameTheme.css'),
       import('./DesktopLayout.css'),
       import('./AppDesignThemes.css'),
       import('./CloudbetTheme.css'),
-    ]
-    void Promise.all(styles).then(() => {
-      if (active) {
-        setAppStylesResult({ session: appSession, ok: true })
-        const remainingIntroTime = Math.max(0, APP_INTRO_DURATION_MS - (performance.now() - introStartedAt))
-        introTimer = window.setTimeout(() => {
-          if (!active) return
-          setShowIntro(false)
-          playRadio()
-        }, remainingIntroTime)
-      }
-    }).catch((error: unknown) => {
-      console.error('Unable to load authenticated app styles:', error)
-      if (active) setAppStylesResult({ session: appSession, ok: false })
+    ]).catch((error: unknown) => {
+      console.error('Unable to load optional app styles:', error)
     })
-
-    return () => {
-      active = false
-      if (introTimer !== null) window.clearTimeout(introTimer)
-    }
-  }, [appSession, playRadio])
+  }, [])
 
   // Balance and Wallet state
   const [balance, setBalance] = useState(() => {
@@ -375,22 +438,37 @@ export default function App() {
   const [notificationsOpen, setNotificationsOpen] = useState(false)
 
   // Playable Games
-  const [activeArcadeGame, setActiveArcadeGame] = useState<ArenaGameId | null>(null)
+  const [activeArcadeGame, setActiveArcadeGame] = useState<ArenaGameId | null>(() => (
+    initialArenaInvite?.game === 'tic-tac-toe'
+      ? 'tic-tac-toe'
+      : initialArenaInvite && isArcadeGameId(initialArenaInvite.game)
+        ? initialArenaInvite.game
+        : null
+  ))
   const [activeStandaloneGame, setActiveStandaloneGame] = useState<{
     game: StandaloneGameId
     title: string
   } | null>(null)
-  const [activeMemo, setActiveMemo] = useState(false)
-  const [activeClickColor, setActiveClickColor] = useState(false)
-  const [activeWordSearch, setActiveWordSearch] = useState(false)
-  const [activeDictation, setActiveDictation] = useState(false)
-  const [activeTapTape, setActiveTapTape] = useState(false)
-  const [activeHeadFootball, setActiveHeadFootball] = useState(false)
-  const [activeStriker3D, setActiveStriker3D] = useState(false)
-  const [activeQuizArena, setActiveQuizArena] = useState(false)
-  const [activeLogoQuiz, setActiveLogoQuiz] = useState(false)
-  const [activeFootball19, setActiveFootball19] = useState(false)
-  const [publicRoomJoin, setPublicRoomJoin] = useState<PublicRoom | null>(null)
+  const [activeMemo, setActiveMemo] = useState(() => initialArenaInvite?.game === 'memo-5x5')
+  const [activeClickColor, setActiveClickColor] = useState(() => initialArenaInvite?.game === 'click-color')
+  const [activeWordSearch, setActiveWordSearch] = useState(() => initialArenaInvite?.game === 'word-search')
+  const [activeDictation, setActiveDictation] = useState(() => initialArenaInvite?.game === 'dictation-duel')
+  const [activeTapTape, setActiveTapTape] = useState(() => initialArenaInvite?.game === 'tap-tape-arena')
+  const [activeHeadFootball, setActiveHeadFootball] = useState(() => initialArenaInvite?.game === 'head-football')
+  const [activeStriker3D, setActiveStriker3D] = useState(() => initialArenaInvite?.game === 'striker-3d')
+  const [activeQuizArena, setActiveQuizArena] = useState(() => initialArenaInvite?.game === 'quiz-arena')
+  const [activeLogoQuiz, setActiveLogoQuiz] = useState(() => initialArenaInvite?.game === 'logo-quiz')
+  const [activeFootball19, setActiveFootball19] = useState(() => initialArenaInvite?.game === 'football-19')
+  const [publicRoomJoin, setPublicRoomJoin] = useState<PublicRoom | null>(() => initialArenaInvite
+    ? {
+      code: initialArenaInvite.code,
+      game: initialArenaInvite.game,
+      phase: 'waiting',
+      host: 'Joueur',
+      players: 1,
+      stake: initialArenaInvite.stake,
+    }
+    : null)
 
   // Duels state
   const [incomingChallenges, setIncomingChallenges] = useState<IncomingChallenge[]>([])
@@ -459,11 +537,6 @@ export default function App() {
     setPage('account')
   }
 
-  function openAccountSettings() {
-    setAccountView('settings')
-    setPage('account')
-  }
-
   async function savePlayerProfile(profile: PlayerProfile) {
     setProfileSaveError('')
     try {
@@ -515,6 +588,35 @@ export default function App() {
       walletHoldTimeoutRef.current = null
     }
     setWalletTransactionMode(null)
+  }
+
+  function exitToHome() {
+    closeWalletTransaction()
+    setShowIntro(false)
+    setAdminSession(null)
+    setNewPlayerCardName(null)
+    setOnboardingMode(null)
+    setPage('popular')
+    setSelectedGameShelf(null)
+    setAccountView('home')
+    setActiveArcadeGame(null)
+    setActiveStandaloneGame(null)
+    setActiveMemo(false)
+    setActiveClickColor(false)
+    setActiveWordSearch(false)
+    setActiveDictation(false)
+    setActiveTapTape(false)
+    setActiveHeadFootball(false)
+    setActiveStriker3D(false)
+    setActiveQuizArena(false)
+    setActiveLogoQuiz(false)
+    setActiveFootball19(false)
+    setPublicRoomJoin(null)
+    setSidebarOpen(false)
+    setNotificationsOpen(false)
+    setSupportOpen(false)
+    setToolMenuOpen(false)
+    setBonusReward(null)
   }
 
   function updateWalletAmount(key: string) {
@@ -629,8 +731,12 @@ export default function App() {
         credentials: 'include',
       })
       if (!response.ok) throw new Error(`Logout failed (${response.status}).`)
+      window.localStorage.removeItem('chicago-app-session')
+      window.localStorage.removeItem('chicago-app-user-name')
+      window.sessionStorage.removeItem('chicago-app-session')
       setAccount(null)
       setShowIntro(false)
+      setAppSession(null)
       showToast(t('tool.loggedOut'))
     } catch (error) {
       console.error('Unable to sign out of the Chicago account:', error)
@@ -672,9 +778,8 @@ export default function App() {
 
   // Update HTML body attribute on theme change
   useEffect(() => {
-    document.body.setAttribute('data-theme', appearanceTheme)
     window.localStorage.setItem('game_arena_theme', theme)
-  }, [appearanceTheme, theme])
+  }, [theme])
 
   useEffect(() => {
     if (paperBackground) {
@@ -695,16 +800,17 @@ export default function App() {
   }, [paperPalette])
 
   useEffect(() => {
+    if (showIntro) return
     let observer: IntersectionObserver | null = null
-    const setupTimer = window.setTimeout(() => {
+    const setupFrame = window.requestAnimationFrame(() => {
       const content = document.querySelector<HTMLElement>('.desktop-page-content')
       const home = document.querySelector<HTMLElement>('.arcade-home-page')
       const revealRoot = content && getComputedStyle(content).display !== 'contents'
         ? content
         : home ?? null
 
-      content?.scrollTo({ top: 0, behavior: 'smooth' })
-      home?.scrollTo({ top: 0, behavior: 'smooth' })
+      content?.scrollTo({ top: 0, behavior: 'auto' })
+      home?.scrollTo({ top: 0, behavior: 'auto' })
 
       const targets = Array.from(document.querySelectorAll<HTMLElement>(
         '.desktop-page > *:not(.arcade-global-nav):not(.desktop-bottom-nav), .arcade-home-content > *, .account-reference-tabs, .cb-home > *, .cb-games-list > *, .cb-upcoming > *',
@@ -734,13 +840,13 @@ export default function App() {
         target.style.setProperty('--reveal-index', String(Math.min(index, 8)))
         observer?.observe(target)
       })
-    }, 80)
+    })
 
     return () => {
-      window.clearTimeout(setupTimer)
+      window.cancelAnimationFrame(setupFrame)
       observer?.disconnect()
     }
-  }, [page, accountView, appSession, appStylesResult?.session, appStylesResult?.ok])
+  }, [page, accountView, appSession, showIntro])
 
   useEffect(() => {
     if (!toolMenuOpen) return
@@ -779,6 +885,10 @@ export default function App() {
   }, [walletTransactionMode])
 
   useEffect(() => {
+    window.localStorage.removeItem('chicago-user-accounts')
+  }, [])
+
+  useEffect(() => {
     const controller = new AbortController()
     let active = true
     const timeout = window.setTimeout(() => controller.abort(), 8000)
@@ -787,30 +897,48 @@ export default function App() {
       cache: 'no-store',
       signal: controller.signal,
     }).then(async (response) => {
-      if (response.status === 401) return null
+      if (response.status === 401) return { status: 'unauthenticated' as const }
       if (!response.ok) throw new Error(`Account session check failed (${response.status}).`)
-      const result = await response.json() as { account: ChicagoAccount }
-      return result.account
+      const result: unknown = await response.json()
+      if (!result || typeof result !== 'object' || !('account' in result) || !isChicagoAccount(result.account)) {
+        throw new Error('The server returned an invalid account session.')
+      }
+      return { status: 'authenticated' as const, account: result.account }
     }).catch((error: unknown) => {
       if (active && !controller.signal.aborted) {
         console.warn('Unable to restore the Chicago account session:', error)
       }
-      return null
+      return { status: 'unavailable' as const }
     }).then((restoredAccount) => {
       if (!active) return
-      if (restoredAccount) {
-        setAccount(restoredAccount)
+      if (restoredAccount.status === 'authenticated') {
+        setAccount(restoredAccount.account)
+        const session = `${restoredAccount.account.id}:${restoredAccount.account.name}`
+        if (window.localStorage.getItem('chicago-app-session') !== session) {
+          window.localStorage.setItem('chicago-app-session', session)
+          window.localStorage.setItem('chicago-app-user-name', restoredAccount.account.name)
+          setShowIntro(true)
+          setAppSession(session)
+        }
+      } else if (restoredAccount.status === 'unauthenticated' && appSession) {
+        window.localStorage.removeItem('chicago-app-session')
+        window.localStorage.removeItem('chicago-app-user-name')
+        setAccount(null)
+        setShowIntro(false)
+        setAppSession(null)
       }
     }).finally(() => {
-      if (!active) return
       window.clearTimeout(timeout)
+      if (!active) return
     })
     return () => {
       active = false
-      window.clearTimeout(timeout)
-      controller.abort()
+      if (!import.meta.env.DEV) {
+        window.clearTimeout(timeout)
+        controller.abort()
+      }
     }
-  }, [])
+  }, [appSession])
 
   useEffect(() => {
     window.localStorage.setItem('chicago-demo-balance', String(balance))
@@ -822,7 +950,8 @@ export default function App() {
     const currentAccountId = accountId
     let active = true
     const controller = new AbortController()
-    const socket = io(getMultiplayerUrl(), { withCredentials: true })
+    let socket: Socket | null = null
+    let cancelSocketConnect = () => {}
 
     async function refreshBonusBalance() {
       try {
@@ -854,34 +983,47 @@ export default function App() {
       }
     }
 
-    socket.on('bonus:awarded', (payload: unknown) => {
-      if (typeof payload !== 'object' || payload === null || !('amountPoints' in payload)
-        || typeof payload.amountPoints !== 'number' || !Number.isSafeInteger(payload.amountPoints)
-        || !('balancePoints' in payload) || typeof payload.balancePoints !== 'number'
-        || !Number.isSafeInteger(payload.balancePoints)
-        || !('campaignName' in payload) || typeof payload.campaignName !== 'string') {
-        console.error('The server sent an invalid bonus award notification.')
-        void refreshBonusBalance()
+    void refreshBonusBalance()
+    void createMultiplayerSocket().then((createdSocket) => {
+      if (!active) {
+        createdSocket.disconnect()
         return
       }
-      setBonusBalance({ accountId: currentAccountId, value: payload.balancePoints })
-      setBonusLoadError('')
-      setBonusReward({ accountId: currentAccountId, amountPoints: payload.amountPoints, campaignName: payload.campaignName })
-    })
-    socket.on('connect', () => void refreshBonusBalance())
 
-    void refreshBonusBalance()
+      socket = createdSocket
+      socket.on('bonus:awarded', (payload: unknown) => {
+        if (typeof payload !== 'object' || payload === null || !('amountPoints' in payload)
+          || typeof payload.amountPoints !== 'number' || !Number.isSafeInteger(payload.amountPoints)
+          || !('balancePoints' in payload) || typeof payload.balancePoints !== 'number'
+          || !Number.isSafeInteger(payload.balancePoints)
+          || !('campaignName' in payload) || typeof payload.campaignName !== 'string') {
+          console.error('The server sent an invalid bonus award notification.')
+          void refreshBonusBalance()
+          return
+        }
+        setBonusBalance({ accountId: currentAccountId, value: payload.balancePoints })
+        setBonusLoadError('')
+        setBonusReward({ accountId: currentAccountId, amountPoints: payload.amountPoints, campaignName: payload.campaignName })
+      })
+      socket.on('connect', () => void refreshBonusBalance())
+      cancelSocketConnect = deferMultiplayerSocketConnect(socket)
+    }).catch((error: unknown) => {
+      if (active) console.error('Unable to initialize account bonus notifications:', error)
+    })
+
     return () => {
       active = false
-      controller.abort()
-      socket.disconnect()
+      if (!import.meta.env.DEV) controller.abort()
+      cancelSocketConnect()
+      socket?.disconnect()
     }
   }, [accountId])
 
   useEffect(() => {
     const controller = new AbortController()
     let active = true
-    const socket = io(getMultiplayerUrl(), { withCredentials: true })
+    let socket: Socket | null = null
+    let cancelSocketConnect = () => {}
 
     async function refreshMaintenanceStatus() {
       try {
@@ -903,19 +1045,31 @@ export default function App() {
       }
     }
 
-    socket.on('site:maintenance', (status: unknown) => {
-      if (typeof status === 'object' && status !== null && 'enabled' in status && typeof status.enabled === 'boolean') {
-        setMaintenanceEnabled(status.enabled)
-      }
-    })
     void refreshMaintenanceStatus()
     const interval = window.setInterval(() => void refreshMaintenanceStatus(), 30_000)
+    void createMultiplayerSocket().then((createdSocket) => {
+      if (!active) {
+        createdSocket.disconnect()
+        return
+      }
+
+      socket = createdSocket
+      socket.on('site:maintenance', (status: unknown) => {
+        if (typeof status === 'object' && status !== null && 'enabled' in status && typeof status.enabled === 'boolean') {
+          setMaintenanceEnabled(status.enabled)
+        }
+      })
+      cancelSocketConnect = deferMultiplayerSocketConnect(socket)
+    }).catch((error: unknown) => {
+      if (active) console.error('Unable to initialize site maintenance notifications:', error)
+    })
 
     return () => {
       active = false
-      controller.abort()
+      if (!import.meta.env.DEV) controller.abort()
       window.clearInterval(interval)
-      socket.disconnect()
+      cancelSocketConnect()
+      socket?.disconnect()
     }
   }, [])
 
@@ -983,6 +1137,52 @@ export default function App() {
     )
   }
 
+  const prepareGameLaunch = useCallback((game: typeof allGames[number] & { standaloneGameId?: StandaloneGameId }) => {
+    let modules: Promise<unknown>[]
+    if (game.standaloneGameId) {
+      modules = [import('./StandaloneGame')]
+    } else {
+      switch (game.id) {
+        case 'click-color':
+          modules = [import('./ArenaRoom'), import('./ClickColorArena')]
+          break
+        case 'memo-5x5':
+          modules = [import('./ArenaRoom'), import('./MemoGame')]
+          break
+        case 'word-search':
+          modules = [import('./ArenaRoom'), import('./WordSearchGame')]
+          break
+        case 'dictation-duel':
+          modules = [import('./ArenaRoom'), import('./DictationGame')]
+          break
+        case 'quiz-arena':
+          modules = [import('./ArenaRoom'), import('./QuizArena')]
+          break
+        case 'logo-quiz':
+          modules = [import('./ArenaRoom'), import('./LogoQuiz')]
+          break
+        case 'tap-tape-arena':
+          modules = [import('./ArenaRoom'), import('./TapTapeArena')]
+          break
+        case 'head-football':
+          modules = [import('./ArenaRoom'), import('./HeadFootballGame')]
+          break
+        case 'striker-3d':
+          modules = [import('./ArenaRoom'), import('./StrikerArena')]
+          break
+        case 'quantum-duel':
+          modules = [import('./TicTacToeOnline')]
+          break
+        default:
+          modules = [import('./ArcadeOnline')]
+      }
+    }
+
+    void Promise.all(modules).catch((error: unknown) => {
+      console.error(`Unable to prepare ${game.title}:`, error)
+    })
+  }, [])
+
   // Launch a game
   const handleLaunchGame = useCallback((game: typeof allGames[number] & { standaloneGameId?: StandaloneGameId }) => {
     setPublicRoomJoin(null)
@@ -992,70 +1192,72 @@ export default function App() {
       body: JSON.stringify({ game: game.title }),
     }).catch(() => undefined)
     if (game.id === 'click-color') {
-      setActiveClickColor(true)
+      startTransition(() => setActiveClickColor(true))
       return
     }
-    if ('standaloneGameId' in game && game.standaloneGameId) {
-      setActiveStandaloneGame({
-        game: game.standaloneGameId,
+    const standaloneGameId = game.standaloneGameId
+    if (standaloneGameId) {
+      startTransition(() => setActiveStandaloneGame({
+        game: standaloneGameId,
         title: gameTitle(game.id, game.title),
-      })
+      }))
       return
     }
     if (game.id === 'memo-5x5') {
-      setActiveMemo(true)
+      startTransition(() => setActiveMemo(true))
       return
     }
     if (game.id === 'word-search') {
-      setActiveWordSearch(true)
+      startTransition(() => setActiveWordSearch(true))
       return
     }
     if (game.id === 'dictation-duel') {
-      setActiveDictation(true)
+      startTransition(() => setActiveDictation(true))
       return
     }
     if (game.id === 'quiz-arena') {
-      setActiveQuizArena(true)
+      startTransition(() => setActiveQuizArena(true))
       return
     }
     if (game.id === 'logo-quiz') {
-      setActiveLogoQuiz(true)
+      startTransition(() => setActiveLogoQuiz(true))
       return
     }
     if (game.id === 'cube-2x2-chrono') {
-      setActiveArcadeGame('cube-2x2-chrono')
+      startTransition(() => setActiveArcadeGame('cube-2x2-chrono'))
       return
     }
     if (game.id === 'head-football') {
-      setActiveHeadFootball(true)
+      startTransition(() => setActiveHeadFootball(true))
       return
     }
     if (game.id === 'striker-3d') {
-      setActiveStriker3D(true)
+      startTransition(() => setActiveStriker3D(true))
       return
     }
     if (game.id === 'tap-tape-arena') {
-      setActiveTapTape(true)
+      startTransition(() => setActiveTapTape(true))
       return
     }
     if (game.id === 'ghasaq') {
-      setActiveArcadeGame('ghasaq')
+      startTransition(() => setActiveArcadeGame('ghasaq'))
       return
     }
     if (game.id === 'quantum-duel') {
-      setActiveArcadeGame('tic-tac-toe')
+      startTransition(() => setActiveArcadeGame('tic-tac-toe'))
       return
     }
-    if (game.arcadeGameId) {
-      setActiveArcadeGame(game.arcadeGameId)
+    const arcadeGameId = game.arcadeGameId
+    if (arcadeGameId) {
+      startTransition(() => setActiveArcadeGame(arcadeGameId))
       return
     }
     // For demo games, launch arcade runner or duel
     showToast(`Lancement de ${game.title}...`)
-    setActiveArcadeGame('ball-rush')
+    startTransition(() => setActiveArcadeGame('ball-rush'))
   }, [gameTitle, showToast])
 
-  function joinPublicRoom(room: PublicRoom) {
+  const joinPublicRoom = useCallback((room: PublicRoom) => {
     setPublicRoomJoin(room)
     if (room.game === 'tic-tac-toe') {
       setActiveArcadeGame('tic-tac-toe')
@@ -1082,7 +1284,7 @@ export default function App() {
     } else if (room.game === 'tap-tape-arena') {
       setActiveTapTape(true)
     }
-  }
+  }, [])
 
   useEffect(() => {
     launchGameRef.current = handleLaunchGame
@@ -1090,55 +1292,83 @@ export default function App() {
   }, [handleLaunchGame, showToast])
 
   useEffect(() => {
+    const url = new URL(window.location.href)
+    const hasInviteParams = ['duelGame', 'duelRoom', 'duelStake'].some((key) => url.searchParams.has(key))
+    if (!hasInviteParams) return
+
+    for (const key of ['duelGame', 'duelRoom', 'duelStake']) url.searchParams.delete(key)
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+
+    if (!initialArenaInvite) showToastRef.current(t('lobby.invalidInvite'))
+  }, [initialArenaInvite, t])
+
+  useEffect(() => {
     if (!accountId || !appSession || showIntro || newPlayerCardName || adminSession || maintenanceEnabled) return
-    const socket = io(getMultiplayerUrl(), { withCredentials: true })
-    challengeSocketRef.current = socket
+    let active = true
+    let socket: Socket | null = null
+    let cancelSocketConnect = () => {}
 
-    socket.on('arena:challenge:incoming', (challenge: IncomingChallenge) => {
-      setIncomingChallenges((current) => current.some((item) => item.id === challenge.id)
-        ? current
-        : [challenge, ...current])
-      setNotificationsOpen(true)
-      showToastRef.current(`${challenge.challengerName} vous défie en duel.`)
-    })
-
-    socket.on('arena:challenge:status', ({ id, status }: { id: string; status: string }) => {
-      setIncomingChallenges((current) => current.filter((challenge) => challenge.id !== id))
-      setRespondingChallengeId((current) => current === id ? null : current)
-      if (status === 'declined' || status === 'expired') setNotificationsOpen(false)
-      if (status === 'declined') showToastRef.current('Le défi a été refusé.')
-      if (status === 'expired') showToastRef.current('Le défi a expiré ou un joueur n’est plus disponible.')
-    })
-
-    socket.on('arena:challenge:accepted', (challenge: AcceptedChallenge) => {
-      const lobbyGame = allGames.find((game) =>
-        (game.id === 'quantum-duel' ? 'tic-tac-toe' : game.id) === challenge.game)
-      if (!lobbyGame) {
-        showToastRef.current('Le jeu de ce défi n’est plus disponible.')
+    void createMultiplayerSocket().then((createdSocket) => {
+      if (!active) {
+        createdSocket.disconnect()
         return
       }
 
-      const storageKey = challenge.game === 'tic-tac-toe'
-        ? 'tic-tac-toe-online-room'
-        : `arena-room-${challenge.game}`
-      try {
-        window.sessionStorage.setItem(storageKey, JSON.stringify({
-          code: challenge.code,
-          token: challenge.token,
-        }))
-      } catch (error) {
-        console.error('Unable to save the private challenge room:', error)
-        showToastRef.current('Impossible d’ouvrir le salon privé sur cet appareil.')
-        return
-      }
+      socket = createdSocket
+      challengeSocketRef.current = socket
 
-      setIncomingChallenges((current) => current.filter((item) => item.id !== challenge.id))
-      setNotificationsOpen(false)
-      launchGameRef.current?.(lobbyGame)
+      socket.on('arena:challenge:incoming', (challenge: IncomingChallenge) => {
+        setIncomingChallenges((current) => current.some((item) => item.id === challenge.id)
+          ? current
+          : [challenge, ...current])
+        setNotificationsOpen(true)
+        showToastRef.current(`${challenge.challengerName} vous défie en duel.`)
+      })
+
+      socket.on('arena:challenge:status', ({ id, status }: { id: string; status: string }) => {
+        setIncomingChallenges((current) => current.filter((challenge) => challenge.id !== id))
+        setRespondingChallengeId((current) => current === id ? null : current)
+        if (status === 'declined' || status === 'expired') setNotificationsOpen(false)
+        if (status === 'declined') showToastRef.current('Le défi a été refusé.')
+        if (status === 'expired') showToastRef.current('Le défi a expiré ou un joueur n’est plus disponible.')
+      })
+
+      socket.on('arena:challenge:accepted', (challenge: AcceptedChallenge) => {
+        const lobbyGame = allGames.find((game) =>
+          (game.id === 'quantum-duel' ? 'tic-tac-toe' : game.id) === challenge.game)
+        if (!lobbyGame) {
+          showToastRef.current('Le jeu de ce défi n’est plus disponible.')
+          return
+        }
+
+        const storageKey = challenge.game === 'tic-tac-toe'
+          ? 'tic-tac-toe-online-room'
+          : `arena-room-${challenge.game}`
+        try {
+          window.sessionStorage.setItem(storageKey, JSON.stringify({
+            code: challenge.code,
+            token: challenge.token,
+          }))
+        } catch (error) {
+          console.error('Unable to save the private challenge room:', error)
+          showToastRef.current('Impossible d’ouvrir le salon privé sur cet appareil.')
+          return
+        }
+
+        setIncomingChallenges((current) => current.filter((item) => item.id !== challenge.id))
+        setNotificationsOpen(false)
+        launchGameRef.current?.(lobbyGame)
+      })
+
+      cancelSocketConnect = deferMultiplayerSocketConnect(socket)
+    }).catch((error: unknown) => {
+      if (active) console.error('Unable to initialize arena challenge notifications:', error)
     })
 
     return () => {
-      socket.disconnect()
+      cancelSocketConnect()
+      active = false
+      socket?.disconnect()
       if (challengeSocketRef.current === socket) challengeSocketRef.current = null
     }
   }, [accountId, adminSession, appSession, maintenanceEnabled, newPlayerCardName, showIntro])
@@ -1237,29 +1467,45 @@ export default function App() {
     )
   }
 
-  if (adminSession) {
+  function renderExitButton(): ReactNode {
     return (
-      <Suspense fallback={<IntroLoadingFallback />}>
-        <AdminDashboard adminToken={adminSession} games={allGames} onLogout={() => {
-          void fetch(`${getMultiplayerUrl()}/api/admin/logout`, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${adminSession}` },
-          }).then((response) => {
-            if (!response.ok && response.status !== 401) throw new Error('La session administrateur n’a pas pu être révoquée.')
-          }).catch((error: unknown) => {
-            console.error('Unable to revoke the admin session:', error)
-          })
-          window.localStorage.removeItem('chicago-app-session')
-          window.sessionStorage.removeItem('chicago-app-session')
-          setAdminSession(null)
-          setAppSession(null)
-          setMaintenanceAdminAccess(false)
-        }} />
-      </Suspense>
+      <button
+        type="button"
+        className="app-exit-arrow"
+        onClick={exitToHome}
+        aria-label={t('nav.exit')}
+        title={t('nav.exit')}
+      >
+        <ArrowLeft size={24} aria-hidden="true" />
+      </button>
     )
   }
 
-  if (maintenanceEnabled && (!maintenanceAdminAccess || Boolean(appSession))) {
+  if (adminSession) {
+    return (
+      <>
+        {renderExitButton()}
+        <Suspense fallback={<IntroLoadingFallback />}>
+          <AdminDashboard adminToken={adminSession} games={allGames} onLogout={() => {
+            void fetch(`${getMultiplayerUrl()}/api/admin/logout`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${adminSession}` },
+            }).then((response) => {
+              if (!response.ok && response.status !== 401) throw new Error('La session administrateur n’a pas pu être révoquée.')
+            }).catch((error: unknown) => {
+              console.error('Unable to revoke the admin session:', error)
+            })
+            window.localStorage.removeItem('chicago-app-session')
+            window.sessionStorage.removeItem('chicago-app-session')
+            setAdminSession(null)
+            setAppSession(null)
+          }} />
+        </Suspense>
+      </>
+    )
+  }
+
+  if (maintenanceEnabled) {
     return (
       <main className="maintenance-screen">
         <div className="maintenance-card">
@@ -1268,91 +1514,50 @@ export default function App() {
           <h1>Site en réparation</h1>
           <p>Nous effectuons quelques améliorations. Veuillez patienter et réessayer un peu plus tard.</p>
           <button type="button" onClick={() => window.location.reload()}>Réessayer</button>
-          <button type="button" className="maintenance-admin-access" onClick={() => {
-            window.localStorage.removeItem('chicago-app-session')
-            window.sessionStorage.removeItem('chicago-app-session')
-            setAppSession(null)
-            setMaintenanceAdminAccess(true)
-            setShowIntro(false)
-          }}>
-            Accès administration
-          </button>
         </div>
       </main>
     )
   }
 
-  if (appStylesResult?.session === appSession && !appStylesResult.ok) {
+  if (showIntro) {
     return (
-      <main
-        role="alert"
-        style={{ minHeight: '100dvh', display: 'grid', placeContent: 'center', gap: 12, padding: 24, color: '#fff' }}
-      >
-        <p>Impossible de charger l’interface. Vérifie ta connexion puis réessaie.</p>
-        <button type="button" onClick={() => window.location.reload()}>Recharger</button>
-      </main>
-    )
-  }
-
-  if (showIntro || (appSession && appStylesResult?.session !== appSession)) {
-    return (
-      <SimpleIntro durationMs={APP_INTRO_DURATION_MS} />
+      <>
+        {renderExitButton()}
+        <ChicagoHomeScreen />
+      </>
     )
   }
 
   if (newPlayerCardName) {
     return (
-      <Suspense fallback={<IntroLoadingFallback />}>
-        <PlayerCardReveal playerName={newPlayerCardName} onDone={() => setNewPlayerCardName(null)} />
-      </Suspense>
-    )
-  }
-
-  if (!appSession) {
-    return (
       <>
-        <RadioPlayerButton className="radio-player-floating" />
-        <LoginScreen
-          onUserLogin={(name, id) => {
-            const session = `${id}:${name}`
-            window.localStorage.setItem('chicago-app-session', session)
-            window.localStorage.setItem('chicago-app-user-name', name)
-            setAppStylesResult(null)
-            setShowIntro(true)
-            setAppSession(session)
-          }}
-          onAccountCreated={(name, id) => {
-            const session = `${id}:${name}`
-            window.localStorage.setItem('chicago-app-session', session)
-            window.localStorage.setItem('chicago-app-user-name', name)
-            setAppStylesResult(null)
-            setShowIntro(true)
-            setAppSession(session)
-            setNewPlayerCardName(name)
-          }}
-          onAdminLogin={(token) => {
-            setAdminSession(token)
-          }}
-        />
+        {renderExitButton()}
+        <Suspense fallback={<IntroLoadingFallback />}>
+          <PlayerCardReveal playerName={newPlayerCardName} onDone={() => setNewPlayerCardName(null)} />
+        </Suspense>
       </>
     )
   }
 
-  if (onboardingMode && appSession && appStylesResult?.session === appSession && appStylesResult.ok) {
+  if (onboardingMode && appSession) {
     return (
-      <OnboardingExperience
-        mode={onboardingMode}
-        initialProfile={playerProfile}
-        saveError={profileSaveError}
-        onComplete={savePlayerProfile}
-        onClose={() => setOnboardingMode(null)}
-      />
+      <>
+        {renderExitButton()}
+        <OnboardingExperience
+          mode={onboardingMode}
+          initialProfile={playerProfile}
+          saveError={profileSaveError}
+          onComplete={savePlayerProfile}
+          onClose={() => setOnboardingMode(null)}
+        />
+      </>
     )
   }
 
   if (activeStandaloneGame) {
     return (
       <>
+        {renderExitButton()}
         <Suspense fallback={<GameLoadingFallback />}>
           <StandaloneGame
             game={activeStandaloneGame.game}
@@ -1376,6 +1581,7 @@ export default function App() {
 
     return (
       <>
+        {renderExitButton()}
         <CasinoHeader
           page={page}
           onNavigate={(targetPage) => {
@@ -1390,6 +1596,7 @@ export default function App() {
           onNotifications={() => setNotificationsOpen(true)}
           notificationsCount={notificationsCount}
           balance={balance}
+          onBack={closeGame}
           showMobileNav={false}
           showNavigation={false}
         />
@@ -1619,14 +1826,17 @@ export default function App() {
   if (activeArcadeGame) {
     if (activeArcadeGame === 'tic-tac-toe') {
       return (
-        <Suspense fallback={<GameLoadingFallback />}>
-          <TicTacToeOnline
-            publicJoin={publicRoomJoin}
-            profileName={profileDisplayName}
-            profileImage={profilePhoto}
-            onClose={() => { setActiveArcadeGame(null); setPublicRoomJoin(null) }}
-          />
-        </Suspense>
+        <>
+          {renderExitButton()}
+          <Suspense fallback={<GameLoadingFallback />}>
+            <TicTacToeOnline
+              publicJoin={publicRoomJoin}
+              profileName={profileDisplayName}
+              profileImage={profilePhoto}
+              onClose={() => { setActiveArcadeGame(null); setPublicRoomJoin(null) }}
+            />
+          </Suspense>
+        </>
       )
     }
     return (
@@ -1655,6 +1865,7 @@ export default function App() {
   ]
   return (
     <>
+    {renderExitButton()}
     <div
       className={`chicago-world desktop-app-shell casino-platform is-caveboy-app app-layout-${appThemes.indexOf(theme)} ${sidebarCompact ? 'is-sidebar-compact' : ''} ${sidebarOpen ? 'is-mobile-sidebar-open' : ''} ${page === 'popular' ? 'is-caveboy-home is-cloudbet-home' : ''} ${page === 'account' ? 'is-wallet-account' : ''} ${page === 'performance' || page === 'invite' || page === 'profile' ? 'is-compact-casino-page' : ''} relative isolate min-h-screen w-full transition-colors duration-200 overflow-x-clip bg-[#0b0813] text-[#f5f3ff]`}
     >
@@ -1699,23 +1910,13 @@ export default function App() {
         <nav className="desktop-sidebar-nav desktop-sidebar-nav-account" aria-label={t('account.title')}>
           <button
             type="button"
-            className={`desktop-sidebar-link ${page === 'account' && accountView !== 'settings' ? 'is-active' : ''}`}
+            className={`desktop-sidebar-link ${page === 'account' ? 'is-active' : ''}`}
             onClick={() => { openAccount(); setSidebarOpen(false) }}
             title={sidebarCompact && !sidebarOpen ? t('nav.account') : undefined}
-            aria-current={page === 'account' && accountView !== 'settings' ? 'page' : undefined}
+            aria-current={page === 'account' ? 'page' : undefined}
           >
             <User size={19} aria-hidden="true" />
             <span>{t('nav.account')}</span>
-          </button>
-          <button
-            type="button"
-            className={`desktop-sidebar-link ${page === 'account' && accountView === 'settings' ? 'is-active' : ''}`}
-            onClick={() => { openAccountSettings(); setSidebarOpen(false) }}
-            title={sidebarCompact && !sidebarOpen ? t('sidebar.settings') : undefined}
-            aria-current={page === 'account' && accountView === 'settings' ? 'page' : undefined}
-          >
-            <Settings size={19} aria-hidden="true" />
-            <span>{t('sidebar.settings')}</span>
           </button>
           <button
             type="button"
@@ -1738,24 +1939,10 @@ export default function App() {
             <span>{t('account.notifications')}</span>
             {notificationsCount > 0 && <b>{notificationsCount}</b>}
           </button>
-          <button
-            type="button"
-            className="desktop-sidebar-link"
-            onClick={() => { openWalletTransaction('deposit'); setSidebarOpen(false) }}
-            title={sidebarCompact && !sidebarOpen ? t('sidebar.store') : undefined}
-            aria-label={`${t('sidebar.store')} · ${t('wallet.depositFunds')}`}
-          >
-            <Store size={19} aria-hidden="true" />
-            <span>{t('sidebar.store')}</span>
-          </button>
         </nav>
         <div className="desktop-sidebar-spacer" />
         <div className="desktop-sidebar-controls">
           <AppearanceThemeToggle className="desktop-sidebar-link desktop-sidebar-control desktop-sidebar-theme-toggle" />
-          <div className="desktop-sidebar-radio-row">
-            <RadioPlayerButton className="desktop-sidebar-link desktop-sidebar-control desktop-sidebar-radio-control" />
-            <span>{t('sidebar.music')}</span>
-          </div>
         </div>
         <section className="desktop-sidebar-wallet" aria-label={t('account.title')}>
           <div className="desktop-sidebar-balance">
@@ -1840,18 +2027,17 @@ export default function App() {
             onlineCounts={gameOnlineCounts}
             onlineCountsStatus={gameOnlineCountsStatus}
             onLaunch={handleLaunchGame}
+            onPrepareLaunch={prepareGameLaunch}
             onNavigate={(targetPage) => {
               if (targetPage === 'games') setSelectedGameShelf(null)
               setPage(targetPage)
             }}
-            onViewAllCategory={(category) => {
-              setSelectedGameShelf(category)
-              setPage('games')
-            }}
             gameTitle={gameTitle}
+            balance={balance}
+            onTopUp={() => openWalletTransaction('deposit')}
+            onOpenMenu={() => setSidebarOpen(true)}
           />
         )}
-
 {page === 'games' && (
           <div className="desktop-page desktop-games-page flex flex-col gap-4 px-4 pt-3">
             <div className="flex items-center justify-between">
@@ -1900,6 +2086,7 @@ export default function App() {
                   onlineCountsStatus={gameOnlineCountsStatus}
                   gameTitle={gameTitle}
                   onLaunch={handleLaunchGame}
+                  onPrepareLaunch={prepareGameLaunch}
                   onShowAll={() => {
                     setSelectedGameShelf((current) => current === shelf.id ? null : shelf.id)
                   }}
@@ -1909,7 +2096,9 @@ export default function App() {
                 <p role="status">Aucun jeu n’est disponible pour le moment.</p>
               )}
             </div>
-            <PublicRooms onJoin={joinPublicRoom} onWalletBalance={updateDemoBalance} />
+            <Suspense fallback={<PageChunkFallback message="Chargement des salons…" />}>
+              <PublicRooms onJoin={joinPublicRoom} onWalletBalance={updateDemoBalance} />
+            </Suspense>
           </div>
         )}
 
@@ -1928,10 +2117,12 @@ export default function App() {
             PAGE 2: PERFORMANCES
            ======================================================== */}
         {page === 'performance' && (
-          <PerformanceDashboard
-            profileName={profileDisplayName}
-            profileImage={profilePhoto}
-          />
+          <Suspense fallback={<PageChunkFallback message="Chargement du classement…" />}>
+            <PerformanceDashboard
+              profileName={profileDisplayName}
+              profileImage={profilePhoto}
+            />
+          </Suspense>
         )}
 
         {/* ========================================================
@@ -2071,7 +2262,6 @@ export default function App() {
               bonusError={accountId ? bonusLoadError : ''}
               onDeposit={() => openWalletTransaction('deposit')}
               onWithdraw={() => openWalletTransaction('withdraw')}
-              onOpenSettings={() => setAccountView('settings')}
               onLogout={() => { void handleLogout() }}
             />
           </Suspense>
@@ -2092,7 +2282,6 @@ export default function App() {
                 bonusError={accountId ? bonusLoadError : ''}
                 onDeposit={() => openWalletTransaction('deposit')}
                 onWithdraw={() => openWalletTransaction('withdraw')}
-                onOpenSettings={() => setAccountView('settings')}
                 onLogout={() => { void handleLogout() }}
               />
             </Suspense>
@@ -2111,14 +2300,6 @@ export default function App() {
               <div className="wallet-account-toolbar-actions">
                 <button type="button" aria-label={t('nav.invite')} onClick={() => setPage('invite')}>
                   <ScanLine size={20} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Paramètres du compte"
-                  aria-current={accountView === 'settings' ? 'page' : undefined}
-                  onClick={() => setAccountView('settings')}
-                >
-                  <Settings size={20} aria-hidden="true" />
                 </button>
               </div>
             </header>
@@ -2188,39 +2369,6 @@ export default function App() {
               </section>
             )}
 
-            {accountView === 'settings' && (
-              <section className="account-reference-settings" aria-labelledby="account-settings-title">
-                <div className="account-reference-section-heading">
-                  <h1 id="account-settings-title">Paramètres</h1>
-                  <button
-                    type="button"
-                    onClick={() => setAccountView('home')}
-                    aria-label="Retour à l’accueil du compte"
-                  >
-                    <ChevronLeft size={18} aria-hidden="true" />
-                  </button>
-                </div>
-                <div className="account-reference-settings-section">
-                  <h2>Apparence</h2>
-                  <Suspense fallback={<p role="status">Chargement des thèmes…</p>}>
-                    <AppearanceThemeSettings
-                      selectedTheme={appearanceTheme}
-                      onSelect={setAppearanceTheme}
-                    />
-                  </Suspense>
-                </div>
-                <div className="account-reference-settings-section onboarding-settings-section">
-                  <h2>Mon profil</h2>
-                  <p>Consulte ton pseudo, ton portrait et tes informations personnelles.</p>
-                  <button type="button" onClick={() => setPage('profile')}>Ouvrir mon profil</button>
-                </div>
-                <div className="account-reference-settings-section onboarding-settings-section">
-                  <h2>Présentation de l’application</h2>
-                  <p>Revoir les principales fonctionnalités de Chicago Arcade.</p>
-                  <button type="button" onClick={() => reopenOnboarding('replay')}>Revoir le guide</button>
-                </div>
-              </section>
-            )}
           </div>
           )
         )}
@@ -2350,7 +2498,7 @@ export default function App() {
                   onClick={closeWalletTransaction}
                   aria-label="Retour au compte"
                 >
-                  <ChevronRight size={19} aria-hidden="true" />
+                  <ArrowLeft size={19} aria-hidden="true" />
                 </button>
                 <h1 id="wallet-transfer-title">
                   {walletTransactionMode === 'send'

@@ -8,6 +8,7 @@ export interface MultiplayerServer {
 
 export function createMosswingServer(options?: {
   port?: number
+  host?: string
   authDatabasePath?: string
   adminPassword?: string | null
   robotPapyrusCodeHash?: string | null

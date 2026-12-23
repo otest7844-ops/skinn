@@ -1,0 +1,226 @@
+.arena-chat-dock {
+  position: absolute;
+  z-index: 9;
+  top: max(64px, env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  width: min(340px, calc(100% - 24px));
+  pointer-events: none;
+  font-family: var(--fantasy-body-font, Inter, "Segoe UI", Arial, sans-serif);
+}
+
+.arena-chat-toggle,
+.arena-chat-close,
+.arena-chat-compose button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgb(242 198 109 / 42%);
+  border-radius: 11px;
+  background: rgb(17 22 21 / 96%);
+  padding: 8px 11px;
+  color: #ffe6a4;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 750;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.arena-chat-toggle {
+  position: relative;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 28%);
+}
+
+.arena-chat-unread {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e34747;
+  color: #fff;
+  font-size: 0.65rem;
+}
+
+.arena-chat-panel {
+  display: grid;
+  grid-template-rows: auto minmax(100px, 1fr) auto auto;
+  gap: 9px;
+  width: 100%;
+  max-height: min(440px, calc(100dvh - 120px));
+  border: 1px solid rgb(242 198 109 / 38%);
+  border-radius: 14px;
+  background: rgb(17 22 21 / 97%);
+  padding: 11px;
+  color: #f5f0e2;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+.arena-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #ffe6a4;
+}
+
+.arena-chat-header > div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.arena-chat-header strong {
+  font-size: 0.82rem;
+}
+
+.arena-chat-header span {
+  overflow: hidden;
+  color: #b6b8ad;
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-chat-close {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 8px;
+}
+
+.arena-chat-log {
+  display: flex;
+  min-height: 100px;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 3px;
+}
+
+.arena-chat-empty {
+  margin: auto;
+  color: #b6b8ad;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.arena-chat-message {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  max-width: 88%;
+  align-self: start;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 10px 10px 10px 3px;
+  background: rgb(255 255 255 / 5%);
+  padding: 7px 9px;
+}
+
+.arena-chat-message.is-own {
+  align-self: end;
+  border-color: rgb(242 198 109 / 20%);
+  border-radius: 10px 10px 3px 10px;
+  background: rgb(242 198 109 / 10%);
+}
+
+.arena-chat-message strong {
+  color: #ffe6a4;
+  font-size: 0.66rem;
+}
+
+.arena-chat-message p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #f5f0e2;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.arena-chat-message a {
+  color: #9dcaff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.arena-chat-message time {
+  justify-self: end;
+  color: #a7aa9e;
+  font-size: 0.6rem;
+}
+
+.arena-chat-compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  gap: 7px;
+}
+
+.arena-chat-compose input {
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid rgb(242 198 109 / 24%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 5%);
+  padding: 8px 10px;
+  color: #f5f0e2;
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.arena-chat-compose input::placeholder {
+  color: #a7aa9e;
+}
+
+.arena-chat-compose button {
+  min-width: 40px;
+  padding: 8px;
+}
+
+.arena-chat-compose button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.arena-chat-toggle:focus-visible,
+.arena-chat-close:focus-visible,
+.arena-chat-compose :is(input, button):focus-visible {
+  outline: 2px solid #ffe6a4;
+  outline-offset: 2px;
+}
+
+.arena-chat-error {
+  margin: 0;
+  color: #ffaaa1;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.arena-chat-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 480px) {
+  .arena-chat-dock {
+    top: max(58px, env(safe-area-inset-top, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    width: min(320px, calc(100% - 20px));
+  }
+
+  .arena-chat-panel {
+    max-height: min(400px, calc(100dvh - 105px));
+  }
+}

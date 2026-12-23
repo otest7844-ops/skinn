@@ -1,0 +1,388 @@
+<title>Recherche de profil</title>
+<meta name="claude:search" content="Animation de matchmaking Chicago Arcade : recherche d’un partenaire dans une interface sombre aux accents bleus.">
+<style>
+:root {
+  --bg: #000;
+  --panel: #1d1f1f;
+  --panel-raised: #262929;
+  --cream: #f1f1f1;
+  --ink: #f1f1f1;
+  --red: #378bd3;
+  --orange: #378bd3;
+  --yellow: #63adf0;
+  --blue: #378bd3;
+  --blue-deep: #256da8;
+  --blue-contrast: #fff;
+  --green: #256da8;
+  --white: #fff;
+  --display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--body);
+  text-align: center;
+}
+
+.kente { display: none; }
+
+main {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px));
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(24px, 6.5vw, 32px);
+  text-wrap: balance;
+}
+
+#stage {
+  position: relative;
+  width: min(100%, 400px);
+  aspect-ratio: 1;
+  margin: 12px auto;
+  container-type: inline-size;
+}
+
+.abs { position: absolute; border-radius: 50%; }
+.orbit { inset: 8%; border: 2px dashed rgb(255 255 255 / 24%); animation: spin 30s linear infinite; }
+.halo { inset: 18%; overflow: hidden; border: 2px solid rgb(55 139 211 / 65%); background: var(--panel); }
+.sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 270deg, rgb(55 139 211 / 0%) 270deg, rgb(55 139 211 / 65%) 360deg);
+  animation: spin 1.4s linear infinite;
+  opacity: 0;
+}
+.pulse { inset: 18%; border: 3px solid var(--blue); opacity: 0; pointer-events: none; }
+.searching .sweep { opacity: 1; }
+.searching .pulse { animation: pulse 1.8s ease-out infinite; }
+.searching .pulse + .pulse { animation-delay: .9s; }
+.searching .orbit { animation-duration: 5s; }
+
+#core {
+  position: absolute;
+  inset: 28%;
+  overflow: hidden;
+  padding: 0;
+  border: 3px solid var(--blue);
+  border-radius: 50%;
+  background: var(--blue-deep);
+  box-shadow: 0 6px 0 #090b0d;
+  color: var(--white);
+  cursor: pointer;
+  font: 800 17cqw var(--display);
+}
+
+#core svg { display: block; width: 100%; height: 100%; }
+#core .reel { position: absolute; inset: 0; will-change: transform; }
+#core .reel div { position: absolute; left: 0; width: 100%; height: 100%; border-bottom: 3px solid var(--blue); }
+.searching #core::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#090b0dcc, transparent 30% 70%, #090b0dcc);
+  content: "";
+}
+
+#status span { display: inline-block; font-size: 15px; }
+#status span.slide { animation: slide .12s ease-out; }
+#status { min-height: 58px; }
+#status b { display: block; font-family: var(--display); font-size: 22px; }
+
+@keyframes slide { from { transform: translateY(60%); opacity: .5; } }
+#core:not(:has(svg)) { animation: beat 1s ease-in-out infinite; }
+@keyframes beat { 50% { scale: 1.1; } }
+
+.flash { position: fixed; inset: 0; z-index: 9; background: var(--blue); pointer-events: none; }
+.wave { inset: 28%; border: 5px solid var(--blue); pointer-events: none; }
+
+#snd {
+  display: block;
+  margin: 14px auto 0;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 999px;
+  background: var(--panel);
+  padding: 6px 14px;
+  color: var(--cream);
+  cursor: pointer;
+  font: 500 13px var(--body);
+}
+
+.scan {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--blue-contrast);
+  box-shadow: 0 0 14px 6px rgb(99 173 240 / 65%);
+  opacity: 0;
+}
+.searching .scan { opacity: 1; animation: scan .9s ease-in-out infinite alternate; }
+.found #core {
+  animation: pop .6s cubic-bezier(.2, 1.8, .4, 1);
+  box-shadow: 0 6px 0 #090b0d, 0 0 0 8px var(--bg), 0 0 0 11px var(--blue);
+}
+
+.chip {
+  position: absolute;
+  padding: 6px 14px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--cream);
+  font-size: clamp(12px, 4cqw, 16px);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: scale .2s, opacity .2s;
+}
+.chip.hot { z-index: 2; scale: 1.12; }
+.found .chip:not(.hot) { opacity: .35; }
+
+.bar {
+  max-width: 260px;
+  height: 12px;
+  overflow: hidden;
+  margin: 4px auto 16px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 999px;
+  background: var(--panel-raised);
+}
+#fill { width: 0; height: 100%; background: var(--blue); }
+
+#go {
+  padding: 12px 28px;
+  border: 1px solid var(--blue);
+  border-radius: 12px;
+  background: var(--blue-deep);
+  box-shadow: 0 4px 0 #090b0d;
+  color: var(--white);
+  cursor: pointer;
+  font: 700 17px var(--body);
+}
+#go:active { translate: 0 3px; box-shadow: 0 1px 0 #090b0d; }
+
+button:focus-visible { outline: 2px solid #63adf0; outline-offset: 3px; }
+small { display: block; margin-top: 14px; color: #a0a0a0; }
+
+#card {
+  max-width: 340px;
+  margin: 0 auto 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--blue);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 4px 0 #090b0d;
+  color: var(--cream);
+  text-align: left;
+  animation: rise .45s cubic-bezier(.2, 1.5, .4, 1);
+}
+#card h2 { margin: 0 0 8px; font: 800 24px var(--display); overflow-wrap: anywhere; }
+#card dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+#card dt { color: #a0a0a0; }
+#card dd { margin: 0; font-weight: 700; text-align: right; }
+.flag { display: inline-block; width: 24px; height: 16px; margin-right: 6px; border: 1px solid rgb(255 255 255 / 12%); vertical-align: -2px; }
+
+@keyframes rise { from { transform: translateY(20px); opacity: 0; } }
+.conf { position: absolute; top: 50%; left: 50%; z-index: 3; width: 9px; height: 14px; pointer-events: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0% { transform: scale(.8); opacity: 1; } 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes scan { from { top: 8%; } to { top: 90%; } }
+@keyframes pop { 0% { transform: scale(.75); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+}
+</style>
+<div class="kente" aria-hidden="true"></div>
+<main>
+  <h1>Trouve ton partenaire de jeu</h1>
+  <div id="stage">
+    <div class="abs orbit"></div>
+    <div class="abs pulse"></div><div class="abs pulse"></div>
+    <div class="abs halo"><div class="sweep"></div></div>
+    <button id="core" aria-label="Lancer la recherche">?</button>
+  </div>
+  <div id="status" aria-live="polite"><b>Prêt à jouer ?</b><span>Appuie sur le bouton pour chercher.</span></div>
+  <div class="bar"><div id="fill"></div></div>
+  <div id="card" hidden></div>
+  <button id="go">Chercher un joueur</button>
+  <button id="snd" aria-pressed="true">Son activé</button>
+  <small>Profils fictifs pour la démonstration.</small>
+</main>
+<script>
+// Profils d'exemple : remplacez-les par les vôtres.
+// [pseudo, nom, niveau, peau, coiffure, couleur1, couleur2, pays]
+const P=[
+ ['ReineAwa','Awa Koné',12,'#8d5524','foulard','#378bd3','#1d1f1f','CI'],
+ ['KoffiBoss','Koffi Mensah',27,'#6b3f23','court','#63adf0','#256da8','GH'],
+ ['Mimi225','Mariam Traoré',8,'#a86b3c','tresses','#256da8','#1d1f1f','ML'],
+ ['YaoFlash','Yao Kouassi',34,'#5a3320','afro','#378bd3','#262929','CI'],
+ ['FatouStar','Fatou Diop',19,'#7a4a2a','chignon','#63adf0','#1d1f1f','SN'],
+ ['SergeLion','Serge Mbarga',41,'#96602f','locks','#256da8','#262929','CM'],
+ ['PrincesseAï','Aïcha Sawadogo',15,'#b57a48','foulard','#378bd3','#63adf0','BF'],
+ ['IzyKing','Ismaël Adjovi',23,'#4e2c1b','court','#256da8','#378bd3','BJ']];
+const PAYS={
+ CI:["Côte d'Ivoire",'linear-gradient(90deg,#f77f00 33%,#fff 33% 66%,#009e60 66%)'],
+ GH:['Ghana','linear-gradient(#ce1126 33%,#fcd116 33% 66%,#006b3f 66%)'],
+ ML:['Mali','linear-gradient(90deg,#14b53a 33%,#fcd116 33% 66%,#ce1126 66%)'],
+ SN:['Sénégal','linear-gradient(90deg,#00853f 33%,#fdef42 33% 66%,#e31b23 66%)'],
+ CM:['Cameroun','linear-gradient(90deg,#007a5e 33%,#ce1126 33% 66%,#fcd116 66%)'],
+ BF:['Burkina Faso','linear-gradient(#ef2b2d 50%,#009e49 50%)'],
+ BJ:['Bénin','linear-gradient(90deg,#008751 40%,transparent 40%),linear-gradient(#fcd116 50%,#e8112d 50%)']};
+
+function avatar([,,,skin,hair,a,b],i){
+  const H='#090b0d', id='w'+i;
+  let back='',front='';
+  if(hair==='afro') back=`<circle cx="50" cy="39" r="27" fill="${H}"/>`;
+  if(hair==='court') front=`<path d="M31 40Q31 20 50 20T69 40Q62 30 50 30T31 40Z" fill="${H}"/>`;
+  if(hair==='chignon'){back=`<circle cx="50" cy="18" r="11" fill="${H}"/>`;front=`<path d="M31 44Q30 23 50 23T69 44Q64 31 50 31T31 44Z" fill="${H}"/>`}
+  if(hair==='tresses'||hair==='locks'){
+    const len=hair==='tresses'?80:64;
+    back=[29,34,66,71].map(x=>`<path d="M${x} 36V${len}" stroke="${H}" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 5"/><path d="M${x} 36V${len}" stroke="${H}" stroke-width="4"/>`).join('');
+    front=`<path d="M30 44Q29 21 50 21T70 44Q62 29 50 31T30 44Z" fill="${H}"/>`;
+  }
+  if(hair==='foulard') front=`<path d="M29 41Q22 14 50 15Q80 10 71 41Q62 30 50 31T29 41Z" fill="url(#${id})"/><path d="M55 17q14-13 20-2q-6 8-17 7z" fill="${a}" stroke="${b}" stroke-width="1.5"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+  <defs><pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="${a}"/></pattern></defs>
+  <rect width="100" height="100" fill="${b}"/>
+  ${back}<path d="M14 102Q18 70 50 70T86 102Z" fill="url(#${id})"/>
+  <rect x="43" y="58" width="14" height="17" rx="6" fill="${skin}"/>
+  <ellipse cx="50" cy="44" rx="19" ry="22" fill="${skin}"/>${front}
+  <g fill="#090b0d"><circle cx="42.5" cy="44" r="2.3"/><circle cx="57.5" cy="44" r="2.3"/></g>
+  <path d="M42 54Q50 62 58 54Z" fill="#fff" stroke="#090b0d" stroke-width="1.2"/></svg>`;
+}
+
+const $=s=>document.querySelector(s), stage=$('#stage'), core=$('#core'), go=$('#go'), status=$('#status'), fill=$('#fill');
+// Six pseudos qui tournent autour du radar
+const styles=[['--panel','--cream'],['--blue','--blue-contrast'],['--panel-raised','--cream'],['--panel','--cream'],['--blue-deep','--blue-contrast'],['--panel-raised','--cream']];
+const chips=styles.map(([bg,fg])=>{const e=document.createElement('div');e.className='chip';e.style.background=`var(${bg})`;e.style.color=`var(${fg})`;stage.append(e);return e});
+const names=()=>chips.forEach((c,i)=>{c.dataset.i=i;c.textContent=P[i][0]});
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let angle=0, prev=performance.now();
+function orbit(t){
+  const dt=Math.min(t-prev,50)/1000;prev=t;
+  if(!calm&&!stage.classList.contains('found')) angle+=dt*(running?1.3:.2);
+  chips.forEach((c,i)=>{const r=angle+i*Math.PI/3;c.style.left=50+36*Math.cos(r)+'%';c.style.top=50+41*Math.sin(r)+'%'});
+  requestAnimationFrame(orbit);
+}
+
+let timer, running=false, last=-1;
+const say=(t,s)=>status.innerHTML=`<b>${t}</b><span>${s}</span>`;
+// Allume le pseudo du profil affiché (et le fait entrer dans l'orbite s'il n'y est pas)
+function light(i){
+  let hot=chips.find(c=>+c.dataset.i===i);
+  if(!hot&&i!==undefined){hot=chips[Math.random()*6|0];hot.dataset.i=i;hot.textContent=P[i][0]}
+  chips.forEach(c=>c.classList.toggle('hot',c===hot));
+}
+function reset(){
+  stopDrone();clearTimeout(timer);running=false;stage.className='';core.textContent='?';light();fill.style.width='0';
+  names();$('#card').hidden=true;go.textContent='Chercher un joueur';
+}
+// Son « clic » à chaque profil qui passe (actif après un premier toucher)
+let ac, bus, drone, sound=true, raf;
+const unlock=()=>{try{
+  if(!ac){ac=new AudioContext();bus=ac.createGain();const c=ac.createDynamicsCompressor();bus.connect(c).connect(ac.destination);bus.gain.value=sound?1.6:0}
+  ac.resume();
+}catch(e){}};
+window.unlockAudio=unlock;
+// note : fréquence, durée, départ, forme d'onde, volume, fréquence d'arrivée
+function beep(freq,dur,when=0,type='triangle',vol=.4,to){
+  if(!ac||!sound)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(freq,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(bus);o.start(t);o.stop(t+dur);
+}
+const tick=f=>{beep(f,.07,0,'square',.3);beep(170,.11,0,'sine',.9,55)}; // clic + coup de tambour
+// montée de tension pendant la recherche
+function startDrone(sec){
+  stopDrone();if(!ac)return;
+  const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;
+  o.type='sawtooth';o.frequency.setValueAtTime(60,t);o.frequency.exponentialRampToValueAtTime(240,t+sec);
+  f.type='lowpass';f.frequency.setValueAtTime(200,t);f.frequency.exponentialRampToValueAtTime(1800,t+sec);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.22,t+sec);
+  o.connect(f).connect(g).connect(bus);o.start();drone=o;
+}
+function stopDrone(){try{drone?.stop()}catch(e){}drone=null}
+function fanfare(){
+  beep(150,.6,0,'sine',1,35);
+  [523,659,784,1047].forEach((f,n)=>{beep(f,.3,n*.1,'square',.25);beep(f,.3,n*.1,'triangle',.4)});
+  [523,659,784,1047].forEach(f=>beep(f,.9,.45,'triangle',.3));
+}
+// secousse de la scène et coup de zoom sur le profil
+function kick(px,zoom){
+  if(calm)return;
+  stage.animate([{translate:'0 0'},{translate:`0 ${px}px`},{translate:`0 ${-px/2}px`},{translate:'0 0'}],130);
+  core.animate([{scale:1},{scale:zoom},{scale:1}],140);
+}
+const buzz=p=>{if(navigator.userActivation?.hasBeenActive)navigator.vibrate?.(p)};
+$('#snd').onclick=e=>{sound=!sound;unlock();if(bus)bus.gain.value=sound?1.6:0;e.target.textContent=sound?'Son activé':'Son coupé';e.target.setAttribute('aria-pressed',sound)};
+
+const DUREE=6000, TOURS=36; // durée du défilement et nombre de profils qui passent
+function start(){
+  reset();cancelAnimationFrame(raf);running=true;stage.className='searching';go.textContent='Annuler';
+  const seq=[];
+  for(let n=0;n<=TOURS+1;n++){let i;do{i=Math.random()*P.length|0}while(i===seq[n-1]);seq.push(i)}
+  core.innerHTML='<div class="reel">'+seq.map((i,n)=>`<div style="top:${n*100}%">${avatar(P[i],i)}</div>`).join('')+'</div><div class="scan"></div>';
+  const reel=core.firstChild;
+  let shown=-1, before=0, t0;
+  const run=t=>{
+    if(!running)return;
+    t0??=t;
+    const k=Math.min((t-t0)/(calm?1500:DUREE),1);
+    // départ lancé, long ralentissement, léger dépassement puis retour
+    const x=k-1, e=1+x*x*x*(1-.15*k)+.09*Math.sin(Math.PI*Math.max(0,(k-.82)/.18))/TOURS*4;
+    const pos=calm?Math.round(e*TOURS):e*TOURS;
+    const speed=Math.abs(pos-before);before=pos;
+    reel.style.transform=`translateY(${-pos*100}%)`;
+    reel.style.filter=calm?'none':`blur(${Math.min(speed*9,3)}px)`;
+    const n=Math.round(pos);
+    if(n!==shown){
+      shown=n;const i=seq[n];
+      light(i);say(k<.4?'Recherche en cours…':k<.75?'Scan des profils…':'Presque trouvé…',P[i][0]);
+      status.lastChild.className='slide';tick(600+k*700);buzz(25+k*45|0);kick(3+k*6,1.05+k*.08);
+    }
+    fill.style.width=k*100+'%';
+    if(k<1) raf=requestAnimationFrame(run); else found(seq[TOURS]);
+  };
+  startDrone((calm?1500:DUREE)/1000);raf=requestAnimationFrame(run);
+}
+function found(i){
+  running=false;const [pseudo,nom,niveau,,,,,pays]=P[i];
+  stage.className='found';core.innerHTML=avatar(P[i],i);light(i);
+  fill.style.width='100%';go.textContent='Chercher à nouveau';
+  say('Trouvé ! 🎉','La partie peut commencer.');
+  stopDrone();fanfare();buzz([200,80,200,80,400]);kick(16,1.25);
+  if(!calm){
+    const flash=document.createElement('div');flash.className='flash';document.body.append(flash);
+    flash.animate([{opacity:.85},{opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>flash.remove();
+    [0,160,320].forEach(d=>{const w=document.createElement('div');w.className='abs wave';stage.append(w);
+      w.animate([{transform:'scale(1)',opacity:1},{transform:'scale(2.4)',opacity:0}],{duration:900,delay:d,easing:'ease-out',fill:'both'}).onfinish=()=>w.remove()});
+  }
+  const card=$('#card');
+  card.innerHTML=`<h2>${pseudo}</h2><dl><dt>Nom</dt><dd>${nom}</dd><dt>Niveau</dt><dd>${niveau}</dd><dt>Pays</dt><dd><i class="flag" style="background:${PAYS[pays][1]}"></i>${PAYS[pays][0]}</dd></dl>`;
+  card.hidden=false;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cols=['--red','--orange','--blue','--green','--yellow'];
+  for(let k=0;k<100;k++){const c=document.createElement('i');c.className='conf';c.style.background=`var(${cols[k%5]})`;stage.append(c);
+    const a=Math.random()*6.28,d=110+Math.random()*170;
+    c.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+60}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1600,easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'}).onfinish=()=>c.remove();}
+}
+go.onclick=()=>{unlock();if(running){reset();say('Recherche annulée','Relance quand tu veux.')}else start()};
+core.onclick=()=>{unlock();if(!running)start()};
+names();requestAnimationFrame(orbit);
+
+</script>

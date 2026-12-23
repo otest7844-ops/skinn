@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { io } from 'socket.io-client'
 import { Gamepad2, Users } from 'lucide-react'
-import { getMultiplayerUrl } from './multiplayer-url'
+import { deferMultiplayerSocketConnect, getMultiplayerSocketOptions, getMultiplayerUrl } from './multiplayer-url'
 import { getDemoWalletId } from './demo-wallet'
 import { getResponsiveImageProps, hideBrokenImage } from './responsive-image'
 import { useLocalization } from './useLocalization'
@@ -81,7 +81,14 @@ export default function PublicRooms({
   const rooms = arenaRooms
 
   useEffect(() => {
-    const socket = io(getMultiplayerUrl(), { reconnection: true, reconnectionAttempts: 8, timeout: 8000, withCredentials: true })
+    const socket = io(getMultiplayerUrl(), {
+      reconnection: true,
+      reconnectionAttempts: 8,
+      timeout: 8000,
+      withCredentials: true,
+      ...getMultiplayerSocketOptions(),
+    })
+    const cancelSocketConnect = deferMultiplayerSocketConnect(socket)
     socket.on('connect', () => {
       setConnected(true)
       socket.emit('arena:public-rooms:request')
@@ -95,6 +102,7 @@ export default function PublicRooms({
       if (Number.isFinite(wallet?.balance)) onWalletBalance(wallet.balance)
     })
     return () => {
+      cancelSocketConnect()
       socket.removeAllListeners()
       socket.disconnect()
     }

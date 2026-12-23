@@ -904,7 +904,16 @@ body[data-appearance-theme] .desktop-app-shell.casino-platform .casino-header .c
 body[data-theme="theme-casino"] {
   position: relative;
   isolation: isolate;
-  background: #09090d;
+  --casino-bg: #26140e;
+  --casino-ambient-color: #bd7132;
+  --casino-ink: #f5e4c8;
+  --casino-muted: #d0b38b;
+  --casino-panel: rgb(43 24 16 / 88%);
+  --casino-panel-strong: #24130d;
+  --casino-line: rgb(221 157 83 / 24%);
+  --casino-green: #d8873a;
+  --casino-green-bright: #f6bf70;
+  background: var(--casino-bg) !important;
 }
 
 body[data-theme="theme-casino"]::before,
@@ -918,16 +927,13 @@ body[data-theme="theme-casino"]::after {
 }
 
 body[data-theme="theme-casino"]::before {
-  background-image: radial-gradient(circle, rgb(255 82 105 / 30%) 1px, transparent 1.5px) !important;
-  background-position: 0 0 !important;
-  background-size: 24px 24px !important;
-  opacity: 0.6 !important;
+  display: none !important;
 }
 
 body[data-theme="theme-casino"]::after {
   background:
-    radial-gradient(28rem 24rem at var(--pointer-x, 50%) var(--pointer-y, 30%), rgb(255 82 105 / 9%), transparent 100%),
-    radial-gradient(36rem 30rem at 95% 100%, rgb(92 45 63 / 8%), transparent 100%) !important;
+    radial-gradient(28rem 24rem at var(--pointer-x, 50%) var(--pointer-y, 30%), rgb(220 143 66 / 14%), transparent 100%),
+    radial-gradient(36rem 30rem at 95% 100%, rgb(115 52 28 / 18%), transparent 100%) !important;
   mix-blend-mode: screen;
 }
 
@@ -949,5 +955,5 @@ body[data-theme="theme-casino"] .desktop-app-shell.casino-platform :is(
 }
 
 body[data-theme="theme-casino"] .desktop-app-shell.casino-platform .casino-header {
-  background: rgb(9 9 13 / 62%) !important;
+  background: rgb(38 20 14 / 90%) !important;
 }

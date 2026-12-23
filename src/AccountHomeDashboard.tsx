@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Award, Crown, Gem, LogOut, Medal, Plus, RefreshCw, Settings, Shield, Star, Trophy, User } from 'lucide-react'
+import { ArrowRight, Award, Crown, Gem, LogOut, Medal, Plus, RefreshCw, Shield, Star, Trophy, User } from 'lucide-react'
 import { getAuthApiBaseUrl } from './multiplayer-url'
+import { playCoinShowerSound } from './ui-interaction-audio'
 
 type AccountHomeDashboardProps = {
   view?: 'home' | 'trophies'
@@ -12,7 +13,6 @@ type AccountHomeDashboardProps = {
   bonusError: string
   onDeposit: () => void
   onWithdraw: () => void
-  onOpenSettings: () => void
   onLogout: () => void
 }
 
@@ -45,7 +45,6 @@ export default function AccountHomeDashboard({
   bonusError,
   onDeposit,
   onWithdraw,
-  onOpenSettings,
   onLogout,
 }: AccountHomeDashboardProps) {
   const [progression, setProgression] = useState<ProgressionState>({ status: 'loading' })
@@ -53,6 +52,7 @@ export default function AccountHomeDashboard({
   const animationKey = `${animationTrigger}:${balance}`
   const [balanceAnimation, setBalanceAnimation] = useState({ key: '', progress: 0 })
   const animationProgress = balanceAnimation.key === animationKey ? balanceAnimation.progress : 0
+  const visibleCoinCount = Math.floor(animationProgress * 10)
   const animatedBalance = Math.round(balance * (1 - Math.pow(1 - animationProgress, 3)))
 
   useEffect(() => {
@@ -108,11 +108,21 @@ export default function AccountHomeDashboard({
   useEffect(() => {
     let frame = 0
     let startTime: number | null = null
+    let filledCoinCount = 0
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const animateBalance = (now: number) => {
       startTime ??= now
       const progress = reduceMotion ? 1 : Math.min(1, (now - startTime) / 1900)
+      const nextFilledCoinCount = Math.floor(progress * 10)
+      if (!reduceMotion) {
+        if (filledCoinCount === 0 && nextFilledCoinCount > 0) {
+          playCoinShowerSound()
+        }
+        filledCoinCount = nextFilledCoinCount
+      } else {
+        filledCoinCount = nextFilledCoinCount
+      }
       setBalanceAnimation({ key: animationKey, progress })
       if (progress < 1) frame = window.requestAnimationFrame(animateBalance)
     }
@@ -134,16 +144,6 @@ export default function AccountHomeDashboard({
               <h1>{view === 'trophies' ? 'Mes trophées' : profileName}</h1>
             </div>
           </div>
-          {view === 'home' && (
-            <button
-              type="button"
-              className="account-home-settings-button"
-              aria-label="Paramètres du compte"
-              onClick={onOpenSettings}
-            >
-              <Settings size={19} aria-hidden="true" />
-            </button>
-          )}
         </header>
 
         {view === 'home' && (
@@ -154,18 +154,23 @@ export default function AccountHomeDashboard({
             <span className="account-home-live-indicator"><i /> Mode démo</span>
           </div>
           <div className="account-home-balance-hero">
-            <svg className="account-home-balance-coins" viewBox="0 0 130 150" aria-hidden="true">
-              {[100, 68, 36, 4].map((y, index) => (
-                <g
-                  key={y}
-                  transform={`translate(0 ${y})`}
-                  className={index < 3 && animationProgress > (index + 0.2) / 3.1 - 0.02 ? 'is-filled' : ''}
-                >
-                  <path className="account-home-coin-side" d="M15 0v20c0 7 22 12 50 12s50-5 50-12V0z" />
-                  <path d="M40 12v20M65 14v19M90 12v20" />
-                  <ellipse className="account-home-coin-top" cx="65" cy="0" rx="50" ry="12" />
-                </g>
-              ))}
+            <svg className="account-home-balance-coins" viewBox="0 0 130 180" aria-hidden="true">
+              {Array.from({ length: 10 }, (_, index) => {
+                const y = 144 - index * 16
+                return (
+                  <g
+                    key={y}
+                    transform={`translate(0 ${y})`}
+                    className={index < visibleCoinCount ? 'is-filled' : ''}
+                  >
+                    <g className="account-home-coin-drop">
+                      <path className="account-home-coin-side" d="M15 0v20c0 7 22 12 50 12s50-5 50-12V0z" />
+                      <path d="M40 12v20M65 14v19M90 12v20" />
+                      <ellipse className="account-home-coin-top" cx="65" cy="0" rx="50" ry="12" />
+                    </g>
+                  </g>
+                )
+              })}
             </svg>
             <p className="account-home-balance-value">
               {formatXof(animatedBalance)}<span> XOF</span>
@@ -179,11 +184,11 @@ export default function AccountHomeDashboard({
         </section>
 
         <div className="account-home-actions">
-          <button className="account-home-action-primary" type="button" onClick={onDeposit}>
+          <button className="account-home-action-primary account-home-action-deposit" type="button" onClick={onDeposit}>
             <span>Dépôt</span>
             <Plus size={20} aria-hidden="true" />
           </button>
-          <button className="account-home-action-secondary" type="button" onClick={onWithdraw}>
+          <button className="account-home-action-secondary account-home-action-withdraw" type="button" onClick={onWithdraw}>
             <span>Retrait</span>
             <ArrowRight size={20} aria-hidden="true" />
           </button>

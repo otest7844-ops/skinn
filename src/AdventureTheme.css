@@ -208,9 +208,7 @@ body[data-theme] .desktop-app-shell.is-caveboy-app::after {
 }
 
 .desktop-app-shell.is-caveboy-app .caveboy-scene {
-  background:
-    linear-gradient(180deg, rgb(160 215 223 / 0.26), rgb(210 228 198 / 0.25) 42%, rgb(224 190 135 / 0.36)),
-    url('/images/forest-bridge.jpg') center 44% / cover;
+  background: #000;
 }
 
 .desktop-app-shell.is-caveboy-app .caveboy-title {
@@ -295,10 +293,8 @@ body[data-theme] .desktop-app-shell.is-caveboy-app::after {
 }
 
 .grid.min-h-screen[role="status"] {
-  background:
-    linear-gradient(180deg, rgb(178 221 222 / 0.74), rgb(229 201 152 / 0.78)),
-    url('/images/forest-bridge.jpg') center / cover fixed;
-  color: #49351f;
+  background: #000;
+  color: #f1f1f1;
   font-family: var(--adventure-display-font);
   font-size: 1.15rem;
   letter-spacing: 0.04em;
@@ -311,16 +307,14 @@ body[data-theme] .desktop-app-shell.is-caveboy-app::after {
 .word-search-game,
 .dictation-online,
 .mosswing-online {
-  background:
-    linear-gradient(180deg, rgb(160 213 222 / 0.76), rgb(199 225 201 / 0.72) 45%, rgb(226 192 137 / 0.82)),
-    url('/images/forest-bridge.jpg') center / cover fixed !important;
-  color: var(--adventure-ink) !important;
+  background: #000 !important;
+  color: #f1f1f1 !important;
   font-family: var(--adventure-body-font) !important;
 }
 
 .arcade-lobby,
 .mosswing-lobby {
-  background: linear-gradient(180deg, rgb(139 197 204 / 0.3), rgb(59 77 41 / 0.28)) !important;
+  background: #000 !important;
 }
 
 .arcade-lobby-card,
@@ -502,20 +496,16 @@ body[data-theme] .desktop-app-shell.is-caveboy-app::after {
 }
 
 .arcade-online-screen--princess {
-  background:
-    linear-gradient(180deg, rgb(159 212 219 / 0.74), rgb(212 226 185 / 0.6) 40%, rgb(44 73 43 / 0.5)),
-    url('/images/forest-bridge.jpg') center / cover fixed !important;
+  background: #000 !important;
 }
 
 .arcade-online-screen--princess .arcade-lobby {
-  background: linear-gradient(180deg, rgb(173 218 212 / 0.35), rgb(52 70 40 / 0.44)) !important;
+  background: #000 !important;
 }
 
 .chrome-intro {
-  background:
-    linear-gradient(180deg, rgb(158 212 222 / 0.62), rgb(204 228 193 / 0.65) 52%, rgb(219 186 130 / 0.76)),
-    url('/images/forest-bridge.jpg') center / cover !important;
-  color: var(--adventure-ink);
+  background: #000 !important;
+  color: #f1f1f1;
 }
 
 .chrome-intro .chrome-intro-caption {
@@ -1991,14 +1981,15 @@ body .chrome-intro .chrome-loading-dot {
   outline-offset: 2px;
 }
 
-.desktop-app-shell.is-caveboy-app :is(.desktop-page, .arcade-home-page) {
-  animation: arcadePageEnter 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.desktop-app-shell.is-caveboy-app :is(.desktop-page, .arcade-home-page),
+.desktop-app-shell.is-caveboy-app .desktop-page-content > * {
+  animation: arcadePageEnter 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes arcadePageEnter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -2019,6 +2010,7 @@ body .chrome-intro .chrome-loading-dot {
 
 @media (prefers-reduced-motion: reduce) {
   .desktop-app-shell.is-caveboy-app :is(.desktop-page, .arcade-home-page),
+  .desktop-app-shell.is-caveboy-app .desktop-page-content > *,
   .arcade-global-nav > button,
   .arcade-home-page .arcade-home-game-tile {
     animation: none !important;

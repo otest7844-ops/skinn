@@ -1,5 +1,4 @@
 import { ArrowLeft } from 'lucide-react'
-import RadioPlayerButton from './RadioPlayerButton'
 import { applyGameWallpaper } from './game-wallpaper'
 import './StandaloneGame.css'
 
@@ -35,7 +34,6 @@ export default function StandaloneGame({ game, title, onClose }: StandaloneGameP
           <span>Retour</span>
         </button>
         <strong>{title}</strong>
-        <RadioPlayerButton className="standalone-game-radio-button" />
         <span>Solo</span>
       </header>
       <p className="game-safety-note">Pièces virtuelles, sans argent réel · 18+</p>

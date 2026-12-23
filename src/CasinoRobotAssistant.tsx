@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bot } from 'lucide-react'
 import * as THREE from 'three'
 import { createAfricanRoyalWarrior } from './AfricanRoyalWarrior'
+import NoxRobotFigure from './NoxRobotFigure'
 
 type Position = { left: number; top: number }
 type RobotActions = {
@@ -44,13 +44,13 @@ function randomRobotPosition(): Position {
   }
 }
 
-export default function CasinoRobotAssistant() {
+export default function CasinoRobotAssistant({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
   const [position, setPosition] = useState<Position | null>(null)
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(initiallyOpen)
   const [isPaused, setIsPaused] = useState(false)
   const [isSceneReady, setIsSceneReady] = useState(false)
   const [renderUnavailable, setRenderUnavailable] = useState(false)
-  const [showPapyrusFallback, setShowPapyrusFallback] = useState(false)
+  const [showPapyrusFallback, setShowPapyrusFallback] = useState(initiallyOpen)
 
   const robotButtonRef = useRef<HTMLButtonElement>(null)
   const revealPanelRef = useRef<HTMLElement>(null)
@@ -64,6 +64,24 @@ export default function CasinoRobotAssistant() {
   useEffect(() => () => {
     if (revealTimerRef.current !== null) window.clearTimeout(revealTimerRef.current)
   }, [])
+
+  useEffect(() => {
+    if (!initiallyOpen) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const papyrusDelay = reducedMotion
+      ? 0
+      : ROBOT_SHATTER_DURATION_MS + PAPYRUS_REVEAL_DURATION_MS
+    revealTimerRef.current = window.setTimeout(() => {
+      revealTimerRef.current = null
+      actionsRef.current?.reassemble()
+      setShowPapyrusFallback(false)
+      setIsOpen(false)
+      window.requestAnimationFrame(() => robotButtonRef.current?.focus())
+    }, papyrusDelay + PAPYRUS_VISIBLE_DURATION_MS)
+    return () => {
+      if (revealTimerRef.current !== null) window.clearTimeout(revealTimerRef.current)
+    }
+  }, [initiallyOpen])
 
   useEffect(() => {
     let renderer: THREE.WebGLRenderer
@@ -629,7 +647,7 @@ export default function CasinoRobotAssistant() {
           onBlur={() => setIsPaused(false)}
         >
           <span ref={miniCanvasRef} className="casino-assistant-robot" aria-hidden="true">
-            {(!isSceneReady || renderUnavailable) && <Bot size={48} />}
+            {(!isSceneReady || renderUnavailable) && <NoxRobotFigure />}
           </span>
         </button>
       </div>

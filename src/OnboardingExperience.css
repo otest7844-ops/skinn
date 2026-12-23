@@ -9,14 +9,12 @@
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   padding: clamp(14px, 3vw, 36px);
-  color: #44351f;
-  background: #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  color: #f1f1f1;
+  background: #000;
   font-family: inherit;
 }
 
 body:has(.onboarding-screen) #root > :is(
-  .ios-assistant-launch,
-  .casino-assistant-float,
   .casino-assistant-panel,
   .casino-assistant-modal-backdrop
 ) {
@@ -1128,8 +1126,7 @@ body:has(.onboarding-screen) #root > :is(
 
 .onboarding-illustration-viewport {
   border-color: rgb(112 84 47 / 35%);
-  background:
-    #f5ead1 url('/images/game-parchment-pattern.png') repeat;
+  background: #000;
 }
 
 .onboarding-illustration-glow {

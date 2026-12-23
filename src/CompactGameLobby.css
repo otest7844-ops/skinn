@@ -1,6 +1,6 @@
 body .arcade-online-screen .arcade-lobby.arcade-lobby--compact,
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby.arcade-lobby--compact {
-  background: #fbfbe9 !important;
+  background: #000 !important;
 }
 
 body .arcade-online-screen .arcade-lobby.arcade-lobby--compact::before {
@@ -8,5 +8,205 @@ body .arcade-online-screen .arcade-lobby.arcade-lobby--compact::before {
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact {
-  background: #fbfbe9 !important;
+  background: #000 !important;
+  background-image: none !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .mosswing-lobby-back {
+  position: absolute;
+  z-index: 8;
+  top: max(1rem, env(safe-area-inset-top));
+  left: max(1rem, env(safe-area-inset-left));
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 50%;
+  background: #1d1f1f;
+  color: #f1f1f1;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .mosswing-lobby-back:hover {
+  background: #262929;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .mosswing-lobby-back:focus-visible {
+  outline: 3px solid #63adf0;
+  outline-offset: 3px;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-card {
+  width: min(100%, 32.5rem);
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border-radius: 1.6rem !important;
+  background: #1d1f1f !important;
+  padding: clamp(1.2rem, 4vw, 1.5rem) !important;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 28%) !important;
+  color: #f1f1f1 !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lobby {
+  gap: 0.55rem;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-eyebrow {
+  color: #fff4e5 !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game-art {
+  margin-block: -0.1rem 0;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game-art span {
+  width: 2.65rem;
+  height: 3.2rem;
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border-radius: 0.85rem !important;
+  background: #262929 !important;
+  color: #f1f1f1 !important;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 32%);
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-mode-card--solo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 3.3rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border-radius: 1rem !important;
+  background: transparent !important;
+  color: #f1f1f1 !important;
+  text-align: left;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-mode-card--solo > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-mode-icon {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 2.35rem;
+  place-items: center;
+  border-color: rgb(255 255 255 / 14%) !important;
+  background: #262929 !important;
+  color: #63adf0 !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-mode-card--solo small {
+  color: #b7b7b7 !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lobby-actions > :is(.arcade-secondary-button, .arcade-code-entry-button) {
+  display: flex;
+  min-height: 2.85rem;
+  align-items: center;
+  justify-content: center !important;
+  gap: 0.4rem;
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border-radius: 1rem !important;
+  background: transparent !important;
+  color: #f1f1f1 !important;
+  font-weight: 800;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lobby-actions > :is(.arcade-secondary-button, .arcade-code-entry-button):hover:not(:disabled) {
+  background: rgb(55 139 211 / 14%) !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact :is(.arcade-join-form, .arcade-field input) {
+  color: #f1f1f1 !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-field input {
+  border-color: rgb(255 255 255 / 14%) !important;
+  background: #262929 !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-feedback {
+  color: #b7b7b7 !important;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact {
+  isolation: isolate;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact::before {
+  position: absolute;
+  z-index: -1;
+  inset: -12%;
+  display: block !important;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 18% 28%, rgb(55 139 211 / 18%), transparent 38%),
+    radial-gradient(ellipse at 82% 72%, rgb(99 173 240 / 12%), transparent 40%);
+  content: "";
+  pointer-events: none;
+  animation: compactLobbyLightDrift 18s ease-in-out infinite alternate;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-card {
+  animation: compactLobbyCardEnter 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game-art > span {
+  animation: compactLobbyTokenFloat 4.2s ease-in-out infinite;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game-art > span:nth-child(2) {
+  animation-delay: -1.4s;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game-art > span:nth-child(3) {
+  animation-delay: -2.8s;
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-card button {
+  transition: filter 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-card button:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+  }
+}
+
+body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-card button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@keyframes compactLobbyLightDrift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 1%, 0) scale(1.06); }
+}
+
+@keyframes compactLobbyCardEnter {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes compactLobbyTokenFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .mosswing-online .mosswing-lobby.mosswing-lobby--compact::before,
+  body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-card,
+  body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game-art > span {
+    animation: none !important;
+  }
+
+  body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-card button {
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,0 +1,213 @@
+html:has(.shooter-city-game),
+body:has(.shooter-city-game),
+body:has(.shooter-city-game) #shooter-city-game-root {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.shooter-city-game {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 420px;
+  overflow: hidden;
+  background: #111318;
+  color: #f6f4ef;
+  font-family: Inter, "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+.shooter-city-game-viewport {
+  position: absolute;
+  inset: 0;
+}
+
+.shooter-city-game-viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.shooter-city-game-header {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.shooter-city-game-header > * {
+  pointer-events: auto;
+}
+
+.shooter-city-game-header > a,
+.shooter-city-game-header > button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 17%);
+  border-radius: 999px;
+  background: rgb(17 19 24 / 72%);
+  color: #f6f4ef;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.shooter-city-game-header > a {
+  justify-self: start;
+  padding: 0 16px;
+}
+
+.shooter-city-game-header > button {
+  justify-self: end;
+  padding: 0 14px;
+}
+
+.shooter-city-game-header > div {
+  padding-top: 3px;
+  text-align: center;
+  text-shadow: 0 2px 18px #000;
+}
+
+.shooter-city-game-header span {
+  color: #7ce2dd;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.shooter-city-game-header h1 {
+  margin: 5px 0;
+  font-size: clamp(22px, 3vw, 32px);
+}
+
+.shooter-city-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 50%;
+  box-shadow: 0 0 8px #111;
+  pointer-events: none;
+}
+
+.shooter-city-lock,
+.shooter-city-prompt {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 999px;
+  background: rgb(15 20 24 / 82%);
+  color: #f6f4ef;
+  text-align: center;
+  backdrop-filter: blur(12px);
+}
+
+.shooter-city-lock {
+  top: 88px;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.shooter-city-lock.is-locked {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.shooter-city-prompt {
+  bottom: max(30px, env(safe-area-inset-bottom));
+  max-width: calc(100% - 28px);
+  padding: 11px 18px;
+  font-size: 12px;
+}
+
+.shooter-city-prompt.is-inside {
+  border-color: rgb(124 226 221 / 45%);
+}
+
+.shooter-city-back {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  color: rgb(255 255 255 / 60%);
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.shooter-city-loading,
+.shooter-city-error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: min(440px, calc(100% - 36px));
+  gap: 10px;
+  padding: 22px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 18px;
+  background: rgb(15 18 22 / 88%);
+  text-align: center;
+  backdrop-filter: blur(16px);
+}
+
+.shooter-city-loading span {
+  color: #c7c8c5;
+  font-size: 12px;
+}
+
+.shooter-city-loading progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #7ce2dd;
+}
+
+.shooter-city-error {
+  border-color: rgb(248 113 113 / 55%);
+  color: #fecaca;
+}
+
+@media (max-width: 560px) {
+  .shooter-city-game-header {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .shooter-city-game-header > a,
+  .shooter-city-game-header > button {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .shooter-city-game-header span {
+    font-size: 7px;
+  }
+
+  .shooter-city-game-header h1 {
+    font-size: 20px;
+  }
+
+  .shooter-city-lock {
+    top: 78px;
+    max-width: calc(100% - 24px);
+    white-space: nowrap;
+  }
+}
