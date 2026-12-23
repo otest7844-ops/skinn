@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import CasinoAssistantLauncher from './CasinoAssistantLauncher'
 import { AudioSettingsProvider } from './AudioSettingsContext'
+import ImmersiveAmbienceProvider from './ImmersiveAmbience'
 import SeasonalExperienceProvider from './SeasonalExperienceProvider'
 import { LocalizationProvider } from './localization'
 import { getStoredAppearanceTheme } from './AppearanceThemeContext'
@@ -31,8 +32,10 @@ const appTree = (
     <LocalizationProvider>
       <SeasonalExperienceProvider>
         <AudioSettingsProvider>
-          <App />
-          <CasinoAssistantLauncher />
+          <ImmersiveAmbienceProvider>
+            <App />
+            <CasinoAssistantLauncher />
+          </ImmersiveAmbienceProvider>
         </AudioSettingsProvider>
       </SeasonalExperienceProvider>
     </LocalizationProvider>

@@ -10,7 +10,7 @@
   "lang": "fr",
   "background_color": "#15141a",
   "theme_color": "#15141a",
-  "orientation": "portrait",
+  "orientation": "any",
   "icons": [
     {
       "src": "/icons/icon-192.png",

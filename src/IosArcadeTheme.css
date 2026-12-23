@@ -2517,3 +2517,48 @@ body[data-theme][data-appearance-theme^="ios-"] #root .casino-section-kicker {
     animation: none !important;
   }
 }
+
+body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade,
+body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade :is(
+  .performance-dashboard-layout,
+  .performance-player-summary,
+  .performance-history,
+  .performance-history-row
+) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #f1f1f1 !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-history-row {
+  border-bottom: 1px solid rgb(255 255 255 / 12%) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade :is(
+  .performance-leaderboard-tabs,
+  .performance-leaderboard-tab,
+  .performance-leaderboard-stat,
+  .performance-podium-step,
+  .performance-leaderboard-row,
+  .performance-leaderboard-empty
+) {
+  border-color: rgb(255 255 255 / 12%) !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #f1f1f1 !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-leaderboard-tab[aria-pressed="true"] {
+  border-bottom: 2px solid var(--ios-accent) !important;
+  color: var(--ios-accent) !important;
+}
+
+body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-leaderboard-row {
+  border: 0 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 12%) !important;
+}

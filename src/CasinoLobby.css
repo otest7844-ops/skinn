@@ -3370,8 +3370,8 @@ body:has(.casino-lobby)::after,
   z-index: 30;
   top: 0;
   display: grid;
-  min-height: 64px;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  min-height: 48px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   padding: max(6px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px));
@@ -4035,5 +4035,49 @@ body:has(.casino-lobby)::after,
     scroll-behavior: auto !important;
     animation: none !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 700px), (orientation: landscape) and (max-height: 500px) {
+  html.pwa-standalone .casino-lobby {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    min-height: 100dvh;
+  }
+
+  html.pwa-standalone .casino-home-header {
+    min-height: calc(48px + env(safe-area-inset-top, 0px));
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+  }
+
+  html.pwa-standalone .casino-home-bottom-nav {
+    min-height: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html.pwa-standalone .casino-content {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html.pwa-standalone body[data-theme][data-appearance-theme^="ios-"] #root .casino-content {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  html.pwa-standalone body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-content {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  html.pwa-standalone .casino-home-bottom-nav {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    transform: none;
   }
 }

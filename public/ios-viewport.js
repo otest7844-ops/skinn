@@ -1,6 +1,21 @@
 (() => {
   let animationFrame = 0
   let syncTimeout = 0
+  const standaloneDisplay = window.matchMedia('(display-mode: standalone)')
+
+  const syncStandaloneMode = () => {
+    const isStandalone = standaloneDisplay.matches || window.navigator.standalone === true
+    document.documentElement.classList.toggle('pwa-standalone', isStandalone)
+  }
+
+  syncStandaloneMode()
+  if (typeof standaloneDisplay.addEventListener === 'function') {
+    standaloneDisplay.addEventListener('change', syncStandaloneMode)
+  } else {
+    standaloneDisplay.addListener(syncStandaloneMode)
+  }
+  window.addEventListener('pageshow', syncStandaloneMode)
+  document.addEventListener('visibilitychange', syncStandaloneMode)
 
   const syncBackground = () => {
     animationFrame = 0
