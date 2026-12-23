@@ -73,6 +73,59 @@ test('reports live online player counts per game without exposing player profile
   assert.equal(payload.counts['kiko-quest'], 0)
 })
 
+test('allows the configured frontend origin for Socket.IO and rejects unknown origins', async (context) => {
+  const previousAllowedOrigins = process.env.AUTH_ALLOWED_ORIGINS
+  process.env.AUTH_ALLOWED_ORIGINS = 'https://skinn-app.onrender.com'
+  const server = createMosswingServer({
+    port: 0,
+    authDatabasePath: ':memory:',
+    seasonalDatabasePath: ':memory:',
+  })
+  const sockets = []
+  context.after(async () => {
+    sockets.forEach((socket) => socket.disconnect())
+    await server.stop()
+    if (previousAllowedOrigins === undefined) delete process.env.AUTH_ALLOWED_ORIGINS
+    else process.env.AUTH_ALLOWED_ORIGINS = previousAllowedOrigins
+  })
+
+  const address = await server.start()
+  const url = `http://127.0.0.1:${address.port}`
+
+  async function connectWithOrigin(origin) {
+    const socket = createSocket(url, {
+      transports: ['websocket'],
+      reconnection: false,
+      extraHeaders: { Origin: origin },
+    })
+    sockets.push(socket)
+
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        socket.disconnect()
+        reject(new Error('Timed out waiting for the Socket.IO origin check'))
+      }, 3000)
+      socket.once('connect', () => {
+        clearTimeout(timeout)
+        resolve({ connected: true, error: null })
+      })
+      socket.once('connect_error', (error) => {
+        clearTimeout(timeout)
+        resolve({ connected: false, error: error.message })
+      })
+    })
+  }
+
+  assert.deepEqual(await connectWithOrigin('https://skinn-app.onrender.com'), {
+    connected: true,
+    error: null,
+  })
+  assert.deepEqual(await connectWithOrigin('https://untrusted.example'), {
+    connected: false,
+    error: 'Origine non autorisée.',
+  })
+})
+
 test('verifies the NOX papyrus code on the server without returning its verifier', async (context) => {
   const code = 'a-test-papyrus-code'
   const codeHash = createHash('sha256').update(code).digest('hex')

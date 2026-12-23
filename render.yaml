@@ -12,6 +12,8 @@
         value: 22
       - key: NODE_ENV
         value: production
+      - key: AUTH_ALLOWED_ORIGINS
+        value: https://skinn-app.onrender.com
 
   # Interface React + Vite
   - type: static

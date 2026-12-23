@@ -42,7 +42,10 @@ Le calcul anti-robot est une vérification de démonstration locale, pas une
 protection anti-bot suffisante pour une mise en production. Les dépôts, retraits,
 mises et paiements réels ne sont pas actifs. Avant toute mise en production,
 remplacer le CAPTCHA démo, compléter l’exploitant et la juridiction des conditions,
-et configurer les origines publiques dans `AUTH_ALLOWED_ORIGINS`.
+et configurer les origines publiques dans `AUTH_ALLOWED_ORIGINS`. Le blueprint
+Render autorise `https://skinn-app.onrender.com`; ajoutez chaque domaine personnalisé
+utilisé par le site à cette liste d’origines exactes, séparées par des virgules.
+N’utilisez pas de joker (`*`).
 
 ### Accès administrateur
 
@@ -55,7 +58,8 @@ redémarrage. Le tableau de bord utilise les comptes et inscriptions réels; les
 indicateurs TSP, SSP et MRR sont explicitement simulés, car les soldes et retraits
 ne sont pas enregistrés côté serveur. Les compteurs de parties et les tickets de
 support sont en mémoire et sont réinitialisés au redémarrage. En production,
-ajoutez l’origine du site dans `AUTH_ALLOWED_ORIGINS`.
+ajoutez l’origine exacte du site dans `AUTH_ALLOWED_ORIGINS`; le blueprint Render
+configure déjà l’adresse `https://skinn-app.onrender.com`.
 
 ## Arcade duels
 
