@@ -1,5 +1,5 @@
 .game-category-carousel {
-  --game-carousel-card-size: clamp(7rem, 18vw, 10rem);
+  --game-carousel-card-size: clamp(6.75rem, 18vw, 10rem);
   min-width: 0;
   width: 100%;
 }
@@ -102,7 +102,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
-  border-radius: 1.1rem;
+  border-radius: 20%;
   object-fit: cover;
   object-position: center;
 }

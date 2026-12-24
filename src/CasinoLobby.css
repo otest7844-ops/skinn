@@ -957,7 +957,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   }
 
   .game-category-carousel-card img {
-    border-radius: 20px;
+    border-radius: 20%;
   }
 }
 
@@ -3515,14 +3515,6 @@ body:has(.casino-lobby)::after,
   flex: 0 0 auto;
 }
 
-.casino-home-category-icon > img {
-  display: block;
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
-  object-fit: cover;
-}
-
 .casino-content {
   width: min(100% - 32px, 1120px);
   margin-inline: auto;
@@ -3769,7 +3761,7 @@ body:has(.casino-lobby)::after,
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 14px;
+  border-radius: 20%;
   background: #222424;
   object-fit: cover;
 }
@@ -3842,7 +3834,7 @@ body:has(.casino-lobby)::after,
   width: 100%;
   height: auto;
   aspect-ratio: 1;
-  border-radius: 14px;
+  border-radius: 20%;
   background: #292b2b;
   object-fit: cover;
 }

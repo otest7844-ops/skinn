@@ -114,10 +114,10 @@ function CasinoNavigation({
   )
 }
 
-const homeCategories: Array<{ id: Exclude<GameCategory, 'favorites'>; label: string; icon: typeof Gamepad2; image?: string }> = [
+const homeCategories: Array<{ id: Exclude<GameCategory, 'favorites'>; label: string; icon: typeof Gamepad2 }> = [
   { id: 'popular', label: 'Populaires', icon: Home },
   { id: 'arcade', label: 'Arcade', icon: Gamepad2 },
-  { id: 'duel', label: 'Duels', icon: Swords, image: '/images/game-icon-rock-paper-scissors.webp' },
+  { id: 'duel', label: 'Duels', icon: Swords },
   { id: 'quiz', label: 'Quiz', icon: Brain },
   { id: 'puzzle', label: 'Réflexion', icon: Puzzle },
   { id: 'multiplayer', label: 'Multijoueur', icon: Users },
@@ -554,7 +554,7 @@ export default function CasinoLobby<G extends LobbyGame>({
       </header>
 
       <nav className="casino-home-category-nav" aria-label="Catégories de jeux">
-        {homeCategories.map(({ id, label, icon: Icon, image }) => (
+        {homeCategories.map(({ id, label, icon: Icon }) => (
           <button
             type="button"
             key={id}
@@ -563,9 +563,7 @@ export default function CasinoLobby<G extends LobbyGame>({
             onClick={() => selectCategory(id)}
           >
             <span className="casino-home-category-icon" aria-hidden="true">
-              {image
-                ? <img src={image} alt="" width={24} height={24} />
-                : <Icon size={21} strokeWidth={2} />}
+              <Icon size={21} strokeWidth={2} />
             </span>
             <span>{label}</span>
           </button>
@@ -573,49 +571,6 @@ export default function CasinoLobby<G extends LobbyGame>({
       </nav>
 
       <div className="casino-content">
-        <section className="casino-home-section casino-home-ambience-section" aria-labelledby="casino-ambience-title">
-          <div className="casino-home-section-heading">
-            <h1 id="casino-ambience-title">Ambiances vidéo</h1>
-          </div>
-          <ul ref={ambienceTrackRef} className="casino-home-ambience-track" aria-label="Ambiances vidéo" tabIndex={0}>
-            {ambienceVideos.map(({ title, src, poster }, index) => (
-              <li key={src}>
-                <figure className="casino-home-ambience-card">
-                  <div className="casino-home-ambience-visual">
-                    <img
-                      className="casino-home-ambience-poster"
-                      src={poster}
-                      alt=""
-                      loading="eager"
-                      fetchPriority={index === 0 ? 'high' : 'auto'}
-                      decoding="async"
-                    />
-                    <video
-                      autoPlay={index === 0 && !prefersReducedMotion}
-                      loop
-                      muted
-                      playsInline
-                      preload={index === 0 && !prefersReducedMotion ? 'auto' : 'none'}
-                      aria-label={title}
-                      onTimeUpdate={(event) => {
-                        const video = event.currentTarget
-                        const nearLoopBoundary = video.currentTime < 0.6
-                          || (Number.isFinite(video.duration) && video.duration - video.currentTime < 0.6)
-                        if (nearLoopBoundary) delete video.dataset.frameReady
-                        else video.dataset.frameReady = 'true'
-                      }}
-                    >
-                      <source src={src} type="video/mp4" />
-                      Votre navigateur ne prend pas en charge la lecture vidéo.
-                    </video>
-                  </div>
-                  <figcaption>{title}</figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <section className="casino-home-section casino-home-bonus-section" aria-labelledby="casino-bonus-title">
           <div className="casino-home-section-heading">
             <h2 id="casino-bonus-title">Bonus</h2>
@@ -692,6 +647,49 @@ export default function CasinoLobby<G extends LobbyGame>({
               {category === 'favorites' ? 'Ajoutez des jeux à vos favoris avec l’étoile.' : 'Aucun jeu ne correspond à votre recherche.'}
             </p>
           )}
+        </section>
+
+        <section className="casino-home-section casino-home-ambience-section" aria-labelledby="casino-ambience-title">
+          <div className="casino-home-section-heading">
+            <h2 id="casino-ambience-title">Ambiances vidéo</h2>
+          </div>
+          <ul ref={ambienceTrackRef} className="casino-home-ambience-track" aria-label="Ambiances vidéo" tabIndex={0}>
+            {ambienceVideos.map(({ title, src, poster }, index) => (
+              <li key={src}>
+                <figure className="casino-home-ambience-card">
+                  <div className="casino-home-ambience-visual">
+                    <img
+                      className="casino-home-ambience-poster"
+                      src={poster}
+                      alt=""
+                      loading="eager"
+                      fetchPriority={index === 0 ? 'high' : 'auto'}
+                      decoding="async"
+                    />
+                    <video
+                      autoPlay={index === 0 && !prefersReducedMotion}
+                      loop
+                      muted
+                      playsInline
+                      preload={index === 0 && !prefersReducedMotion ? 'auto' : 'none'}
+                      aria-label={title}
+                      onTimeUpdate={(event) => {
+                        const video = event.currentTarget
+                        const nearLoopBoundary = video.currentTime < 0.6
+                          || (Number.isFinite(video.duration) && video.duration - video.currentTime < 0.6)
+                        if (nearLoopBoundary) delete video.dataset.frameReady
+                        else video.dataset.frameReady = 'true'
+                      }}
+                    >
+                      <source src={src} type="video/mp4" />
+                      Votre navigateur ne prend pas en charge la lecture vidéo.
+                    </video>
+                  </div>
+                  <figcaption>{title}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {remainingGames.length > 0 && (
