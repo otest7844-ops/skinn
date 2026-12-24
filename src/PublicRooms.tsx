@@ -50,15 +50,15 @@ const TITLES: Record<string, string> = {
 }
 
 const IMAGES: Record<string, string> = {
-  'tic-tac-toe': '/images/game-tic-tac-toe-neon.webp',
+  'tic-tac-toe': '/images/game-icon-tic-tac-toe.webp',
   'tap-tape-arena': '/images/tape-tape-arena.jpg',
   'memo-5x5': '/images/memo-5x5.jpg',
   'click-color': '/images/game-card-colors.jpg',
-  'word-search': '/images/game-word-search-glow.webp',
-  'quiz-arena': '/images/game-quiz-neon.webp',
+  'word-search': '/images/game-icon-word-search.webp',
+  'quiz-arena': '/images/game-icon-quiz.webp',
   'logo-quiz': '/images/logo-quiz-cover.svg',
   'forest-bridge': '/images/forest-bridge.jpg',
-  'chess-3d': '/images/game-chess-neon.webp',
+  'chess-3d': '/images/game-icon-chess.webp',
   embuscade: '/images/game-embuscade-sniper.webp',
   'chemin-de-couleurs': '/images/chemin-de-couleurs.jpg',
   'duel-de-cartes': '/images/duel-de-cartes.jpg',

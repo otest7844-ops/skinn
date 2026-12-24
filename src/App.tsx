@@ -203,13 +203,13 @@ const allGames = [
   {
     id: 'word-search',
     title: 'Chasse aux mots',
-    image: '/images/game-word-search-glow.webp',
+    image: '/images/game-icon-word-search.webp',
     type: 'wordsearch' as const,
   },
   {
     id: 'quiz-arena',
     title: 'Quiz Arène',
-    image: '/images/game-quiz-neon.webp',
+    image: '/images/game-icon-quiz.webp',
     type: 'quizarena' as const,
   },
   {
@@ -228,7 +228,7 @@ const allGames = [
   {
     id: 'quantum-duel',
     title: 'Quantum Duel',
-    image: '/images/game-tic-tac-toe-color.webp',
+    image: '/images/game-icon-tic-tac-toe.webp',
     type: 'tictactoe' as const,
   },
   {
@@ -248,7 +248,7 @@ const allGames = [
   {
     id: 'chess-3d',
     title: 'Échecs 3D',
-    image: '/images/game-chess-white-king.webp',
+    image: '/images/game-icon-chess.webp',
     type: 'arcade' as const,
     arcadeGameId: 'chess-3d' as ArcadeGameId,
   },
@@ -314,7 +314,9 @@ export default function App() {
   const onlineCountsErrorLogged = useRef(false)
   const [accountView, setAccountView] = useState<'home' | 'cards'>('home')
   const [account, setAccount] = useState<ChicagoAccount | null>(null)
-  const [sidebarCompact, setSidebarCompact] = useState(true)
+  const [sidebarCompact, setSidebarCompact] = useState(
+    () => window.matchMedia('(max-width: 1199px)').matches,
+  )
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [playerProfile, setPlayerProfile] = useState(readStoredPlayerProfile)
   const [profilePhoto, setProfilePhoto] = useState(() => (

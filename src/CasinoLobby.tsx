@@ -114,10 +114,10 @@ function CasinoNavigation({
   )
 }
 
-const homeCategories: Array<{ id: Exclude<GameCategory, 'favorites'>; label: string; icon: typeof Gamepad2 }> = [
+const homeCategories: Array<{ id: Exclude<GameCategory, 'favorites'>; label: string; icon: typeof Gamepad2; image?: string }> = [
   { id: 'popular', label: 'Populaires', icon: Home },
   { id: 'arcade', label: 'Arcade', icon: Gamepad2 },
-  { id: 'duel', label: 'Duels', icon: Swords },
+  { id: 'duel', label: 'Duels', icon: Swords, image: '/images/game-icon-rock-paper-scissors.webp' },
   { id: 'quiz', label: 'Quiz', icon: Brain },
   { id: 'puzzle', label: 'Réflexion', icon: Puzzle },
   { id: 'multiplayer', label: 'Multijoueur', icon: Users },
@@ -554,7 +554,7 @@ export default function CasinoLobby<G extends LobbyGame>({
       </header>
 
       <nav className="casino-home-category-nav" aria-label="Catégories de jeux">
-        {homeCategories.map(({ id, label, icon: Icon }) => (
+        {homeCategories.map(({ id, label, icon: Icon, image }) => (
           <button
             type="button"
             key={id}
@@ -562,7 +562,11 @@ export default function CasinoLobby<G extends LobbyGame>({
             aria-pressed={category === id}
             onClick={() => selectCategory(id)}
           >
-            <Icon size={27} strokeWidth={2} aria-hidden="true" />
+            <span className="casino-home-category-icon" aria-hidden="true">
+              {image
+                ? <img src={image} alt="" width={24} height={24} />
+                : <Icon size={21} strokeWidth={2} />}
+            </span>
             <span>{label}</span>
           </button>
         ))}
@@ -623,7 +627,7 @@ export default function CasinoLobby<G extends LobbyGame>({
           </div>
         </section>
 
-        <section className="casino-home-section" aria-labelledby="casino-featured-title">
+        <section className="casino-home-section casino-home-featured-section" aria-labelledby="casino-featured-title">
           <div className="casino-home-section-heading">
             <h2 id="casino-featured-title">À la une</h2>
           </div>

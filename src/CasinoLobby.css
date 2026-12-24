@@ -3515,6 +3515,14 @@ body:has(.casino-lobby)::after,
   flex: 0 0 auto;
 }
 
+.casino-home-category-icon > img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
 .casino-content {
   width: min(100% - 32px, 1120px);
   margin-inline: auto;
