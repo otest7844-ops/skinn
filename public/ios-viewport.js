@@ -1,7 +1,9 @@
 (() => {
   let animationFrame = 0
   let syncTimeout = 0
+  let syncedBackgroundColor = ''
   const standaloneDisplay = window.matchMedia('(display-mode: standalone)')
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]')
 
   const syncStandaloneMode = () => {
     const isStandalone = standaloneDisplay.matches || window.navigator.standalone === true
@@ -29,20 +31,32 @@
       document.querySelector('.desktop-page-content'),
       document.querySelector('.desktop-app-shell'),
       document.body,
-    ].filter(Boolean)
-    const surface = surfaces.find((element) => {
-      const color = window.getComputedStyle(element).backgroundColor
-      return color && color !== 'rgba(0, 0, 0, 0)'
-    }) || document.body
-    const color = window.getComputedStyle(surface).backgroundColor
+    ]
+    let color = ''
+    for (const surface of surfaces) {
+      if (!surface) continue
+      const backgroundColor = window.getComputedStyle(surface).backgroundColor
+      if (backgroundColor && backgroundColor !== 'rgba(0, 0, 0, 0)') {
+        color = backgroundColor
+        break
+      }
+    }
     if (!color || color === 'rgba(0, 0, 0, 0)') return
+    if (
+      color === syncedBackgroundColor
+      && document.documentElement.style.getPropertyValue('--ios-page-background') === color
+      && document.documentElement.style.getPropertyValue('background-color') === color
+      && document.body.style.getPropertyValue('background-color') === color
+      && (!themeColorMeta || themeColorMeta.content === color)
+    ) return
+    syncedBackgroundColor = color
 
     document.documentElement.style.setProperty('transition', 'none', 'important')
     document.body.style.setProperty('transition', 'none', 'important')
     document.documentElement.style.setProperty('--ios-page-background', color)
     document.documentElement.style.setProperty('background-color', color, 'important')
     document.body.style.setProperty('background-color', color, 'important')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
+    themeColorMeta?.setAttribute('content', color)
   }
 
   const scheduleSync = () => {
@@ -79,7 +93,7 @@
       observePageContent()
       scheduleSync()
     })
-    rootObserver.observe(root, { childList: true, subtree: true })
+    rootObserver.observe(root, { childList: true })
     observePageContent()
   }
   observePageContent()

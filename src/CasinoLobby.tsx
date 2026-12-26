@@ -328,65 +328,8 @@ export default function CasinoLobby<G extends LobbyGame>({
   const { setActiveScene } = useImmersiveAmbience()
   const [category, setCategory] = useState<GameCategory>('popular')
   const [favorites, setFavorites] = useState<string[]>(readFavoriteGames)
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
   const ambienceTrackRef = useRef<HTMLUListElement>(null)
   const favoriteIds = useMemo(() => new Set(favorites), [favorites])
-
-  useEffect(() => {
-    const track = ambienceTrackRef.current
-    if (!track || prefersReducedMotion) return
-
-    let lastInteractionAt = 0
-    const pauseAfterInteraction = () => {
-      lastInteractionAt = Date.now()
-    }
-
-    const advanceTrack = () => {
-      if (
-        document.hidden
-        || track.contains(document.activeElement)
-        || Date.now() - lastInteractionAt < 8000
-      ) return
-
-      const firstCard = track.firstElementChild
-      if (!(firstCard instanceof HTMLElement)) return
-
-      const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0
-      const step = firstCard.getBoundingClientRect().width + gap
-      const maxScrollLeft = track.scrollWidth - track.clientWidth
-      if (maxScrollLeft <= 0) return
-
-      const nextScrollLeft = track.scrollLeft >= maxScrollLeft - 1
-        ? 0
-        : Math.min(track.scrollLeft + step, maxScrollLeft)
-      track.scrollTo({
-        left: nextScrollLeft,
-        behavior: 'smooth',
-      })
-    }
-
-    const intervalId = window.setInterval(advanceTrack, 6000)
-    track.addEventListener('pointerdown', pauseAfterInteraction)
-    track.addEventListener('wheel', pauseAfterInteraction, { passive: true })
-    track.addEventListener('keydown', pauseAfterInteraction)
-
-    return () => {
-      window.clearInterval(intervalId)
-      track.removeEventListener('pointerdown', pauseAfterInteraction)
-      track.removeEventListener('wheel', pauseAfterInteraction)
-      track.removeEventListener('keydown', pauseAfterInteraction)
-    }
-  }, [prefersReducedMotion])
-
-  useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const syncReducedMotion = () => setPrefersReducedMotion(reducedMotion.matches)
-
-    reducedMotion.addEventListener('change', syncReducedMotion)
-    return () => reducedMotion.removeEventListener('change', syncReducedMotion)
-  }, [])
 
   useEffect(() => {
     const track = ambienceTrackRef.current
@@ -610,8 +553,8 @@ export default function CasinoLobby<G extends LobbyGame>({
                               alt=""
                               width="200"
                               height="200"
-                              loading="eager"
-                              fetchPriority={gameIndex === 0 ? 'high' : 'auto'}
+                              loading={rowIndex === 0 && gameIndex < 6 ? 'eager' : 'lazy'}
+                              fetchPriority={rowIndex === 0 && gameIndex === 0 ? 'high' : 'auto'}
                               decoding="async"
                               onError={hideBrokenImage}
                             />
@@ -656,16 +599,15 @@ export default function CasinoLobby<G extends LobbyGame>({
                       className="casino-home-ambience-poster"
                       src={poster}
                       alt=""
-                      loading="eager"
-                      fetchPriority={index === 0 ? 'high' : 'auto'}
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={index === 0 ? 'high' : 'low'}
                       decoding="async"
                     />
                     <video
-                      autoPlay={index === 0 && !prefersReducedMotion}
                       loop
                       muted
                       playsInline
-                      preload={index === 0 && !prefersReducedMotion ? 'auto' : 'none'}
+                      preload="none"
                       aria-label={title}
                       onTimeUpdate={(event) => {
                         const video = event.currentTarget
@@ -715,7 +657,7 @@ export default function CasinoLobby<G extends LobbyGame>({
                             onFocus={() => onPrepareLaunch?.(game)}
                             aria-label={`Jouer à ${title}`}
                           >
-                            <img src={game.image} alt="" width="120" height="120" loading="eager" decoding="async" onError={hideBrokenImage} />
+                            <img src={game.image} alt="" width="120" height="120" loading="lazy" decoding="async" onError={hideBrokenImage} />
                             <span className="casino-home-game-title">{title}</span>
                           </button>
                           <button
