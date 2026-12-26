@@ -765,3 +765,112 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   background-image: none !important;
   color: #f4f5f7 !important;
 }
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link.is-active {
+  border-color: rgb(83 243 25 / 32%) !important;
+  background: #17191f !important;
+  color: #8eff68 !important;
+  box-shadow: inset 3px 0 #53f319 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-brand span {
+  color: #8eff68 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link:hover:not(.is-active) {
+  background: #17191f !important;
+  color: #f4f5f7 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal {
+  border-color: rgb(83 243 25 / 24%) !important;
+  background: #101116 !important;
+  color: #f4f5f7 !important;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 55%), 0 0 24px rgb(83 243 25 / 10%) !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
+  h3,
+  strong
+) {
+  color: #f4f5f7 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
+  p,
+  .text-slate-300,
+  .text-slate-400
+) {
+  color: #a3a6b0 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
+  .text-purple-500,
+  .text-amber-500
+) {
+  color: #8eff68 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal .notification-empty {
+  border-color: rgb(255 255 255 / 10%) !important;
+  background: #17191f !important;
+  color: #a3a6b0 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal > div:first-child > button {
+  border: 1px solid rgb(255 255 255 / 12%) !important;
+  background: #17191f !important;
+  color: #a3a6b0 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .challenge-notification-actions .challenge-accept {
+  border-color: #53f319 !important;
+  background: #53f319 !important;
+  color: #091006 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .challenge-notification-actions .challenge-decline {
+  border-color: rgb(255 255 255 / 14%) !important;
+  background: #17191f !important;
+  color: #f4f5f7 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-eyebrow {
+  border-color: rgb(83 243 25 / 30%) !important;
+  background: rgb(83 243 25 / 8%) !important;
+  color: #8eff68 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-mode-icon {
+  border-color: rgb(83 243 25 / 36%) !important;
+  background: #53f319 !important;
+  color: #091006 !important;
+  box-shadow: 0 6px 16px rgb(83 243 25 / 18%) !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+  .arcade-compact-lobby-actions,
+  .arcade-lobby-actions
+) > .arcade-secondary-button:not(:disabled) {
+  border-color: #53f319 !important;
+  background: #53f319 !important;
+  color: #091006 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+  .arcade-compact-lobby-actions,
+  .arcade-lobby-actions
+) > .arcade-secondary-button:disabled {
+  border-color: rgb(83 243 25 / 22%) !important;
+  background: #17191f !important;
+  color: #a3a6b0 !important;
+}
+
+html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+  .arcade-compact-lobby-actions,
+  .arcade-lobby-actions
+) > .arcade-code-entry-button {
+  border-color: rgb(83 243 25 / 34%) !important;
+  background: #17191f !important;
+  color: #8eff68 !important;
+}
