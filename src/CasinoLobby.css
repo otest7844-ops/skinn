@@ -4137,9 +4137,12 @@ body:has(.casino-lobby)::after,
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
+  .casino-home-bottom-nav {
+    bottom: max(0px, env(safe-area-inset-bottom, 0px));
+  }
+
   html.pwa-standalone .casino-home-bottom-nav {
     right: 0;
-    bottom: 0;
     left: 0;
     width: 100%;
     border: 0;
