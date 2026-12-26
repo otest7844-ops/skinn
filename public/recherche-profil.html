@@ -1,19 +1,19 @@
 <title>Recherche de profil</title>
-<meta name="claude:search" content="Animation de matchmaking Chicago Arcade : recherche d’un partenaire dans une interface sombre aux accents bleus.">
+<meta name="claude:search" content="Animation de matchmaking Chicago Arcade : recherche d’un partenaire dans une interface sombre aux accents lime.">
 <style>
 :root {
-  --bg: #000;
-  --panel: #1d1f1f;
-  --panel-raised: #262929;
-  --cream: #f1f1f1;
-  --ink: #f1f1f1;
-  --red: #378bd3;
-  --orange: #378bd3;
-  --yellow: #63adf0;
-  --blue: #378bd3;
-  --blue-deep: #256da8;
-  --blue-contrast: #fff;
-  --green: #256da8;
+  --bg: #08090d;
+  --panel: #101116;
+  --panel-raised: #17191f;
+  --cream: #f4f5f7;
+  --ink: #f4f5f7;
+  --red: #53f319;
+  --orange: #8eff68;
+  --yellow: #baff97;
+  --blue: #53f319;
+  --blue-deep: #53f319;
+  --blue-contrast: #091006;
+  --green: #39ba1d;
   --white: #fff;
   --display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -56,12 +56,12 @@ h1 {
 
 .abs { position: absolute; border-radius: 50%; }
 .orbit { inset: 8%; border: 2px dashed rgb(255 255 255 / 24%); animation: spin 30s linear infinite; }
-.halo { inset: 18%; overflow: hidden; border: 2px solid rgb(55 139 211 / 65%); background: var(--panel); }
+.halo { inset: 18%; overflow: hidden; border: 2px solid rgb(83 243 25 / 65%); background: var(--panel); }
 .sweep {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0 270deg, rgb(55 139 211 / 0%) 270deg, rgb(55 139 211 / 65%) 360deg);
+  background: conic-gradient(from 0deg, transparent 0 270deg, rgb(83 243 25 / 0%) 270deg, rgb(83 243 25 / 65%) 360deg);
   animation: spin 1.4s linear infinite;
   opacity: 0;
 }
@@ -80,7 +80,7 @@ h1 {
   border-radius: 50%;
   background: var(--blue-deep);
   box-shadow: 0 6px 0 #090b0d;
-  color: var(--white);
+  color: var(--blue-contrast);
   cursor: pointer;
   font: 800 17cqw var(--display);
 }
@@ -125,8 +125,8 @@ h1 {
   right: 0;
   left: 0;
   height: 4px;
-  background: var(--blue-contrast);
-  box-shadow: 0 0 14px 6px rgb(99 173 240 / 65%);
+  background: var(--yellow);
+  box-shadow: 0 0 14px 6px rgb(83 243 25 / 65%);
   opacity: 0;
 }
 .searching .scan { opacity: 1; animation: scan .9s ease-in-out infinite alternate; }
@@ -168,14 +168,14 @@ h1 {
   border-radius: 12px;
   background: var(--blue-deep);
   box-shadow: 0 4px 0 #090b0d;
-  color: var(--white);
+  color: var(--blue-contrast);
   cursor: pointer;
   font: 700 17px var(--body);
 }
 #go:active { translate: 0 3px; box-shadow: 0 1px 0 #090b0d; }
 
-button:focus-visible { outline: 2px solid #63adf0; outline-offset: 3px; }
-small { display: block; margin-top: 14px; color: #a0a0a0; }
+button:focus-visible { outline: 2px solid #8eff68; outline-offset: 3px; }
+small { display: block; margin-top: 14px; color: #a3a6b0; }
 
 #card {
   max-width: 340px;
@@ -191,7 +191,7 @@ small { display: block; margin-top: 14px; color: #a0a0a0; }
 }
 #card h2 { margin: 0 0 8px; font: 800 24px var(--display); overflow-wrap: anywhere; }
 #card dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
-#card dt { color: #a0a0a0; }
+#card dt { color: #a3a6b0; }
 #card dd { margin: 0; font-weight: 700; text-align: right; }
 .flag { display: inline-block; width: 24px; height: 16px; margin-right: 6px; border: 1px solid rgb(255 255 255 / 12%); vertical-align: -2px; }
 
@@ -226,14 +226,14 @@ small { display: block; margin-top: 14px; color: #a0a0a0; }
 // Profils d'exemple : remplacez-les par les vôtres.
 // [pseudo, nom, niveau, peau, coiffure, couleur1, couleur2, pays]
 const P=[
- ['ReineAwa','Awa Koné',12,'#8d5524','foulard','#378bd3','#1d1f1f','CI'],
- ['KoffiBoss','Koffi Mensah',27,'#6b3f23','court','#63adf0','#256da8','GH'],
- ['Mimi225','Mariam Traoré',8,'#a86b3c','tresses','#256da8','#1d1f1f','ML'],
- ['YaoFlash','Yao Kouassi',34,'#5a3320','afro','#378bd3','#262929','CI'],
- ['FatouStar','Fatou Diop',19,'#7a4a2a','chignon','#63adf0','#1d1f1f','SN'],
- ['SergeLion','Serge Mbarga',41,'#96602f','locks','#256da8','#262929','CM'],
- ['PrincesseAï','Aïcha Sawadogo',15,'#b57a48','foulard','#378bd3','#63adf0','BF'],
- ['IzyKing','Ismaël Adjovi',23,'#4e2c1b','court','#256da8','#378bd3','BJ']];
+ ['ReineAwa','Awa Koné',12,'#8d5524','foulard','#53f319','#101116','CI'],
+ ['KoffiBoss','Koffi Mensah',27,'#6b3f23','court','#8eff68','#2f9518','GH'],
+ ['Mimi225','Mariam Traoré',8,'#a86b3c','tresses','#39ba1d','#101116','ML'],
+ ['YaoFlash','Yao Kouassi',34,'#5a3320','afro','#53f319','#17191f','CI'],
+ ['FatouStar','Fatou Diop',19,'#7a4a2a','chignon','#8eff68','#101116','SN'],
+ ['SergeLion','Serge Mbarga',41,'#96602f','locks','#39ba1d','#17191f','CM'],
+ ['PrincesseAï','Aïcha Sawadogo',15,'#b57a48','foulard','#53f319','#8eff68','BF'],
+ ['IzyKing','Ismaël Adjovi',23,'#4e2c1b','court','#39ba1d','#53f319','BJ']];
 const PAYS={
  CI:["Côte d'Ivoire",'linear-gradient(90deg,#f77f00 33%,#fff 33% 66%,#009e60 66%)'],
  GH:['Ghana','linear-gradient(#ce1126 33%,#fcd116 33% 66%,#006b3f 66%)'],

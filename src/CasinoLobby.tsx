@@ -164,12 +164,6 @@ const ambienceVideos: Array<{ title: string; scene: AmbientScene; src: string; p
   },
 ]
 
-function splitIntoFiveColumnRows<T>(items: T[]): T[][] {
-  return Array.from({ length: Math.ceil(items.length / 5) }, (_, rowIndex) =>
-    items.slice(rowIndex * 5, rowIndex * 5 + 5),
-  )
-}
-
 function readFavoriteGames(): string[] {
   try {
     const stored = window.localStorage.getItem(favoriteStorageKey)
@@ -520,8 +514,8 @@ export default function CasinoLobby<G extends LobbyGame>({
   ].slice(0, Math.min(10, filteredGames.length))
   const featuredGameIds = new Set(featuredGames.map((game) => game.id))
   const remainingGames = filteredGames.filter((game) => !featuredGameIds.has(game.id))
-  const featuredGameRows = splitIntoFiveColumnRows(featuredGames)
-  const remainingGameRows = splitIntoFiveColumnRows(remainingGames)
+  const featuredGameRows = featuredGames.length > 0 ? [featuredGames] : []
+  const remainingGameRows = remainingGames.length > 0 ? [remainingGames] : []
 
   function toggleFavorite(gameId: string) {
     setFavorites((current) => current.includes(gameId)
@@ -592,7 +586,7 @@ export default function CasinoLobby<G extends LobbyGame>({
                 <ul
                   key={rowIndex}
                   className="casino-home-featured-track"
-                  aria-label={`Jeux à la une, rangée ${rowIndex + 1}`}
+                  aria-label="Jeux à la une"
                   tabIndex={0}
                 >
                   {row.map((game, gameIndex) => {
@@ -617,7 +611,7 @@ export default function CasinoLobby<G extends LobbyGame>({
                               width="200"
                               height="200"
                               loading="eager"
-                              fetchPriority={rowIndex === 0 && gameIndex === 0 ? 'high' : 'auto'}
+                              fetchPriority={gameIndex === 0 ? 'high' : 'auto'}
                               decoding="async"
                               onError={hideBrokenImage}
                             />
@@ -703,7 +697,7 @@ export default function CasinoLobby<G extends LobbyGame>({
                 <ul
                   key={rowIndex}
                   className="casino-home-zone-track"
-                  aria-label={`Autres jeux disponibles, rangée ${rowIndex + 1}`}
+                  aria-label="Autres jeux disponibles"
                   tabIndex={0}
                 >
                   {row.map((game) => {
