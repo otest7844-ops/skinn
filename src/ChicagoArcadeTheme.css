@@ -1,4 +1,4 @@
-html body[data-theme][data-appearance-theme^="ios-"] {
+html body[data-theme][data-appearance-theme="ios-dark"] {
   color-scheme: dark;
   --casino-bg: #08090d !important;
   --casino-panel: #101116 !important;
@@ -66,7 +66,7 @@ html body[data-theme][data-appearance-theme^="ios-"] {
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] .desktop-app-shell.is-caveboy-app {
+html body[data-theme][data-appearance-theme="ios-dark"] .desktop-app-shell.is-caveboy-app {
   --casino-bg: #08090d !important;
   --casino-panel: #101116 !important;
   --casino-panel-strong: #101116 !important;
@@ -102,7 +102,7 @@ html body[data-theme][data-appearance-theme^="ios-"] .desktop-app-shell.is-caveb
   color: #f4f5f7 !important;
 }
 
-html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page :is(
+html body[data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page :is(
   .game-category-carousel-card,
   .game-category-tile,
   .desktop-games-grid > button:not(.game-category-tile),
@@ -124,7 +124,7 @@ html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app
   box-shadow: none !important;
 }
 
-html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page button:not(
+html body[data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page button:not(
   .game-category-tile,
   .arcade-primary-button,
   .casino-primary-action,
@@ -139,7 +139,7 @@ html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app
   box-shadow: none !important;
 }
 
-html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page :is(
+html body[data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page :is(
   .arcade-primary-button,
   .casino-primary-action,
   .fortune-wheel-spin,
@@ -153,7 +153,7 @@ html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app
   box-shadow: none !important;
 }
 
-html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page :is(
+html body[data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page :is(
   input,
   select,
   textarea
@@ -164,7 +164,7 @@ html body[data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app
   box-shadow: none !important;
 }
 
-body[data-appearance-theme^="ios-"] .desktop-app-shell.is-caveboy-app :is(
+body[data-appearance-theme="ios-dark"] .desktop-app-shell.is-caveboy-app :is(
   .desktop-content-shell,
   .desktop-page-content,
   .desktop-page,
@@ -177,7 +177,7 @@ body[data-appearance-theme^="ios-"] .desktop-app-shell.is-caveboy-app :is(
   color: #f4f5f7 !important;
 }
 
-body[data-appearance-theme^="ios-"] .desktop-app-shell.is-caveboy-app :is(
+body[data-appearance-theme="ios-dark"] .desktop-app-shell.is-caveboy-app :is(
   .desktop-sidebar,
   .desktop-main-header,
   .desktop-bottom-nav
@@ -231,7 +231,7 @@ body[data-appearance-theme^="ios-"] .desktop-app-shell.is-caveboy-app :is(
   }
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app :is(
   .account-home-dashboard-page,
   .desktop-page.invite-page,
   .desktop-page.bonus-page,
@@ -242,7 +242,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app :is(
   .account-home-balance-panel,
   .account-home-progress-panel,
   .account-home-trophies-panel,
@@ -260,7 +260,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   box-shadow: 0 14px 36px rgb(0 0 0 / 28%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page :is(
   .account-home-actions > .account-home-action-deposit,
   .account-home-action-primary
 ) {
@@ -270,7 +270,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page :is(
   .account-home-actions > .account-home-action-withdraw,
   .account-home-action-secondary
 ) {
@@ -280,7 +280,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   box-shadow: none !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page :is(
   .account-home-progress-track > span,
   .account-home-progress-bar > span,
   .account-home-progress-fill
@@ -288,7 +288,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   background: #53f319 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page.invite-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.invite-page :is(
   .invite-panel,
   .invite-row
 ) {
@@ -297,7 +297,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page.invite-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.invite-page :is(
   input,
   select,
   textarea
@@ -307,11 +307,11 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page.invite-page > div:first-child > span {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.invite-page > div:first-child > span {
   background: #53f319 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page.bonus-page .fortune-wheel {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.bonus-page .fortune-wheel {
   border-color: #8eff68 !important;
   background:
     repeating-conic-gradient(from -1deg, #08090d 0deg 1.5deg, transparent 1.5deg 45deg),
@@ -327,7 +327,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
     ) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page.bonus-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.bonus-page :is(
   .fortune-wheel-label,
   .fortune-wheel-prize
 ) {
@@ -336,16 +336,16 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .desktop-page.bonus-page .fortune-wheel-center {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.bonus-page .fortune-wheel-center {
   border-color: #8eff68 !important;
   background: radial-gradient(circle at 35% 30%, #baff97, #53f319 48%, #2f9518 82%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .profile-page {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page {
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
   .profile-page-header h1,
   .profile-page-details h2,
   .profile-page-info strong,
@@ -354,7 +354,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
   .profile-page-header button,
   .profile-page-info > div,
   .profile-page-empty
@@ -364,7 +364,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
   .profile-page-tag,
   .profile-page-header .profile-page-edit,
   .profile-page-details > p svg,
@@ -375,7 +375,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
   .profile-page-info small,
   .profile-page-details > p,
   .profile-page-note,
@@ -384,14 +384,14 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   color: #a3a6b0 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .profile-page .profile-page-portrait {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page .profile-page-portrait {
   border-color: rgb(83 243 25 / 22%) !important;
   background:
     radial-gradient(ellipse at 50% 32%, rgb(83 243 25 / 10%), transparent 65%),
     #111217 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
   .profile-page-empty .onboarding-primary-button,
   .profile-page-header .profile-page-edit
 ) {
@@ -400,7 +400,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is
   color: #091006 !important;
 }
 
-body[data-theme][data-appearance-theme^="ios-"] #root :is(
+body[data-theme][data-appearance-theme="ios-dark"] #root :is(
   button.app-exit-arrow,
   button.arcade-back-button,
   button.mosswing-back,
@@ -421,7 +421,7 @@ body[data-theme][data-appearance-theme^="ios-"] #root :is(
   box-shadow: 0 0 16px rgb(83 243 25 / 12%), 0 4px 12px rgb(0 0 0 / 36%) !important;
 }
 
-body[data-theme][data-appearance-theme^="ios-"] #root :is(
+body[data-theme][data-appearance-theme="ios-dark"] #root :is(
   button.app-exit-arrow,
   button.arcade-back-button,
   button.mosswing-back,
@@ -439,7 +439,7 @@ body[data-theme][data-appearance-theme^="ios-"] #root :is(
   outline-color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] :is(
+html body[data-theme][data-appearance-theme="ios-dark"] :is(
   .arcade-online-screen,
   .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino
 ) {
@@ -448,14 +448,14 @@ html body[data-theme][data-appearance-theme^="ios-"] :is(
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-card {
+html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-card {
   border-color: rgb(83 243 25 / 24%) !important;
   background: #101116 !important;
   color: #f4f5f7 !important;
   box-shadow: 0 24px 60px rgb(0 0 0 / 40%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
   .arcade-lobby-eyebrow,
   .arcade-lobby-card h1,
   .arcade-connection.is-connected
@@ -464,7 +464,7 @@ html body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcad
   text-shadow: none !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
   .arcade-lobby-game-art span,
   .arcade-mode-card,
   .arcade-secondary-button,
@@ -485,14 +485,14 @@ html body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcad
   box-shadow: none !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
+html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
   border-color: #53f319 !important;
   background: #53f319 !important;
   color: #091006 !important;
   box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
   .arcade-lobby-header,
   .arcade-lobby-hint,
   .game-controls-guide,
@@ -501,7 +501,7 @@ html body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcad
   color: #a3a6b0 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app {
   --casino-bg: #08090d !important;
   --casino-panel: #101116 !important;
   --casino-panel-strong: #101116 !important;
@@ -519,7 +519,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   --app-muted: #a3a6b0 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app :is(
   .account-home-balance-panel,
   .account-home-progress-panel,
   .account-home-trophies-panel,
@@ -537,7 +537,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   box-shadow: 0 14px 36px rgb(0 0 0 / 28%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page .account-home-actions > :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page .account-home-actions > :is(
   .account-home-action-deposit
 ) {
   border-color: #53f319 !important;
@@ -546,20 +546,20 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page .account-home-actions > .account-home-action-withdraw {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page .account-home-actions > .account-home-action-withdraw {
   border-color: rgb(255 255 255 / 14%) !important;
   background: #17191f !important;
   color: #f4f5f7 !important;
   box-shadow: none !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page .account-home-logout-button {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page .account-home-logout-button {
   border-color: rgb(255 255 255 / 14%) !important;
   background: #17191f !important;
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page :is(
   .account-home-avatar,
   .account-home-current-badge,
   .account-home-trophy-count,
@@ -570,21 +570,21 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-balance-coins :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-balance-coins :is(
   .account-home-coin-side,
   .is-filled .account-home-coin-side
 ) {
   fill: #2f9518 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-balance-coins :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-balance-coins :is(
   .account-home-coin-top,
   .is-filled .account-home-coin-top
 ) {
   fill: #53f319 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app :is(
   .account-home-dashboard-page,
   .desktop-page.desktop-games-page,
   .desktop-page.invite-page,
@@ -596,7 +596,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .profile-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .profile-page :is(
   .profile-page-header h1,
   .profile-page-details h2,
   .profile-page-info strong,
@@ -605,7 +605,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .profile-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .profile-page :is(
   .profile-page-info small,
   .profile-page-details > p,
   .profile-page-note,
@@ -614,7 +614,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #a3a6b0 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .profile-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .profile-page :is(
   .profile-page-tag,
   .profile-page-header .profile-page-edit,
   .profile-page-details > p svg,
@@ -625,7 +625,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .profile-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .profile-page :is(
   .profile-page-empty .onboarding-primary-button,
   .profile-page-header .profile-page-edit
 ) {
@@ -634,7 +634,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #091006 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.invite-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.invite-page :is(
   .invite-panel,
   .invite-row
 ) {
@@ -643,7 +643,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.invite-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.invite-page :is(
   input,
   select,
   textarea
@@ -653,38 +653,38 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.invite-page button[type="submit"] {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.invite-page button[type="submit"] {
   border-color: #53f319 !important;
   background: #53f319 !important;
   color: #091006 !important;
   box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-games-page > div:first-child > button:first-child {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-games-page > div:first-child > button:first-child {
   border-color: rgb(83 243 25 / 35%) !important;
   background: #101116 !important;
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page-header small {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page-header small {
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page-header h1::before {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page-header h1::before {
   color: #53f319 !important;
   text-shadow: 0 0 10px rgb(83 243 25 / 35%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page-header h1::after {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page-header h1::after {
   background: #53f319 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page .fortune-wheel-pointer {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page .fortune-wheel-pointer {
   background: linear-gradient(145deg, #8eff68, #53f319, #2f9518) !important;
   filter: drop-shadow(0 0 8px rgb(83 243 25 / 35%)) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.bonus-page .fortune-wheel {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.bonus-page .fortune-wheel {
   border-color: #8eff68 !important;
   background:
     repeating-conic-gradient(from -1deg, #08090d 0deg 1.5deg, transparent 1.5deg 45deg),
@@ -700,7 +700,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
     ) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.bonus-page :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.bonus-page :is(
   .fortune-wheel-label,
   .fortune-wheel-prize
 ) {
@@ -709,20 +709,20 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino {
   background-color: #08090d !important;
   background-image: var(--chicago-casino-background) !important;
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-card {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-card {
   border-color: rgb(83 243 25 / 24%) !important;
   background: #101116 !important;
   color: #f4f5f7 !important;
   box-shadow: 0 24px 60px rgb(0 0 0 / 40%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
   .arcade-mode-card,
   .arcade-secondary-button,
   .arcade-search-cancel,
@@ -742,61 +742,61 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen
   box-shadow: none !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
   border-color: #53f319 !important;
   background: #53f319 !important;
   color: #091006 !important;
   box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
 }
 
-html:has(body[data-theme][data-appearance-theme^="ios-"] .desktop-app-shell.casino-platform.is-caveboy-app),
-html:has(body[data-theme][data-appearance-theme^="ios-"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino),
-html body[data-theme][data-appearance-theme^="ios-"]:has(.desktop-app-shell.casino-platform.is-caveboy-app),
-html body[data-theme][data-appearance-theme^="ios-"]:has(.arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino) {
+html:has(body[data-theme][data-appearance-theme="ios-dark"] .desktop-app-shell.casino-platform.is-caveboy-app),
+html:has(body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino),
+html body[data-theme][data-appearance-theme="ios-dark"]:has(.desktop-app-shell.casino-platform.is-caveboy-app),
+html body[data-theme][data-appearance-theme="ios-dark"]:has(.arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino) {
   background: #08090d !important;
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root:has(.desktop-app-shell.casino-platform.is-caveboy-app),
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app,
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app > .desktop-content-shell,
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page-content {
+html body[data-theme][data-appearance-theme="ios-dark"] #root:has(.desktop-app-shell.casino-platform.is-caveboy-app),
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app,
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app > .desktop-content-shell,
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page-content {
   background: #08090d !important;
   background-image: none !important;
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link.is-active {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link.is-active {
   border-color: rgb(83 243 25 / 32%) !important;
   background: #17191f !important;
   color: #8eff68 !important;
   box-shadow: inset 3px 0 #53f319 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-brand span {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-brand span {
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link:hover:not(.is-active) {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link:hover:not(.is-active) {
   background: #17191f !important;
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal {
   border-color: rgb(83 243 25 / 24%) !important;
   background: #101116 !important;
   color: #f4f5f7 !important;
   box-shadow: 0 20px 60px rgb(0 0 0 / 55%), 0 0 24px rgb(83 243 25 / 10%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
   h3,
   strong
 ) {
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
   p,
   .text-slate-300,
   .text-slate-400
@@ -804,51 +804,51 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.ca
   color: #a3a6b0 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
   .text-purple-500,
   .text-amber-500
 ) {
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal .notification-empty {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal .notification-empty {
   border-color: rgb(255 255 255 / 10%) !important;
   background: #17191f !important;
   color: #a3a6b0 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal > div:first-child > button {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal > div:first-child > button {
   border: 1px solid rgb(255 255 255 / 12%) !important;
   background: #17191f !important;
   color: #a3a6b0 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .challenge-notification-actions .challenge-accept {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .challenge-notification-actions .challenge-accept {
   border-color: #53f319 !important;
   background: #53f319 !important;
   color: #091006 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .challenge-notification-actions .challenge-decline {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .challenge-notification-actions .challenge-decline {
   border-color: rgb(255 255 255 / 14%) !important;
   background: #17191f !important;
   color: #f4f5f7 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-eyebrow {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-eyebrow {
   border-color: rgb(83 243 25 / 30%) !important;
   background: rgb(83 243 25 / 8%) !important;
   color: #8eff68 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-mode-icon {
+html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-mode-icon {
   border-color: rgb(83 243 25 / 36%) !important;
   background: #53f319 !important;
   color: #091006 !important;
   box-shadow: 0 6px 16px rgb(83 243 25 / 18%) !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
   .arcade-compact-lobby-actions,
   .arcade-lobby-actions
 ) > .arcade-secondary-button:not(:disabled) {
@@ -857,7 +857,7 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen
   color: #091006 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
   .arcade-compact-lobby-actions,
   .arcade-lobby-actions
 ) > .arcade-secondary-button:disabled {
@@ -866,11 +866,97 @@ html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen
   color: #a3a6b0 !important;
 }
 
-html body[data-theme][data-appearance-theme^="ios-"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
   .arcade-compact-lobby-actions,
   .arcade-lobby-actions
 ) > .arcade-code-entry-button {
   border-color: rgb(83 243 25 / 34%) !important;
   background: #17191f !important;
   color: #8eff68 !important;
+}
+
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
+  html:has(body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home) {
+    height: 100vh !important;
+    height: -webkit-fill-available !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  html body[data-theme][data-appearance-theme]:has(#root .desktop-app-shell.is-caveboy-app.is-cloudbet-home) {
+    height: 100vh !important;
+    height: -webkit-fill-available !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  body[data-theme][data-appearance-theme] #root:has(.desktop-app-shell.is-caveboy-app.is-cloudbet-home) {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;
+    height: -webkit-fill-available !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home {
+    display: flex !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home > .desktop-content-shell {
+    display: flex !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-page-content {
+    display: flex !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding-bottom: 0 !important;
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-lobby {
+    display: flex !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-content {
+    min-height: 0 !important;
+    flex: 1 1 0% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-bottom-nav {
+    position: fixed !important;
+    bottom: 0 !important;
+  }
 }

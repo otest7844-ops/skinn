@@ -1,6 +1,6 @@
 body .arcade-online-screen .arcade-lobby.arcade-lobby--compact,
 body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-screen--pixel .arcade-lobby.arcade-lobby--compact {
-  background: #000 !important;
+  background: var(--ios-canvas, #000) !important;
 }
 
 body .arcade-online-screen .arcade-lobby.arcade-lobby--compact::before {
@@ -8,7 +8,7 @@ body .arcade-online-screen .arcade-lobby.arcade-lobby--compact::before {
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact {
-  background: #000 !important;
+  background: var(--ios-canvas, #000) !important;
   background-image: none !important;
 }
 
@@ -22,31 +22,31 @@ body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .mosswing-lobby-ba
   height: 44px;
   flex: 0 0 44px;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 14%);
+  border: 1px solid var(--ios-separator, rgb(255 255 255 / 14%));
   border-radius: 50%;
-  background: #1d1f1f;
-  color: #f1f1f1;
+  background: var(--ios-raised, #1d1f1f);
+  color: var(--ios-text, #f1f1f1);
   cursor: pointer;
   transition: background-color 160ms ease, transform 160ms ease;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .mosswing-lobby-back:hover {
-  background: #262929;
+  background: var(--ios-raised, #262929);
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .mosswing-lobby-back:focus-visible {
-  outline: 3px solid #63adf0;
+  outline: 3px solid var(--ios-focus, #63adf0);
   outline-offset: 3px;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-card {
   width: min(100%, 32.5rem);
-  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border: 1px solid var(--ios-separator, rgb(255 255 255 / 14%)) !important;
   border-radius: 1.6rem !important;
-  background: #1d1f1f !important;
+  background: var(--ios-surface, #1d1f1f) !important;
   padding: clamp(1.2rem, 4vw, 1.5rem) !important;
   box-shadow: 0 16px 40px rgb(0 0 0 / 28%) !important;
-  color: #f1f1f1 !important;
+  color: var(--ios-text, #f1f1f1) !important;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lobby {
@@ -54,7 +54,7 @@ body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lo
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-eyebrow {
-  color: #fff4e5 !important;
+  color: var(--ios-secondary, #fff4e5) !important;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game-art {
@@ -64,10 +64,10 @@ body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game-art span {
   width: 2.65rem;
   height: 3.2rem;
-  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border: 1px solid var(--ios-separator, rgb(255 255 255 / 14%)) !important;
   border-radius: 0.85rem !important;
-  background: #262929 !important;
-  color: #f1f1f1 !important;
+  background: var(--ios-raised, #262929) !important;
+  color: var(--ios-text, #f1f1f1) !important;
   box-shadow: 0 6px 14px rgb(0 0 0 / 32%);
 }
 
@@ -77,10 +77,10 @@ body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-mode-card-
   gap: 0.55rem;
   min-height: 3.3rem;
   padding: 0.45rem 0.55rem;
-  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border: 1px solid var(--ios-separator, rgb(255 255 255 / 14%)) !important;
   border-radius: 1rem !important;
   background: transparent !important;
-  color: #f1f1f1 !important;
+  color: var(--ios-text, #f1f1f1) !important;
   text-align: left;
 }
 
@@ -96,13 +96,13 @@ body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-mode-icon 
   height: 2.35rem;
   flex: 0 0 2.35rem;
   place-items: center;
-  border-color: rgb(255 255 255 / 14%) !important;
-  background: #262929 !important;
-  color: #63adf0 !important;
+  border-color: var(--ios-separator, rgb(255 255 255 / 14%)) !important;
+  background: var(--ios-raised, #262929) !important;
+  color: var(--ios-accent, #63adf0) !important;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-mode-card--solo small {
-  color: #b7b7b7 !important;
+  color: var(--ios-secondary, #b7b7b7) !important;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lobby-actions > :is(.arcade-secondary-button, .arcade-code-entry-button) {
@@ -111,28 +111,28 @@ body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lo
   align-items: center;
   justify-content: center !important;
   gap: 0.4rem;
-  border: 1px solid rgb(255 255 255 / 14%) !important;
+  border: 1px solid var(--ios-separator, rgb(255 255 255 / 14%)) !important;
   border-radius: 1rem !important;
-  background: transparent !important;
-  color: #f1f1f1 !important;
+  background: var(--ios-surface, transparent) !important;
+  color: var(--ios-text, #f1f1f1) !important;
   font-weight: 800;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lobby-actions > :is(.arcade-secondary-button, .arcade-code-entry-button):hover:not(:disabled) {
-  background: rgb(55 139 211 / 14%) !important;
+  background: var(--ios-raised, rgb(55 139 211 / 14%)) !important;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact :is(.arcade-join-form, .arcade-field input) {
-  color: #f1f1f1 !important;
+  color: var(--ios-text, #f1f1f1) !important;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-field input {
-  border-color: rgb(255 255 255 / 14%) !important;
-  background: #262929 !important;
+  border-color: var(--ios-separator, rgb(255 255 255 / 14%)) !important;
+  background: var(--ios-input, #262929) !important;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-feedback {
-  color: #b7b7b7 !important;
+  color: var(--ios-secondary, #b7b7b7) !important;
 }
 
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact {

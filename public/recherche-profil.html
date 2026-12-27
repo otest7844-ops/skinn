@@ -19,6 +19,18 @@
   --body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+body[data-appearance-theme="ios-light"] {
+  --bg: #fff;
+  --panel: #fff;
+  --panel-raised: #f4f5f7;
+  --cream: #202124;
+  --ink: #202124;
+  --blue: #237a18;
+  --blue-deep: #53f319;
+  --blue-contrast: #091006;
+  --green: #237a18;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -176,6 +188,31 @@ h1 {
 
 button:focus-visible { outline: 2px solid #8eff68; outline-offset: 3px; }
 small { display: block; margin-top: 14px; color: #a3a6b0; }
+
+body[data-appearance-theme="ios-light"] .orbit,
+body[data-appearance-theme="ios-light"] .chip,
+body[data-appearance-theme="ios-light"] .bar,
+body[data-appearance-theme="ios-light"] #snd {
+  border-color: rgb(31 41 55 / 18%);
+}
+
+body[data-appearance-theme="ios-light"] small,
+body[data-appearance-theme="ios-light"] #card dt {
+  color: #5f6673;
+}
+
+body[data-appearance-theme="ios-light"] button:focus-visible {
+  outline-color: #1d5f99;
+}
+
+body[data-appearance-theme="ios-light"] #core,
+body[data-appearance-theme="ios-light"] #go {
+  box-shadow: 0 4px 0 #d9dee7;
+}
+
+body[data-appearance-theme="ios-light"] .searching #core::after {
+  background: linear-gradient(rgb(32 33 36 / 12%), transparent 30% 70%, rgb(32 33 36 / 12%));
+}
 
 #card {
   max-width: 340px;

@@ -14,8 +14,8 @@ const themeOptions: { id: AppearanceTheme; name: string; description: string }[]
   },
   {
     id: 'ios-light',
-    name: 'Parchemin clair',
-    description: 'Fond crème, cartes parchemin et détails dorés.',
+    name: 'Clair et lumineux',
+    description: 'Surfaces blanches, texte sombre et accents verts.',
   },
 ]
 

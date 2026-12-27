@@ -282,7 +282,8 @@ export default function MatchmakingProfileSearch({
         ref={frameRef}
         className={`matchmaking-profile-frame${bridgeReady ? ' is-ready' : ''}`}
         data-preserve-document-theme="true"
-        src="/recherche-profil.html?v=6"
+        data-sync-appearance-theme="true"
+        src="/recherche-profil.html?v=7"
         title="Recherche d’un partenaire de jeu"
         onLoad={() => setFrameReady(true)}
       />

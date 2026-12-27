@@ -2,7 +2,7 @@
   width: 100% !important;
   max-width: 100% !important;
   overflow-x: clip !important;
-  background: #08090d !important;
+  background: var(--ios-canvas) !important;
 }
 
 #root:has(.desktop-app-shell.is-caveboy-app),
@@ -26,7 +26,7 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
   margin: 0 !important;
   overflow-x: clip !important;
   overflow-y: visible !important;
-  background: #08090d !important;
+  background: var(--ios-canvas) !important;
   background-image: none !important;
 }
 
@@ -37,7 +37,7 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
   min-height: 100dvh !important;
   margin: 0 !important;
   overflow: visible !important;
-  background: #08090d !important;
+  background: var(--ios-canvas) !important;
   background-image: none !important;
 }
 
@@ -48,7 +48,7 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
   margin: 0 !important;
   padding: 0 !important;
   overflow: visible !important;
-  background: #08090d !important;
+  background: var(--ios-canvas) !important;
   background-image: none !important;
 }
 
@@ -61,7 +61,7 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
   flex: 0 0 auto !important;
   overflow-x: clip !important;
   overflow-y: visible !important;
-  background-color: #08090d !important;
+  background-color: var(--ios-canvas) !important;
   background-image:
     radial-gradient(ellipse 34rem 24rem at 100% 0%, rgb(83 243 25 / 19%), transparent 74%),
     radial-gradient(circle 44rem at 100% 0%, transparent 98.7%, rgb(83 243 25 / 22%) 99% 99.3%, transparent 99.6%),
@@ -76,41 +76,41 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.is-cave
 
 #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar.is-mobile-open {
   display: flex !important;
-  border-color: rgb(255 255 255 / 10%) !important;
-  background: #111217 !important;
-  color: #f1f1f1 !important;
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-chrome) !important;
+  color: var(--ios-text) !important;
 }
 
 body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-wallet {
-  border-color: rgb(83 243 25 / 24%) !important;
-  background: #111217 !important;
-  color: #f4f5f7 !important;
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-chrome) !important;
+  color: var(--ios-text) !important;
 }
 
 body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-balance > span {
-  color: #a3a6b0 !important;
+  color: var(--ios-secondary) !important;
 }
 
 body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-balance strong {
-  color: #f4f5f7 !important;
+  color: var(--ios-text) !important;
 }
 
 body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-currency select {
-  border-color: rgb(255 255 255 / 14%) !important;
-  background: #17191f !important;
-  color: #f4f5f7 !important;
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-raised) !important;
+  color: var(--ios-text) !important;
 }
 
 body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-theme-toggle {
-  border-bottom-color: rgb(255 255 255 / 10%) !important;
-  border-color: rgb(255 255 255 / 10%) !important;
+  border-bottom-color: var(--ios-separator) !important;
+  border-color: var(--ios-separator) !important;
   background: transparent !important;
-  color: #d3d5db !important;
+  color: var(--ios-secondary) !important;
 }
 
 body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-theme-toggle:hover {
-  background: #202127 !important;
-  color: #53f319 !important;
+  background: var(--ios-raised) !important;
+  color: var(--ios-accent) !important;
 }
 
 body[data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-wallet-action {
@@ -134,17 +134,17 @@ body[data-appearance-theme] #root:has(.casino-lobby) > button.app-exit-arrow {
 #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-category-nav > button.is-selected {
   border-radius: 0 !important;
   background: transparent !important;
-  color: #53f319 !important;
+  color: var(--ios-accent) !important;
 }
 
 #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-category-nav > button:not(.is-selected) {
   border-radius: 0 !important;
   background: transparent !important;
-  color: #a3a6b0 !important;
+  color: var(--ios-secondary) !important;
 }
 
 #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-bottom-nav {
-  background: rgb(17 18 23 / 97%) !important;
+  background: var(--ios-chrome) !important;
 }
 
 body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-wallet > button {
@@ -255,14 +255,14 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
 @media (min-width: 1200px) {
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home {
     --chicago-home-sidebar-width: clamp(248px, 16vw, 280px);
-    --chicago-home-background: #08090d;
-    --chicago-home-surface: #101116;
-    --chicago-home-border: #282a32;
+    --chicago-home-background: var(--ios-canvas);
+    --chicago-home-surface: var(--ios-surface);
+    --chicago-home-border: var(--ios-separator);
     background: var(--chicago-home-background) !important;
   }
 
   #root:has(.casino-lobby) {
-    background: #08090d !important;
+    background: var(--ios-canvas) !important;
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home > .desktop-content-shell {
@@ -281,7 +281,7 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
     width: var(--chicago-home-sidebar-width) !important;
     border-color: var(--chicago-home-border) !important;
     background: var(--chicago-home-surface) !important;
-    color: #f1f1f1 !important;
+    color: var(--ios-text) !important;
     box-shadow: none !important;
   }
 
@@ -294,12 +294,12 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-brand {
-    color: #f1f1f1 !important;
+    color: var(--ios-text) !important;
     filter: none !important;
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-label {
-    color: #a3a6b0 !important;
+    color: var(--ios-secondary) !important;
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-nav .desktop-sidebar-link {
@@ -307,31 +307,31 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
     border: 0 !important;
     border-radius: 7px !important;
     background: transparent !important;
-    color: #d3d5db !important;
+    color: var(--ios-secondary) !important;
     box-shadow: none !important;
     font-size: 14px;
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-nav .desktop-sidebar-link:hover:not(.is-active) {
-    background: #202127 !important;
-    color: #fff !important;
+    background: var(--ios-raised) !important;
+    color: var(--ios-text) !important;
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-nav .desktop-sidebar-link.is-active {
-    background: linear-gradient(135deg, #202127, #15161c) !important;
-    color: #53f319 !important;
-    box-shadow: inset 3px 0 #53f319 !important;
+    background: var(--ios-raised) !important;
+    color: var(--ios-accent) !important;
+    box-shadow: inset 3px 0 var(--ios-accent) !important;
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .desktop-sidebar-toggle {
-    border-color: rgb(192 224 236 / 18%) !important;
+    border-color: var(--ios-separator) !important;
     border-radius: 8px !important;
-    color: #a3a6b0 !important;
+    color: var(--ios-secondary) !important;
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-header {
     min-height: 56px;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--ios-separator);
     padding-right: clamp(32px, 3.05vw, 50px);
     background: var(--chicago-home-surface);
   }
@@ -339,8 +339,8 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-wallet {
     margin-left: auto;
     border: 1px solid rgb(83 243 25 / 28%);
-    background: #111217;
-    color: #f4f5f7;
+    background: var(--ios-chrome);
+    color: var(--ios-text);
     box-shadow: 0 4px 18px rgb(0 0 0 / 22%);
   }
 
@@ -353,7 +353,7 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
     min-height: 40px;
     justify-content: flex-start;
     gap: 4px;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--ios-separator);
     padding-inline: clamp(32px, 3.05vw, 50px);
     background: var(--chicago-home-surface);
   }
@@ -366,7 +366,7 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
     gap: 7px;
     border-radius: 6px !important;
     padding: 6px 12px;
-    color: #d3d5db !important;
+    color: var(--ios-secondary) !important;
     font-size: 14px;
     scroll-snap-align: start;
   }
@@ -385,9 +385,9 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-category-nav > button.is-selected {
-    background: linear-gradient(135deg, #24262d, #17181e) !important;
-    color: #53f319 !important;
-    box-shadow: inset 0 0 0 1px rgb(83 243 25 / 35%), 0 5px 16px rgb(0 0 0 / 20%);
+    background: var(--ios-raised) !important;
+    color: var(--ios-accent) !important;
+    box-shadow: inset 0 0 0 1px var(--ios-separator), 0 5px 16px rgb(0 0 0 / 10%);
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-category-nav > button.is-selected::after {
@@ -395,7 +395,7 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-category-nav > button:not(.is-selected) {
-    color: #a3a6b0 !important;
+    color: var(--ios-secondary) !important;
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-bottom-nav {
@@ -430,13 +430,13 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
     margin: 0;
     border-radius: 5px;
     padding: 3px 7px;
-    border: 1px solid rgb(83 243 25 / 24%);
-    background: rgb(7 8 12 / 84%);
+    border: 1px solid var(--ios-separator);
+    background: var(--ios-surface);
     pointer-events: none;
   }
 
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home :is(.casino-home-ambience-section, .casino-home-bonus-section) .casino-home-section-heading :is(h1, h2) {
-    color: #53f319 !important;
+    color: var(--ios-accent) !important;
     font-size: 13px;
     letter-spacing: 0 !important;
   }

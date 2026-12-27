@@ -237,17 +237,17 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app {
   text-transform: uppercase;
 }
 
-.desktop-app-shell.is-caveboy-app :is(button, input, select),
+body[data-appearance-theme="pixel-arcade"] .desktop-app-shell.is-caveboy-app :is(button, input, select),
 .arcade-online-screen.arcade-online-screen--pixel :is(button, input, select) {
   border-radius: 0 !important;
 }
 
-.desktop-app-shell.is-caveboy-app button,
+body[data-appearance-theme="pixel-arcade"] .desktop-app-shell.is-caveboy-app button,
 .arcade-online-screen.arcade-online-screen--pixel button {
   letter-spacing: 0.025em;
 }
 
-.desktop-app-shell.is-caveboy-app button > svg,
+body[data-appearance-theme="pixel-arcade"] .desktop-app-shell.is-caveboy-app button > svg,
 .arcade-online-screen.arcade-online-screen--pixel button > svg {
   shape-rendering: crispEdges;
   image-rendering: pixelated;
@@ -257,20 +257,20 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app {
   filter: drop-shadow(1px 1px 0 rgb(184 131 255 / 0.8));
 }
 
-.desktop-app-shell.is-caveboy-app button,
+body[data-appearance-theme="pixel-arcade"] .desktop-app-shell.is-caveboy-app button,
 .arcade-online-screen.arcade-online-screen--pixel button,
 .auth-screen.auth-screen--spider button {
   border-radius: 0 !important;
   box-shadow: 3px 3px 0 #08070d !important;
 }
 
-.desktop-app-shell.is-caveboy-app :is(button, a):focus-visible,
+body[data-appearance-theme="pixel-arcade"] .desktop-app-shell.is-caveboy-app :is(button, a):focus-visible,
 .arcade-online-screen.arcade-online-screen--pixel :is(button, a):focus-visible {
   outline: 2px solid var(--pixel-violet-light, #d6b8ff) !important;
   outline-offset: 3px;
 }
 
-.desktop-app-shell.is-caveboy-app :is(button[aria-current="page"], button[aria-pressed="true"], button.is-active) {
+body[data-appearance-theme="pixel-arcade"] .desktop-app-shell.is-caveboy-app :is(button[aria-current="page"], button[aria-pressed="true"], button.is-active) {
   border-color: var(--pixel-violet, #b883ff) !important;
   background-color: #35234c !important;
   color: #ead8ff !important;

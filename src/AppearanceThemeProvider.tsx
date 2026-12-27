@@ -11,7 +11,11 @@ function applyThemeToFrame(frame: HTMLIFrameElement, theme: AppearanceTheme) {
   if (!frameDocument?.head || !frameDocument.body) return
 
   if (frame.dataset.preserveDocumentTheme === 'true') {
-    frameDocument.body.removeAttribute('data-appearance-theme')
+    if (frame.dataset.syncAppearanceTheme === 'true') {
+      frameDocument.body.dataset.appearanceTheme = theme
+    } else {
+      frameDocument.body.removeAttribute('data-appearance-theme')
+    }
     frameDocument.body.removeAttribute('data-chicago-game-theme')
     frameDocument.querySelector('link[data-chicago-fantasy-game-theme]')?.remove()
     return

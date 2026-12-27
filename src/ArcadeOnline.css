@@ -7,8 +7,8 @@
   height: 100dvh;
   overflow: hidden;
   scrollbar-width: none;
-  background: #000;
-  color: #fff3d8;
+  background: var(--ios-canvas, #000);
+  color: var(--ios-text, #fff3d8);
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
@@ -24,7 +24,7 @@ body:has(.arcade-online-screen) {
 
 html:has(.arcade-online-screen),
 body:has(.arcade-online-screen) {
-  background: #000;
+  background: var(--ios-canvas, #000);
 }
 
 html:has(.arcade-online-screen)::-webkit-scrollbar,
@@ -4516,4 +4516,14 @@ body[data-theme][data-appearance-theme] .arcade-online-screen.arcade-online-scre
   border-color: rgb(255 255 255 / 14%) !important;
   background: #1d1f1f !important;
   box-shadow: 0 16px 40px rgb(0 0 0 / 38%) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino,
+body[data-theme][data-appearance-theme="ios-light"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino > .arcade-lobby {
+  background: var(--ios-canvas, #fff) !important;
+  color: var(--ios-text, #202124) !important;
+}
+
+html:has(body[data-appearance-theme="ios-light"] .arcade-online-screen) {
+  background: #fff !important;
 }

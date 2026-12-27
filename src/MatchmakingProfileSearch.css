@@ -6,7 +6,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #000;
+  background: var(--ios-canvas, #000);
 }
 
 .matchmaking-profile-frame {
@@ -57,22 +57,22 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 1px solid var(--ios-separator, rgb(255 255 255 / 10%));
   border-radius: 12px;
-  background: #1d1f1f;
+  background: var(--ios-chrome, #1d1f1f);
   padding: 0.55rem 0.9rem;
-  color: #f1f1f1;
+  color: var(--ios-text, #f1f1f1);
   font: 700 0.9rem Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   box-shadow: none;
   cursor: pointer;
 }
 
 .matchmaking-profile-back:hover {
-  background: #262929;
+  background: var(--ios-raised, #262929);
 }
 
 .matchmaking-profile-back:focus-visible {
-  outline: 2px solid #63adf0;
+  outline: 2px solid var(--ios-focus, #63adf0);
   outline-offset: 3px;
 }
 
@@ -85,10 +85,10 @@
   width: fit-content;
   max-width: min(36rem, calc(100% - 2rem));
   margin: 0 auto;
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 1px solid var(--ios-separator, rgb(255 255 255 / 10%));
   border-radius: 12px;
-  background: #1d1f1f;
+  background: var(--ios-surface, #1d1f1f);
   padding: 0.75rem 1rem;
-  color: #f1f1f1;
+  color: var(--ios-text, #f1f1f1);
   font-weight: 700;
 }
