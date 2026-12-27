@@ -1087,7 +1087,7 @@ html.pwa-standalone:has(body[data-appearance-theme="ios-light"] #root .desktop-a
   background: #fff !important;
 }
 
-@media (max-width: 700px), (orientation: landscape) and (max-height: 500px) {
+@media (max-width: 700px), (pointer: coarse), (orientation: landscape) and (max-height: 500px) {
   html.pwa-standalone:has(body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home),
   html.pwa-standalone body[data-theme][data-appearance-theme]:has(#root .desktop-app-shell.is-caveboy-app.is-cloudbet-home),
   html.pwa-standalone body[data-theme][data-appearance-theme] #root:has(.desktop-app-shell.is-caveboy-app.is-cloudbet-home) {
