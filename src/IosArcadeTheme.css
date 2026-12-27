@@ -2589,8 +2589,8 @@ body[data-theme][data-appearance-theme^="ios-"] #root .casino-section-kicker {
   }
 }
 
-body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade,
-body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade :is(
+body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade,
+body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade :is(
   .performance-dashboard-layout,
   .performance-player-summary,
   .performance-history,
@@ -2604,11 +2604,11 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-
   color: #f1f1f1 !important;
 }
 
-body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-history-row {
+body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-history-row {
   border-bottom: 1px solid rgb(255 255 255 / 12%) !important;
 }
 
-body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade :is(
+body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade :is(
   .performance-leaderboard-tabs,
   .performance-leaderboard-tab,
   .performance-leaderboard-stat,
@@ -2624,12 +2624,223 @@ body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-
   color: #f1f1f1 !important;
 }
 
-body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-leaderboard-tab[aria-pressed="true"] {
+body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-leaderboard-tab[aria-pressed="true"] {
   border-bottom: 2px solid var(--ios-accent) !important;
   color: var(--ios-accent) !important;
 }
 
-body[data-theme][data-appearance-theme^="ios-"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-leaderboard-row {
+body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-leaderboard-row {
   border: 0 !important;
   border-bottom: 1px solid rgb(255 255 255 / 12%) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade {
+  --leaderboard-panel: #fff;
+  --leaderboard-panel-raised: #f4f5f7;
+  --leaderboard-border: rgb(31 41 55 / 14%);
+  --leaderboard-muted: #5f6673;
+  --leaderboard-text: #202124;
+  background: #fff !important;
+  color: #202124 !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade :is(
+  .performance-dashboard-layout,
+  .performance-player-summary,
+  .performance-history,
+  .performance-history-row,
+  .performance-leaderboard-tabs,
+  .performance-leaderboard-tab,
+  .performance-leaderboard-stat,
+  .performance-podium-step,
+  .performance-leaderboard-row,
+  .performance-leaderboard-empty
+) {
+  border-color: var(--leaderboard-border) !important;
+  background: #fff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: var(--leaderboard-text) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade :is(
+  .performance-page-heading h1,
+  .performance-leaderboard-heading h2,
+  .performance-leaderboard-list-heading h3,
+  .performance-leaderboard-player > strong,
+  .performance-leaderboard-stat dd,
+  .performance-leaderboard-tab:not([aria-pressed="true"])
+) {
+  color: var(--leaderboard-text) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-leaderboard-tab[aria-pressed="true"] {
+  border-bottom: 2px solid var(--ios-accent) !important;
+  background: #fff !important;
+  color: var(--ios-accent) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade .performance-leaderboard-row {
+  border: 0 !important;
+  border-bottom: 1px solid var(--leaderboard-border) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] #root .desktop-app-shell.casino-platform.is-caveboy-app .performance-page--arcade :is(
+  .performance-podium-score,
+  .performance-leaderboard-score > strong
+) {
+  color: var(--ios-danger) !important;
+}
+
+.appearance-accent-picker {
+  position: relative;
+  display: inline-flex;
+  width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--casino-line, var(--ios-separator));
+  border-radius: 13px;
+  background: var(--casino-panel, var(--ios-surface));
+  color: var(--ios-accent);
+  cursor: pointer;
+}
+
+.appearance-accent-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.appearance-accent-picker:focus-within {
+  outline: 2px solid var(--ios-focus);
+  outline-offset: 2px;
+}
+
+html body[data-appearance-accent="red"] {
+  --ios-accent: #b42335 !important;
+  --fantasy-accent: #b42335 !important;
+  --ios-primary: #cf3548 !important;
+  --fantasy-play: #b42335 !important;
+  --fantasy-play-highlight: #cf3548 !important;
+  --fantasy-play-deep: #851b28 !important;
+  --casino-green: #b42335 !important;
+  --casino-green-bright: #cf3548 !important;
+  --leaderboard-cyan: #b42335 !important;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="red"] {
+  --ios-accent: #e34b58 !important;
+  --fantasy-accent: #e34b58 !important;
+  --ios-primary: #ff737e !important;
+  --fantasy-play: #e34b58 !important;
+  --fantasy-play-highlight: #ff737e !important;
+  --fantasy-play-deep: #a41f30 !important;
+  --casino-green: #e34b58 !important;
+  --casino-green-bright: #ff737e !important;
+  --leaderboard-cyan: #ff737e !important;
+}
+
+html body[data-appearance-accent="yellow"] {
+  --ios-accent: #8a5b00 !important;
+  --fantasy-accent: #8a5b00 !important;
+  --ios-primary: #a87300 !important;
+  --fantasy-play: #8a5b00 !important;
+  --fantasy-play-highlight: #a87300 !important;
+  --fantasy-play-deep: #704700 !important;
+  --casino-green: #8a5b00 !important;
+  --casino-green-bright: #a87300 !important;
+  --leaderboard-cyan: #8a5b00 !important;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="yellow"] {
+  --ios-accent: #f3c748 !important;
+  --fantasy-accent: #f3c748 !important;
+  --ios-primary: #ffe27d !important;
+  --fantasy-play: #f3c748 !important;
+  --fantasy-play-highlight: #ffe27d !important;
+  --fantasy-play-deep: #b78012 !important;
+  --casino-green: #f3c748 !important;
+  --casino-green-bright: #ffe27d !important;
+  --leaderboard-cyan: #ffe27d !important;
+}
+
+html body[data-appearance-accent="blue"] {
+  --ios-accent: #1d5f99 !important;
+  --fantasy-accent: #1d5f99 !important;
+  --ios-primary: #2e78b7 !important;
+  --fantasy-play: #1d5f99 !important;
+  --fantasy-play-highlight: #2e78b7 !important;
+  --fantasy-play-deep: #14466f !important;
+  --casino-green: #1d5f99 !important;
+  --casino-green-bright: #2e78b7 !important;
+  --leaderboard-cyan: #1d5f99 !important;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="blue"] {
+  --ios-accent: #378bd3 !important;
+  --fantasy-accent: #378bd3 !important;
+  --ios-primary: #63adf0 !important;
+  --fantasy-play: #378bd3 !important;
+  --fantasy-play-highlight: #63adf0 !important;
+  --fantasy-play-deep: #1d5f99 !important;
+  --casino-green: #378bd3 !important;
+  --casino-green-bright: #63adf0 !important;
+  --leaderboard-cyan: #63adf0 !important;
+}
+
+html body[data-appearance-accent="orange"] {
+  --ios-accent: #a14b00 !important;
+  --fantasy-accent: #a14b00 !important;
+  --ios-primary: #bf5d0b !important;
+  --fantasy-play: #a14b00 !important;
+  --fantasy-play-highlight: #bf5d0b !important;
+  --fantasy-play-deep: #7d3b00 !important;
+  --casino-green: #a14b00 !important;
+  --casino-green-bright: #bf5d0b !important;
+  --leaderboard-cyan: #a14b00 !important;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="orange"] {
+  --ios-accent: #f28a38 !important;
+  --fantasy-accent: #f28a38 !important;
+  --ios-primary: #ffb36b !important;
+  --fantasy-play: #f28a38 !important;
+  --fantasy-play-highlight: #ffb36b !important;
+  --fantasy-play-deep: #b8540b !important;
+  --casino-green: #f28a38 !important;
+  --casino-green-bright: #ffb36b !important;
+  --leaderboard-cyan: #ffb36b !important;
+}
+
+html body[data-appearance-accent="earth"] {
+  --ios-accent: #71503a !important;
+  --fantasy-accent: #71503a !important;
+  --ios-primary: #8a6544 !important;
+  --fantasy-play: #71503a !important;
+  --fantasy-play-highlight: #8a6544 !important;
+  --fantasy-play-deep: #523a2a !important;
+  --casino-green: #71503a !important;
+  --casino-green-bright: #8a6544 !important;
+  --leaderboard-cyan: #71503a !important;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="earth"] {
+  --ios-accent: #c59565 !important;
+  --fantasy-accent: #c59565 !important;
+  --ios-primary: #dfb88c !important;
+  --fantasy-play: #c59565 !important;
+  --fantasy-play-highlight: #dfb88c !important;
+  --fantasy-play-deep: #79563a !important;
+  --casino-green: #c59565 !important;
+  --casino-green-bright: #dfb88c !important;
+  --leaderboard-cyan: #dfb88c !important;
+}
+
+html body[data-appearance-theme="ios-light"] {
+  --ios-on-primary: #fff !important;
 }

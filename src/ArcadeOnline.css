@@ -4524,6 +4524,62 @@ body[data-theme][data-appearance-theme="ios-light"] .arcade-online-screen.arcade
   color: var(--ios-text, #202124) !important;
 }
 
+body[data-theme][data-appearance-theme="ios-light"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-card {
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-surface, #fff) !important;
+  box-shadow: 0 12px 30px rgb(31 41 55 / 10%) !important;
+  color: var(--ios-text, #202124) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+  .arcade-lobby-eyebrow,
+  .arcade-lobby-card h1
+) {
+  color: var(--ios-accent) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
+  .arcade-lobby-game-art span,
+  .arcade-mode-card,
+  .arcade-secondary-button,
+  .arcade-search-cancel,
+  .arcade-code-entry-button,
+  .arcade-room-code,
+  .arcade-player-list > div,
+  .game-controls-guide,
+  .arcade-field input,
+  .arcade-field select,
+  .arcade-public-toggle
+) {
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-raised, #f4f5f7) !important;
+  color: var(--ios-text, #202124) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
+  border-color: var(--ios-accent) !important;
+  background: var(--ios-accent) !important;
+  color: var(--ios-on-primary, #fff) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-mode-icon {
+  background: var(--ios-accent) !important;
+  color: var(--ios-on-primary, #fff) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-feedback {
+  color: var(--ios-secondary) !important;
+}
+
 html:has(body[data-appearance-theme="ios-light"] .arcade-online-screen) {
   background: #fff !important;
+}
+
+@media (max-width: 700px) {
+  .casino-header-actions .appearance-accent-picker {
+    width: 34px;
+    min-height: 34px;
+    flex-basis: 34px;
+    border-radius: 10px;
+  }
 }

@@ -1,12 +1,16 @@
 import { createContext, useContext } from 'react'
 
 export type AppearanceTheme = 'ios-dark' | 'ios-light'
+export type AppearanceAccent = 'green' | 'red' | 'yellow' | 'blue' | 'orange' | 'earth'
 
 export const APPEARANCE_THEME_STORAGE_KEY = 'chicago-appearance-theme-v6'
+export const APPEARANCE_ACCENT_STORAGE_KEY = 'chicago-appearance-accent-v1'
 
 export type AppearanceThemeContextValue = {
   appearanceTheme: AppearanceTheme
   setAppearanceTheme: (theme: AppearanceTheme) => void
+  appearanceAccent: AppearanceAccent
+  setAppearanceAccent: (accent: AppearanceAccent) => void
 }
 
 export const AppearanceThemeContext = createContext<AppearanceThemeContextValue | null>(null)
@@ -20,6 +24,23 @@ export function getStoredAppearanceTheme(): AppearanceTheme {
   }
 
   return 'ios-dark'
+}
+
+export function getStoredAppearanceAccent(): AppearanceAccent {
+  if (typeof window === 'undefined') return 'green'
+
+  const storedAccent = window.localStorage.getItem(APPEARANCE_ACCENT_STORAGE_KEY)
+  if (storedAccent === 'red' || storedAccent === 'yellow' || storedAccent === 'blue'
+    || storedAccent === 'orange' || storedAccent === 'earth') {
+    return storedAccent
+  }
+
+  return 'green'
+}
+
+export function isAppearanceAccent(value: string): value is AppearanceAccent {
+  return value === 'green' || value === 'red' || value === 'yellow'
+    || value === 'blue' || value === 'orange' || value === 'earth'
 }
 
 export function useAppearanceTheme() {

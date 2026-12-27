@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   APPEARANCE_THEME_STORAGE_KEY,
+  APPEARANCE_ACCENT_STORAGE_KEY,
   AppearanceThemeContext,
+  getStoredAppearanceAccent,
   getStoredAppearanceTheme,
+  type AppearanceAccent,
   type AppearanceTheme,
 } from './AppearanceThemeContext'
 
@@ -34,10 +37,15 @@ function applyThemeToFrame(frame: HTMLIFrameElement, theme: AppearanceTheme) {
 
 export default function AppearanceThemeProvider({ children }: { children: ReactNode }) {
   const [appearanceTheme, setAppearanceThemeState] = useState<AppearanceTheme>(getStoredAppearanceTheme)
+  const [appearanceAccent, setAppearanceAccentState] = useState<AppearanceAccent>(getStoredAppearanceAccent)
   const appearanceThemeRef = useRef(appearanceTheme)
 
   const setAppearanceTheme = useCallback((theme: AppearanceTheme) => {
     setAppearanceThemeState(theme)
+  }, [])
+
+  const setAppearanceAccent = useCallback((accent: AppearanceAccent) => {
+    setAppearanceAccentState(accent)
   }, [])
 
   useLayoutEffect(() => {
@@ -46,6 +54,11 @@ export default function AppearanceThemeProvider({ children }: { children: ReactN
     document.body.dataset.theme = appearanceTheme
     window.localStorage.setItem(APPEARANCE_THEME_STORAGE_KEY, appearanceTheme)
   }, [appearanceTheme])
+
+  useLayoutEffect(() => {
+    document.body.dataset.appearanceAccent = appearanceAccent
+    window.localStorage.setItem(APPEARANCE_ACCENT_STORAGE_KEY, appearanceAccent)
+  }, [appearanceAccent])
 
   useEffect(() => {
     const frameUpdate = window.requestAnimationFrame(() => {
@@ -86,8 +99,8 @@ export default function AppearanceThemeProvider({ children }: { children: ReactN
   }, [])
 
   const value = useMemo(
-    () => ({ appearanceTheme, setAppearanceTheme }),
-    [appearanceTheme, setAppearanceTheme],
+    () => ({ appearanceTheme, setAppearanceTheme, appearanceAccent, setAppearanceAccent }),
+    [appearanceTheme, setAppearanceTheme, appearanceAccent, setAppearanceAccent],
   )
 
   return (

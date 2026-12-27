@@ -135,6 +135,53 @@ body .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-feedback {
   color: var(--ios-secondary, #b7b7b7) !important;
 }
 
+body[data-theme][data-appearance-theme="ios-light"] .mosswing-online {
+  --mosswing-arcade-blue: var(--ios-accent);
+  --mosswing-arcade-lime: var(--ios-accent);
+  background: #fff !important;
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .mosswing-online .mosswing-lobby.mosswing-lobby--compact,
+body[data-theme][data-appearance-theme="ios-light"] .mosswing-online .mosswing-lobby.mosswing-lobby--compact::before {
+  background: #fff !important;
+  background-image: none !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-card {
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-surface) !important;
+  color: var(--ios-text) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-eyebrow {
+  color: var(--ios-accent) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-lobby-game-art span {
+  border-color: var(--ios-separator) !important;
+  background: var(--ios-raised) !important;
+  color: var(--ios-accent) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-mode-icon {
+  border-color: var(--ios-accent) !important;
+  background: var(--ios-accent) !important;
+  color: var(--ios-on-primary) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lobby-actions > .arcade-secondary-button {
+  border-color: var(--ios-accent) !important;
+  background: var(--ios-accent) !important;
+  color: var(--ios-on-primary) !important;
+}
+
+body[data-theme][data-appearance-theme="ios-light"] .mosswing-online .mosswing-lobby.mosswing-lobby--compact .arcade-compact-lobby-actions > .arcade-code-entry-button {
+  border-color: var(--ios-accent) !important;
+  background: #fff !important;
+  color: var(--ios-accent) !important;
+}
+
 body .mosswing-online .mosswing-lobby.mosswing-lobby--compact {
   isolation: isolate;
 }
