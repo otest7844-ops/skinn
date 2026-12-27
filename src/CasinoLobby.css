@@ -17,10 +17,10 @@
   --casino-panel: rgb(10 17 14 / 0.86);
   --casino-panel-strong: #0b110e;
   --casino-line: rgb(151 191 172 / 0.14);
-  --casino-green: #20d89c;
-  --casino-green-bright: #69f2bf;
+  --casino-green: var(--chicago-accent, #20d89c);
+  --casino-green-bright: var(--chicago-accent-bright, #69f2bf);
   --casino-bg: #070a09;
-  --casino-ambient-color: #20d89c;
+  --casino-ambient-color: var(--chicago-accent, #20d89c);
   transition:
     --casino-bg 2400ms ease,
     --casino-ambient-color 2400ms ease;
@@ -58,7 +58,7 @@ body::after {
 }
 
 body::before {
-  background-image: radial-gradient(circle, rgb(32 216 156 / 38%) 1px, transparent 1.5px);
+  background-image: radial-gradient(circle, rgb(var(--chicago-accent-rgb, 32 216 156) / 38%) 1px, transparent 1.5px);
   background-position: var(--dot-offset-x, 0px) var(--dot-offset-y, 0px);
   background-size: 24px 24px;
   opacity: 0.68;
@@ -209,15 +209,15 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 }
 
 .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-header-nav > button.is-current {
-  border-color: rgb(32 216 156 / 16%) !important;
-  background: rgb(32 216 156 / 8%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 16%) !important;
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 8%) !important;
   color: var(--casino-green-bright) !important;
   box-shadow: none !important;
 }
 
 .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-category.is-selected {
-  border-color: rgb(32 216 156 / 45%) !important;
-  background: rgb(32 216 156 / 11%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 45%) !important;
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 11%) !important;
   color: var(--casino-green-bright) !important;
 }
 
@@ -356,8 +356,8 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 
 .casino-header-nav button:hover,
 .casino-header-nav button.is-current {
-  border-color: rgb(32 216 156 / 16%);
-  background: rgb(32 216 156 / 8%);
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 16%);
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 8%);
   color: var(--casino-green-bright);
 }
 
@@ -389,7 +389,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 
 .casino-icon-button:hover,
 .casino-wallet:hover {
-  border-color: rgb(32 216 156 / 38%);
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 38%);
   background: rgb(14 26 20 / 94%);
 }
 
@@ -411,7 +411,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   border-radius: 999px;
   padding: 0 4px;
   background: var(--casino-green);
-  color: #042016;
+  color: var(--chicago-accent-on, #042016);
   font-size: 10px;
   font-weight: 900;
 }
@@ -505,12 +505,12 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   color: #052318 !important;
   font-size: 12px;
   font-weight: 850;
-  box-shadow: 0 0 20px rgb(32 216 156 / 12%);
+  box-shadow: 0 0 20px rgb(var(--chicago-accent-rgb, 32 216 156) / 12%);
 }
 
 .casino-top-up:hover,
 .casino-primary-action:hover {
-  background: #54ebb5;
+  background: var(--chicago-accent-bright, #54ebb5);
   transform: translateY(-1px);
 }
 
@@ -610,8 +610,8 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 }
 
 .casino-atmosphere-reel.is-active {
-  border-color: rgb(105 242 191 / 48%);
-  box-shadow: 0 10px 28px rgb(32 216 156 / 16%);
+  border-color: rgb(var(--chicago-accent-rgb, 105 242 191) / 48%);
+  box-shadow: 0 10px 28px rgb(var(--chicago-accent-rgb, 32 216 156) / 16%);
   opacity: 1;
   transform: scale(1);
 }
@@ -769,8 +769,8 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 }
 
 .casino-bonus-card.is-active {
-  border-color: rgb(105 242 191 / 48%);
-  box-shadow: 0 12px 30px rgb(32 216 156 / 16%);
+  border-color: rgb(var(--chicago-accent-rgb, 105 242 191) / 48%);
+  box-shadow: 0 12px 30px rgb(var(--chicago-accent-rgb, 32 216 156) / 16%);
   opacity: 1;
   transform: scale(1);
 }
@@ -989,7 +989,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid rgb(32 216 156 / 23%);
+  border: 1px solid rgb(var(--chicago-accent-rgb, 32 216 156) / 23%);
   border-radius: 999px;
   padding: 8px 11px;
   background: rgb(7 20 14 / 70%);
@@ -1000,7 +1000,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   height: 7px;
   border-radius: 50%;
   background: var(--casino-green);
-  box-shadow: 0 0 12px rgb(32 216 156 / 80%);
+  box-shadow: 0 0 12px rgb(var(--chicago-accent-rgb, 32 216 156) / 80%);
 }
 
 .casino-hero h1 {
@@ -1057,8 +1057,8 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 }
 
 .casino-secondary-action:hover {
-  border-color: rgb(32 216 156 / 55%);
-  background: rgb(32 216 156 / 9%);
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 55%);
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 9%);
 }
 
 .casino-hero-note {
@@ -1146,7 +1146,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 }
 
 .casino-text-link:hover {
-  color: #a1ffd8 !important;
+  color: var(--chicago-accent-bright, #a1ffd8) !important;
 }
 
 .casino-category-bar {
@@ -1156,7 +1156,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   margin: 14px 0 10px;
   padding: 2px 2px 5px;
   scrollbar-width: thin;
-  scrollbar-color: rgb(32 216 156 / 30%) transparent;
+  scrollbar-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 30%) transparent;
 }
 
 .casino-category {
@@ -1179,8 +1179,8 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 
 .casino-category:hover,
 .casino-category.is-selected {
-  border-color: rgb(32 216 156 / 45%);
-  background: rgb(32 216 156 / 11%);
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 45%);
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 11%);
   color: var(--casino-green-bright) !important;
 }
 
@@ -1221,9 +1221,9 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 
 .casino-game-card:hover {
   transform: translateY(-4px);
-  border-color: rgb(32 216 156 / 47%);
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 47%);
   background: linear-gradient(145deg, #112119, #0a100c);
-  box-shadow: 0 16px 32px rgb(0 0 0 / 30%), 0 0 22px rgb(32 216 156 / 7%);
+  box-shadow: 0 16px 32px rgb(0 0 0 / 30%), 0 0 22px rgb(var(--chicago-accent-rgb, 32 216 156) / 7%);
 }
 
 .casino-game-art {
@@ -1233,7 +1233,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   aspect-ratio: 1.45;
   border-radius: 9px;
   background:
-    radial-gradient(circle at 75% 20%, rgb(32 216 156 / 25%), transparent 36%),
+    radial-gradient(circle at 75% 20%, rgb(var(--chicago-accent-rgb, 32 216 156) / 25%), transparent 36%),
     #101b15;
 }
 
@@ -1257,7 +1257,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1px solid rgb(32 216 156 / 60%);
+  border: 1px solid rgb(var(--chicago-accent-rgb, 32 216 156) / 60%);
   border-radius: 50%;
   background: rgb(5 20 13 / 86%);
   color: var(--casino-green-bright);
@@ -1276,11 +1276,11 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   position: absolute;
   top: 9px;
   left: 9px;
-  border: 1px solid rgb(32 216 156 / 25%);
+  border: 1px solid rgb(var(--chicago-accent-rgb, 32 216 156) / 25%);
   border-radius: 999px;
   padding: 5px 7px;
   background: rgb(5 13 9 / 78%);
-  color: #b9f8db;
+  color: var(--chicago-accent-bright, #b9f8db);
   font-size: 8px;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -1417,11 +1417,11 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   right: max(16px, env(safe-area-inset-right));
   bottom: max(108px, calc(16px + env(safe-area-inset-bottom) + 88px));
   width: min(310px, calc(100vw - 32px));
-  border: 1px solid rgb(32 216 156 / 30%);
+  border: 1px solid rgb(var(--chicago-accent-rgb, 32 216 156) / 30%);
   border-radius: 16px;
   padding: 16px;
   background: rgb(8 14 11 / 97%);
-  box-shadow: 0 18px 56px rgb(0 0 0 / 56%), 0 0 24px rgb(32 216 156 / 8%);
+  box-shadow: 0 18px 56px rgb(0 0 0 / 56%), 0 0 24px rgb(var(--chicago-accent-rgb, 32 216 156) / 8%);
   color: var(--casino-ink);
 }
 
@@ -1920,7 +1920,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 }
 
 .casino-platform .desktop-page-content {
-  scrollbar-color: rgb(32 216 156 / 40%) transparent;
+  scrollbar-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 40%) transparent;
 }
 
 .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page h1,
@@ -1993,18 +1993,18 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
 
 .casino-platform .desktop-sidebar-link.is-active,
 .casino-platform .desktop-bottom-nav button[aria-current="page"] {
-  border-color: rgb(32 216 156 / 32%) !important;
-  background: rgb(32 216 156 / 10%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 32%) !important;
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 10%) !important;
   color: var(--casino-green-bright) !important;
 }
 
 .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page button[class~="bg-[#6B38FB]"],
 .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page button[class~="bg-purple-600"],
 .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page button[class~="bg-pink-500"] {
-  border: 1px solid rgb(32 216 156 / 40%) !important;
-  background: linear-gradient(180deg, #24c990, #11855f) !important;
+  border: 1px solid rgb(var(--chicago-accent-rgb, 32 216 156) / 40%) !important;
+  background: linear-gradient(180deg, var(--chicago-accent-bright, #24c990), var(--chicago-accent-deep, #11855f)) !important;
   color: #04150d !important;
-  box-shadow: 0 6px 16px rgb(32 216 156 / 15%) !important;
+  box-shadow: 0 6px 16px rgb(var(--chicago-accent-rgb, 32 216 156) / 15%) !important;
 }
 
 .casino-platform :is(button, a, input, select, textarea):focus-visible {
@@ -2024,7 +2024,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.is-caveboy-app.is-clo
   width: 100px;
   height: 112px;
   animation: casino-robot-float 3.4s ease-in-out infinite;
-  filter: drop-shadow(0 0 14px rgb(32 216 156 / 35%));
+  filter: drop-shadow(0 0 14px rgb(var(--chicago-accent-rgb, 32 216 156) / 35%));
 }
 
 .casino-assistant-robot canvas {
@@ -2142,8 +2142,8 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform.is-ca
   --leaderboard-border: rgb(151 191 172 / 20%);
   --leaderboard-muted: #a4b7ad;
   --leaderboard-text: #edf4f0;
-  --leaderboard-violet: #20d89c;
-  --leaderboard-cyan: #69f2bf;
+  --leaderboard-violet: var(--chicago-accent, #20d89c);
+  --leaderboard-cyan: var(--chicago-accent-bright, #69f2bf);
   --leaderboard-yellow: #d7ed9f;
   --leaderboard-pink: #e9535d;
   gap: clamp(14px, 2vw, 24px);
@@ -2176,7 +2176,7 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .perf
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .performance-page--arcade .leaderboard-rank-1 {
-  border-color: rgb(32 216 156 / 42%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 42%) !important;
   background: linear-gradient(160deg, rgb(22 66 48 / 95%), rgb(8 14 11 / 96%) 64%) !important;
 }
 
@@ -2197,13 +2197,13 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .perf
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .performance-page--arcade .leaderboard-filters button[aria-pressed="true"] {
-  border-color: rgb(32 216 156 / 42%) !important;
-  background: rgb(32 216 156 / 10%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 42%) !important;
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 10%) !important;
   color: var(--casino-green-bright) !important;
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .performance-page--arcade .leaderboard-demo-tag {
-  border-color: rgb(32 216 156 / 40%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 40%) !important;
   border-radius: 999px !important;
   color: var(--casino-green-bright) !important;
 }
@@ -2248,11 +2248,11 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .bonu
   box-sizing: border-box;
   width: min(100%, 580px) !important;
   margin: 0 auto !important;
-  border: 1px solid rgb(32 216 156 / 28%) !important;
+  border: 1px solid rgb(var(--chicago-accent-rgb, 32 216 156) / 28%) !important;
   border-radius: 24px !important;
   padding: clamp(18px, 3.2vw, 30px) !important;
   background:
-    radial-gradient(ellipse at 50% 40%, rgb(32 216 156 / 9%), transparent 58%),
+    radial-gradient(ellipse at 50% 40%, rgb(var(--chicago-accent-rgb, 32 216 156) / 9%), transparent 58%),
     linear-gradient(145deg, rgb(12 22 17 / 98%), rgb(6 11 8 / 98%)) !important;
   color: var(--casino-ink) !important;
   box-shadow: 0 24px 60px rgb(0 0 0 / 42%), inset 0 1px 0 rgb(255 255 255 / 5%) !important;
@@ -2261,30 +2261,34 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .bonu
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .bonus-page .fortune-wheel-shell {
   width: min(74vw, 330px) !important;
-  border: 1px solid rgb(105 242 191 / 30%) !important;
-  background: linear-gradient(145deg, #1a4535, #0b2118) !important;
-  box-shadow: 0 14px 36px rgb(0 0 0 / 46%), inset 0 0 0 4px #07110c, inset 0 0 0 7px rgb(32 216 156 / 28%) !important;
+  border: 1px solid rgb(var(--chicago-accent-rgb, 105 242 191) / 30%) !important;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--chicago-accent) 24%, #101116),
+    color-mix(in srgb, var(--chicago-accent) 10%, #08090d)
+  ) !important;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 46%), inset 0 0 0 4px #07110c, inset 0 0 0 7px rgb(var(--chicago-accent-rgb, 32 216 156) / 28%) !important;
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .bonus-page .fortune-wheel {
-  border: 4px solid #d6f4a8 !important;
+  border: 4px solid var(--chicago-accent-bright, #d6f4a8) !important;
   background:
     repeating-conic-gradient(from -1deg, #07110c 0deg 1.5deg, transparent 1.5deg 45deg),
     conic-gradient(
-      #20a875 0 45deg,
+      var(--chicago-accent-bright, #20a875) 0 45deg,
       #14251d 45deg 90deg,
-      #2cc794 90deg 135deg,
+      var(--chicago-accent-bright, #2cc794) 90deg 135deg,
       #101c16 135deg 180deg,
-      #16865f 180deg 225deg,
+      var(--chicago-accent-deep, #16865f) 180deg 225deg,
       #14251d 225deg 270deg,
-      #39d6a1 270deg 315deg,
+      var(--chicago-accent-bright, #39d6a1) 270deg 315deg,
       #101c16 315deg 360deg
     ) !important;
   box-shadow: inset 0 0 24px rgb(0 0 0 / 45%) !important;
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .bonus-page .fortune-wheel-label {
-  border: 1px solid rgb(105 242 191 / 45%) !important;
+  border: 1px solid rgb(var(--chicago-accent-rgb, 105 242 191) / 45%) !important;
   border-radius: 7px !important;
   padding: 2px 5px !important;
   background: #07110c !important;
@@ -2296,28 +2300,28 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .bonu
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .bonus-page .fortune-wheel-center {
-  border-color: #d6f4a8 !important;
-  background: radial-gradient(circle at 35% 30%, #eaffca, #37c993 42%, #126747 78%) !important;
-  box-shadow: 0 5px 16px rgb(0 0 0 / 44%), inset 0 0 8px rgb(234 255 202 / 65%) !important;
+  border-color: var(--chicago-accent-bright, #d6f4a8) !important;
+  background: radial-gradient(circle at 35% 30%, var(--chicago-accent-bright, #eaffca), var(--chicago-accent, #37c993) 42%, var(--chicago-accent-deep, #126747) 78%) !important;
+  box-shadow: 0 5px 16px rgb(0 0 0 / 44%), inset 0 0 8px rgb(var(--chicago-accent-rgb, 234 255 202) / 65%) !important;
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .bonus-page .fortune-wheel-spin {
   min-height: 48px;
-  border: 1px solid #69f2bf !important;
+  border: 1px solid var(--chicago-accent-bright, #69f2bf) !important;
   border-radius: 999px !important;
-  background: linear-gradient(180deg, #69f2bf, #20b981) !important;
-  color: #042016 !important;
-  box-shadow: 0 8px 24px rgb(32 216 156 / 22%) !important;
+  background: linear-gradient(180deg, var(--chicago-accent-bright, #69f2bf), var(--chicago-accent, #20b981)) !important;
+  color: var(--chicago-accent-on, #042016) !important;
+  box-shadow: 0 8px 24px rgb(var(--chicago-accent-rgb, 32 216 156) / 22%) !important;
   font-family: inherit !important;
   font-size: 13px !important;
   letter-spacing: 0.04em !important;
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform .bonus-page .fortune-wheel-prize {
-  border: 1px solid rgb(105 242 191 / 40%) !important;
+  border: 1px solid rgb(var(--chicago-accent-rgb, 105 242 191) / 40%) !important;
   border-radius: 999px !important;
   padding: 8px 12px !important;
-  background: rgb(32 216 156 / 12%) !important;
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 12%) !important;
   color: var(--casino-green-bright) !important;
 }
 
@@ -2353,17 +2357,17 @@ body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform.is-ca
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform.is-caveboy-app .invite-page button[class~="bg-[#6B38FB]"],
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform.is-caveboy-app .invite-page button[class~="bg-purple-600"] {
-  border: 1px solid rgb(105 242 191 / 48%) !important;
+  border: 1px solid rgb(var(--chicago-accent-rgb, 105 242 191) / 48%) !important;
   border-radius: 12px !important;
-  background: linear-gradient(180deg, #69f2bf, #20b981) !important;
-  color: #042016 !important;
-  box-shadow: 0 6px 18px rgb(32 216 156 / 20%) !important;
+  background: linear-gradient(180deg, var(--chicago-accent-bright, #69f2bf), var(--chicago-accent, #20b981)) !important;
+  color: var(--chicago-accent-on, #042016) !important;
+  box-shadow: 0 6px 18px rgb(var(--chicago-accent-rgb, 32 216 156) / 20%) !important;
 }
 
 body[data-theme][data-appearance-theme] .desktop-app-shell.casino-platform.is-caveboy-app .invite-page button[class~="bg-emerald-600"] {
-  border: 1px solid rgb(105 242 191 / 34%) !important;
+  border: 1px solid rgb(var(--chicago-accent-rgb, 105 242 191) / 34%) !important;
   border-radius: 10px !important;
-  background: rgb(32 137 98 / 24%) !important;
+  background: rgb(var(--chicago-accent-rgb, 32 137 98) / 24%) !important;
   color: var(--casino-green-bright) !important;
   box-shadow: none !important;
 }
@@ -2442,8 +2446,8 @@ body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-m
 }
 
 body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-mode-switch button.is-active {
-  border-color: rgb(32 216 156 / 34%) !important;
-  background: rgb(32 216 156 / 12%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 34%) !important;
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 12%) !important;
   color: var(--casino-green-bright) !important;
 }
 
@@ -2471,7 +2475,7 @@ body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-f
 
 body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-field input:focus {
   border-color: var(--casino-green) !important;
-  box-shadow: 0 0 0 3px rgb(32 216 156 / 12%) !important;
+  box-shadow: 0 0 0 3px rgb(var(--chicago-accent-rgb, 32 216 156) / 12%) !important;
 }
 
 body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-visibility {
@@ -2484,11 +2488,11 @@ body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-v
 body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-panel .auth-submit {
   min-height: 48px;
   margin-top: 10px;
-  border: 1px solid rgb(105 242 191 / 48%) !important;
+  border: 1px solid rgb(var(--chicago-accent-rgb, 105 242 191) / 48%) !important;
   border-radius: 12px !important;
-  background: linear-gradient(180deg, #69f2bf, #20b981) !important;
-  box-shadow: 0 8px 22px rgb(32 216 156 / 18%) !important;
-  color: #042016 !important;
+  background: linear-gradient(180deg, var(--chicago-accent-bright, #69f2bf), var(--chicago-accent, #20b981)) !important;
+  box-shadow: 0 8px 22px rgb(var(--chicago-accent-rgb, 32 216 156) / 18%) !important;
+  color: var(--chicago-accent-on, #042016) !important;
   font-family: inherit !important;
   font-size: 15px !important;
   text-transform: none !important;
@@ -2527,7 +2531,7 @@ body[data-theme][data-appearance-theme] .auth-screen.auth-screen--spider .auth-p
   z-index: -1;
   inset: 14px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(32 216 156 / 35%), transparent 72%);
+  background: radial-gradient(circle, rgb(var(--chicago-accent-rgb, 32 216 156) / 35%), transparent 72%);
   content: "";
   filter: blur(13px);
   animation: casino-robot-aura 2s ease-in-out infinite alternate;
@@ -2862,9 +2866,9 @@ body[data-theme="theme-casino"] .desktop-app-shell.casino-platform.is-caveboy-ap
   width: min(440px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px - env(safe-area-inset-top));
   overflow: auto;
-  border-color: color-mix(in srgb, var(--casino-ambient-color, #20d89c) 48%, transparent);
+  border-color: color-mix(in srgb, var(--casino-ambient-color, var(--chicago-accent, #20d89c)) 48%, transparent);
   background:
-    radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--casino-ambient-color, #20d89c) 8%, transparent), transparent 70%),
+    radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--casino-ambient-color, var(--chicago-accent, #20d89c)) 8%, transparent), transparent 70%),
     rgb(8 14 11 / 98%);
   scrollbar-color: #315343 transparent;
 }
@@ -2879,10 +2883,10 @@ body[data-theme="theme-casino"] .desktop-app-shell.casino-platform.is-caveboy-ap
   position: relative;
   margin-top: 12px;
   overflow: hidden;
-  border: 1px solid rgb(32 216 156 / 20%);
+  border: 1px solid rgb(var(--chicago-accent-rgb, 32 216 156) / 20%);
   border-radius: 14px;
   background:
-    radial-gradient(ellipse at 50% 55%, rgb(32 216 156 / 10%), transparent 68%),
+    radial-gradient(ellipse at 50% 55%, rgb(var(--chicago-accent-rgb, 32 216 156) / 10%), transparent 68%),
     linear-gradient(160deg, rgb(15 23 19 / 80%), rgb(5 8 7 / 70%));
 }
 
@@ -2951,7 +2955,7 @@ body[data-theme="theme-casino"] .desktop-app-shell.casino-platform.is-caveboy-ap
   left: 50%;
   max-width: calc(100% - 24px);
   margin: 0;
-  border: 1px solid rgb(32 216 156 / 30%);
+  border: 1px solid rgb(var(--chicago-accent-rgb, 32 216 156) / 30%);
   border-radius: 999px;
   padding: 8px 14px;
   background: #101914;
@@ -2997,8 +3001,8 @@ body[data-theme="theme-casino"] .desktop-app-shell.casino-platform.is-caveboy-ap
 
 .casino-assistant-controls button:hover,
 .casino-assistant-action:hover {
-  border-color: rgb(32 216 156 / 56%);
-  background: rgb(32 216 156 / 10%);
+  border-color: rgb(var(--chicago-accent-rgb, 32 216 156) / 56%);
+  background: rgb(var(--chicago-accent-rgb, 32 216 156) / 10%);
   color: #eafff5;
 }
 
@@ -3355,8 +3359,8 @@ body:has(.casino-lobby)::after,
   --casino-ink: var(--ios-text, #f4f5f7);
   --casino-muted: var(--ios-secondary, #a3a6b0);
   --casino-line: var(--ios-separator, rgb(255 255 255 / 9%));
-  --casino-blue: var(--ios-primary, #53f319);
-  --casino-green: var(--ios-primary, #53f319);
+  --casino-blue: var(--ios-primary, var(--chicago-accent, #53f319));
+  --casino-green: var(--ios-primary, var(--chicago-accent, #53f319));
   width: 100%;
   min-height: 100dvh;
   overflow: clip;
@@ -3402,8 +3406,8 @@ body:has(.casino-lobby)::after,
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--ios-primary, #53f319);
-  color: var(--ios-on-primary, #091006);
+  background: var(--ios-primary, var(--chicago-accent, #53f319));
+  color: var(--ios-on-primary, var(--chicago-accent-on, #091006));
   cursor: pointer;
   transition: filter 150ms ease, transform 150ms ease;
 }
@@ -3434,7 +3438,7 @@ body:has(.casino-lobby)::after,
   width: 25px;
   height: 25px;
   color: var(--ios-text, #f1f1f1);
-  --chicago-mascot-mark: #53f319;
+  --chicago-mascot-mark: var(--chicago-accent, #53f319);
 }
 
 .casino-home-search-toggle {
@@ -3497,7 +3501,7 @@ body:has(.casino-lobby)::after,
 }
 
 .casino-home-category-nav > button.is-selected {
-  color: var(--ios-accent, #53f319);
+  color: var(--ios-accent, var(--chicago-accent, #53f319));
 }
 
 .casino-home-category-nav > button.is-selected::after {
@@ -3507,7 +3511,7 @@ body:has(.casino-lobby)::after,
   left: 9px;
   height: 2px;
   border-radius: 2px 2px 0 0;
-  background: var(--ios-accent, #53f319);
+  background: var(--ios-accent, var(--chicago-accent, #53f319));
   content: "";
 }
 
@@ -3641,7 +3645,7 @@ body:has(.casino-lobby)::after,
 .casino-home-featured-track:focus-visible,
 .casino-home-zone-track:focus-visible {
   border-radius: 8px;
-  outline: 2px solid #53f319;
+  outline: 2px solid var(--chicago-accent, #53f319);
   outline-offset: 3px;
 }
 
@@ -3734,7 +3738,7 @@ body:has(.casino-lobby)::after,
   border-radius: 14px;
   background: #111;
   box-shadow:
-    inset 0 0 0 1px rgb(83 243 25 / 18%),
+    inset 0 0 0 1px rgb(var(--chicago-accent-rgb, 83 243 25) / 18%),
     0 12px 28px rgb(0 0 0 / 22%);
 }
 
@@ -3748,7 +3752,7 @@ body:has(.casino-lobby)::after,
 .casino-home-bonus-slot::before {
   inset: 0;
   background:
-    radial-gradient(ellipse at 82% 18%, rgb(83 243 25 / 24%), transparent 34%),
+    radial-gradient(ellipse at 82% 18%, rgb(var(--chicago-accent-rgb, 83 243 25) / 24%), transparent 34%),
     radial-gradient(ellipse at 12% 95%, rgb(0 173 220 / 22%), transparent 52%);
 }
 
@@ -3757,11 +3761,11 @@ body:has(.casino-lobby)::after,
   bottom: -88px;
   width: 190px;
   aspect-ratio: 1;
-  border: 1px solid rgb(83 243 25 / 35%);
+  border: 1px solid rgb(var(--chicago-accent-rgb, 83 243 25) / 35%);
   border-radius: 50%;
   box-shadow:
-    0 0 0 12px rgb(83 243 25 / 8%),
-    0 0 0 26px rgb(83 243 25 / 5%);
+    0 0 0 12px rgb(var(--chicago-accent-rgb, 83 243 25) / 8%),
+    0 0 0 26px rgb(var(--chicago-accent-rgb, 83 243 25) / 5%);
 }
 
 .casino-home-featured-track {
@@ -3800,7 +3804,7 @@ body:has(.casino-lobby)::after,
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border: 1px solid rgb(83 243 25 / 18%);
+  border: 1px solid rgb(var(--chicago-accent-rgb, 83 243 25) / 18%);
   border-radius: 20%;
   background: #13151a;
   box-shadow: 0 8px 20px rgb(0 0 0 / 22%);
@@ -3845,7 +3849,7 @@ body:has(.casino-lobby)::after,
 
 .casino-home-favorite.is-favorite,
 .casino-home-zone-favorite.is-favorite {
-  color: #53f319;
+  color: var(--chicago-accent, #53f319);
 }
 
 .casino-home-section.casino-home-zone-section {
@@ -3883,7 +3887,7 @@ body:has(.casino-lobby)::after,
   width: 100%;
   height: auto;
   aspect-ratio: 1;
-  border: 1px solid rgb(83 243 25 / 18%);
+  border: 1px solid rgb(var(--chicago-accent-rgb, 83 243 25) / 18%);
   border-radius: 20%;
   background: #13151a;
   box-shadow: 0 8px 20px rgb(0 0 0 / 22%);
@@ -3895,15 +3899,15 @@ body:has(.casino-lobby)::after,
   .casino-home-featured-card:hover img,
   .casino-home-zone-card:hover img {
     transform: translateY(-3px);
-    border-color: rgb(83 243 25 / 76%);
+    border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 76%);
     box-shadow:
       0 12px 26px rgb(0 0 0 / 30%),
-      0 0 20px rgb(83 243 25 / 18%);
+      0 0 20px rgb(var(--chicago-accent-rgb, 83 243 25) / 18%);
   }
 
   .casino-home-featured-launch:hover .casino-home-game-title,
   .casino-home-zone-launch:hover .casino-home-game-title {
-    color: #8eff68;
+    color: var(--chicago-accent-bright, #8eff68);
   }
 }
 
@@ -3964,7 +3968,7 @@ body:has(.casino-lobby)::after,
 }
 
 .casino-home-bottom-nav > button.is-current {
-  color: var(--ios-accent, #53f319);
+  color: var(--ios-accent, var(--chicago-accent, #53f319));
 }
 
 .casino-home-bottom-nav > .casino-home-play-button {
@@ -3979,8 +3983,8 @@ body:has(.casino-lobby)::after,
   place-items: center;
   border-radius: 50%;
   margin-top: -26px;
-  background: var(--ios-primary, #53f319);
-  color: var(--ios-on-primary, #091006);
+  background: var(--ios-primary, var(--chicago-accent, #53f319));
+  color: var(--ios-on-primary, var(--chicago-accent-on, #091006));
   box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
   transition: transform 150ms ease, background 150ms ease;
 }
@@ -3996,7 +4000,7 @@ body:has(.casino-lobby)::after,
 }
 
 .casino-lobby :is(button, a, input):focus-visible {
-  outline: 2px solid var(--ios-focus, #53f319) !important;
+  outline: 2px solid var(--ios-focus, var(--chicago-accent, #53f319)) !important;
   outline-offset: 3px !important;
 }
 
@@ -4010,7 +4014,7 @@ body:has(.casino-lobby)::after,
 
 .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-wallet button {
   border-radius: 50% !important;
-  background: var(--ios-primary, #53f319) !important;
+  background: var(--ios-primary, var(--chicago-accent, #53f319)) !important;
 }
 
 .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-section-heading h1,

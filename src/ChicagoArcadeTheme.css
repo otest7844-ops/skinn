@@ -6,10 +6,10 @@ html body[data-theme][data-appearance-theme="ios-dark"] {
   --casino-line: rgb(255 255 255 / 10%) !important;
   --casino-ink: #f4f5f7 !important;
   --casino-muted: #a3a6b0 !important;
-  --casino-ambient-color: #53f319 !important;
+  --casino-ambient-color: var(--chicago-accent, #53f319) !important;
   --app-bg: #08090d !important;
   --app-panel: #101116 !important;
-  --app-primary: #53f319 !important;
+  --app-primary: var(--chicago-accent, #53f319) !important;
   --app-secondary: #a3a6b0 !important;
   --app-line: rgb(255 255 255 / 10%) !important;
   --app-text: #f4f5f7 !important;
@@ -20,18 +20,18 @@ html body[data-theme][data-appearance-theme="ios-dark"] {
   --fantasy-separator: rgb(255 255 255 / 10%) !important;
   --fantasy-text: #f4f5f7 !important;
   --fantasy-secondary: #a3a6b0 !important;
-  --fantasy-accent: #53f319 !important;
-  --fantasy-focus: #8eff68 !important;
+  --fantasy-accent: var(--chicago-accent, #53f319) !important;
+  --fantasy-focus: var(--chicago-accent-bright, #8eff68) !important;
   --fantasy-chrome: #111217 !important;
   --fantasy-input: #111217 !important;
-  --fantasy-success: #53f319 !important;
+  --fantasy-success: var(--chicago-accent, #53f319) !important;
   --fantasy-danger: #ef6262 !important;
   --fantasy-motif: none !important;
   --fantasy-wallpaper: none !important;
   --fantasy-nature-wallpaper: none !important;
-  --fantasy-play: #53f319 !important;
-  --fantasy-play-highlight: #8eff68 !important;
-  --fantasy-play-deep: #2f9518 !important;
+  --fantasy-play: var(--chicago-accent, #53f319) !important;
+  --fantasy-play-highlight: var(--chicago-accent-bright, #8eff68) !important;
+  --fantasy-play-deep: var(--chicago-accent-deep, #2f9518) !important;
   --fantasy-gem-trim: none !important;
   --ios-canvas: #08090d !important;
   --ios-surface: #101116 !important;
@@ -39,26 +39,26 @@ html body[data-theme][data-appearance-theme="ios-dark"] {
   --ios-separator: rgb(255 255 255 / 10%) !important;
   --ios-text: #f4f5f7 !important;
   --ios-secondary: #a3a6b0 !important;
-  --ios-accent: #53f319 !important;
-  --ios-focus: #8eff68 !important;
+  --ios-accent: var(--chicago-accent, #53f319) !important;
+  --ios-focus: var(--chicago-accent-bright, #8eff68) !important;
   --ios-chrome: #111217 !important;
-  --ios-primary: #53f319 !important;
-  --ios-on-primary: #091006 !important;
+  --ios-primary: var(--chicago-accent, #53f319) !important;
+  --ios-on-primary: var(--chicago-accent-on, #091006) !important;
   --ios-input: #111217 !important;
-  --ios-success: #53f319 !important;
+  --ios-success: var(--chicago-accent, #53f319) !important;
   --ios-danger: #ef6262 !important;
   --ios-glass: #111217 !important;
-  --casino-green: #53f319 !important;
-  --casino-green-bright: #8eff68 !important;
+  --casino-green: var(--chicago-accent, #53f319) !important;
+  --casino-green-bright: var(--chicago-accent-bright, #8eff68) !important;
   --premium-bg: #08090d !important;
   --premium-surface: #101116 !important;
   --premium-text: #f4f5f7 !important;
   --premium-muted: #a3a6b0 !important;
   --premium-border: rgb(255 255 255 / 10%) !important;
   --chicago-casino-background:
-    radial-gradient(ellipse 34rem 24rem at 100% 0%, rgb(83 243 25 / 19%), transparent 74%),
-    radial-gradient(circle 44rem at 100% 0%, transparent 98.7%, rgb(83 243 25 / 22%) 99% 99.3%, transparent 99.6%),
-    radial-gradient(circle 46rem at 100% 0%, transparent 98.7%, rgb(83 243 25 / 12%) 99% 99.3%, transparent 99.6%),
+    radial-gradient(ellipse 34rem 24rem at 100% 0%, rgb(var(--chicago-accent-rgb, 83 243 25) / 19%), transparent 74%),
+    radial-gradient(circle 44rem at 100% 0%, transparent 98.7%, rgb(var(--chicago-accent-rgb, 83 243 25) / 22%) 99% 99.3%, transparent 99.6%),
+    radial-gradient(circle 46rem at 100% 0%, transparent 98.7%, rgb(var(--chicago-accent-rgb, 83 243 25) / 12%) 99% 99.3%, transparent 99.6%),
     radial-gradient(ellipse 32rem 24rem at 65% 8%, rgb(0 130 180 / 18%), transparent 76%),
     radial-gradient(ellipse 30rem 24rem at 89% 12%, rgb(157 35 94 / 16%), transparent 76%);
   background: #08090d !important;
@@ -73,12 +73,12 @@ html body[data-theme][data-appearance-theme="ios-dark"] .desktop-app-shell.is-ca
   --casino-line: rgb(255 255 255 / 10%) !important;
   --casino-ink: #f4f5f7 !important;
   --casino-muted: #a3a6b0 !important;
-  --casino-ambient-color: #53f319 !important;
-  --casino-green: #53f319 !important;
-  --casino-green-bright: #8eff68 !important;
+  --casino-ambient-color: var(--chicago-accent, #53f319) !important;
+  --casino-green: var(--chicago-accent, #53f319) !important;
+  --casino-green-bright: var(--chicago-accent-bright, #8eff68) !important;
   --app-bg: #08090d !important;
   --app-panel: #101116 !important;
-  --app-primary: #53f319 !important;
+  --app-primary: var(--chicago-accent, #53f319) !important;
   --app-secondary: #a3a6b0 !important;
   --app-line: rgb(255 255 255 / 10%) !important;
   --app-text: #f4f5f7 !important;
@@ -88,14 +88,14 @@ html body[data-theme][data-appearance-theme="ios-dark"] .desktop-app-shell.is-ca
   --premium-raised: #17191f !important;
   --premium-text: #f4f5f7 !important;
   --premium-muted: #a3a6b0 !important;
-  --premium-red: #53f319 !important;
-  --premium-red-bright: #8eff68 !important;
+  --premium-red: var(--chicago-accent, #53f319) !important;
+  --premium-red-bright: var(--chicago-accent-bright, #8eff68) !important;
   --premium-border: rgb(255 255 255 / 10%) !important;
-  --casino-green: #53f319 !important;
-  --casino-green-bright: #8eff68 !important;
-  --fantasy-play: #53f319 !important;
-  --fantasy-play-highlight: #8eff68 !important;
-  --fantasy-play-deep: #2f9518 !important;
+  --casino-green: var(--chicago-accent, #53f319) !important;
+  --casino-green-bright: var(--chicago-accent-bright, #8eff68) !important;
+  --fantasy-play: var(--chicago-accent, #53f319) !important;
+  --fantasy-play-highlight: var(--chicago-accent-bright, #8eff68) !important;
+  --fantasy-play-deep: var(--chicago-accent-deep, #2f9518) !important;
   --fantasy-gem-trim: none !important;
   background: #08090d !important;
   background-image: none !important;
@@ -147,9 +147,9 @@ html body[data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-
   button[class~="bg-purple-600"],
   button[class~="bg-emerald-600"]
 ) {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
   box-shadow: none !important;
 }
 
@@ -264,10 +264,10 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   .account-home-actions > .account-home-action-deposit,
   .account-home-action-primary
 ) {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
-  box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
+  box-shadow: 0 8px 22px rgb(var(--chicago-accent-rgb, 83 243 25) / 18%) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .account-home-dashboard-page :is(
@@ -285,7 +285,7 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   .account-home-progress-bar > span,
   .account-home-progress-fill
 ) {
-  background: #53f319 !important;
+  background: var(--chicago-accent, #53f319) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.invite-page :is(
@@ -308,21 +308,21 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.invite-page > div:first-child > span {
-  background: #53f319 !important;
+  background: var(--chicago-accent, #53f319) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.bonus-page .fortune-wheel {
-  border-color: #8eff68 !important;
+  border-color: var(--chicago-accent-bright, #8eff68) !important;
   background:
     repeating-conic-gradient(from -1deg, #08090d 0deg 1.5deg, transparent 1.5deg 45deg),
     conic-gradient(
-      #53f319 0 45deg,
+      var(--chicago-accent, #53f319) 0 45deg,
       #17191f 45deg 90deg,
-      #39ba1d 90deg 135deg,
+      var(--chicago-accent-deep, #39ba1d) 90deg 135deg,
       #101116 135deg 180deg,
-      #8eff68 180deg 225deg,
+      var(--chicago-accent-bright, #8eff68) 180deg 225deg,
       #17191f 225deg 270deg,
-      #53f319 270deg 315deg,
+      var(--chicago-accent, #53f319) 270deg 315deg,
       #101116 315deg 360deg
     ) !important;
 }
@@ -331,14 +331,14 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   .fortune-wheel-label,
   .fortune-wheel-prize
 ) {
-  border-color: rgb(83 243 25 / 42%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 42%) !important;
   background: #101116 !important;
-  color: #8eff68 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .desktop-page.bonus-page .fortune-wheel-center {
-  border-color: #8eff68 !important;
-  background: radial-gradient(circle at 35% 30%, #baff97, #53f319 48%, #2f9518 82%) !important;
+  border-color: var(--chicago-accent-bright, #8eff68) !important;
+  background: radial-gradient(circle at 35% 30%, var(--chicago-accent-bright, #baff97), var(--chicago-accent, #53f319) 48%, var(--chicago-accent-deep, #2f9518) 82%) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page {
@@ -371,8 +371,8 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   .profile-page-note svg,
   .profile-page-empty > svg
 ) {
-  border-color: rgb(83 243 25 / 35%) !important;
-  color: #8eff68 !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 35%) !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page :is(
@@ -385,9 +385,9 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app .profile-page .profile-page-portrait {
-  border-color: rgb(83 243 25 / 22%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 22%) !important;
   background:
-    radial-gradient(ellipse at 50% 32%, rgb(83 243 25 / 10%), transparent 65%),
+    radial-gradient(ellipse at 50% 32%, rgb(var(--chicago-accent-rgb, 83 243 25) / 10%), transparent 65%),
     #111217 !important;
 }
 
@@ -395,9 +395,9 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   .profile-page-empty .onboarding-primary-button,
   .profile-page-header .profile-page-edit
 ) {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
 }
 
 body[data-theme][data-appearance-theme="ios-dark"] #root :is(
@@ -415,10 +415,10 @@ body[data-theme][data-appearance-theme="ios-dark"] #root :is(
   header.standalone-game-toolbar > button,
   .mosswing-solo-controls > button
 ) {
-  border-color: rgb(83 243 25 / 55%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 55%) !important;
   background: #17191f !important;
-  color: #8eff68 !important;
-  box-shadow: 0 0 16px rgb(83 243 25 / 12%), 0 4px 12px rgb(0 0 0 / 36%) !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
+  box-shadow: 0 0 16px rgb(var(--chicago-accent-rgb, 83 243 25) / 12%), 0 4px 12px rgb(0 0 0 / 36%) !important;
 }
 
 body[data-theme][data-appearance-theme="ios-dark"] #root :is(
@@ -436,7 +436,7 @@ body[data-theme][data-appearance-theme="ios-dark"] #root :is(
   header.standalone-game-toolbar > button,
   .mosswing-solo-controls > button
 ):focus-visible {
-  outline-color: #8eff68 !important;
+  outline-color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] :is(
@@ -449,7 +449,7 @@ html body[data-theme][data-appearance-theme="ios-dark"] :is(
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-card {
-  border-color: rgb(83 243 25 / 24%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 24%) !important;
   background: #101116 !important;
   color: #f4f5f7 !important;
   box-shadow: 0 24px 60px rgb(0 0 0 / 40%) !important;
@@ -460,7 +460,7 @@ html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.ar
   .arcade-lobby-card h1,
   .arcade-connection.is-connected
 ) {
-  color: #8eff68 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
   text-shadow: none !important;
 }
 
@@ -486,10 +486,10 @@ html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.ar
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
-  box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
+  box-shadow: 0 8px 22px rgb(var(--chicago-accent-rgb, 83 243 25) / 18%) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
@@ -508,11 +508,11 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   --casino-line: rgb(255 255 255 / 10%) !important;
   --casino-ink: #f4f5f7 !important;
   --casino-muted: #a3a6b0 !important;
-  --casino-green: #53f319 !important;
-  --casino-green-bright: #8eff68 !important;
+  --casino-green: var(--chicago-accent, #53f319) !important;
+  --casino-green-bright: var(--chicago-accent-bright, #8eff68) !important;
   --app-bg: #08090d !important;
   --app-panel: #101116 !important;
-  --app-primary: #53f319 !important;
+  --app-primary: var(--chicago-accent, #53f319) !important;
   --app-secondary: #a3a6b0 !important;
   --app-line: rgb(255 255 255 / 10%) !important;
   --app-text: #f4f5f7 !important;
@@ -540,10 +540,10 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page .account-home-actions > :is(
   .account-home-action-deposit
 ) {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
-  box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
+  box-shadow: 0 8px 22px rgb(var(--chicago-accent-rgb, 83 243 25) / 18%) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-dashboard-page .account-home-actions > .account-home-action-withdraw {
@@ -565,23 +565,23 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   .account-home-trophy-count,
   .account-home-live-indicator
 ) {
-  border-color: rgb(83 243 25 / 30%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 30%) !important;
   background: #17191f !important;
-  color: #8eff68 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-balance-coins :is(
   .account-home-coin-side,
   .is-filled .account-home-coin-side
 ) {
-  fill: #2f9518 !important;
+  fill: var(--chicago-accent-deep, #2f9518) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .account-home-balance-coins :is(
   .account-home-coin-top,
   .is-filled .account-home-coin-top
 ) {
-  fill: #53f319 !important;
+  fill: var(--chicago-accent, #53f319) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app :is(
@@ -621,17 +621,17 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   .profile-page-note svg,
   .profile-page-empty > svg
 ) {
-  border-color: rgb(83 243 25 / 35%) !important;
-  color: #8eff68 !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 35%) !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .profile-page :is(
   .profile-page-empty .onboarding-primary-button,
   .profile-page-header .profile-page-edit
 ) {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.invite-page :is(
@@ -654,48 +654,48 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.invite-page button[type="submit"] {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
-  box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
+  box-shadow: 0 8px 22px rgb(var(--chicago-accent-rgb, 83 243 25) / 18%) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-games-page > div:first-child > button:first-child {
-  border-color: rgb(83 243 25 / 35%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 35%) !important;
   background: #101116 !important;
-  color: #8eff68 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page-header small {
-  color: #8eff68 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page-header h1::before {
-  color: #53f319 !important;
-  text-shadow: 0 0 10px rgb(83 243 25 / 35%) !important;
+  color: var(--chicago-accent, #53f319) !important;
+  text-shadow: 0 0 10px rgb(var(--chicago-accent-rgb, 83 243 25) / 35%) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page-header h1::after {
-  background: #53f319 !important;
+  background: var(--chicago-accent, #53f319) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .bonus-page .fortune-wheel-pointer {
-  background: linear-gradient(145deg, #8eff68, #53f319, #2f9518) !important;
-  filter: drop-shadow(0 0 8px rgb(83 243 25 / 35%)) !important;
+  background: linear-gradient(145deg, var(--chicago-accent-bright, #8eff68), var(--chicago-accent, #53f319), var(--chicago-accent-deep, #2f9518)) !important;
+  filter: drop-shadow(0 0 8px rgb(var(--chicago-accent-rgb, 83 243 25) / 35%)) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-page.bonus-page .fortune-wheel {
-  border-color: #8eff68 !important;
+  border-color: var(--chicago-accent-bright, #8eff68) !important;
   background:
     repeating-conic-gradient(from -1deg, #08090d 0deg 1.5deg, transparent 1.5deg 45deg),
     conic-gradient(
-      #53f319 0 45deg,
+      var(--chicago-accent, #53f319) 0 45deg,
       #17191f 45deg 90deg,
-      #39ba1d 90deg 135deg,
+      var(--chicago-accent-deep, #39ba1d) 90deg 135deg,
       #101116 135deg 180deg,
-      #8eff68 180deg 225deg,
+      var(--chicago-accent-bright, #8eff68) 180deg 225deg,
       #17191f 225deg 270deg,
-      #53f319 270deg 315deg,
+      var(--chicago-accent, #53f319) 270deg 315deg,
       #101116 315deg 360deg
     ) !important;
 }
@@ -704,9 +704,9 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   .fortune-wheel-label,
   .fortune-wheel-prize
 ) {
-  border-color: rgb(83 243 25 / 42%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 42%) !important;
   background: #101116 !important;
-  color: #8eff68 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino {
@@ -716,7 +716,7 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-scr
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-card {
-  border-color: rgb(83 243 25 / 24%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 24%) !important;
   background: #101116 !important;
   color: #f4f5f7 !important;
   box-shadow: 0 24px 60px rgb(0 0 0 / 40%) !important;
@@ -743,10 +743,10 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-scr
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-primary-button {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
-  box-shadow: 0 8px 22px rgb(83 243 25 / 18%) !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
+  box-shadow: 0 8px 22px rgb(var(--chicago-accent-rgb, 83 243 25) / 18%) !important;
 }
 
 html:has(body[data-theme][data-appearance-theme="ios-dark"] .desktop-app-shell.casino-platform.is-caveboy-app),
@@ -767,14 +767,14 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link.is-active {
-  border-color: rgb(83 243 25 / 32%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 32%) !important;
   background: #17191f !important;
-  color: #8eff68 !important;
-  box-shadow: inset 3px 0 #53f319 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
+  box-shadow: inset 3px 0 var(--chicago-accent, #53f319) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-brand span {
-  color: #8eff68 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .desktop-sidebar-nav .desktop-sidebar-link:hover:not(.is-active) {
@@ -783,10 +783,10 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal {
-  border-color: rgb(83 243 25 / 24%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 24%) !important;
   background: #101116 !important;
   color: #f4f5f7 !important;
-  box-shadow: 0 20px 60px rgb(0 0 0 / 55%), 0 0 24px rgb(83 243 25 / 10%) !important;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 55%), 0 0 24px rgb(var(--chicago-accent-rgb, 83 243 25) / 10%) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal :is(
@@ -808,7 +808,7 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
   .text-purple-500,
   .text-amber-500
 ) {
-  color: #8eff68 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .notification-modal .notification-empty {
@@ -824,9 +824,9 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .challenge-notification-actions .challenge-accept {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell.casino-platform.is-caveboy-app .challenge-notification-actions .challenge-decline {
@@ -836,32 +836,32 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .desktop-app-shell
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-lobby-eyebrow {
-  border-color: rgb(83 243 25 / 30%) !important;
-  background: rgb(83 243 25 / 8%) !important;
-  color: #8eff68 !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 30%) !important;
+  background: rgb(var(--chicago-accent-rgb, 83 243 25) / 8%) !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino .arcade-mode-icon {
-  border-color: rgb(83 243 25 / 36%) !important;
-  background: #53f319 !important;
-  color: #091006 !important;
-  box-shadow: 0 6px 16px rgb(83 243 25 / 18%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 36%) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
+  box-shadow: 0 6px 16px rgb(var(--chicago-accent-rgb, 83 243 25) / 18%) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
   .arcade-compact-lobby-actions,
   .arcade-lobby-actions
 ) > .arcade-secondary-button:not(:disabled) {
-  border-color: #53f319 !important;
-  background: #53f319 !important;
-  color: #091006 !important;
+  border-color: var(--chicago-accent, #53f319) !important;
+  background: var(--chicago-accent, #53f319) !important;
+  color: var(--chicago-accent-on, #091006) !important;
 }
 
 html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-screen.arcade-online-screen--pixel.arcade-online-screen--casino :is(
   .arcade-compact-lobby-actions,
   .arcade-lobby-actions
 ) > .arcade-secondary-button:disabled {
-  border-color: rgb(83 243 25 / 22%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 22%) !important;
   background: #17191f !important;
   color: #a3a6b0 !important;
 }
@@ -870,9 +870,9 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-scr
   .arcade-compact-lobby-actions,
   .arcade-lobby-actions
 ) > .arcade-code-entry-button {
-  border-color: rgb(83 243 25 / 34%) !important;
+  border-color: rgb(var(--chicago-accent-rgb, 83 243 25) / 34%) !important;
   background: #17191f !important;
-  color: #8eff68 !important;
+  color: var(--chicago-accent-bright, #8eff68) !important;
 }
 
 @media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
@@ -959,4 +959,122 @@ html body[data-theme][data-appearance-theme="ios-dark"] #root .arcade-online-scr
     position: fixed !important;
     bottom: 0 !important;
   }
+}
+
+html body[data-appearance-accent="green"] {
+  --chicago-accent: #237a18;
+  --chicago-accent-bright: #2f8e28;
+  --chicago-accent-deep: #165d11;
+  --chicago-accent-rgb: 35 122 24;
+  --chicago-accent-on: #fff;
+}
+
+html body[data-appearance-accent="red"] {
+  --chicago-accent: #b42335;
+  --chicago-accent-bright: #cf3548;
+  --chicago-accent-deep: #851b28;
+  --chicago-accent-rgb: 180 35 53;
+  --chicago-accent-on: #fff;
+}
+
+html body[data-appearance-accent="yellow"] {
+  --chicago-accent: #8a5b00;
+  --chicago-accent-bright: #a87300;
+  --chicago-accent-deep: #704700;
+  --chicago-accent-rgb: 138 91 0;
+  --chicago-accent-on: #fff;
+}
+
+html body[data-appearance-accent="blue"] {
+  --chicago-accent: #1d5f99;
+  --chicago-accent-bright: #2e78b7;
+  --chicago-accent-deep: #14466f;
+  --chicago-accent-rgb: 29 95 153;
+  --chicago-accent-on: #fff;
+}
+
+html body[data-appearance-accent="orange"] {
+  --chicago-accent: #a14b00;
+  --chicago-accent-bright: #bf5d0b;
+  --chicago-accent-deep: #7d3b00;
+  --chicago-accent-rgb: 161 75 0;
+  --chicago-accent-on: #fff;
+}
+
+html body[data-appearance-accent="earth"] {
+  --chicago-accent: #71503a;
+  --chicago-accent-bright: #8a6544;
+  --chicago-accent-deep: #523a2a;
+  --chicago-accent-rgb: 113 80 58;
+  --chicago-accent-on: #fff;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="green"] {
+  --chicago-accent: #53f319;
+  --chicago-accent-bright: #8eff68;
+  --chicago-accent-deep: #2f9518;
+  --chicago-accent-rgb: 83 243 25;
+  --chicago-accent-on: #091006;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="red"] {
+  --chicago-accent: #e34b58;
+  --chicago-accent-bright: #ff737e;
+  --chicago-accent-deep: #a41f30;
+  --chicago-accent-rgb: 227 75 88;
+  --chicago-accent-on: #091006;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="yellow"] {
+  --chicago-accent: #f3c748;
+  --chicago-accent-bright: #ffe27d;
+  --chicago-accent-deep: #b78012;
+  --chicago-accent-rgb: 243 199 72;
+  --chicago-accent-on: #091006;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="blue"] {
+  --chicago-accent: #378bd3;
+  --chicago-accent-bright: #63adf0;
+  --chicago-accent-deep: #1d5f99;
+  --chicago-accent-rgb: 55 139 211;
+  --chicago-accent-on: #091006;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="orange"] {
+  --chicago-accent: #f28a38;
+  --chicago-accent-bright: #ffb36b;
+  --chicago-accent-deep: #b8540b;
+  --chicago-accent-rgb: 242 138 56;
+  --chicago-accent-on: #091006;
+}
+
+html body[data-appearance-theme="ios-dark"][data-appearance-accent="earth"] {
+  --chicago-accent: #c59565;
+  --chicago-accent-bright: #dfb88c;
+  --chicago-accent-deep: #79563a;
+  --chicago-accent-rgb: 197 149 101;
+  --chicago-accent-on: #091006;
+}
+
+html body[data-theme][data-appearance-theme][data-appearance-accent] {
+  --ios-accent: var(--chicago-accent) !important;
+  --ios-focus: var(--chicago-accent-bright) !important;
+  --ios-primary: var(--chicago-accent) !important;
+  --ios-on-primary: var(--chicago-accent-on) !important;
+  --ios-success: var(--chicago-accent) !important;
+  --fantasy-accent: var(--chicago-accent) !important;
+  --fantasy-focus: var(--chicago-accent-bright) !important;
+  --fantasy-play: var(--chicago-accent) !important;
+  --fantasy-play-highlight: var(--chicago-accent-bright) !important;
+  --fantasy-play-deep: var(--chicago-accent-deep) !important;
+  --fantasy-success: var(--chicago-accent) !important;
+  --casino-green: var(--chicago-accent) !important;
+  --casino-green-bright: var(--chicago-accent-bright) !important;
+  --casino-ambient-color: var(--chicago-accent) !important;
+  --casino-blue: var(--chicago-accent) !important;
+  --app-primary: var(--chicago-accent) !important;
+  --premium-red: var(--chicago-accent) !important;
+  --premium-red-bright: var(--chicago-accent-bright) !important;
+  --leaderboard-cyan: var(--chicago-accent-bright) !important;
 }

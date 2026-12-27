@@ -43,7 +43,7 @@ import { gameShelves, getGameShelfId, type GameShelfId } from './game-categories
 import AppearanceThemeToggle from './AppearanceThemeToggle'
 import BonusChestCelebration from './BonusChestCelebration'
 import './BonusChestCelebration.css'
-import ChicagoHomeScreen from './ChicagoHomeScreen'
+import SimpleIntro from './SimpleIntro'
 import { playUiInteractionSound, prepareUiInteractionAudio } from './ui-interaction-audio'
 import { useAudioSettings } from './AudioSettingsContext'
 import OnboardingExperience, {
@@ -156,7 +156,6 @@ function IntroLoadingFallback() {
 }
 
 const PROFILE_PHOTO_STORAGE_KEY = 'chicago-profile-photo'
-const APP_INTRO_DURATION_MS = 700
 const sidebarCurrencyOptions: Array<{ value: Currency; label: MessageKey }> = [
   { value: 'XOF', label: 'currency.fcfa' },
   { value: 'USD', label: 'currency.dollar' },
@@ -387,12 +386,6 @@ export default function App() {
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [sidebarOpen])
-
-  useEffect(() => {
-    if (!showIntro) return
-    const introTimer = window.setTimeout(() => setShowIntro(false), APP_INTRO_DURATION_MS)
-    return () => window.clearTimeout(introTimer)
-  }, [showIntro])
 
   useEffect(() => {
     void Promise.all([
@@ -1522,12 +1515,7 @@ export default function App() {
   }
 
   if (showIntro) {
-    return (
-      <>
-        {renderExitButton()}
-        <ChicagoHomeScreen />
-      </>
-    )
+    return <SimpleIntro onFinish={() => setShowIntro(false)} />
   }
 
   if (newPlayerCardName) {
