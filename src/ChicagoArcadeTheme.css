@@ -1096,7 +1096,8 @@ html.pwa-standalone:has(body[data-appearance-theme="ios-light"] #root .desktop-a
     height: 100dvh !important;
     min-height: 100dvh !important;
     max-height: 100dvh !important;
-    overflow: hidden !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
   }
 
   html.pwa-standalone:has(body[data-appearance-theme="ios-dark"] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home),
@@ -1115,13 +1116,13 @@ html.pwa-standalone:has(body[data-appearance-theme="ios-light"] #root .desktop-a
     height: 100% !important;
     min-height: 0 !important;
     max-height: none !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
 
   html.pwa-standalone body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-lobby {
     height: 100% !important;
     min-height: 0 !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
 
   html.pwa-standalone body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-content {
@@ -1145,6 +1146,7 @@ html.pwa-standalone:has(body[data-appearance-theme="ios-light"] #root .desktop-a
     border-bottom: 0 !important;
     border-left: 0 !important;
     border-radius: 0 !important;
+    bottom: calc(0px - var(--ios-nav-viewport-offset, 0px)) !important;
     padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;
     transform: none !important;
   }

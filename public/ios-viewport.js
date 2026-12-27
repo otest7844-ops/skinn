@@ -1,13 +1,39 @@
 (() => {
   let animationFrame = 0
   let syncTimeout = 0
+  let navigationFrame = 0
   let syncedBackgroundColor = ''
   const standaloneDisplay = window.matchMedia('(display-mode: standalone)')
   const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+  const navigationOffsetProperty = '--ios-nav-viewport-offset'
+
+  const syncNavigationPosition = () => {
+    if (navigationFrame) return
+    navigationFrame = window.requestAnimationFrame(() => {
+      navigationFrame = 0
+      const navigation = document.querySelector('.casino-home-bottom-nav')
+      if (!navigation) return
+
+      if (!document.documentElement.classList.contains('pwa-standalone')) {
+        navigation.style.removeProperty(navigationOffsetProperty)
+        return
+      }
+
+      const viewport = window.visualViewport
+      const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight
+      const targetBottom = Math.max(visibleBottom, window.innerHeight, window.screen.height)
+      const previousOffset = Number.parseFloat(
+        navigation.style.getPropertyValue(navigationOffsetProperty),
+      ) || 0
+      const offset = targetBottom - navigation.getBoundingClientRect().bottom + previousOffset
+      navigation.style.setProperty(navigationOffsetProperty, `${offset}px`)
+    })
+  }
 
   const syncStandaloneMode = () => {
     const isStandalone = standaloneDisplay.matches || window.navigator.standalone === true
     document.documentElement.classList.toggle('pwa-standalone', isStandalone)
+    syncNavigationPosition()
   }
 
   syncStandaloneMode()
@@ -18,6 +44,10 @@
   }
   window.addEventListener('pageshow', syncStandaloneMode)
   document.addEventListener('visibilitychange', syncStandaloneMode)
+  window.addEventListener('resize', syncNavigationPosition, { passive: true })
+  window.addEventListener('orientationchange', syncNavigationPosition, { passive: true })
+  window.visualViewport?.addEventListener('resize', syncNavigationPosition, { passive: true })
+  window.visualViewport?.addEventListener('scroll', syncNavigationPosition, { passive: true })
 
   const syncBackground = () => {
     animationFrame = 0
@@ -96,6 +126,17 @@
     })
     rootObserver.observe(root, { childList: true })
     observePageContent()
+
+    const navigationObserver = new MutationObserver((records) => {
+      const navigationChanged = records.some((record) =>
+        [...record.addedNodes, ...record.removedNodes].some((node) =>
+          node instanceof Element
+          && (node.matches('.casino-home-bottom-nav') || node.querySelector('.casino-home-bottom-nav')),
+        ),
+      )
+      if (navigationChanged) syncNavigationPosition()
+    })
+    navigationObserver.observe(root, { childList: true, subtree: true })
   }
   observePageContent()
   document.addEventListener('transitionend', (event) => {
