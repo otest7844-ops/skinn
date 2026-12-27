@@ -24,6 +24,7 @@
     const surfaces = [
       document.querySelector('.onboarding-screen'),
       document.querySelector('.auth-screen'),
+      document.querySelector('.battery-intro'),
       document.querySelector('.spider-intro'),
       document.querySelector('.cb-home-redesigned'),
       document.querySelector('.casino-lobby'),

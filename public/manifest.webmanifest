@@ -8,8 +8,8 @@
   "display": "standalone",
   "dir": "ltr",
   "lang": "fr",
-  "background_color": "#15141a",
-  "theme_color": "#15141a",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
   "orientation": "any",
   "icons": [
     {
