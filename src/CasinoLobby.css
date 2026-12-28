@@ -3522,7 +3522,7 @@ body:has(.casino-lobby)::after,
 .casino-content {
   width: min(100% - 32px, 1120px);
   margin-inline: auto;
-  padding: 12px 0 calc(110px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 0 24px;
 }
 
 .casino-home-search {

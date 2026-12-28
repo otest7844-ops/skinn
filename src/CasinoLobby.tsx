@@ -5,12 +5,8 @@ import {
   Bell,
   ChevronDown,
   Gamepad2,
-  Heart,
-  History,
   Home,
-  Menu,
   Plus,
-  Play,
   Puzzle,
   Sparkles,
   Star,
@@ -48,7 +44,6 @@ type Props<G extends LobbyGame> = {
   gameTitle: (id: string, fallback: string) => string
   balance: number
   onTopUp: () => void
-  onOpenMenu: () => void
 }
 
 type CasinoHeaderProps = {
@@ -322,7 +317,6 @@ export default function CasinoLobby<G extends LobbyGame>({
   gameTitle,
   balance,
   onTopUp,
-  onOpenMenu,
 }: Props<G>) {
   const { formatAccountAmount } = useLocalization()
   const { setActiveScene } = useImmersiveAmbience()
@@ -680,45 +674,6 @@ export default function CasinoLobby<G extends LobbyGame>({
         )}
       </div>
 
-      <nav className="casino-home-bottom-nav" aria-label="Navigation principale">
-        <button
-          type="button"
-          className={category !== 'favorites' ? 'is-current' : ''}
-          aria-current={category !== 'favorites' ? 'page' : undefined}
-          onClick={() => setCategory('popular')}
-        >
-          <Home size={22} aria-hidden="true" />
-          <span>Populaire</span>
-        </button>
-        <button
-          type="button"
-          className={category === 'favorites' ? 'is-current' : ''}
-          aria-current={category === 'favorites' ? 'page' : undefined}
-          onClick={() => setCategory('favorites')}
-        >
-          <Heart size={22} aria-hidden="true" />
-          <span>Favoris</span>
-        </button>
-        <button
-          type="button"
-          className="casino-home-play-button"
-          onClick={() => document.getElementById('chicago-zone')?.scrollIntoView({
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-            block: 'start',
-          })}
-        >
-          <span><Play size={24} fill="currentColor" aria-hidden="true" /></span>
-          <span>Jouer</span>
-        </button>
-        <button type="button" onClick={() => onNavigate('performance')}>
-          <History size={22} aria-hidden="true" />
-          <span>Historique</span>
-        </button>
-        <button type="button" onClick={onOpenMenu}>
-          <Menu size={22} aria-hidden="true" />
-          <span>Menu</span>
-        </button>
-      </nav>
     </main>
   )
 }

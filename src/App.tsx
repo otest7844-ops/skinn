@@ -2025,7 +2025,6 @@ export default function App() {
             gameTitle={gameTitle}
             balance={balance}
             onTopUp={() => openWalletTransaction('deposit')}
-            onOpenMenu={() => setSidebarOpen(true)}
           />
         )}
 {page === 'games' && (
