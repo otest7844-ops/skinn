@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Gamepad2,
   Home,
+  Menu,
   Plus,
   Puzzle,
   Sparkles,
@@ -44,6 +45,7 @@ type Props<G extends LobbyGame> = {
   gameTitle: (id: string, fallback: string) => string
   balance: number
   onTopUp: () => void
+  onOpenMenu: () => void
 }
 
 type CasinoHeaderProps = {
@@ -317,6 +319,7 @@ export default function CasinoLobby<G extends LobbyGame>({
   gameTitle,
   balance,
   onTopUp,
+  onOpenMenu,
 }: Props<G>) {
   const { formatAccountAmount } = useLocalization()
   const { setActiveScene } = useImmersiveAmbience()
@@ -684,6 +687,17 @@ export default function CasinoLobby<G extends LobbyGame>({
         )}
       </div>
 
+      <button
+        type="button"
+        className="casino-home-options-tab"
+        onClick={onOpenMenu}
+        aria-label="Ouvrir les options"
+        aria-controls="chicago-primary-navigation"
+        title="Options"
+      >
+        <Menu size={19} aria-hidden="true" />
+        <span>Options</span>
+      </button>
     </main>
   )
 }

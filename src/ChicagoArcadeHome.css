@@ -592,6 +592,50 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
     max-width: 100% !important;
   }
 
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-content {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 8px;
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-category-nav {
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-content {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-options-tab {
+    position: fixed;
+    z-index: 80;
+    right: max(14px, env(safe-area-inset-right, 0px));
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--ios-separator);
+    border-radius: 999px;
+    padding: 0 15px;
+    background: var(--ios-chrome);
+    color: var(--ios-text);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-options-tab:focus-visible {
+    outline: 2px solid var(--chicago-accent);
+    outline-offset: 3px;
+  }
+
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-bonus-section {
     display: none;
   }
@@ -614,14 +658,14 @@ body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-featured-track,
   body[data-theme][data-appearance-theme] #root .desktop-app-shell.is-caveboy-app.is-cloudbet-home .casino-home-zone-track {
     display: flex;
-    width: calc(100% + 32px);
+    width: calc(100% + 16px);
     box-sizing: border-box;
     gap: 12px;
     overflow-x: auto;
     overflow-y: hidden;
-    margin-inline: -16px;
-    padding-inline: 16px;
-    scroll-padding-inline: 16px;
+    margin-inline: -8px;
+    padding-inline: 8px;
+    scroll-padding-inline: 8px;
     scroll-snap-type: x proximity;
   }
 
