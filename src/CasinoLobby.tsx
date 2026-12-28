@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   Brain,
@@ -322,8 +322,18 @@ export default function CasinoLobby<G extends LobbyGame>({
   const { setActiveScene } = useImmersiveAmbience()
   const [category, setCategory] = useState<GameCategory>('popular')
   const [favorites, setFavorites] = useState<string[]>(readFavoriteGames)
+  const lobbyRef = useRef<HTMLElement>(null)
   const ambienceTrackRef = useRef<HTMLUListElement>(null)
   const favoriteIds = useMemo(() => new Set(favorites), [favorites])
+
+  useLayoutEffect(() => {
+    const tracks = lobbyRef.current?.querySelectorAll<HTMLElement>(
+      '.casino-home-category-nav, .casino-home-featured-track, .casino-home-ambience-track, .casino-home-zone-track',
+    )
+    tracks?.forEach((track) => {
+      track.scrollLeft = 0
+    })
+  }, [])
 
   useEffect(() => {
     const track = ambienceTrackRef.current
@@ -474,7 +484,7 @@ export default function CasinoLobby<G extends LobbyGame>({
   }
 
   return (
-    <main className="casino-lobby casino-lobby--waves">
+    <main ref={lobbyRef} className="casino-lobby casino-lobby--waves">
       <header className="casino-home-header">
         <div className="casino-home-wallet">
           <span>{formatAccountAmount(balance)}</span>
