@@ -51,7 +51,6 @@ export default function AppearanceThemeProvider({ children }: { children: ReactN
   useLayoutEffect(() => {
     appearanceThemeRef.current = appearanceTheme
     document.body.dataset.appearanceTheme = appearanceTheme
-    document.body.dataset.theme = appearanceTheme
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
       ?.setAttribute('content', appearanceTheme === 'ios-light' ? '#ffffff' : '#08090d')
     window.localStorage.setItem(APPEARANCE_THEME_STORAGE_KEY, appearanceTheme)

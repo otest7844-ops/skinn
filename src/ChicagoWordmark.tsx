@@ -1,5 +1,3 @@
-import ChicagoMascotLogo from './ChicagoMascotLogo'
-
 type ChicagoWordmarkProps = {
   className?: string
 }
@@ -7,7 +5,11 @@ type ChicagoWordmarkProps = {
 export default function ChicagoWordmark({ className = '' }: ChicagoWordmarkProps) {
   return (
     <span className={`chicago-monogram ${className}`.trim()} role="img" aria-label="Chicago">
-      <ChicagoMascotLogo className="chicago-monogram-art" />
+      <img
+        className="chicago-monogram-art chicago-monogram-art--gemini"
+        src="/images/gemini-chicago-hero.jpeg"
+        alt=""
+      />
     </span>
   )
 }

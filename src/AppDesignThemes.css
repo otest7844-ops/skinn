@@ -104,9 +104,9 @@ body:is([data-theme^="theme-"]) :is(.cb-tv-card,.cb-tile,.cb-category,.invite-ro
 .app-theme-picker {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(4, 2.25rem);
-  justify-content: center;
-  gap: .35rem;
+  grid-template-columns: repeat(6, 2.2rem);
+  justify-content: end;
+  gap: .42rem;
   width: 100%;
   border: 1px solid var(--app-line);
   border-radius: 1rem;
@@ -115,8 +115,9 @@ body:is([data-theme^="theme-"]) :is(.cb-tv-card,.cb-tile,.cb-category,.invite-ro
 }
 
 .app-theme-picker button {
-  width: 2.25rem;
-  height: 2.25rem;
+  position: relative;
+  width: 2.2rem;
+  height: 2.2rem;
   border: 1px solid var(--app-line) !important;
   border-radius: 50% !important;
   background: var(--app-bg) !important;
@@ -124,13 +125,179 @@ body:is([data-theme^="theme-"]) :is(.cb-tv-card,.cb-tile,.cb-category,.invite-ro
   font-size: .68rem;
   font-weight: 900;
   box-shadow: none !important;
+  overflow: hidden;
+  animation: themeCircleFloat 2.8s ease-in-out infinite;
+}
+
+.app-theme-picker button:nth-child(1) {
+  background: #f8ed9a !important;
+  background-image: url('/images/custom-themes/09.jpg') !important;
+  background-size: cover !important;
+}
+.app-theme-picker button:nth-child(2) {
+  background: #bcdcff !important;
+  background-image: url('/images/custom-themes/gt-varrr.jpg') !important;
+  background-size: cover !important;
+}
+.app-theme-picker button:nth-child(3) {
+  background: #f6b1c5 !important;
+  background-image: url('/images/custom-themes/968977676087689950.jpg') !important;
+  background-size: cover !important;
+}
+.app-theme-picker button:nth-child(4) {
+  background: #f6f6f4 !important;
+  background-image: url('/images/custom-themes/1124774075675259726.jpg') !important;
+  background-size: cover !important;
+}
+.app-theme-picker button:nth-child(5) {
+  background: #24bf45 !important;
+  background-image: url('/images/custom-themes/1144266217843439819.jpg') !important;
+  background-size: cover !important;
+}
+.app-theme-picker button:nth-child(6) {
+  background: linear-gradient(135deg, #172552, #070d20) !important;
+  background-image: url('/images/gemini-chicago-hero.jpeg') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  color: transparent !important;
+}
+
+.app-theme-picker button:nth-child(2n) { animation-delay: -0.7s; }
+.app-theme-picker button:nth-child(3n) { animation-delay: -1.4s; }
+
+.app-theme-picker button:hover {
+  transform: translateY(-3px) scale(1.08);
+  filter: brightness(1.08);
+}
+
+@keyframes themeCircleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 
 .app-theme-picker button.is-active {
   border-color: var(--app-primary) !important;
   background: var(--app-primary) !important;
   color: #111 !important;
+}
+
+body[data-theme="theme-casino"] {
+  --app-primary: #f4df82;
+  --app-bg: #17100b;
+  --app-panel: #24170f;
+  --app-text: #fff8d8;
+  --app-line: rgb(244 223 130 / 32%);
+}
+
+body[data-theme="theme-ocean"] {
+  --app-primary: #78baff;
+  --app-bg: #081626;
+  --app-panel: #10243a;
+  --app-text: #edf7ff;
+  --app-line: rgb(120 186 255 / 30%);
+}
+
+body[data-theme="theme-pop"] {
+  --app-primary: #ff88b3;
+  --app-bg: #26101d;
+  --app-panel: #381729;
+  --app-text: #fff2f7;
+  --app-line: rgb(255 136 179 / 32%);
+}
+
+body[data-theme="theme-white"] {
+  --app-primary: #4383ca;
+  --app-bg: #f4f7fb;
+  --app-panel: #ffffff;
+  --app-text: #1b2434;
+  --app-line: rgb(27 36 52 / 16%);
+}
+
+body[data-theme="theme-emerald"] {
+  --app-primary: #61ef55;
+  --app-bg: #07170b;
+  --app-panel: #102916;
+  --app-text: #efffee;
+  --app-line: rgb(97 239 85 / 30%);
+}
+
+body[data-theme="theme-neon"] {
+  --app-primary: #7ba4ff;
+  --app-bg: #070b1c;
+  --app-panel: #10183a;
+  --app-text: #f2f5ff;
+  --app-line: rgb(123 164 255 / 32%);
+}
+
+body[data-theme="theme-casino"] .chicago-world,
+body[data-theme="theme-ocean"] .chicago-world,
+body[data-theme="theme-pop"] .chicago-world,
+body[data-theme="theme-emerald"] .chicago-world,
+body[data-theme="theme-neon"] .chicago-world {
+  background: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+body[data-theme="theme-casino"] .desktop-app-shell,
+body[data-theme="theme-ocean"] .desktop-app-shell,
+body[data-theme="theme-pop"] .desktop-app-shell,
+body[data-theme="theme-emerald"] .desktop-app-shell,
+body[data-theme="theme-neon"] .desktop-app-shell {
+  --chicago-accent: var(--app-primary) !important;
+  --chicago-accent-bright: var(--app-primary) !important;
+}
+
+.arcade-utility-menu {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.42rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  right: 0;
+  bottom: calc(100% + 0.65rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+}
+
+.arcade-utility-menu > button {
+  width: auto;
+  min-width: 7.25rem;
+  min-height: 2.75rem;
+  justify-content: center;
+  text-align: center;
+  flex: 0 0 auto;
+  border-radius: 0.75rem !important;
+  padding-inline: 0.72rem !important;
+}
+
+body[data-theme] #root .arcade-utility-menu .app-theme-picker {
+  display: flex !important;
+  width: max-content;
+  max-width: none;
+  grid-template-columns: repeat(6, 2.25rem);
+  justify-content: end;
+  flex: 0 0 auto;
+  margin-top: 0.25rem;
   box-shadow: 0 0 14px color-mix(in srgb, var(--app-primary) 38%, transparent) !important;
+}
+
+@media (max-width: 700px) {
+  .arcade-utility-menu {
+    right: 0;
+    max-width: calc(100vw - 1.25rem);
+  }
+
+  .arcade-utility-menu > button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  body[data-theme] #root .arcade-utility-menu .app-theme-picker {
+    padding-inline: 0.35rem;
+  }
 }
 
 /* 15 switchable app layouts */

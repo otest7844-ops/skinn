@@ -2367,6 +2367,13 @@ body .chrome-intro .chrome-loading-dot {
 }
 
 .arcade-utility-menu > button {
+  justify-self: end;
+  width: 100%;
+  text-align: right;
+  gap: 0.65rem;
+}
+
+.arcade-utility-menu > button {
   display: flex;
   min-height: 2.8rem;
   align-items: center;

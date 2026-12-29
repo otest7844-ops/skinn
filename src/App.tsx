@@ -43,7 +43,7 @@ import { gameShelves, getGameShelfId, type GameShelfId } from './game-categories
 import AppearanceThemeToggle from './AppearanceThemeToggle'
 import BonusChestCelebration from './BonusChestCelebration'
 import './BonusChestCelebration.css'
-import SimpleIntro from './SimpleIntro'
+import ChicagoHomeScreen from './ChicagoHomeScreen'
 import { playUiInteractionSound, prepareUiInteractionAudio } from './ui-interaction-audio'
 import { useAudioSettings } from './AudioSettingsContext'
 import OnboardingExperience, {
@@ -95,9 +95,9 @@ type ThemeMode =
   | 'theme-white'
 
 const appThemeNames = [
-  'Chicago Casino', 'Rouge Poker', 'Bonbon Pop', 'Thème blanc',
+  'Ambre solaire', 'Bleu glacier', 'Rose néon', 'Silex blanc', 'Vert radioactif', 'Noir X7',
 ] as const
-const appThemeNumbers = [2, 7, 8, 'W'] as const
+const appThemeNumbers = ['1', '2', '3', '4', '5', '6'] as const
 
 type IncomingChallenge = {
   id: string
@@ -291,7 +291,7 @@ export default function App() {
 
   // Theme state
   const appThemes: ThemeMode[] = [
-    'theme-casino', 'theme-poker', 'theme-pop', 'theme-white',
+    'theme-casino', 'theme-ocean', 'theme-pop', 'theme-white', 'theme-emerald', 'theme-neon',
   ]
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = window.localStorage.getItem('game_arena_theme') as ThemeMode | null
@@ -782,6 +782,7 @@ export default function App() {
   // Update HTML body attribute on theme change
   useEffect(() => {
     window.localStorage.setItem('game_arena_theme', theme)
+    document.body.dataset.theme = theme
   }, [theme])
 
   useEffect(() => {
@@ -1525,7 +1526,7 @@ export default function App() {
   }
 
   if (showIntro) {
-    return <SimpleIntro onFinish={() => setShowIntro(false)} />
+    return <ChicagoHomeScreen onFinish={() => setShowIntro(false)} />
   }
 
   if (newPlayerCardName) {

@@ -1067,6 +1067,13 @@ body[data-appearance-theme="casino-teal"][data-theme^="theme-"] .desktop-app-she
   user-select: none;
 }
 
+.chicago-monogram-art--gemini {
+  object-fit: cover;
+  border-radius: 0.55rem;
+  clip-path: none;
+  animation: none;
+}
+
 .chicago-monogram::after {
   position: absolute;
   z-index: 1;
