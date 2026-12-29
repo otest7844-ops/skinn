@@ -345,18 +345,26 @@ export default function App() {
       const action = findAction(event.target)
       if (!clickSoundsEnabled || !action) return
       prepareUiInteractionAudio()
-      playUiInteractionSound(
-        action.getAttribute('aria-expanded') === 'false'
+      const sound = action.dataset.uiSound === 'close'
+        ? 'close'
+        : action.getAttribute('aria-expanded') === 'false'
           ? 'open'
-          : event.pointerType === 'touch' ? 'touch' : 'click',
-      )
+          : action.getAttribute('aria-expanded') === 'true'
+            ? 'close'
+            : event.pointerType === 'touch' ? 'touch' : 'click'
+      playUiInteractionSound(sound)
     }
 
     const handleKeyboardClick = (event: MouseEvent) => {
       if (!clickSoundsEnabled || event.detail !== 0) return
       const action = findAction(event.target)
       if (!action) return
-      playUiInteractionSound(action.getAttribute('aria-expanded') === 'false' ? 'open' : 'click')
+      const sound = action.dataset.uiSound === 'close'
+        ? 'close'
+        : action.getAttribute('aria-expanded') === 'false'
+          ? 'open'
+          : action.getAttribute('aria-expanded') === 'true' ? 'close' : 'click'
+      playUiInteractionSound(sound)
     }
 
     const handleScroll = () => {
@@ -1395,6 +1403,7 @@ export default function App() {
     return (
       <div className="fixed inset-0 z-[120] bg-black/70 flex items-center justify-center p-4">
         <div
+          id="challenge-notifications-dialog"
           className={`notification-modal w-full max-w-sm rounded-3xl p-5 shadow-2xl flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-150 ${
             isDark ? 'bg-[#161928] text-white border border-white/10' : 'bg-white text-slate-900'
           }`}
@@ -1406,13 +1415,14 @@ export default function App() {
             <div className="flex items-center gap-2">
               <Bell size={18} className="text-purple-500" />
               <h3 id="challenge-notifications-title" className="font-black text-sm">
-                Défis reçus ({notificationsCount})
+                Boîte de réception ({notificationsCount})
               </h3>
             </div>
             <button
               type="button"
               onClick={() => setNotificationsOpen(false)}
               aria-label="Fermer les notifications"
+              data-ui-sound="close"
               className="w-7 h-7 rounded-full bg-slate-500/10 flex items-center justify-center text-slate-400 hover:text-white"
             >
               <X size={16} />
@@ -2020,12 +2030,17 @@ export default function App() {
             onPrepareLaunch={prepareGameLaunch}
             onNavigate={(targetPage) => {
               if (targetPage === 'games') setSelectedGameShelf(null)
+              if (targetPage === 'account') {
+                openAccount()
+                return
+              }
               setPage(targetPage)
             }}
             gameTitle={gameTitle}
             balance={balance}
             onTopUp={() => openWalletTransaction('deposit')}
-            onOpenMenu={() => setSidebarOpen(true)}
+            inboxOpen={notificationsOpen}
+            onOpenInbox={() => setNotificationsOpen(true)}
           />
         )}
 {page === 'games' && (

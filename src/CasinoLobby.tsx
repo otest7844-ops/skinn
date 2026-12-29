@@ -1,14 +1,21 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useAudioSettings } from './AudioSettingsContext'
 import {
   ArrowLeft,
+  ArrowRight,
   Brain,
   Bell,
   ChevronDown,
   Gamepad2,
+  History,
   Home,
-  Menu,
+  IdCard,
+  Inbox,
+  Pause,
   Plus,
+  Play,
   Puzzle,
+  Search,
   Sparkles,
   Star,
   Store,
@@ -16,6 +23,7 @@ import {
   Trophy,
   UserRound,
   Users,
+  X,
 } from 'lucide-react'
 import ChicagoWordmark from './ChicagoWordmark'
 import AppearanceThemeToggle from './AppearanceThemeToggle'
@@ -23,7 +31,7 @@ import type { Currency, MessageKey } from './localization'
 import { getGameShelfId } from './game-categories'
 import { useLocalization } from './useLocalization'
 import { hideBrokenImage } from './responsive-image'
-import { useImmersiveAmbience, type AmbientScene } from './ImmersiveAmbienceContext'
+import { playUiInteractionSound } from './ui-interaction-audio'
 
 type LobbyGame = {
   id: string
@@ -32,7 +40,7 @@ type LobbyGame = {
   type: string
 }
 
-type LobbyPage = 'popular' | 'games' | 'performance' | 'invite' | 'bonus' | 'account'
+type LobbyPage = 'popular' | 'games' | 'performance' | 'invite' | 'bonus' | 'account' | 'profile'
 type GameCategory = 'popular' | 'arcade' | 'duel' | 'puzzle' | 'quiz' | 'multiplayer' | 'favorites'
 
 type Props<G extends LobbyGame> = {
@@ -45,7 +53,8 @@ type Props<G extends LobbyGame> = {
   gameTitle: (id: string, fallback: string) => string
   balance: number
   onTopUp: () => void
-  onOpenMenu: () => void
+  inboxOpen: boolean
+  onOpenInbox: () => void
 }
 
 type CasinoHeaderProps = {
@@ -120,46 +129,38 @@ const homeCategories: Array<{ id: Exclude<GameCategory, 'favorites'>; label: str
   { id: 'multiplayer', label: 'Multijoueur', icon: Users },
 ]
 
-const favoriteStorageKey = 'chicago-arcade-favorite-games'
-
-const ambienceVideos: Array<{ title: string; scene: AmbientScene; src: string; poster: string }> = [
+const bonusCards = [
   {
-    title: 'La veillée sous les étoiles',
-    scene: 'stars',
-    src: '/videos/optimized/la-veilee-sous-les-etoiles-web.mp4',
-    poster: '/images/ambiance-etoiles.webp',
+    id: 'pradabet',
+    src: '/images/bonus-promotions/pradabet-double-bonus.jpg',
+    width: 736,
+    height: 736,
+    alt: 'Affiche promotionnelle rose PradaBet avec un roi et une offre bonus.',
   },
   {
-    title: 'Pluie sur la ville',
-    scene: 'rain',
-    src: '/videos/optimized/pluie-sur-la-ville-web.mp4',
-    poster: '/images/ambiance-pluie.webp',
+    id: 'bj88',
+    src: '/images/bonus-promotions/bj88-first-deposit-bonus.jpg',
+    width: 736,
+    height: 736,
+    alt: 'Coffre doré bj88 avec le texte First Deposit Bonus.',
   },
   {
-    title: 'DJ en boîte de nuit',
-    scene: 'club',
-    src: '/videos/optimized/dj-en-boite-de-nuit-web.mp4',
-    poster: '/images/ambiance-dj.webp',
+    id: 'melbet',
+    src: '/images/bonus-promotions/melbet-bonus.jpg',
+    width: 736,
+    height: 1104,
+    alt: 'Affiche MelBet Bonus avec un cadeau doré.',
   },
   {
-    title: 'Le désert',
-    scene: 'desert',
-    src: '/videos/optimized/le-desert-web.mp4',
-    poster: '/images/ambiance-desert.webp',
-  },
-  {
-    title: 'Froid et neige',
-    scene: 'snow',
-    src: '/videos/optimized/froid-et-neige-web.mp4',
-    poster: '/images/ambiance-neige.webp',
-  },
-  {
-    title: 'La nuit',
-    scene: 'night',
-    src: '/videos/optimized/la-nuit-web.mp4',
-    poster: '/images/ambiance-nuit.webp',
+    id: 'cash-gift',
+    src: '/images/bonus-promotions/cash-gift.gif',
+    width: 819,
+    height: 768,
+    alt: 'Cadeau doré composé de billets de banque.',
   },
 ]
+
+const favoriteStorageKey = 'chicago-arcade-favorite-games'
 
 function readFavoriteGames(): string[] {
   try {
@@ -319,19 +320,31 @@ export default function CasinoLobby<G extends LobbyGame>({
   gameTitle,
   balance,
   onTopUp,
-  onOpenMenu,
+  inboxOpen,
+  onOpenInbox,
 }: Props<G>) {
   const { formatAccountAmount } = useLocalization()
-  const { setActiveScene } = useImmersiveAmbience()
+  const { clickSoundsEnabled } = useAudioSettings()
   const [category, setCategory] = useState<GameCategory>('popular')
   const [favorites, setFavorites] = useState<string[]>(readFavoriteGames)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const [bonusAutoScrollPaused, setBonusAutoScrollPaused] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const [quickMenuOpen, setQuickMenuOpen] = useState(false)
   const lobbyRef = useRef<HTMLElement>(null)
-  const ambienceTrackRef = useRef<HTMLUListElement>(null)
+  const bonusTrackRef = useRef<HTMLUListElement>(null)
+  const quickMenuToggleRef = useRef<HTMLButtonElement>(null)
+  const quickMenuFirstOptionRef = useRef<HTMLButtonElement>(null)
   const favoriteIds = useMemo(() => new Set(favorites), [favorites])
 
   useLayoutEffect(() => {
     const tracks = lobbyRef.current?.querySelectorAll<HTMLElement>(
-      '.casino-home-category-nav, .casino-home-featured-track, .casino-home-ambience-track, .casino-home-zone-track',
+      '.casino-home-category-nav, .casino-home-featured-track, .casino-home-bonus-track, .casino-home-zone-track',
     )
     tracks?.forEach((track) => {
       track.scrollLeft = 0
@@ -339,100 +352,75 @@ export default function CasinoLobby<G extends LobbyGame>({
   }, [])
 
   useEffect(() => {
-    const track = ambienceTrackRef.current
-    if (!track) return
-
-    const videos = Array.from(track.querySelectorAll<HTMLVideoElement>('video'))
-    if (videos.length === 0) return
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const visibilityRatios = videos.map(() => 0)
-    let activeIndex = -1
-    let isInViewport = false
-
-    const pauseVideos = () => {
-      videos.forEach((video) => video.pause())
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const handleMotionPreferenceChange = () => {
+      setPrefersReducedMotion(motionPreference.matches)
+      if (motionPreference.matches) setBonusAutoScrollPaused(true)
     }
 
-    const playMostVisibleVideo = () => {
-      if (!isInViewport || document.hidden || reducedMotion.matches) return
-      let nextIndex = -1
-      visibilityRatios.forEach((ratio, index) => {
-        if (nextIndex === -1 || ratio > visibilityRatios[nextIndex]) nextIndex = index
-      })
-      if (nextIndex === -1 || visibilityRatios[nextIndex] < 0.5 || nextIndex === activeIndex) return
+    motionPreference.addEventListener('change', handleMotionPreferenceChange)
+    return () => motionPreference.removeEventListener('change', handleMotionPreferenceChange)
+  }, [])
 
-      activeIndex = nextIndex
-      videos.forEach((video, videoIndex) => {
-        if (videoIndex !== nextIndex) video.pause()
-      })
-      const video = videos[nextIndex]
-      void video.play().then(() => {
-        if (activeIndex === nextIndex && !document.hidden && !reducedMotion.matches) {
-          setActiveScene(ambienceVideos[nextIndex].scene)
-        }
-      }).catch((error: unknown) => {
-        if (activeIndex === nextIndex) {
-          activeIndex = -1
-          setActiveScene(null)
-        }
-        if (error instanceof DOMException && ['AbortError', 'NotAllowedError'].includes(error.name)) return
-        console.error(`Unable to play Chicago Arcade ambience video ${nextIndex + 1}:`, error)
-      })
+  useEffect(() => {
+    const track = bonusTrackRef.current
+    if (!track || bonusAutoScrollPaused || prefersReducedMotion) return
+
+    let pauseUntil = 0
+    const pauseAfterInteraction = () => {
+      pauseUntil = Date.now() + 3200
     }
+    const hasHoverPointer = window.matchMedia('(hover: hover)').matches
+    const advanceTrack = () => {
+      if (
+        document.hidden
+        || Date.now() < pauseUntil
+        || track.contains(document.activeElement)
+        || (hasHoverPointer && track.matches(':hover'))
+      ) return
 
-    const cardObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const index = videos.findIndex((video) => video === entry.target)
-        if (index >= 0) visibilityRatios[index] = entry.isIntersecting ? entry.intersectionRatio : 0
-      })
-      playMostVisibleVideo()
-    }, { root: track, threshold: [0.5, 0.75, 1] })
-    videos.forEach((video) => cardObserver.observe(video))
+      const maxScroll = track.scrollWidth - track.clientWidth
+      if (maxScroll <= 1) return
 
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        activeIndex = -1
-        pauseVideos()
-        setActiveScene(null)
-      } else {
-        playMostVisibleVideo()
+      if (track.scrollLeft >= maxScroll - 2) {
+        track.scrollTo({ left: 0, behavior: 'smooth' })
+        return
       }
+
+      const nextCard = Array.from(track.children).find((card): card is HTMLElement => (
+        card instanceof HTMLElement && card.offsetLeft > track.scrollLeft + 8
+      ))
+      track.scrollTo({
+        left: nextCard ? Math.min(nextCard.offsetLeft, maxScroll) : 0,
+        behavior: 'smooth',
+      })
     }
 
-    const handleMotionChange = () => {
-      if (reducedMotion.matches) {
-        activeIndex = -1
-        pauseVideos()
-        setActiveScene(null)
-      } else {
-        playMostVisibleVideo()
-      }
-    }
-
-    const trackObserver = new IntersectionObserver(([entry]) => {
-      isInViewport = entry.isIntersecting
-      if (isInViewport) {
-        playMostVisibleVideo()
-      } else {
-        activeIndex = -1
-        pauseVideos()
-      }
-    }, { threshold: 0.2 })
-
-    trackObserver.observe(track)
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-    reducedMotion.addEventListener('change', handleMotionChange)
+    track.addEventListener('pointerdown', pauseAfterInteraction)
+    track.addEventListener('wheel', pauseAfterInteraction, { passive: true })
+    const intervalId = window.setInterval(advanceTrack, 1600)
 
     return () => {
-      trackObserver.disconnect()
-      cardObserver.disconnect()
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-      reducedMotion.removeEventListener('change', handleMotionChange)
-      activeIndex = -1
-      pauseVideos()
+      window.clearInterval(intervalId)
+      track.removeEventListener('pointerdown', pauseAfterInteraction)
+      track.removeEventListener('wheel', pauseAfterInteraction)
     }
-  }, [setActiveScene])
+  }, [bonusAutoScrollPaused, prefersReducedMotion])
+
+  useEffect(() => {
+    if (!quickMenuOpen) return
+
+    quickMenuFirstOptionRef.current?.focus()
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (clickSoundsEnabled) playUiInteractionSound('close')
+      setQuickMenuOpen(false)
+      quickMenuToggleRef.current?.focus()
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [clickSoundsEnabled, quickMenuOpen])
 
   useEffect(() => {
     try {
@@ -443,6 +431,7 @@ export default function CasinoLobby<G extends LobbyGame>({
   }, [favorites])
 
   const filteredGames = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
     return games.filter((game) => {
       const matchesCategory = category === 'popular'
         || (category === 'favorites' && favoriteIds.has(game.id))
@@ -450,9 +439,11 @@ export default function CasinoLobby<G extends LobbyGame>({
         || (category === 'duel' && getGameShelfId(game.id) === 'duel')
         || (category === 'puzzle' && getGameShelfId(game.id) === 'puzzle')
         || (category === 'quiz' && (game.id === 'quiz-arena' || game.id === 'logo-quiz'))
-      return matchesCategory
+      const matchesSearch = normalizedQuery.length === 0
+        || gameTitle(game.id, game.title).toLocaleLowerCase().includes(normalizedQuery)
+      return matchesCategory && matchesSearch
     })
-  }, [category, favoriteIds, games])
+  }, [category, favoriteIds, gameTitle, games, searchQuery])
 
   const featuredOrder = ['kiko-quest', 'click-color', 'logo-quiz', 'quiz-arena', 'tap-tape-arena', 'quantum-duel', 'memo-5x5']
   const featuredGames = [
@@ -486,16 +477,70 @@ export default function CasinoLobby<G extends LobbyGame>({
     setCategory(nextCategory)
   }
 
+  function showHome() {
+    setCategory('popular')
+    setSearchQuery('')
+    onNavigate('popular')
+  }
+
+  function closeQuickMenu() {
+    setQuickMenuOpen(false)
+    quickMenuToggleRef.current?.focus()
+  }
+
   return (
     <main ref={lobbyRef} className="casino-lobby casino-lobby--waves">
       <header className="casino-home-header">
-        <div className="casino-home-wallet">
-          <span>{formatAccountAmount(balance)}</span>
-          <button type="button" onClick={onTopUp} aria-label="Ajouter des fonds">
-            <Plus size={19} strokeWidth={2.8} aria-hidden="true" />
+        <div className="casino-home-header-main">
+          <div className="casino-home-wallet">
+            <span>{formatAccountAmount(balance)}</span>
+            <button type="button" onClick={onTopUp} aria-label="Ajouter des fonds">
+              <Plus size={19} strokeWidth={2.8} aria-hidden="true" />
+            </button>
+          </div>
+          <button
+            type="button"
+            className="casino-home-brand"
+            onClick={showHome}
+            aria-label="Chicago Arcade, accueil"
+          >
+            <ChicagoWordmark className="casino-home-brand-mark" />
+            <span>CHICAGO</span>
+          </button>
+          <AppearanceThemeToggle className="casino-home-theme-toggle" showAccentPicker={false} />
+          <button
+            type="button"
+            className="casino-home-search-toggle"
+            onClick={() => {
+              if (searchOpen) setSearchQuery('')
+              setSearchOpen(!searchOpen)
+            }}
+            aria-label={searchOpen ? 'Fermer la recherche' : 'Rechercher un jeu'}
+            aria-expanded={searchOpen}
+            aria-controls="casino-home-search"
+          >
+            {searchOpen ? <X size={20} aria-hidden="true" /> : <Search size={20} aria-hidden="true" />}
           </button>
         </div>
       </header>
+
+      {searchOpen && (
+        <div className="casino-home-search" id="casino-home-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.currentTarget.value)}
+            placeholder="Rechercher un jeu"
+            aria-label="Rechercher un jeu"
+          />
+          {searchQuery && (
+            <button type="button" onClick={() => setSearchQuery('')} aria-label="Effacer la recherche">
+              <X size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
 
       <nav className="casino-home-category-nav" aria-label="Catégories de jeux">
         {homeCategories.map(({ id, label, icon: Icon }) => (
@@ -518,17 +563,62 @@ export default function CasinoLobby<G extends LobbyGame>({
         <section className="casino-home-section casino-home-bonus-section" aria-labelledby="casino-bonus-title">
           <div className="casino-home-section-heading">
             <h2 id="casino-bonus-title">Bonus</h2>
+            <button
+              type="button"
+              className="casino-home-auto-scroll-toggle"
+              onClick={() => setBonusAutoScrollPaused((paused) => !paused)}
+              aria-label={prefersReducedMotion
+                ? 'Défilement automatique désactivé par le réglage de réduction des animations'
+                : bonusAutoScrollPaused
+                  ? 'Reprendre le défilement automatique'
+                  : 'Mettre en pause le défilement automatique'}
+              aria-pressed={bonusAutoScrollPaused}
+              aria-controls="casino-home-bonus-track"
+              disabled={prefersReducedMotion}
+              title={prefersReducedMotion ? 'Désactivé par la réduction des animations' : undefined}
+            >
+              {bonusAutoScrollPaused
+                ? <Play size={16} aria-hidden="true" />
+                : <Pause size={16} aria-hidden="true" />}
+            </button>
+            <button type="button" onClick={() => onNavigate('bonus')}>
+              <span>Roue bonus</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
           </div>
-          <div className="casino-home-bonus-slots" aria-hidden="true">
-            {Array.from({ length: 5 }, (_, index) => (
-              <span className="casino-home-bonus-slot" key={index} />
+          <ul
+            ref={bonusTrackRef}
+            id="casino-home-bonus-track"
+            className="casino-home-bonus-track"
+            aria-label="Cartes bonus"
+            tabIndex={0}
+          >
+            {bonusCards.map(({ id, src, width, height, alt }, index) => (
+              <li key={id}>
+                <figure className="casino-home-bonus-card">
+                  <div className="casino-home-bonus-visual">
+                    <img
+                      src={src}
+                      alt={alt}
+                      width={width}
+                      height={height}
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
+                  </div>
+                </figure>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
         <section className="casino-home-section casino-home-featured-section" aria-labelledby="casino-featured-title">
           <div className="casino-home-section-heading">
             <h2 id="casino-featured-title">À la une</h2>
+            <button type="button" onClick={() => onNavigate('games')}>
+              <span>Explorer</span>
+              <ChevronDown size={16} aria-hidden="true" />
+            </button>
           </div>
           {featuredGames.length > 0 ? (
             <div className="casino-home-game-rows">
@@ -588,59 +678,26 @@ export default function CasinoLobby<G extends LobbyGame>({
             </div>
           ) : (
             <p className="casino-home-empty" role="status">
-              {category === 'favorites' ? 'Ajoutez des jeux à vos favoris avec l’étoile.' : 'Aucun jeu ne correspond à votre recherche.'}
+              {category === 'favorites' && !searchQuery.trim()
+                ? 'Ajoutez des jeux à vos favoris avec l’étoile.'
+                : 'Aucun jeu ne correspond à votre recherche.'}
             </p>
           )}
-        </section>
-
-        <section className="casino-home-section casino-home-ambience-section" aria-labelledby="casino-ambience-title">
-          <div className="casino-home-section-heading">
-            <h2 id="casino-ambience-title">Ambiances vidéo</h2>
-          </div>
-          <ul ref={ambienceTrackRef} className="casino-home-ambience-track" aria-label="Ambiances vidéo" tabIndex={0}>
-            {ambienceVideos.map(({ title, src, poster }, index) => (
-              <li key={src}>
-                <figure className="casino-home-ambience-card">
-                  <div className="casino-home-ambience-visual">
-                    <img
-                      className="casino-home-ambience-poster"
-                      src={poster}
-                      alt=""
-                      loading={index === 0 ? 'eager' : 'lazy'}
-                      fetchPriority={index === 0 ? 'high' : 'low'}
-                      decoding="async"
-                    />
-                    <video
-                      loop
-                      muted
-                      playsInline
-                      preload="none"
-                      aria-label={title}
-                      onTimeUpdate={(event) => {
-                        const video = event.currentTarget
-                        const nearLoopBoundary = video.currentTime < 0.6
-                          || (Number.isFinite(video.duration) && video.duration - video.currentTime < 0.6)
-                        if (nearLoopBoundary) delete video.dataset.frameReady
-                        else video.dataset.frameReady = 'true'
-                      }}
-                    >
-                      <source src={src} type="video/mp4" />
-                      Votre navigateur ne prend pas en charge la lecture vidéo.
-                    </video>
-                  </div>
-                  <figcaption>{title}</figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
         </section>
 
         {remainingGames.length > 0 && (
           <section
             className="casino-home-section casino-home-zone-section"
             id="chicago-zone"
-            aria-label="Autres jeux disponibles"
+            aria-labelledby="casino-zone-title"
           >
+            <div className="casino-home-section-heading">
+              <h2 id="casino-zone-title">Toute la ludothèque</h2>
+              <button type="button" onClick={() => onNavigate('games')}>
+                <span>Tout voir</span>
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+            </div>
             <div className="casino-home-game-rows">
               {remainingGameRows.map((row, rowIndex) => row.length > 0 && (
                 <ul
@@ -689,15 +746,109 @@ export default function CasinoLobby<G extends LobbyGame>({
 
       <button
         type="button"
-        className="casino-home-options-tab"
-        onClick={onOpenMenu}
-        aria-label="Ouvrir les options"
-        aria-controls="chicago-primary-navigation"
-        title="Options"
-      >
-        <Menu size={19} aria-hidden="true" />
-        <span>Options</span>
-      </button>
+        className={`casino-home-radial-backdrop${quickMenuOpen ? ' is-visible' : ''}`}
+        onClick={closeQuickMenu}
+        aria-hidden="true"
+        tabIndex={-1}
+        data-ui-sound="close"
+      />
+      <div className={`casino-home-radial-launcher${quickMenuOpen ? ' is-open' : ''}`}>
+        <div
+          id="casino-home-radial-actions"
+          className={`casino-home-radial-actions${quickMenuOpen ? ' is-open' : ''}`}
+          role="group"
+          aria-label="Raccourcis"
+          aria-hidden={!quickMenuOpen}
+          inert={!quickMenuOpen}
+        >
+          <button
+            ref={quickMenuFirstOptionRef}
+            type="button"
+            className="casino-home-radial-option casino-home-radial-option--home"
+            data-label="Accueil"
+            aria-label="Accueil"
+            onClick={() => {
+              closeQuickMenu()
+              showHome()
+            }}
+          >
+            <Home size={20} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="casino-home-radial-option casino-home-radial-option--account"
+            data-label="Compte"
+            aria-label="Compte"
+            onClick={() => {
+              closeQuickMenu()
+              onNavigate('account')
+            }}
+          >
+            <UserRound size={20} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="casino-home-radial-option casino-home-radial-option--history"
+            data-label="Historique"
+            aria-label="Historique des parties"
+            onClick={() => {
+              closeQuickMenu()
+              onNavigate('performance')
+            }}
+          >
+            <History size={20} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="casino-home-radial-option casino-home-radial-option--profile"
+            data-label="Profil"
+            aria-label="Profil"
+            onClick={() => {
+              closeQuickMenu()
+              onNavigate('profile')
+            }}
+          >
+            <IdCard size={20} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="casino-home-radial-option casino-home-radial-option--bonus"
+            data-label="Bonus"
+            aria-label="Bonus"
+            onClick={() => {
+              closeQuickMenu()
+              onNavigate('bonus')
+            }}
+          >
+            <Sparkles size={20} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="casino-home-radial-option casino-home-radial-option--inbox"
+            data-label="Boîte"
+            aria-label="Ouvrir la boîte de réception"
+            aria-expanded={inboxOpen}
+            aria-controls={inboxOpen ? 'challenge-notifications-dialog' : undefined}
+            onClick={() => {
+              closeQuickMenu()
+              onOpenInbox()
+            }}
+          >
+            <Inbox size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <button
+          ref={quickMenuToggleRef}
+          type="button"
+          className="casino-home-radial-toggle"
+          onClick={() => setQuickMenuOpen((open) => !open)}
+          aria-label={quickMenuOpen ? 'Fermer les options rapides' : 'Ouvrir les options rapides'}
+          aria-expanded={quickMenuOpen}
+          aria-controls="casino-home-radial-actions"
+        >
+          <ChicagoWordmark className="casino-home-radial-brand-mark" />
+        </button>
+      </div>
     </main>
   )
 }

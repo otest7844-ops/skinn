@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 export type AppearanceTheme = 'ios-dark' | 'ios-light'
 export type AppearanceAccent = 'green' | 'red' | 'yellow' | 'blue' | 'orange' | 'earth'
 
-export const APPEARANCE_THEME_STORAGE_KEY = 'chicago-appearance-theme-v6'
+export const APPEARANCE_THEME_STORAGE_KEY = 'chicago-appearance-theme-v8'
 export const APPEARANCE_ACCENT_STORAGE_KEY = 'chicago-appearance-accent-v1'
 
 export type AppearanceThemeContextValue = {

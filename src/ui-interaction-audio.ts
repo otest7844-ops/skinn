@@ -1,4 +1,4 @@
-type UiInteractionSound = 'click' | 'touch' | 'open' | 'scroll'
+type UiInteractionSound = 'click' | 'touch' | 'open' | 'close' | 'scroll'
 
 type UiSoundNote = {
   frequency: number
@@ -15,6 +15,10 @@ const uiSoundNotes: Record<UiInteractionSound, UiSoundNote[]> = {
   open: [
     { frequency: 480, endFrequency: 620, duration: 0.11, delay: 0, volume: 0.66, waveform: 'triangle' },
     { frequency: 720, endFrequency: 880, duration: 0.14, delay: 0.075, volume: 0.6, waveform: 'sine' },
+  ],
+  close: [
+    { frequency: 640, endFrequency: 470, duration: 0.1, delay: 0, volume: 0.58, waveform: 'triangle' },
+    { frequency: 420, endFrequency: 330, duration: 0.11, delay: 0.045, volume: 0.48, waveform: 'sine' },
   ],
   scroll: [{ frequency: 980, endFrequency: 660, duration: 0.055, delay: 0, volume: 0.42, waveform: 'sine' }],
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chicago-static-v6'
+const CACHE_NAME = 'chicago-static-v10'
 const MAX_CACHE_ENTRIES = 160
 const MAX_CACHEABLE_BYTES = 15 * 1024 * 1024
 
